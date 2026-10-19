@@ -1,0 +1,7 @@
+dist/
+/worker.js
+__pycache__/
+node_modules/
+.wrangler/
+/*.png
+report-work-*.md
