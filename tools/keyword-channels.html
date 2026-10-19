@@ -1,0 +1,118 @@
+<link rel="stylesheet" href="{{asset:kx.css}}">
+<style>
+.k3-form{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.k3-form input{flex:1 1 280px;font:inherit;font-size:17px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;outline:none;min-width:0}.k3-form input:focus{border-color:var(--c)}
+.k3-form button{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;background:var(--c);color:#fff;padding:12px 22px;cursor:pointer}
+.k3-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;font-size:13px;color:var(--muted);align-items:center}.k3-chips a{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;color:var(--ink);text-decoration:none}
+.k3-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:16px 0}
+.k3-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.k3-card h3{margin:0 0 6px;font-size:20px}.k3-card h3 a{color:var(--ink);text-decoration:none}
+.k3-best{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.k3-best span{font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;color:#fff}
+.k3-b{background:#0f8a5f}.k3-s{background:#e62117}.k3-l{background:#b42318}.k3-none{background:#64748b}
+.k3-m{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.k3-m div{background:#f6f8fc;border-radius:10px;padding:8px}.k3-m small{display:block;font-size:11px;color:var(--muted)}.k3-m b{font-size:16px}
+.k3-sc{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}.k3-sc i{width:10px;height:6px;border-radius:3px;background:#e5e7eb}.k3-sc i.on{background:var(--c)}
+.k3-why{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+#k3-tbl td,#k3-tbl th{white-space:nowrap}
+.k3-h{font-size:19px;margin:0 0 4px}.k3-sub{font-size:14px;color:var(--muted);margin:0 0 10px}
+.k3-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+@media(max-width:860px){.k3-cols{grid-template-columns:1fr}}
+.k3-col{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-width:0}
+.k3-col h3{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 2px;font-size:16px}.k3-col h3 a{font-size:13px;font-weight:700;color:var(--c);text-decoration:none;white-space:nowrap}
+.k3-col .k3-cm{font-size:12px;color:var(--muted);margin:0 0 6px;min-height:16px}
+.k3-li{list-style:none;margin:0;padding:0}.k3-li li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f1f4f8;font-size:15px}
+.k3-li li:first-child{border-top:0}.k3-li b{width:20px;text-align:right;color:var(--muted);font-size:13px;flex:none}.k3-li li.t3 b{color:var(--c)}
+.k3-li label{flex:1;min-width:0;display:flex;align-items:center;gap:6px;cursor:pointer}.k3-li label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k3-li input{width:16px;height:16px;flex:none;accent-color:var(--c)}
+.k3-li small{font-size:12px;color:var(--muted);white-space:nowrap;flex:none}
+.k3-dup{font-size:11px;font-weight:800;color:#fff;background:#7c3aed;border-radius:999px;padding:1px 7px;flex:none}
+.k3-bar{position:sticky;bottom:10px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--navy,#0f172a);color:#fff;border-radius:14px;padding:10px 14px;margin-top:12px;box-shadow:0 6px 20px rgba(15,23,42,.18)}
+.k3-bar span{font-size:14px}.k3-bar button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:10px;background:var(--c);color:#fff;padding:9px 16px;cursor:pointer}.k3-bar button:disabled{opacity:.5;cursor:default}
+.k3-bar[hidden]{display:none}@media(max-width:600px){.k3-bar{padding:8px 10px;bottom:6px}.k3-bar span{font-size:13px}.k3-bar button{font-size:14px;padding:8px 12px}}
+.k3-bar .k3-clr{background:transparent;border:1px solid rgba(255,255,255,.3);font-weight:600}
+</style>
+<nav class="kx-rnav" aria-label="랭킹 메뉴"><a href="/keyword/blog-rank/">블로그 랭킹</a><a href="/keyword/rank/">쇼핑 랭킹</a><a href="/realtime/youtube/">유튜브 랭킹</a><a href="/keyword-channels/" class="on" aria-current="page">전체 비교</a></nav>
+<section class="kx-panel" style="margin-top:12px">
+<h2 class="k3-h">채널별 TOP 10 한눈에</h2>
+<p class="k3-sub">같은 주제에서 블로그·쇼핑·유튜브 랭킹 상위 키워드를 나란히 봅니다. <span class="k3-dup" style="vertical-align:1px">2채널</span> 표시는 두 곳 이상 랭킹에 함께 오른 키워드예요. 체크한 키워드(최대 5개)는 아래에서 채널별로 비교합니다.</p>
+<div class="kx-cats" id="k3-th" role="group" aria-label="주제"></div>
+<div class="k3-cols">
+<div class="k3-col"><h3>블로그 랭킹 <a id="k3-mb" href="/keyword/blog-rank/">30위 →</a></h3><p class="k3-cm" id="k3-cb"></p><ol class="k3-li" id="k3-lb"></ol></div>
+<div class="k3-col"><h3>쇼핑 랭킹 <a id="k3-ms" href="/keyword/rank/">30위 →</a></h3><p class="k3-cm" id="k3-cs"></p><ol class="k3-li" id="k3-ls"></ol></div>
+<div class="k3-col"><h3>유튜브 랭킹 <a id="k3-my" href="/realtime/youtube/">30위 →</a></h3><p class="k3-cm" id="k3-cy"></p><ol class="k3-li" id="k3-ly"></ol></div>
+</div>
+<div class="k3-bar" id="k3-bar" hidden><span id="k3-sel">키워드를 체크하면 채널별로 비교합니다 (최대 5개)</span><span><button type="button" class="k3-clr" id="k3-clr">선택 해제</button> <button type="button" id="k3-go" disabled>선택한 키워드 비교</button></span></div>
+</section>
+<section class="kx-panel" id="k3-cmp" style="margin-top:14px">
+<h2 class="k3-h">키워드 채널 비교</h2>
+<p class="k3-sub">키워드마다 네이버 검색수 · 블로그 경쟁률 · 유튜브 쇼츠/롱폼 성과를 비교하고, 어디에 올리면 좋은지 추천합니다.</p>
+<form class="k3-form" id="k3-f" autocomplete="off"><input id="k3-q" maxlength="160" placeholder="키워드 최대 5개, 쉼표로 구분 (예: 가습기, 스탠리텀블러, 바디로션)" aria-label="비교할 키워드" required><button type="submit">채널 비교</button></form>
+<div class="k3-chips" id="k3-ex"><span>예시</span><a href="?q=가습기,스탠리텀블러,바디로션,쌀20kg">겨울 생활용품</a><a href="?q=캠핑의자,텐트,캠핑요리">캠핑</a><a href="?q=에어프라이어,전기요금,다이어트 도시락">생활 정보</a></div>
+<div id="k3-out"><p class="kx-empty" style="margin-top:14px">키워드를 넣으면 네이버 검색수 · 블로그 경쟁률 · 유튜브 쇼츠/롱폼 성과를 한 번에 비교하고, 키워드마다 어디에 올리면 좋은지 추천합니다.</p></div>
+</section>
+<script src="{{asset:kwlib.js}}"></script>
+<script>
+(function(){
+var K=window.KX,$=function(i){return document.getElementById(i)},esc=K.esc,data=null;
+function n(x){if(x==null)return '-';x=+x;return x>=1e8?(Math.round(x/1e7)/10)+'억':x>=1e4?(Math.round(x/1e3)/10)+'만':x.toLocaleString()}
+function sc(v){if(v==null)return '<b>-</b>';var h='';for(var i=1;i<=5;i++)h+='<i class="'+(i<=Math.round(v)?'on':'')+'"></i>';return '<b>'+v+'</b><span class="k3-sc">'+h+'</span>'}
+var CLS={'블로그':'k3-b','쇼츠':'k3-s','롱폼':'k3-l'};
+function draw(){var j=data;if(!j)return;
+ var cards=j.rows.map(function(r){var v=r.vol,b=r.blog,y=r.yt,ya=y.all||{},ys=y.shorts||{},yl=y.long||{};
+  var best=r.best.length?r.best.map(function(c){return '<span class="'+CLS[c]+'">'+c+' 추천</span>'}).join(''):'<span class="k3-none">'+(y.state!=='MEASURED'&&b.state!=='MEASURED'?'데이터 부족':'뚜렷한 기회 없음')+'</span>';
+  return '<div class="k3-card"><h3><a href="/keyword/?q='+encodeURIComponent(r.kw)+'">'+esc(r.kw)+'</a></h3><div class="k3-best">'+best+'</div><div class="k3-m">'+
+   '<div><small>네이버 월 검색</small><b>'+(v.state==='MEASURED'?(v.lt10?'10 미만':n(v.total)):'-')+'</b></div>'+
+   '<div><small>블로그 경쟁률</small><b>'+(b.ratio==null?'-':b.ratio)+'</b></div>'+
+   '<div><small>블로그 기회</small>'+sc(b.score)+'</div>'+
+   '<div><small>유튜브 하루 조회</small><b>'+(y.state==='MEASURED'?n(ya.medVpd):'-')+'</b></div>'+
+   '<div><small>쇼츠 기회</small>'+sc(ys.score)+'</div>'+
+   '<div><small>롱폼 기회</small>'+sc(yl.score)+'</div></div>'+
+   '<p class="k3-why">'+(r.rec.length?r.rec.map(function(c){return esc(c.ch)+' '+c.score+'점 — '+esc(c.why)}).join('<br>'):'')+(y.state!=='MEASURED'?'<br>유튜브: '+esc(y.message||'미측정'):'')+'</p></div>'}).join('');
+ var tbl='<h2 class="yh-cat" style="font-size:18px">자세히 보기 <small><a href="#" id="k3-csv" style="color:var(--c)">CSV 저장</a></small></h2><div class="kx-tw"><table class="kx-tbl" id="k3-tbl"><thead><tr><th class="l">키워드</th><th>월 검색수</th><th>PC</th><th>모바일</th><th>광고 경쟁</th><th>월 광고 클릭</th><th>블로그 글 수</th><th>경쟁률</th><th>블로그 기회</th><th>유튜브 하루 조회</th><th>조회수 중앙값</th><th>구독자 중앙값</th><th>작은 채널 성공</th><th>최근 30일</th><th>쇼츠 비율</th><th>쇼츠 기회</th><th>롱폼 기회</th></tr></thead><tbody>'+
+  j.rows.map(function(r){var v=r.vol,b=r.blog,y=r.yt,a=y.all||{};return '<tr><td class="l"><b>'+esc(r.kw)+'</b></td><td>'+(v.lt10?'10 미만':n(v.total))+'</td><td>'+n(v.pc)+'</td><td>'+n(v.mobile)+'</td><td>'+esc(K.comp?K.comp(v.comp):(v.comp||'-'))+'</td><td>'+n(v.clk)+'</td><td>'+n(b.docs)+'</td><td>'+(b.ratio==null?'-':b.ratio)+'</td><td>'+(b.score==null?'-':b.score)+'</td><td>'+n(a.medVpd)+'</td><td>'+n(a.medViews)+'</td><td>'+n(a.medSubs)+'</td><td>'+(a.smallPct==null?'-':a.smallPct+'%')+'</td><td>'+(a.freshPct==null?'-':a.freshPct+'%')+'</td><td>'+(a.shortsPct==null?'-':a.shortsPct+'%')+'</td><td>'+((y.shorts||{}).score||'-')+'</td><td>'+((y.long||{}).score||'-')+'</td></tr>'}).join('')+'</tbody></table></div>';
+ $('k3-out').innerHTML='<p class="kx-meta" style="margin-top:12px">'+j.q.length+'개 키워드 · '+new Date(j.fetchedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'})+' 기준'+(j.cache==='HIT'?' · 저장된 결과':'')+'</p><div class="k3-cards">'+cards+'</div>'+tbl+'<p class="kx-note">계산 방법: '+esc(j.method)+' 출처: '+esc(j.source)+'. 블로그·유튜브 각각 자세한 분석은 키워드를 누르거나 <a href="/realtime/youtube/?tab=kw&q='+encodeURIComponent(j.q[0])+'">유튜브 키워드 분석</a>에서 보세요.</p>';
+ var c=$('k3-csv');if(c)c.onclick=function(e){e.preventDefault();K.download('keyword_channels.csv',[['키워드','월 검색수','PC','모바일','광고 경쟁','월 광고 클릭','블로그 글 수','경쟁률','블로그 기회','유튜브 하루 조회','조회수 중앙값','구독자 중앙값','작은 채널 성공%','최근 30일%','쇼츠 비율%','쇼츠 기회','롱폼 기회','추천']].concat(j.rows.map(function(r){var v=r.vol,b=r.blog,y=r.yt,a=y.all||{};return [r.kw,v.total,v.pc,v.mobile,v.comp,v.clk,b.docs,b.ratio,b.score,a.medVpd,a.medViews,a.medSubs,a.smallPct,a.freshPct,a.shortsPct,(y.shorts||{}).score,(y.long||{}).score,r.best.join('/')]})));};}
+function run(q){q=String(q||'').split(/[,，\n]/).map(function(s){return K.clean(s)}).filter(Boolean).slice(0,5);if(!q.length)return;$('k3-q').value=q.join(', ');
+ try{var u=new URL(location.href);u.searchParams.set('q',q.join(','));history.replaceState(null,'',u)}catch(e){}
+ $('k3-out').innerHTML='<div class="kx-status" style="margin-top:14px">네이버·블로그·유튜브 데이터를 모으는 중… (처음 보는 키워드는 키워드당 몇 초씩 걸립니다)</div>';
+ fetch('/api/kx3?q='+encodeURIComponent(q.join(','))).then(function(r){return r.json()}).then(function(j){if(j.state!=='OK'){$('k3-out').innerHTML='<div class="kx-status" style="margin-top:14px">'+esc(j.state==='RATE_LIMITED'?'요청이 많습니다. 1분 뒤 다시 시도하세요.':j.message||'데이터를 가져오지 못했습니다.')+'</div>';return;}data=j;draw();})
+ .catch(function(){$('k3-out').innerHTML='<div class="kx-status" style="margin-top:14px">데이터를 가져오지 못했습니다.</div>';});}
+$('k3-f').onsubmit=function(e){e.preventDefault();run($('k3-q').value);};
+[].forEach.call($('k3-ex').querySelectorAll('a'),function(a){a.onclick=function(e){e.preventDefault();run(new URL(a.href).searchParams.get('q'));};});
+try{var q0=new URLSearchParams(location.search).get('q');if(q0)run(q0);}catch(e){}
+window.K3run=run;
+})();
+</script>
+<script>
+(function(){
+var K=window.KX,$=function(i){return document.getElementById(i)},esc=K.esc;
+// 주제 → [블로그 주제, 쇼핑 분야, 유튜브 분야]. 쇼핑 분야가 없는 주제는 null
+var TH=[['life','생활·건강','life','50000008','26'],['it','디지털·IT','it','50000003','28'],['beauty','뷰티·패션','beauty','50000002','26'],['food','식품·요리','food','50000006','22'],
+ ['travel','여행·여가','travel','50000009','22'],['sports','운동·레저','health','50000007','17'],['parent','육아·교육','parent','50000005','27'],['car','자동차','car',null,'2'],['pet','반려동물','pet',null,'15'],['money','재테크·경제','money',null,'25']];
+var P=new URLSearchParams(location.search),th=TH.some(function(t){return t[0]===P.get('th')})?P.get('th'):TH[0][0],C={},sel=[],cur={b:[],s:[],y:[]};
+var norm=function(s){return String(s).replace(/\s+/g,'').toUpperCase()};
+$('k3-th').innerHTML=TH.map(function(t){return '<button type="button" data-t="'+t[0]+'" aria-pressed="'+(t[0]===th)+'">'+esc(t[1])+'</button>'}).join('');
+[].forEach.call($('k3-th').querySelectorAll('button'),function(b){b.onclick=function(){th=b.getAttribute('data-t');[].forEach.call($('k3-th').querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b)});try{var u=new URL(location.href);u.searchParams.set('th',th);history.replaceState(null,'',u)}catch(e){}load();};});
+function get(u){if(C[u])return C[u];C[u]=fetch(u).then(function(r){return r.json()}).catch(function(){return {state:'ERR'}});return C[u];}
+function n(x){x=+x;return x>=1e4?(Math.round(x/1e3)/10)+'만':x.toLocaleString()}
+function msg(j){return j.state==='RATE_LIMITED'?'요청이 많습니다. 잠시 뒤 다시 시도하세요.':j.state==='QUOTA'?'오늘 유튜브 조회 한도를 다 썼습니다.':j.state==='NOT_CONFIGURED'?'데이터 연결 준비 중입니다.':'가져오지 못했습니다.'}
+function load(){var t=TH.filter(function(x){return x[0]===th})[0];cur={b:[],s:[],y:[]};
+ ['b','s','y'].forEach(function(k){$('k3-l'+k).innerHTML='<li><span class="kx-note">불러오는 중…</span></li>';$('k3-c'+k).textContent='';});
+ $('k3-mb').href='/keyword/blog-rank/?cat='+t[2];$('k3-ms').href=t[3]?'/keyword/rank/?cid='+t[3]:'/keyword/rank/';$('k3-my').href='/realtime/youtube/?cat='+t[4];
+ var pb=get('/api/blog-rank?cat='+t[2]).then(function(j){if(j.state!=='OK'){cur.b=null;$('k3-cb').textContent=msg(j);return;}
+   cur.b=j.rows.slice(0,10).map(function(r){return {kw:r.kw,m:'기회 '+Math.round(r.idx)}});$('k3-cb').textContent=j.name+' · 기회순 · '+j.asOf;});
+ var ps=t[3]?get('/api/rank?cid='+t[3]).then(function(j){if(j.state!=='OK'){cur.s=null;$('k3-cs').textContent=msg(j);return;}
+   cur.s=(j.daily||[]).slice(0,10).map(function(r){return {kw:r.kw,m:r.total!=null?'검색 '+n(r.total):''}});$('k3-cs').textContent=j.name+' · 일간 클릭 · '+j.asOf;}):Promise.resolve().then(function(){cur.s=null;$('k3-cs').textContent='이 주제는 맞는 쇼핑 분야가 없습니다.';});
+ var py=get('/api/yt-rank?cat='+t[4]).then(function(j){if(j.state==='OK')return j;if(j.state==='NO_DATA')return get('/api/yt-rank?cat=0').then(function(a){if(a.state==='OK')a._fb=1;return a;});return j;}).then(function(j){if(j.state!=='OK'){cur.y=null;$('k3-cy').textContent=msg(j);return;}
+   cur.y=((j.all||{}).daily||[]).slice(0,10).map(function(r){return {kw:r.kw,m:r.nv!=null?'검색 '+n(r.nv):'영상 '+r.vids+'개'}});$('k3-cy').textContent=(j._fb?'유튜브 전체(이 분야 급상승 없음)':j.name)+' · 급상승 · '+j.asOf;});
+ Promise.all([pb,ps,py]).then(draw);[pb,ps,py].forEach(function(p){p.then(draw)});}
+function draw(){var cnt={};['b','s','y'].forEach(function(k){var seen={};(cur[k]||[]).forEach(function(r){var x=norm(r.kw);if(!seen[x]){seen[x]=1;cnt[x]=(cnt[x]||0)+1;}});});
+ ['b','s','y'].forEach(function(k){var L=cur[k];if(L===null){$('k3-l'+k).innerHTML='<li><span class="kx-note">-</span></li>';return;}if(!L.length)return;
+  $('k3-l'+k).innerHTML=L.map(function(r,i){var d=cnt[norm(r.kw)];return '<li'+(i<3?' class="t3"':'')+'><b>'+(i+1)+'</b><label><input type="checkbox" data-k="'+esc(r.kw)+'"'+(sel.indexOf(r.kw)>=0?' checked':'')+'><span>'+esc(r.kw)+'</span></label>'+(d>1?'<span class="k3-dup">'+d+'채널</span>':'')+'<small>'+esc(r.m)+'</small></li>'}).join('');});
+ [].forEach.call(document.querySelectorAll('.k3-li input'),function(c){c.onchange=function(){var k=c.getAttribute('data-k'),i=sel.indexOf(k);
+  if(c.checked&&i<0){if(sel.length>=5){c.checked=false;K.toast('최대 5개까지 고를 수 있어요.');return;}sel.push(k);}else if(!c.checked&&i>=0)sel.splice(i,1);sync();};});}
+function sync(){[].forEach.call(document.querySelectorAll('.k3-li input'),function(c){c.checked=sel.indexOf(c.getAttribute('data-k'))>=0});
+ $('k3-sel').textContent=sel.length?'선택 '+sel.length+'/5 · '+sel.join(', '):'키워드를 체크하면 채널별로 비교합니다 (최대 5개)';$('k3-go').disabled=!sel.length;$('k3-bar').hidden=!sel.length;}
+$('k3-clr').onclick=function(){sel=[];sync();};
+$('k3-go').onclick=function(){if(!sel.length)return;window.K3run(sel.join(','));try{$('k3-cmp').scrollIntoView({behavior:'smooth'})}catch(e){}};
+load();
+})();
+</script>

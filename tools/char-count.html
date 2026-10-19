@@ -1,0 +1,107 @@
+<style>
+#yh-cc{max-width:760px;margin:0 auto;color:#1f2328;line-height:1.6}
+#yh-cc *{box-sizing:border-box}
+#yh-cc .cc-card{border:1px solid #e3e6ea;border-radius:14px;background:#fff;padding:16px;margin:14px 0}
+#yh-cc textarea{width:100%;min-height:260px;font-size:16px;line-height:1.7;padding:12px 14px;border:1px solid #cfd4da;border-radius:10px;resize:vertical;font-family:inherit;outline:none}
+#yh-cc textarea:focus{border-color:#d0281c;box-shadow:0 0 0 3px rgba(208,40,28,.12)}
+#yh-cc .cc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+@media (max-width:640px){#yh-cc .cc-stats{grid-template-columns:repeat(2,1fr)}}
+#yh-cc .cc-stat{background:#f6f7f9;border-radius:10px;padding:10px 12px}
+#yh-cc .cc-stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+#yh-cc .cc-stat span{font-size:13px;color:#5d6570}
+#yh-cc .cc-stat.cc-main{background:#fff4f3}
+#yh-cc .cc-stat.cc-main b{color:#d0281c}
+#yh-cc .cc-goal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:14px}
+#yh-cc .cc-goal input[type=number]{width:110px;padding:7px 9px;border:1px solid #cfd4da;border-radius:8px;font-size:15px}
+#yh-cc .cc-goal select{padding:7px 9px;border:1px solid #cfd4da;border-radius:8px;font-size:14px;background:#fff}
+#yh-cc .cc-bar{height:10px;background:#eceef1;border-radius:6px;overflow:hidden;margin-top:8px}
+#yh-cc .cc-bar i{display:block;height:100%;width:0;background:#d0281c;transition:width .15s}
+#yh-cc .cc-bar i.over{background:#b42318}
+#yh-cc .cc-goaltext{font-size:13px;color:#5d6570;margin-top:4px}
+#yh-cc .cc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#yh-cc .cc-btn{padding:9px 14px;border-radius:10px;border:1px solid #d0281c;background:#fff;color:#d0281c;font-size:14px;font-weight:700;cursor:pointer}
+#yh-cc .cc-msg{font-size:13px;color:#0a7a3d;min-height:1.2em;margin-top:6px}
+</style>
+
+<div id="yh-cc">
+  <div class="cc-card">
+    <label for="cc-text" style="font-weight:600;font-size:14px;display:block;margin-bottom:6px">글을 입력하거나 붙여넣으세요</label>
+    <textarea id="cc-text" placeholder="여기에 자기소개서, 블로그 글, 과제 내용을 붙여넣으면 바로 셉니다."></textarea>
+
+    <div class="cc-stats" aria-live="polite">
+      <div class="cc-stat cc-main"><b id="cc-with">0</b><span>공백 포함 글자수</span></div>
+      <div class="cc-stat cc-main"><b id="cc-without">0</b><span>공백 제외 글자수</span></div>
+      <div class="cc-stat"><b id="cc-byte2">0</b><span>바이트 (한글 2바이트)</span></div>
+      <div class="cc-stat"><b id="cc-byte3">0</b><span>바이트 (UTF-8, 한글 3바이트)</span></div>
+      <div class="cc-stat"><b id="cc-words">0</b><span>단어 수</span></div>
+      <div class="cc-stat"><b id="cc-lines">0</b><span>줄 수</span></div>
+      <div class="cc-stat"><b id="cc-paras">0</b><span>문단 수</span></div>
+      <div class="cc-stat"><b id="cc-paper">0</b><span>원고지 매수 (200자 기준, 추정)</span></div>
+    </div>
+
+    <div class="cc-goal">
+      <label for="cc-goal">목표</label>
+      <input id="cc-goal" type="number" min="0" step="50" placeholder="예: 1000">
+      <select id="cc-goalmode" aria-label="목표 기준">
+        <option value="with">공백 포함</option>
+        <option value="without">공백 제외</option>
+        <option value="byte2">바이트(한글 2)</option>
+      </select>
+    </div>
+    <div class="cc-bar"><i id="cc-barfill"></i></div>
+    <div class="cc-goaltext" id="cc-goaltext">목표 글자수를 넣으면 남은 글자수를 보여줍니다.</div>
+
+    <div class="cc-actions">
+      <button type="button" class="cc-btn" id="cc-copy">전체 복사</button>
+      <button type="button" class="cc-btn" id="cc-tidy">공백·빈 줄 정리</button>
+      <button type="button" class="cc-btn" id="cc-clear">지우기</button>
+    </div>
+    <div class="cc-msg" id="cc-msg" role="status"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ta=document.getElementById('cc-text'); if(!ta) return;
+  var seg=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter('ko',{granularity:'grapheme'}):null;
+  function glen(s){ if(!s) return 0; if(seg){var n=0; for(var _ of seg.segment(s)) n++; return n;} return Array.from(s).length; }
+  function byte2(s){var n=0;for(var ch of s){n+=(ch.codePointAt(0)<128)?1:2;}return n;}
+  function byte3(s){return new TextEncoder().encode(s).length;}
+  var last={};
+  function fmt(n){return n.toLocaleString('ko-KR');}
+  function set(id,v){document.getElementById(id).textContent=fmt(v);}
+  function update(){
+    var t=ta.value.replace(/\r\n?/g,'\n');
+    var withS=glen(t), withoutS=glen(t.replace(/\s+/g,''));
+    var words=t.trim()?t.trim().split(/\s+/).length:0;
+    var lines=t?t.split('\n').length:0;
+    var paras=t.trim()?t.split(/\n\s*\n/).filter(function(p){return p.trim();}).length:0;
+    last={with:withS,without:withoutS,byte2:byte2(t)};
+    set('cc-with',withS); set('cc-without',withoutS); set('cc-byte2',last.byte2); set('cc-byte3',byte3(t));
+    set('cc-words',words); set('cc-lines',lines); set('cc-paras',paras); set('cc-paper',withS?Math.ceil(withS/200):0);
+    goal();
+  }
+  function goal(){
+    var g=parseInt(document.getElementById('cc-goal').value,10), mode=document.getElementById('cc-goalmode').value;
+    var fill=document.getElementById('cc-barfill'), txt=document.getElementById('cc-goaltext');
+    if(!g||g<=0){fill.style.width='0';fill.className='';txt.textContent='목표 글자수를 넣으면 남은 글자수를 보여줍니다.';return;}
+    var cur=last[mode]||0, pct=Math.min(100,cur/g*100), unit=mode==='byte2'?'바이트':'자';
+    fill.style.width=pct+'%'; fill.className=cur>g?'over':'';
+    txt.textContent=cur>g?('목표보다 '+fmt(cur-g)+unit+' 넘었습니다 ('+fmt(cur)+' / '+fmt(g)+')'):('남은 분량 '+fmt(g-cur)+unit+' ('+Math.floor(pct)+'% 작성)');
+  }
+  function msg(t){var m=document.getElementById('cc-msg');m.textContent=t;clearTimeout(msg._t);msg._t=setTimeout(function(){m.textContent='';},2500);}
+  ta.addEventListener('input',update);
+  document.getElementById('cc-goal').addEventListener('input',goal);
+  document.getElementById('cc-goalmode').addEventListener('change',goal);
+  document.getElementById('cc-clear').addEventListener('click',function(){ta.value='';update();ta.focus();});
+  document.getElementById('cc-tidy').addEventListener('click',function(){
+    ta.value=ta.value.replace(/\r\n?/g,'\n').replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim(); update(); msg('연속 공백과 빈 줄을 정리했습니다.');
+  });
+  document.getElementById('cc-copy').addEventListener('click',function(){
+    if(!navigator.clipboard){ta.select();msg('복사 버튼이 지원되지 않습니다. Ctrl+C를 누르세요.');return;}
+    navigator.clipboard.writeText(ta.value).then(function(){msg('복사했습니다.');},function(){msg('복사하지 못했습니다.');});
+  });
+  update();
+  window.__yhCC={update:update};
+})();
+</script>

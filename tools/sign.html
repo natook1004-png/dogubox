@@ -1,0 +1,260 @@
+<!-- 전자서명 만들기 (브라우저 전용, 서버 전송 없음) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Nanum+Brush+Script&family=Yeon+Sung&family=Gamja+Flower&family=Great+Vibes&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+#yh-sign{max-width:760px;margin:0 auto;box-sizing:border-box}
+#yh-sign *{box-sizing:border-box}
+#yh-sign .sg-card{border:1px solid #e3e6ea;border-radius:14px;background:#fff;padding:18px;margin:14px 0}
+#yh-sign .sg-tabs{display:flex;gap:6px;margin-bottom:14px}
+#yh-sign .sg-tabs button{flex:1;padding:10px;border:1px solid #cfd4da;border-radius:10px;background:#fff;font-size:15px;font-weight:700;cursor:pointer;color:#5d6570}
+#yh-sign .sg-tabs button.on{border-color:#d0281c;background:#fff4f3;color:#d0281c}
+#yh-sign .sg-pad{position:relative;border:1px dashed #b9c0c8;border-radius:12px;background:#fff;touch-action:none;overflow:hidden}
+#yh-sign .sg-pad canvas{display:block;width:100%;height:240px;cursor:crosshair}
+#yh-sign .sg-pad .sg-line{position:absolute;left:8%;right:8%;bottom:56px;border-bottom:1px solid #e3e6ea;pointer-events:none}
+#yh-sign .sg-pad .sg-hint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#b0b6bd;font-size:16px;pointer-events:none}
+#yh-sign .sg-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;font-size:14px}
+#yh-sign .sg-row label{font-weight:600}
+#yh-sign .sg-colors{display:flex;gap:6px}
+#yh-sign .sg-colors button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd4da;cursor:pointer}
+#yh-sign .sg-colors button.on{box-shadow:0 0 0 2px #d0281c}
+#yh-sign input[type=range]{width:120px;accent-color:#d0281c}
+#yh-sign input[type=text]{width:100%;font-size:20px;padding:10px 12px;border:1px solid #cfd4da;border-radius:10px;outline:none}
+#yh-sign input[type=text]:focus{border-color:#d0281c;box-shadow:0 0 0 3px rgba(208,40,28,.12)}
+#yh-sign .sg-fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+#yh-sign .sg-fonts button{height:64px;border:1px solid #cfd4da;border-radius:10px;background:#fff;font-size:28px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 8px;color:#1f2328}
+#yh-sign .sg-fonts button.on{border-color:#d0281c;box-shadow:0 0 0 2px rgba(208,40,28,.25)}
+#yh-sign .sg-btn{padding:10px 16px;border-radius:10px;border:1px solid #d0281c;background:#fff;color:#d0281c;font-size:15px;font-weight:700;cursor:pointer}
+#yh-sign .sg-btn.pri{background:#d0281c;color:#fff}
+#yh-sign .sg-btn:disabled{opacity:.45;cursor:not-allowed}
+#yh-sign .sg-out{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+#yh-sign .sg-prev{flex:1 1 260px;min-height:120px;border-radius:12px;display:grid;place-items:center;padding:12px;
+  background-color:#fff;background-image:linear-gradient(45deg,#f0f1f3 25%,transparent 25%),linear-gradient(-45deg,#f0f1f3 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#f0f1f3 75%),linear-gradient(-45deg,transparent 75%,#f0f1f3 75%);
+  background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;border:1px solid #e3e6ea}
+#yh-sign .sg-prev img{max-width:100%;max-height:160px}
+#yh-sign .sg-prev span{color:#8a9199;font-size:14px}
+#yh-sign .sg-acts{display:flex;flex-direction:column;gap:8px;flex:0 0 180px}
+#yh-sign .sg-msg{font-size:13px;color:#0a7a3d;min-height:1.2em;margin-top:8px}
+#yh-sign [hidden]{display:none!important}
+</style>
+
+<div id="yh-sign">
+  <div class="sg-card">
+    <div class="sg-tabs" role="tablist">
+      <button type="button" class="on" data-mode="draw" role="tab" aria-selected="true">직접 그리기</button>
+      <button type="button" data-mode="type" role="tab" aria-selected="false">이름으로 만들기</button>
+    </div>
+
+    <div id="sg-draw">
+      <div class="sg-pad">
+        <div class="sg-line"></div>
+        <div class="sg-hint" id="sg-hint">여기에 마우스나 손가락으로 서명하세요</div>
+        <canvas id="sg-canvas" aria-label="서명 입력 영역"></canvas>
+      </div>
+      <div class="sg-row">
+        <label>펜 색</label>
+        <div class="sg-colors" data-for="draw"></div>
+        <label for="sg-width">굵기</label>
+        <input id="sg-width" type="range" min="1" max="8" step="0.5" value="3">
+        <span style="margin-left:auto;display:flex;gap:6px">
+          <button type="button" class="sg-btn" id="sg-undo">되돌리기</button>
+          <button type="button" class="sg-btn" id="sg-clear">지우기</button>
+        </span>
+      </div>
+    </div>
+
+    <div id="sg-type" hidden>
+      <label for="sg-name" style="font-weight:600;font-size:14px;display:block;margin-bottom:6px">이름 (한글·영문)</label>
+      <input id="sg-name" type="text" maxlength="20" value="홍길동" autocomplete="off">
+      <div class="sg-fonts" id="sg-fonts"></div>
+      <div class="sg-row">
+        <label>색</label>
+        <div class="sg-colors" data-for="type"></div>
+        <label for="sg-slant">기울기</label>
+        <input id="sg-slant" type="range" min="0" max="20" step="1" value="8">
+      </div>
+    </div>
+  </div>
+
+  <div class="sg-card">
+    <div class="sg-out">
+      <div class="sg-prev" id="sg-prev"><span>서명을 하면 여기에 결과가 보입니다</span></div>
+      <div class="sg-acts">
+        <label style="font-size:14px"><input type="checkbox" id="sg-white"> 흰 배경으로 저장</label>
+        <button type="button" class="sg-btn pri" id="sg-down" disabled>PNG 다운로드</button>
+        <button type="button" class="sg-btn" id="sg-copy" disabled>이미지 복사</button>
+      </div>
+    </div>
+    <div class="sg-msg" id="sg-msg" role="status"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('yh-sign'); if(!root) return;
+  var COLORS=[['#111111','검정'],['#1a3fa8','파랑'],['#c8102e','빨강']];
+  var FONTS=[['Nanum Pen Script','나눔펜'],['Nanum Brush Script','나눔붓'],['Yeon Sung','연성'],['Gamja Flower','감자꽃'],['Great Vibes','Great Vibes'],['Dancing Script','Dancing']];
+  var SCALE=3, PAD=14;
+  var st={mode:'draw',color:COLORS[0][0],tcolor:COLORS[0][0],width:3,font:FONTS[0][0],strokes:[],cur:null};
+  var cv=document.getElementById('sg-canvas'), ctx=cv.getContext('2d');
+  var $=function(id){return document.getElementById(id);};
+
+  function msg(t){var m=$('sg-msg');m.textContent=t;clearTimeout(msg._t);msg._t=setTimeout(function(){m.textContent='';},2500);}
+
+  // 색상 버튼
+  root.querySelectorAll('.sg-colors').forEach(function(box){
+    var key=box.getAttribute('data-for')==='draw'?'color':'tcolor';
+    COLORS.forEach(function(c,i){
+      var b=document.createElement('button');b.type='button';b.style.background=c[0];b.title=c[1];b.setAttribute('aria-label',c[1]);
+      if(i===0)b.className='on';
+      b.onclick=function(){st[key]=c[0];box.querySelectorAll('button').forEach(function(x){x.className='';});b.className='on';
+        if(key==='color'){st.strokes.forEach(function(s){s.c=c[0];});redraw();}
+        refresh();};
+      box.appendChild(b);
+    });
+  });
+
+  // 캔버스 크기 (DPR 대응)
+  // 획 좌표는 처음 그리기 시작한 칸 크기(view.w×view.h) 기준으로 저장하고, 칸이 좁아지면(창 크기 변경·화면 회전) 비율을 유지한 채 줄여서 다시 그림
+  var view={w:0,h:0,k:1};
+  function ext(){
+    var w=view.w, h=view.h;
+    st.strokes.forEach(function(s){var m=s.w*0.65+1;s.p.forEach(function(q){if(q[0]+m>w)w=q[0]+m;if(q[1]+m>h)h=q[1]+m;});});
+    return [w,h];
+  }
+  function size(){
+    var r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1;
+    if(!r.width||!r.height) return;
+    cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d);
+    if(!st.strokes.length||!view.w){view.w=r.width;view.h=r.height;}
+    var e=ext(); view.k=Math.min(1,r.width/e[0],r.height/e[1]);
+    redraw();
+  }
+  function drawStroke(g,s){
+    var p=s.p; if(!p.length) return;
+    g.strokeStyle=s.c; g.fillStyle=s.c; g.lineCap='round'; g.lineJoin='round';
+    if(p.length===1){g.beginPath();g.arc(p[0][0],p[0][1],s.w/2,0,Math.PI*2);g.fill();return;}
+    for(var i=1;i<p.length;i++){
+      var a=p[i-1], b=p[i], m0=i>1?[(p[i-2][0]+a[0])/2,(p[i-2][1]+a[1])/2]:a, m1=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      g.lineWidth=s.w*b[2];
+      g.beginPath();g.moveTo(m0[0],m0[1]);g.quadraticCurveTo(a[0],a[1],m1[0],m1[1]);g.stroke();
+    }
+    var l=p[p.length-1], q=p[p.length-2]; g.lineWidth=s.w*l[2];
+    g.beginPath();g.moveTo((q[0]+l[0])/2,(q[1]+l[1])/2);g.lineTo(l[0],l[1]);g.stroke();
+  }
+  function redraw(){
+    var d=window.devicePixelRatio||1; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.setTransform(d*view.k,0,0,d*view.k,0,0);
+    st.strokes.forEach(function(s){drawStroke(ctx,s);});
+    $('sg-hint').style.display=st.strokes.length?'none':'';
+  }
+  function pt(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/view.k,(e.clientY-r.top)/view.k];}
+  cv.addEventListener('pointerdown',function(e){
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    if(!st.strokes.length){var r0=cv.getBoundingClientRect();if(r0.width&&r0.height){view.w=r0.width;view.h=r0.height;view.k=1;}}
+    var p=pt(e); st.cur={c:st.color,w:st.width,p:[[p[0],p[1],1]],t:e.timeStamp}; st.strokes.push(st.cur); redraw();
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!st.cur) return; e.preventDefault();
+    var evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; if(!evs.length) evs=[e];
+    evs.forEach(function(ev){
+      var p=pt(ev), last=st.cur.p[st.cur.p.length-1], dx=p[0]-last[0], dy=p[1]-last[1], dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<1.2) return;
+      var dt=Math.max(1,ev.timeStamp-st.cur.t), v=dist/dt, f=Math.max(0.55,Math.min(1.25,1.3-v*0.45));
+      f=last[2]*0.6+f*0.4; st.cur.t=ev.timeStamp; st.cur.p.push([p[0],p[1],f]);
+    });
+    redraw();
+  });
+  function end(){ if(st.cur){st.cur=null;refresh();} }
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end); cv.addEventListener('lostpointercapture',end);
+  $('sg-width').addEventListener('input',function(){st.width=parseFloat(this.value);st.strokes.forEach(function(s){s.w=st.width;});redraw();refresh();});
+  $('sg-undo').onclick=function(){st.strokes.pop();redraw();refresh();};
+  $('sg-clear').onclick=function(){st.strokes=[];redraw();refresh();};
+
+  // 글꼴 버튼
+  var fbox=$('sg-fonts');
+  FONTS.forEach(function(f,i){
+    var b=document.createElement('button');b.type='button';b.style.fontFamily="'"+f[0]+"'";b.title=f[1];b.dataset.font=f[0];
+    if(i===0)b.className='on';
+    b.onclick=function(){st.font=f[0];fbox.querySelectorAll('button').forEach(function(x){x.className='';});b.className='on';refresh();};
+    fbox.appendChild(b);
+  });
+  function fontLabels(){var n=$('sg-name').value.trim()||'서명';fbox.querySelectorAll('button').forEach(function(b){b.textContent=n;});}
+  $('sg-name').addEventListener('input',function(){fontLabels();refresh();});
+  $('sg-slant').addEventListener('input',refresh);
+  fontLabels();
+
+  // 탭
+  root.querySelectorAll('.sg-tabs button').forEach(function(b){
+    b.onclick=function(){
+      st.mode=b.dataset.mode;
+      root.querySelectorAll('.sg-tabs button').forEach(function(x){var on=x===b;x.className=on?'on':'';x.setAttribute('aria-selected',on);});
+      $('sg-draw').hidden=st.mode!=='draw'; $('sg-type').hidden=st.mode!=='type';
+      if(st.mode==='draw') size(); refresh();
+    };
+  });
+
+  // 결과 이미지 만들기
+  function trim(c){
+    var g=c.getContext('2d'), w=c.width, h=c.height, d=g.getImageData(0,0,w,h).data, x0=w, y0=h, x1=-1, y1=-1;
+    for(var y=0;y<h;y++){for(var x=0;x<w;x++){if(d[(y*w+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}}
+    if(x1<0) return null;
+    var p=PAD*SCALE/2, o=document.createElement('canvas');
+    o.width=x1-x0+1+p*2; o.height=y1-y0+1+p*2;
+    o.getContext('2d').drawImage(c,x0,y0,x1-x0+1,y1-y0+1,p,p,x1-x0+1,y1-y0+1);
+    return o;
+  }
+  function render(){
+    var c=document.createElement('canvas'), g;
+    if(st.mode==='draw'){
+      if(!st.strokes.length) return null;
+      var e=ext(); c.width=Math.ceil(e[0]*SCALE); c.height=Math.ceil(e[1]*SCALE);
+      g=c.getContext('2d'); g.scale(SCALE,SCALE); st.strokes.forEach(function(s){drawStroke(g,s);});
+    } else {
+      var name=$('sg-name').value.trim(); if(!name) return null;
+      var fs=72*SCALE; c.width=fs*(name.length+2); c.height=fs*2.2;
+      g=c.getContext('2d'); g.fillStyle=st.tcolor; g.font=fs+"px '"+st.font+"'"; g.textBaseline='middle';
+      var sk=-(parseInt($('sg-slant').value,10)||0)/100; g.setTransform(1,0,sk,1,fs*0.6,0);
+      g.fillText(name,0,c.height/2);
+    }
+    return trim(c);
+  }
+  function finalCanvas(){
+    var t=render(); if(!t) return null;
+    if(!$('sg-white').checked) return t;
+    var o=document.createElement('canvas'); o.width=t.width; o.height=t.height;
+    var g=o.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,o.width,o.height); g.drawImage(t,0,0); return o;
+  }
+  var pending=0;
+  function refresh(){
+    var id=++pending;
+    var go=function(){
+      if(id!==pending) return;
+      var c=finalCanvas(), pv=$('sg-prev');
+      $('sg-down').disabled=$('sg-copy').disabled=!c;
+      if(!c){pv.innerHTML='<span>'+(st.mode==='draw'?'서명을 하면 여기에 결과가 보입니다':'이름을 입력하세요')+'</span>';return;}
+      var img=new Image(); img.alt='만든 서명 미리보기'; img.src=c.toDataURL('image/png'); pv.innerHTML=''; pv.appendChild(img);
+    };
+    if(st.mode==='type'&&document.fonts&&document.fonts.load){
+      document.fonts.load("72px '"+st.font+"'",$('sg-name').value||'가').then(go,go);
+    } else go();
+  }
+  $('sg-white').addEventListener('change',refresh);
+
+  $('sg-down').onclick=function(){
+    var c=finalCanvas(); if(!c) return;
+    c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='서명.png';document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);msg('PNG 파일을 저장했습니다.');},'image/png');
+  };
+  $('sg-copy').onclick=function(){
+    var c=finalCanvas(); if(!c) return;
+    if(!(navigator.clipboard&&window.ClipboardItem)){msg('이 브라우저는 이미지 복사를 지원하지 않습니다. PNG 다운로드를 이용하세요.');return;}
+    c.toBlob(function(b){navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(function(){msg('복사했습니다. 문서에 붙여넣기(Ctrl+V) 하세요.');},function(){msg('복사하지 못했습니다. PNG 다운로드를 이용하세요.');});},'image/png');
+  };
+
+  window.addEventListener('resize',function(){if(st.mode==='draw')size();});
+  size();
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){fontLabels();if(st.mode==='type')refresh();});
+  window.__yhSign={state:st,refresh:refresh,render:render,view:view};
+})();
+</script>

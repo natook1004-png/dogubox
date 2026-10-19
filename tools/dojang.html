@@ -1,0 +1,228 @@
+<!-- 무료 도장 만들기 (브라우저 전용, 서버 전송 없음) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Nanum+Myeongjo:wght@800&family=Noto+Serif+KR:wght@900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+#yh-stamp{--red:#d0281c;--ink:#1f2328;--muted:#5d6570;--line:#e3e6ea;--bg:#fff;--soft:#f6f7f9;
+  max-width:760px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);line-height:1.6;box-sizing:border-box}
+#yh-stamp *{box-sizing:border-box}
+#yh-stamp .yh-card{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:18px;margin:14px 0}
+#yh-stamp .yh-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media (max-width:640px){#yh-stamp .yh-grid{grid-template-columns:1fr}#yh-stamp .yh-grid>div:last-child{order:-1}}
+#yh-stamp label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+#yh-stamp label:first-child{margin-top:0}
+#yh-stamp input[type=text]{width:100%;font-size:20px;padding:10px 12px;border:1px solid #cfd4da;border-radius:10px;outline:none}
+#yh-stamp input[type=text]:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(208,40,28,.12)}
+#yh-stamp .yh-seg{display:flex;flex-wrap:wrap;gap:6px}
+#yh-stamp .yh-seg button{flex:1 1 auto;min-width:64px;padding:8px 10px;border:1px solid #cfd4da;background:#fff;border-radius:9px;font-size:14px;cursor:pointer;color:var(--ink)}
+#yh-stamp .yh-seg button[aria-pressed=true]{border-color:var(--red);background:#fff4f3;color:var(--red);font-weight:700}
+#yh-stamp .yh-row{display:flex;align-items:center;gap:10px}
+#yh-stamp input[type=range]{flex:1;accent-color:var(--red)}
+#yh-stamp .yh-check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin-top:10px;cursor:pointer}
+#yh-stamp .yh-seg .yh-swatch{flex:0 0 34px;min-width:0;width:34px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd4da;cursor:pointer;padding:0}
+#yh-stamp .yh-seg .yh-swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+#yh-stamp .yh-preview{display:flex;align-items:center;justify-content:center;background:
+  repeating-conic-gradient(#f1f2f4 0 25%,#fff 0 50%) 0 0/20px 20px;border:1px solid var(--line);border-radius:12px;aspect-ratio:1/1;width:100%}
+#yh-stamp canvas{width:78%;height:auto;display:block}
+#yh-stamp .yh-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#yh-stamp .yh-btn{flex:1 1 auto;padding:11px 14px;border-radius:10px;border:1px solid var(--red);background:var(--red);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+#yh-stamp .yh-btn.yh-ghost{background:#fff;color:var(--red)}
+#yh-stamp .yh-note{font-size:13px;color:var(--muted);margin-top:8px}
+#yh-stamp .yh-msg{font-size:13px;color:#0a7a3d;min-height:1.2em;margin-top:6px}
+</style>
+
+<div id="yh-stamp">
+  <div class="yh-card yh-grid">
+    <div>
+      <label for="yh-name">도장에 새길 이름</label>
+      <input id="yh-name" type="text" maxlength="6" value="홍길동" autocomplete="off" placeholder="예: 홍길동">
+      <label class="yh-check"><input id="yh-in" type="checkbox" checked> 세 글자면 끝에 '인' 붙이기 (홍길동인)</label>
+
+      <label>모양</label>
+      <div class="yh-seg" data-key="shape">
+        <button type="button" data-v="circle" aria-pressed="true">원형</button>
+        <button type="button" data-v="square" aria-pressed="false">사각</button>
+        <button type="button" data-v="oval" aria-pressed="false">타원</button>
+      </div>
+
+      <label>글자 배치</label>
+      <div class="yh-seg" data-key="dir">
+        <button type="button" data-v="v" aria-pressed="true">세로쓰기(전통)</button>
+        <button type="button" data-v="h" aria-pressed="false">가로쓰기</button>
+      </div>
+
+      <label>글꼴</label>
+      <div class="yh-seg" data-key="font">
+        <button type="button" data-v="Song Myung" aria-pressed="true">전각체</button>
+        <button type="button" data-v="Nanum Myeongjo" aria-pressed="false">명조</button>
+        <button type="button" data-v="Noto Serif KR" aria-pressed="false">굵은명조</button>
+        <button type="button" data-v="Black Han Sans" aria-pressed="false">고딕</button>
+      </div>
+
+      <label>색상</label>
+      <div class="yh-seg" data-key="color" style="gap:10px">
+        <button type="button" class="yh-swatch" data-v="#d0281c" aria-pressed="true" aria-label="인주 빨강" style="background:#d0281c"></button>
+        <button type="button" class="yh-swatch" data-v="#e8491d" aria-pressed="false" aria-label="주홍" style="background:#e8491d"></button>
+        <button type="button" class="yh-swatch" data-v="#1b2a6b" aria-pressed="false" aria-label="남색" style="background:#1b2a6b"></button>
+        <button type="button" class="yh-swatch" data-v="#111111" aria-pressed="false" aria-label="검정" style="background:#111"></button>
+      </div>
+
+      <label for="yh-border">테두리 두께</label>
+      <div class="yh-row"><input id="yh-border" type="range" min="2" max="9" value="5"><span id="yh-border-v">5</span></div>
+
+      <label for="yh-weight">글자 굵기</label>
+      <div class="yh-row"><input id="yh-weight" type="range" min="0" max="6" value="2"><span id="yh-weight-v">2</span></div>
+
+      <label for="yh-rough">인주 질감 (0 = 깔끔)</label>
+      <div class="yh-row"><input id="yh-rough" type="range" min="0" max="10" value="4"><span id="yh-rough-v">4</span></div>
+    </div>
+
+    <div>
+      <div class="yh-preview"><canvas id="yh-canvas" width="1000" height="1000" aria-label="도장 미리보기"></canvas></div>
+      <div class="yh-actions">
+        <button type="button" class="yh-btn" id="yh-dl">PNG 다운로드</button>
+        <button type="button" class="yh-btn yh-ghost" id="yh-copy">이미지 복사</button>
+        <button type="button" class="yh-btn yh-ghost" id="yh-again">다시 찍기</button>
+      </div>
+      <div class="yh-msg" id="yh-msg" role="status"></div>
+      <p class="yh-note">배경이 투명한 1000×1000 PNG로 저장됩니다. 한글 문서, PDF, 전자계약서에 바로 붙여 쓸 수 있습니다. 입력한 이름은 이 브라우저 안에서만 처리되고 어디로도 전송되지 않습니다.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('yh-stamp'); if(!root) return;
+  var cv=document.getElementById('yh-canvas'), ctx=cv.getContext('2d');
+  var S=1000, state={shape:'circle',dir:'v',font:'Song Myung',color:'#d0281c',border:5,rough:4,weight:2,seed:7};
+  var FALLBACK='"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo","Batang","AppleMyungjo",serif';
+
+  function rng(seed){var s=seed>>>0||1;return function(){s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+
+  function chars(){
+    var t=(document.getElementById('yh-name').value||'').replace(/\s+/g,'').slice(0,6);
+    var a=Array.from(t);
+    if(a.length===3 && document.getElementById('yh-in').checked) a.push('인');
+    return a;
+  }
+
+  // 셀 배치: 세로쓰기는 오른쪽 열부터 위→아래. 반환: [{c, x,y,w,h}] (0~1 정규좌표, 글자 영역 기준)
+  function layout(a,dir){
+    var n=a.length, cells=[];
+    if(!n) return cells;
+    if(n===1){cells.push({c:a[0],x:0,y:0,w:1,h:1});return cells;}
+    if(dir==='h'){
+      if(n<=3){ for(var i=0;i<n;i++) cells.push({c:a[i],x:i/n,y:0,w:1/n,h:1}); return cells; }
+      var cols=Math.ceil(n/2);
+      for(var j=0;j<n;j++){var r=Math.floor(j/cols),k=j%cols,rowN=(r===0?cols:n-cols);
+        cells.push({c:a[j],x:k/rowN,y:r/2,w:1/rowN,h:.5});}
+      return cells;
+    }
+    if(n===2){cells.push({c:a[0],x:0,y:0,w:1,h:.5});cells.push({c:a[1],x:0,y:.5,w:1,h:.5});return cells;}
+    if(n===3){ // 오른쪽 열: 성(길게), 왼쪽 열: 이름 두 글자
+      cells.push({c:a[0],x:.5,y:0,w:.5,h:1});
+      cells.push({c:a[1],x:0,y:0,w:.5,h:.5});
+      cells.push({c:a[2],x:0,y:.5,w:.5,h:.5});
+      return cells;
+    }
+    var colsV=Math.ceil(n/2);
+    for(var m=0;m<n;m++){var col=Math.floor(m/2),row=m%2,colFromLeft=colsV-1-col;
+      var rowsInCol=(col===colsV-1 && n%2===1)?1:2;
+      cells.push({c:a[m],x:colFromLeft/colsV,y:rowsInCol===1?0:row/2,w:1/colsV,h:rowsInCol===1?1:.5});}
+    return cells;
+  }
+
+  function fontStr(px){return px+'px "'+state.font+'",'+FALLBACK;}
+
+  // 글자 하나를 칸에 꽉 차게(비율 조정 허용) 그림
+  function drawChar(c,x,y,w,h){
+    var base=400; ctx.font=fontStr(base);
+    var m=ctx.measureText(c);
+    var asc=m.actualBoundingBoxAscent||base*.8, desc=m.actualBoundingBoxDescent||base*.1;
+    var left=m.actualBoundingBoxLeft||0, right=m.actualBoundingBoxRight||m.width;
+    var gw=left+right, gh=asc+desc; if(gw<=0||gh<=0) return;
+    var pad=.08, tw=w*(1-pad*2), th=h*(1-pad*2);
+    var sx=tw/gw, sy=th/gh;
+    var ratio=sy/sx; // 과도한 찌그러짐 방지
+    if(ratio>2.4) sy=sx*2.4; if(ratio<1/1.8) sx=sy*1.8;
+    ctx.save();
+    ctx.translate(x+w/2,y+h/2); ctx.scale(sx,sy);
+    var tx=-(right-left)/2, ty=(asc-desc)/2;
+    ctx.fillText(c,tx,ty);
+    if(state.weight>0){ctx.lineJoin='round';ctx.lineWidth=state.weight*S/400/Math.min(sx,sy);ctx.strokeText(c,tx,ty);}
+    ctx.restore();
+  }
+
+  function draw(){
+    var a=chars(), c=state.color, bw=state.border*S/200;
+    ctx.clearRect(0,0,S,S);
+    ctx.fillStyle=c; ctx.strokeStyle=c; ctx.lineWidth=bw; ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+    var cx=S/2, cy=S/2, box;
+    if(state.shape==='circle'){
+      var R=S*.46; ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.stroke();
+      var inner=(R-bw)*1.36; box={x:cx-inner/2,y:cy-inner/2,w:inner,h:inner};
+    } else if(state.shape==='square'){
+      var L=S*.86, r=S*.03; roundRect(cx-L/2,cy-L/2,L,L,r); ctx.stroke();
+      var ins=L-bw*2-S*.05; box={x:cx-ins/2,y:cy-ins/2,w:ins,h:ins};
+    } else {
+      var rx=S*.34, ry=S*.46; ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); ctx.stroke();
+      var iw=(rx-bw)*1.34, ih=(ry-bw)*1.40; box={x:cx-iw/2,y:cy-ih/2,w:iw,h:ih};
+    }
+    var cells=layout(a,state.dir);
+    cells.forEach(function(k){drawChar(k.c,box.x+k.x*box.w,box.y+k.y*box.h,k.w*box.w,k.h*box.h);});
+    if(state.rough>0) roughen();
+  }
+
+  function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+  // 인주 질감: 잉크 빠짐 점 + 가장자리 미세 손상 (시드 고정 → 같은 설정이면 같은 결과)
+  function roughen(){
+    var rnd=rng(state.seed*9973+1), k=state.rough;
+    ctx.save(); ctx.globalCompositeOperation='destination-out';
+    var spots=Math.round(90*k);
+    for(var i=0;i<spots;i++){
+      var x=rnd()*S, y=rnd()*S, r=S*(0.0015+rnd()*0.006*(k/5));
+      ctx.globalAlpha=0.35+rnd()*0.65; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    }
+    var blotches=Math.round(3*k);
+    for(var j=0;j<blotches;j++){
+      var bx=rnd()*S, by=rnd()*S, br=S*(0.02+rnd()*0.05);
+      var g=ctx.createRadialGradient(bx,by,0,bx,by,br);
+      g.addColorStop(0,'rgba(0,0,0,'+(0.18+0.04*k)+')'); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.globalAlpha=1; ctx.fillRect(bx-br,by-br,br*2,br*2);
+    }
+    ctx.restore();
+  }
+
+  function msg(t){var m=document.getElementById('yh-msg'); m.textContent=t; clearTimeout(msg._t); msg._t=setTimeout(function(){m.textContent='';},2500);}
+
+  function redraw(){
+    var p=(document.fonts&&document.fonts.load)?document.fonts.load('400px "'+state.font+'"', chars().join('')||'가'):Promise.resolve();
+    draw(); p.then(draw,draw);
+  }
+
+  root.querySelectorAll('.yh-seg').forEach(function(g){
+    g.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+      state[g.getAttribute('data-key')]=b.getAttribute('data-v'); redraw();
+    });
+  });
+  document.getElementById('yh-name').addEventListener('input',redraw);
+  document.getElementById('yh-in').addEventListener('change',redraw);
+  ['border','rough','weight'].forEach(function(key){
+    var el=document.getElementById('yh-'+key); el.addEventListener('input',function(){state[key]=+el.value;document.getElementById('yh-'+key+'-v').textContent=el.value;draw();});
+  });
+  document.getElementById('yh-again').addEventListener('click',function(){state.seed=Math.floor(Math.random()*1e6)+1;draw();});
+  document.getElementById('yh-dl').addEventListener('click',function(){
+    var name=(chars().join('')||'stamp');
+    cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='도장_'+name+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);msg('다운로드했습니다.');},'image/png');
+  });
+  document.getElementById('yh-copy').addEventListener('click',function(){
+    if(!(navigator.clipboard&&window.ClipboardItem)){msg('이 브라우저는 이미지 복사를 지원하지 않습니다. PNG 다운로드를 이용하세요.');return;}
+    cv.toBlob(function(b){navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(function(){msg('복사했습니다. 문서에 붙여넣기(Ctrl+V) 하세요.');},function(){msg('복사하지 못했습니다. PNG 다운로드를 이용하세요.');});},'image/png');
+  });
+  redraw();
+  window.__yhStamp={state:state,draw:draw,layout:layout};
+})();
+</script>
