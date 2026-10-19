@@ -1,0 +1,829 @@
+{
+ "ui": {
+  "brand": "DoguBox",
+  "langName": "Bahasa Indonesia",
+  "navTools": "Semua alat",
+  "navPdf": "PDF",
+  "navImage": "Gambar",
+  "koSite": "Situs Korea (lebih banyak alat)",
+  "footer": "Semua alat berjalan di dalam browser Anda. File Anda tidak pernah diunggah atau disimpan di server.",
+  "privacy": "Kebijakan privasi (bahasa Korea)",
+  "terms": "Ketentuan (bahasa Korea)",
+  "howTo": "Cara menggunakan",
+  "faq": "Pertanyaan umum",
+  "related": "Alat gratis lainnya",
+  "badge": "Gratis · Tanpa daftar · File tetap di perangkat Anda",
+  "moreKo": "Butuh alat lain? DoguBox punya 33 alat dalam bahasa Korea, termasuk PDF ke Word/Excel, tanda tangan, dan stempel.",
+  "moreKoLink": "Buka situs Korea dengan terjemahan otomatis",
+  "home": "Beranda",
+  "pdfTools": "Alat PDF",
+  "imageTools": "Alat gambar",
+  "convertTools": "Konversi dokumen",
+  "navConvert": "Konversi"
+ },
+ "home": {
+  "title": "DoguBox — Alat PDF & gambar online gratis, tanpa unggah, tanpa daftar",
+  "desc": "Gabung PDF, pisah PDF, kompres PDF, ubah gambar ke PDF, HEIC ke JPG, kompres foto, dan ubah ukuran foto. Gratis, tanpa daftar, dan file Anda tidak pernah keluar dari browser.",
+  "h1": "Alat PDF & gambar gratis yang tidak pernah mengunggah file Anda",
+  "sub": "Semuanya berjalan di browser Anda. Tanpa daftar, tanpa watermark, tanpa trik batas ukuran file.",
+  "why": [
+   [
+    "Privasi sejak awal",
+    "File diproses di perangkat Anda sendiri. Tidak ada yang dikirim ke server, jadi dokumen rahasia tetap rahasia."
+   ],
+   [
+    "Gratis, tanpa akun",
+    "Semua alat bisa dipakai gratis tanpa registrasi, tanpa batas penggunaan harian, dan tanpa watermark."
+   ],
+   [
+    "Bisa di mana saja",
+    "Gunakan di Windows, Mac, Android, atau iPhone dengan browser modern apa pun. Tidak perlu memasang apa pun."
+   ]
+  ]
+ },
+ "tools": {
+  "pdf-merge": {
+   "short": "Gabung PDF",
+   "card": "Gabungkan beberapa PDF menjadi satu file sesuai urutan yang Anda mau.",
+   "title": "Gabung PDF — Gabungkan file PDF online gratis, tanpa unggah",
+   "desc": "Gabungkan beberapa file PDF menjadi satu PDF dengan urutan bebas. Gratis, tanpa daftar, dan file digabung di browser Anda tanpa diunggah.",
+   "h1": "Gabung file PDF",
+   "lead": "Gabungkan beberapa PDF menjadi satu file. Seret untuk mengatur urutan, lalu simpan. File Anda tetap di perangkat Anda.",
+   "steps": [
+    "Pilih atau seret dua file PDF atau lebih.",
+    "Seret daftar atau gunakan tombol ↑↓ untuk mengatur urutan.",
+    "Tekan tombol gabungkan. PDF gabungan akan terunduh otomatis."
+   ],
+   "faq": [
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. PDF digabung di dalam browser Anda, jadi tidak pernah keluar dari komputer atau ponsel Anda."
+    ],
+    [
+     "Apakah ada batas jumlah file atau halaman?",
+     "Tidak ada batas tetap. File yang sangat besar bergantung pada memori perangkat Anda, jadi jika terasa lambat, gabungkan dalam kelompok yang lebih kecil."
+    ],
+    [
+     "Bisakah saya menggabungkan PDF yang dilindungi kata sandi?",
+     "PDF terenkripsi akan dilewati. Hapus kata sandinya dulu dengan alat buka kunci PDF, lalu gabungkan."
+    ]
+   ]
+  },
+  "pdf-split": {
+   "short": "Pisah PDF",
+   "card": "Ambil halaman tertentu atau pisahkan PDF menjadi beberapa file.",
+   "title": "Pisah PDF — Ambil halaman dari PDF online gratis",
+   "desc": "Ambil halaman tertentu, pisahkan per rentang halaman, atau pisahkan setiap halaman menjadi PDF terpisah. Gratis, tanpa daftar, diproses di browser Anda.",
+   "h1": "Pisah PDF",
+   "lead": "Pilih halaman yang Anda butuhkan atau pisahkan PDF menjadi beberapa file. Tidak ada yang diunggah.",
+   "steps": [
+    "Pilih file PDF.",
+    "Pilih cara memisah: halaman tertentu, per rentang, setiap halaman, atau setiap N halaman. Masukkan rentang seperti 1-3, 5.",
+    "Tekan pisahkan, lalu simpan file PDF atau ZIP."
+   ],
+   "faq": [
+    [
+     "Bagaimana cara memasukkan rentang halaman?",
+     "Gunakan koma dan tanda hubung, misalnya 1-3, 5, 8-10. Anda juga bisa mengeklik pratinjau halaman untuk memilihnya."
+    ],
+    [
+     "Apakah kualitasnya akan berubah?",
+     "Tidak. Halaman disalin apa adanya, jadi teks dan gambar tetap berkualitas asli."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. Pemisahan sepenuhnya dilakukan di browser Anda."
+    ]
+   ]
+  },
+  "pdf-compress": {
+   "short": "Kompres PDF",
+   "card": "Perkecil ukuran file PDF untuk batas email dan unggahan.",
+   "title": "Kompres PDF — Perkecil ukuran file PDF online gratis",
+   "desc": "Perkecil PDF berukuran besar agar sesuai batas ukuran email dan unggahan. Pilih tingkat kompresi. Gratis, tanpa daftar, dan tanpa unggah.",
+   "h1": "Kompres PDF",
+   "lead": "Perkecil PDF yang terlalu besar untuk dikirim atau diunggah. Pilih mengutamakan kualitas atau ukuran.",
+   "steps": [
+    "Pilih file PDF.",
+    "Pilih tingkat kompresi. Sedang disarankan; hitam putih membuatnya lebih kecil lagi.",
+    "Tekan kompres dan periksa hasilnya sebelum menyimpan."
+   ],
+   "faq": [
+    [
+     "Seberapa kecil hasilnya?",
+     "Dokumen hasil pindaian dan PDF yang banyak fotonya sering berkurang 50–90%. PDF yang hanya berisi teks mungkin tidak menjadi lebih kecil."
+    ],
+    [
+     "Apakah teks masih bisa dipilih setelah dikompres?",
+     "Alat ini menyimpan ulang setiap halaman sebagai gambar, jadi teks tidak bisa lagi dipilih atau dicari. Simpan file aslinya jika Anda membutuhkannya."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. Kompresi berjalan di browser Anda dan file tetap di perangkat Anda."
+    ]
+   ]
+  },
+  "image-to-pdf": {
+   "short": "Gambar ke PDF",
+   "card": "Ubah JPG, PNG, dan foto ponsel menjadi satu PDF.",
+   "title": "Gambar ke PDF — Ubah JPG, PNG ke PDF online gratis",
+   "desc": "Ubah JPG, PNG, WebP, dan foto ponsel menjadi satu PDF dengan halaman A4 atau Letter, orientasi, dan margin. Gratis, tanpa daftar, tanpa unggah.",
+   "h1": "Ubah gambar ke PDF",
+   "lead": "Gabungkan foto dan gambar menjadi satu dokumen PDF. Atur ukuran kertas, orientasi, dan margin.",
+   "steps": [
+    "Pilih atau seret satu gambar atau lebih.",
+    "Pilih ukuran kertas (A4, Letter, atau ukuran gambar), orientasi, dan margin.",
+    "Tekan buat PDF untuk mengunduh file."
+   ],
+   "faq": [
+    [
+     "Format gambar apa saja yang didukung?",
+     "JPG, PNG, WebP, GIF, dan format lain yang bisa dibuka browser Anda. Ubah foto HEIC ke JPG terlebih dahulu."
+    ],
+    [
+     "Bisakah saya mengubah urutan gambar?",
+     "Bisa. Atur ulang daftar sebelum membuat PDF."
+    ],
+    [
+     "Apakah foto saya diunggah?",
+     "Tidak. PDF dibuat di browser Anda."
+    ]
+   ]
+  },
+  "pdf-to-image": {
+   "short": "PDF ke Gambar",
+   "card": "Simpan halaman PDF sebagai gambar JPG atau PNG.",
+   "title": "PDF ke JPG / PNG — Ubah halaman PDF menjadi gambar gratis",
+   "desc": "Ubah setiap halaman PDF menjadi gambar JPG atau PNG dengan resolusi pilihan Anda, lalu unduh dalam bentuk ZIP. Gratis, tanpa daftar, tanpa unggah.",
+   "h1": "Ubah PDF ke gambar",
+   "lead": "Simpan semua halaman, atau hanya halaman tertentu, dari PDF sebagai gambar JPG atau PNG.",
+   "steps": [
+    "Pilih file PDF.",
+    "Pilih PNG atau JPG, resolusi, dan halaman jika perlu.",
+    "Tekan ubah. Beberapa halaman disimpan sebagai satu file ZIP."
+   ],
+   "faq": [
+    [
+     "Resolusi mana yang sebaiknya dipilih?",
+     "144 dpi cocok untuk layar dan dokumen. Pilih 216 dpi untuk dicetak."
+    ],
+    [
+     "PNG atau JPG?",
+     "PNG lebih tajam dan lebih besar. JPG lebih kecil dan cocok untuk foto."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. Konversi dilakukan di browser Anda."
+    ]
+   ]
+  },
+  "heic-to-jpg": {
+   "short": "HEIC ke JPG",
+   "card": "Ubah banyak foto HEIC iPhone ke JPG sekaligus.",
+   "title": "HEIC ke JPG — Ubah foto iPhone ke JPG online gratis",
+   "desc": "Ubah banyak foto HEIC iPhone ke JPG, PNG, atau WebP sekaligus agar bisa dibuka di situs atau PC mana pun. Gratis, tanpa daftar, dan foto tidak diunggah.",
+   "h1": "Ubah HEIC ke JPG",
+   "lead": "Ubah foto HEIC iPhone menjadi file JPG yang bisa dipakai di mana saja. Konversi banyak foto sekaligus.",
+   "steps": [
+    "Pilih atau seret foto HEIC (bisa lebih dari satu).",
+    "Pilih format hasil dan kualitas jika perlu.",
+    "Tekan ubah, lalu simpan tiap file atau unduh semuanya sebagai ZIP."
+   ],
+   "faq": [
+    [
+     "Mengapa file HEIC tidak bisa diunggah ke beberapa situs?",
+     "Banyak situs web dan aplikasi Windows tidak mendukung HEIC, format bawaan iPhone. JPG bisa dipakai hampir di mana saja."
+    ],
+    [
+     "Bagaimana agar iPhone langsung menyimpan JPG?",
+     "Buka Pengaturan → Kamera → Format, lalu pilih Paling Kompatibel."
+    ],
+    [
+     "Apakah foto saya diunggah?",
+     "Tidak. Foto dikonversi di browser Anda. Data lokasi dalam foto dihapus saat konversi."
+    ]
+   ]
+  },
+  "image-compress": {
+   "short": "Kompres Foto",
+   "card": "Perkecil ukuran JPG, PNG, dan WebP, bahkan hingga target KB.",
+   "title": "Kompres Foto — Perkecil ukuran JPG, PNG online gratis",
+   "desc": "Kompres foto: perkecil ukuran file gambar JPG, PNG, dan WebP, atau kompres hingga target ukuran dalam KB. Bisa banyak sekaligus, gratis, tanpa daftar, tanpa unggah.",
+   "h1": "Kompres gambar",
+   "lead": "Perkecil foto untuk situs web, email, dan batas unggahan. Atur kualitas atau target ukuran.",
+   "steps": [
+    "Pilih atau seret gambar (bisa lebih dari satu).",
+    "Atur kualitas, atau masukkan target ukuran dalam KB.",
+    "Tekan kompres, lalu simpan tiap file atau semuanya sebagai ZIP."
+   ],
+   "faq": [
+    [
+     "Apakah gambarnya akan terlihat lebih buruk?",
+     "Pada kualitas normal perbedaannya sulit terlihat. Kualitas lebih rendah menghasilkan file lebih kecil, tetapi artefaknya lebih terlihat."
+    ],
+    [
+     "Bagaimana cara kerja kompresi PNG?",
+     "File PNG dikompres dengan mengurangi jumlah warna, mirip TinyPNG."
+    ],
+    [
+     "Apakah gambar saya diunggah?",
+     "Tidak. Kompresi dilakukan di browser Anda."
+    ]
+   ]
+  },
+  "image-resize": {
+   "short": "Ubah Ukuran Foto",
+   "card": "Ubah ukuran gambar dalam piksel atau persentase.",
+   "title": "Ubah Ukuran Foto — Ubah ukuran gambar dalam piksel online gratis",
+   "desc": "Ubah ukuran gambar JPG, PNG, dan WebP berdasarkan lebar, tinggi, sisi terpanjang, persentase, atau ukuran pasti. Bisa banyak sekaligus, gratis, tanpa daftar, tanpa unggah.",
+   "h1": "Ubah ukuran gambar",
+   "lead": "Ubah lebar dan tinggi gambar dalam piksel atau persentase. Ubah banyak gambar sekaligus.",
+   "steps": [
+    "Pilih atau seret gambar (bisa lebih dari satu).",
+    "Pilih cara mengubah ukuran: sisi terpanjang, lebar, tinggi, persentase, atau ukuran pasti.",
+    "Tekan ubah ukuran, lalu simpan tiap file atau semuanya sebagai ZIP."
+   ],
+   "faq": [
+    [
+     "Apakah rasio aspek dipertahankan?",
+     "Ya, kecuali Anda memilih ukuran pasti. Untuk ukuran pasti, Anda bisa menambah margin, memotong, atau meregangkan."
+    ],
+    [
+     "Bisakah gambar diperbesar?",
+     "Bisa, tetapi memperbesar dapat membuat gambar buram. Anda bisa mengaktifkan 'jangan perbesar melebihi aslinya'."
+    ],
+    [
+     "Apakah gambar saya diunggah?",
+     "Tidak. Pengubahan ukuran dilakukan di browser Anda."
+    ]
+   ]
+  },
+  "pdf-organize": {
+   "short": "Atur halaman PDF",
+   "card": "Putar, hapus, dan ubah urutan halaman PDF.",
+   "title": "Atur halaman PDF — Putar, hapus, dan urutkan halaman PDF gratis",
+   "desc": "Putar, hapus, dan ubah urutan halaman PDF dengan pratinjau langsung, lalu simpan. Kualitas asli, gratis, tanpa daftar, dan file tidak pernah keluar dari browser Anda.",
+   "h1": "Atur halaman PDF",
+   "lead": "Putar, hapus, dan seret halaman ke urutan baru sambil melihat pratinjau, lalu simpan.",
+   "steps": [
+    "Pilih file PDF.",
+    "Gunakan ⟲ ⟳ untuk memutar, 🗑 untuk menghapus, dan seret atau ◀ ▶ untuk mengubah urutan halaman.",
+    "Tekan simpan untuk mengunduh PDF yang sudah diedit."
+   ],
+   "faq": [
+    [
+     "Apakah mengedit menurunkan kualitas?",
+     "Tidak. Halaman hanya disusun ulang, tidak dirender ulang, jadi teks dan gambar tetap persis seperti aslinya."
+    ],
+    [
+     "Bisakah saya membatalkan halaman yang dihapus?",
+     "Bisa. Tekan tombol hapus sekali lagi untuk memulihkannya, atau kembalikan ke kondisi awal sebelum menyimpan."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. Semua proses berlangsung di browser Anda."
+    ]
+   ]
+  },
+  "pdf-sign": {
+   "short": "Tanda tangan PDF",
+   "card": "Tambahkan tanda tangan gambar tangan, teks, atau stempel ke PDF.",
+   "title": "Tanda tangan PDF — Tambah tanda tangan ke PDF online gratis, tanpa unggah",
+   "desc": "Gambar tanda tangan Anda, ketik teks, atau tambahkan gambar stempel dan letakkan di mana saja pada PDF. Gratis, tanpa daftar, bisa di ponsel, dan file tetap di perangkat Anda.",
+   "h1": "Tanda tangani PDF",
+   "lead": "Gambar tanda tangan atau buat teks maupun gambar stempel, seret ke halaman, lalu simpan.",
+   "steps": [
+    "Pilih PDF dan buat tanda tangan: gambar langsung, ketik teks, atau unggah gambar tanda tangan.",
+    "Ketuk bagian halaman tempat tanda tangan diletakkan, lalu seret untuk memindahkan dan mengubah ukurannya.",
+    "Tekan simpan PDF. Gunakan 'tambahkan ke semua halaman' untuk posisi yang sama di setiap halaman."
+   ],
+   "faq": [
+    [
+     "Apakah ini tanda tangan elektronik yang sah secara hukum?",
+     "Alat ini menempatkan gambar tanda tangan Anda pada PDF. Untuk tanda tangan digital bersertifikat, gunakan layanan yang menerbitkan sertifikat penandatanganan."
+    ],
+    [
+     "Bisakah saya menambahkan tanggal?",
+     "Bisa. Gunakan tab teks dan tekan 'Tanggal hari ini'."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. PDF dan tanda tangan Anda tidak pernah keluar dari perangkat Anda."
+    ]
+   ]
+  },
+  "pdf-watermark": {
+   "short": "Nomor halaman & watermark",
+   "card": "Tambahkan nomor halaman atau watermark teks ke PDF.",
+   "title": "Nomor halaman PDF & watermark — Tambahkan online gratis",
+   "desc": "Tambahkan nomor halaman dengan posisi dan gaya yang Anda mau, serta cap watermark teks seperti RAHASIA atau SALINAN di setiap halaman. Gratis, tanpa daftar, tanpa unggah.",
+   "h1": "Tambahkan nomor halaman dan watermark ke PDF",
+   "lead": "Pilih posisi, gaya, dan nomor awal untuk nomor halaman, sekaligus tambahkan teks watermark.",
+   "steps": [
+    "Pilih file PDF.",
+    "Aktifkan nomor halaman dan/atau watermark, lalu pilih posisi, gaya, ukuran, dan opasitas.",
+    "Periksa pratinjau halaman pertama, lalu tekan terapkan dan simpan."
+   ],
+   "faq": [
+    [
+     "Bisakah halaman sampul dilewati?",
+     "Bisa. Aktifkan 'Jangan beri nomor pada halaman pertama (sampul)'."
+    ],
+    [
+     "Bisakah diterapkan hanya ke beberapa halaman?",
+     "Bisa. Masukkan rentang halaman seperti 2-5, 8 di kolom halaman."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. PDF diproses di browser Anda."
+    ]
+   ]
+  },
+  "pdf-to-text": {
+   "short": "PDF ke teks",
+   "card": "Ambil semua teks dari PDF untuk disalin atau disimpan sebagai TXT.",
+   "title": "PDF ke teks — Ambil teks dari PDF online gratis",
+   "desc": "Ambil teks dari setiap halaman PDF dengan pemisah halaman, lalu salin atau simpan sebagai file TXT. Gratis, tanpa daftar, dan file tidak diunggah.",
+   "h1": "Ambil teks dari PDF",
+   "lead": "Keluarkan teks PDF halaman demi halaman, lalu salin atau simpan sebagai TXT.",
+   "steps": [
+    "Pilih file PDF.",
+    "Tekan ambil teks. Aktifkan atau matikan pemisah halaman sesuai keinginan.",
+    "Salin semua teks atau simpan sebagai file TXT."
+   ],
+   "faq": [
+    [
+     "Mengapa tidak ada teks yang ditemukan?",
+     "PDF hasil pindaian berupa gambar dan tidak memiliki lapisan teks. Pengenalan teks (OCR) tidak tersedia."
+    ],
+    [
+     "Apakah format tetap dipertahankan?",
+     "Hanya teks yang diambil. Baris baru dipertahankan sebisa mungkin; tabel dan tata letak tidak."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. Pengambilan teks berjalan di browser Anda."
+    ]
+   ]
+  },
+  "pdf-unlock": {
+   "short": "Buka kunci PDF",
+   "card": "Hapus kata sandi yang Anda ketahui dan batasan dari PDF.",
+   "title": "Buka password PDF — Hapus kata sandi PDF online gratis",
+   "desc": "Hapus kata sandi pembuka serta batasan cetak, salin, dan edit dari PDF menggunakan kata sandi yang Anda ketahui. Gratis, tanpa daftar; file dan kata sandi tetap di perangkat Anda.",
+   "h1": "Hapus kata sandi PDF",
+   "lead": "Masukkan kata sandi yang Anda ketahui sekali, lalu simpan PDF yang bisa dibuka dan diedit tanpa diminta lagi.",
+   "steps": [
+    "Pilih PDF yang dilindungi.",
+    "Masukkan kata sandi yang Anda ketahui.",
+    "Tekan buka kunci dan simpan PDF tanpa kata sandi."
+   ],
+   "faq": [
+    [
+     "Bisakah alat ini membobol kata sandi yang tidak diketahui?",
+     "Tidak. Anda hanya bisa membuka kunci file yang kata sandinya Anda ketahui. Tidak ada fitur menebak atau melewati kata sandi."
+    ],
+    [
+     "Bagaimana jika hanya ada batasan edit?",
+     "Jika PDF bisa dibuka tanpa kata sandi tetapi editnya dibatasi, masukkan kata sandi izin untuk menghapus batasan tersebut."
+    ],
+    [
+     "Apakah kata sandi saya dikirim ke mana pun?",
+     "Tidak. File dan kata sandi tidak pernah keluar dari browser Anda."
+    ]
+   ]
+  },
+  "pdf-protect": {
+   "short": "Kunci PDF",
+   "card": "Tambahkan kata sandi AES-256 dan batasan ke PDF.",
+   "title": "Kunci PDF — Beri password PDF online gratis (AES-256)",
+   "desc": "Kunci PDF dengan kata sandi pembuka AES-256 dan, jika perlu, batasi cetak, salin, dan edit. Gratis, bisa di ponsel; file dan kata sandi tetap di perangkat Anda.",
+   "h1": "Beri kata sandi pada PDF",
+   "lead": "Lindungi PDF penting dengan kata sandi AES-256 dan, jika perlu, batasi cetak, salin, dan edit.",
+   "steps": [
+    "Pilih file PDF.",
+    "Masukkan kata sandi pembuka dua kali. Jika mau, aktifkan batasan cetak/salin/edit dengan kata sandi izin terpisah.",
+    "Tekan lindungi dan simpan PDF terenkripsi."
+   ],
+   "faq": [
+    [
+     "Bagaimana jika saya lupa kata sandi?",
+     "File tidak bisa dibuka. DoguBox tidak menyimpan kata sandi, jadi catat di tempat yang aman."
+    ],
+    [
+     "Enkripsi mana yang sebaiknya saya pilih?",
+     "AES-256 paling aman dan direkomendasikan. Gunakan AES-128 hanya untuk penampil PDF yang sangat lama."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. Enkripsi dilakukan di browser Anda."
+    ]
+   ]
+  },
+  "pdf-to-word": {
+   "short": "PDF ke Word",
+   "card": "Ubah PDF menjadi file Word (DOCX) yang bisa diedit.",
+   "title": "PDF ke Word — Ubah PDF ke DOCX online gratis",
+   "desc": "Ubah PDF ke Word DOCX: pilih teks yang bisa diedit atau pertahankan tampilan halaman persis. Gratis, tanpa daftar, dan file dikonversi di browser Anda tanpa diunggah.",
+   "h1": "Ubah PDF ke Word",
+   "lead": "Ubah teks PDF menjadi paragraf Word yang bisa diedit, atau buat file Word yang tampilannya persis seperti halaman aslinya.",
+   "steps": [
+    "Pilih file PDF.",
+    "Pilih mode: teks yang bisa diedit (disarankan), pertahankan tata letak, atau keduanya.",
+    "Tekan konversi dan simpan file DOCX."
+   ],
+   "faq": [
+    [
+     "Mode mana yang sebaiknya saya pakai?",
+     "Pilih teks yang bisa diedit untuk mengubah isi. Pilih pertahankan tata letak jika dokumen harus terlihat sama persis."
+    ],
+    [
+     "Apakah bisa untuk PDF hasil pindaian?",
+     "Halaman pindaian tidak memiliki teks, jadi gunakan pertahankan tata letak. Pengenalan teks (OCR) tidak tersedia."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. Konversi dilakukan di browser Anda."
+    ]
+   ]
+  },
+  "word-to-pdf": {
+   "short": "Word ke PDF",
+   "card": "Ubah DOCX ke PDF tanpa Microsoft Word.",
+   "title": "Word ke PDF — Ubah DOCX ke PDF online gratis",
+   "desc": "Pratinjau file Word DOCX dan simpan sebagai PDF A4, atau cetak ke PDF dengan teks yang bisa dipilih. Tanpa Word, gratis, dan file tidak diunggah.",
+   "h1": "Ubah Word ke PDF",
+   "lead": "Pratinjau dokumen DOCX dan simpan sebagai PDF, bahkan tanpa Microsoft Word.",
+   "steps": [
+    "Pilih file .docx.",
+    "Periksa pratinjaunya.",
+    "Tekan simpan sebagai PDF, atau gunakan cetak ke PDF agar teks bisa dipilih."
+   ],
+   "faq": [
+    [
+     "Apakah file .doc lama didukung?",
+     "Hanya .docx. Buka file .doc di Word dan simpan sebagai .docx terlebih dahulu."
+    ],
+    [
+     "Apakah hasilnya akan persis seperti di Word?",
+     "Sangat mirip, tetapi tata letak yang rumit bisa sedikit berbeda. Periksa pratinjau sebelum menyimpan."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. Dokumen dikonversi di browser Anda."
+    ]
+   ]
+  },
+  "pdf-to-ppt": {
+   "short": "PDF ke PowerPoint",
+   "card": "Ubah setiap halaman PDF menjadi slide PowerPoint.",
+   "title": "PDF ke PPT — Ubah PDF ke PowerPoint online gratis",
+   "desc": "Ubah PDF ke PowerPoint PPTX: setiap halaman menjadi slide, dan teks halaman dimasukkan ke catatan slide. Gratis, tanpa daftar, tanpa unggah.",
+   "h1": "Ubah PDF ke PowerPoint",
+   "lead": "Ubah file presentasi PDF menjadi slide PowerPoint untuk dipresentasikan dan diedit.",
+   "steps": [
+    "Pilih file PDF.",
+    "Pilih kualitas gambar dan apakah teks halaman dimasukkan ke catatan slide.",
+    "Tekan konversi dan simpan file PPTX."
+   ],
+   "faq": [
+    [
+     "Bisakah saya mengedit teks di slide?",
+     "Setiap slide menampilkan halaman sebagai gambar. Anda bisa menambahkan bentuk dan teks baru di atasnya, dan teks aslinya ada di catatan."
+    ],
+    [
+     "Berapa lama prosesnya?",
+     "Beberapa detik untuk sebagian besar file; PDF besar dengan kualitas tinggi butuh waktu lebih lama."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. Konversi dilakukan di browser Anda."
+    ]
+   ]
+  },
+  "pdf-to-excel": {
+   "short": "PDF ke Excel",
+   "card": "Ubah tabel PDF menjadi lembar Excel (XLSX).",
+   "title": "PDF ke Excel — Ubah tabel PDF ke XLSX online gratis",
+   "desc": "Ubah tabel PDF ke Excel lengkap dengan sel gabungan, garis batas, warna isian, serta angka, tanggal, dan nominal sebagai nilai asli yang bisa dihitung. Gratis, tanpa daftar, tanpa unggah.",
+   "h1": "Ubah PDF ke Excel",
+   "lead": "Pindahkan sel tabel, sel gabungan, format, dan angka dari PDF ke lembar Excel yang siap dihitung.",
+   "steps": [
+    "Pilih file PDF.",
+    "Pilih satu lembar per halaman atau semua halaman dalam satu lembar.",
+    "Tekan konversi, periksa laporan kualitas, dan simpan file XLSX."
+   ],
+   "faq": [
+    [
+     "Seberapa akurat hasilnya?",
+     "Tabel dengan garis paling baik dikonversi. Alat ini melaporkan kualitas konversi per halaman agar Anda tahu bagian mana yang perlu diperiksa."
+    ],
+    [
+     "Apakah bisa untuk PDF hasil pindaian?",
+     "Tidak. Gambar pindaian tidak berisi teks, dan pengenalan teks (OCR) tidak tersedia."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. Konversi dilakukan di browser Anda."
+    ]
+   ]
+  },
+  "excel-to-pdf": {
+   "short": "Excel ke PDF",
+   "card": "Ubah lembar XLSX, XLS, atau CSV ke PDF.",
+   "title": "Excel ke PDF — Ubah XLSX ke PDF online gratis",
+   "desc": "Pilih lembar dari file XLSX, XLS, atau CSV dan simpan sebagai PDF A4, bahkan di ponsel dan tanpa Excel. Gratis, tanpa daftar, tanpa unggah.",
+   "h1": "Ubah Excel ke PDF",
+   "lead": "Pilih lembar yang Anda butuhkan dan simpan sebagai PDF yang rapi tanpa Excel.",
+   "steps": [
+    "Pilih file Excel atau CSV.",
+    "Pilih lembar, orientasi kertas, dan apakah garis sel ditampilkan.",
+    "Tekan simpan sebagai PDF."
+   ],
+   "faq": [
+    [
+     "Format apa saja yang didukung?",
+     "XLSX, XLS, dan CSV. Workbook yang dilindungi kata sandi tidak bisa dibuka."
+    ],
+    [
+     "Apakah rumus tetap dipertahankan?",
+     "PDF menampilkan nilai hasil perhitungan seperti yang terlihat di lembar."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. Konversi dilakukan di browser Anda."
+    ]
+   ]
+  },
+  "stamp-transparent": {
+   "short": "Hapus latar tanda tangan",
+   "card": "Ubah foto tanda tangan atau stempel menjadi PNG transparan.",
+   "title": "Hapus background tanda tangan — Tanda tangan PNG transparan gratis",
+   "desc": "Foto tanda tangan atau stempel di kertas dan ubah menjadi PNG transparan yang bersih untuk Word, PDF, atau slide. Gratis, tanpa daftar, dan foto tidak diunggah.",
+   "h1": "Buat tanda tangan atau stempel transparan",
+   "lead": "Unggah foto ponsel tanda tangan atau stempel di kertas dan dapatkan PNG transparan yang hanya berisi tintanya.",
+   "steps": [
+    "Tanda tangani atau stempel di kertas putih, lalu foto dari atas dengan pencahayaan terang.",
+    "Unggah fotonya. Alat ini mendeteksi warna tinta secara otomatis; atur sensitivitas jika perlu.",
+    "Simpan PNG transparan atau salin untuk ditempel ke dokumen."
+   ],
+   "faq": [
+    [
+     "Bagaimana jika masih ada tepi putih?",
+     "Turunkan sensitivitasnya. Jika goresan terputus-putus, naikkan sensitivitasnya."
+    ],
+    [
+     "Bisakah tekstur tinta asli dipertahankan?",
+     "Bisa. Pilih 'tekstur asli' alih-alih 'pertegas warna tinta'."
+    ],
+    [
+     "Apakah foto saya diunggah?",
+     "Tidak. Foto diproses di browser Anda."
+    ]
+   ]
+  },
+  "remove-background-color": {
+   "short": "Hapus warna latar",
+   "card": "Hapus latar berwarna polos dan jadikan transparan.",
+   "title": "Hapus warna background — Buat latar gambar transparan gratis",
+   "desc": "Klik latar berwarna polos pada foto produk atau logo untuk membuatnya transparan, atau ganti dengan warna lain. Gratis, tanpa daftar, dan gambar tidak diunggah.",
+   "h1": "Hapus warna latar gambar",
+   "lead": "Klik latar yang ingin dihapus, dan warna yang mirip akan terhapus. Cocok untuk logo dan foto produk berlatar putih.",
+   "steps": [
+    "Pilih gambar.",
+    "Klik warna latar yang ingin dihapus, atau gunakan pemilihan latar otomatis.",
+    "Atur toleransi dan tepi, lalu simpan sebagai PNG (atau isi dengan warna sebagai JPG)."
+   ],
+   "faq": [
+    [
+     "Apakah bisa untuk foto yang rumit?",
+     "Paling baik untuk latar sederhana berwarna polos, seperti foto produk berlatar putih, logo, dan hasil pindaian."
+    ],
+    [
+     "Bisakah latar diisi dengan warna?",
+     "Bisa. Pilih putih, hitam, atau warna apa pun alih-alih transparan."
+    ],
+    [
+     "Apakah gambar saya diunggah?",
+     "Tidak. Semua proses berjalan di browser Anda."
+    ]
+   ]
+  },
+  "image-convert": {
+   "short": "Konversi gambar",
+   "card": "Ubah gambar antara JPG, PNG, dan WebP.",
+   "title": "Konversi gambar — Ubah PNG, WebP, HEIC ke JPG online gratis",
+   "desc": "Ubah gambar PNG, WebP, BMP, dan HEIC ke JPG, PNG, atau WebP sekaligus banyak, sambil mengatur kualitas dan ukuran. Gratis, tanpa daftar, tanpa unggah.",
+   "h1": "Ubah format gambar",
+   "lead": "Ubah format gambar ke JPG, PNG, atau WebP. Konversi banyak gambar sekaligus dan atur kualitas serta ukurannya.",
+   "steps": [
+    "Pilih atau seret gambar (bisa lebih dari satu).",
+    "Pilih format keluaran, kualitas, dan opsi ukuran.",
+    "Tekan konversi dan simpan tiap file atau semuanya sebagai ZIP."
+   ],
+   "faq": [
+    [
+     "Apakah transparansi tetap dipertahankan?",
+     "Ya, untuk PNG dan WebP. Untuk JPG, Anda bisa memilih warna isian untuk area transparan."
+    ],
+    [
+     "Apakah data lokasi foto dihapus?",
+     "Ya. Data EXIF seperti lokasi GPS dihapus saat konversi."
+    ],
+    [
+     "Apakah gambar saya diunggah?",
+     "Tidak. Konversi dilakukan di browser Anda."
+    ]
+   ]
+  },
+  "image-viewer": {
+   "short": "Penampil gambar",
+   "card": "Buka HEIC, WebP, AVIF, dan lainnya di browser Anda.",
+   "title": "Penampil gambar online — Buka file HEIC, WebP, AVIF gratis",
+   "desc": "Buka HEIC, WebP, AVIF, SVG, dan gambar lain tanpa memasang aplikasi. Perbesar, putar, serta cek resolusi dan detail foto. Gratis, dan foto tidak diunggah.",
+   "h1": "Penampil gambar online",
+   "lead": "Buka foto tanpa memasang apa pun, perbesar dan putar, serta cek resolusi dan detail foto.",
+   "steps": [
+    "Pilih atau seret gambar (bisa lebih dari satu).",
+    "Gunakan ← → untuk berpindah, + − untuk memperbesar/memperkecil, dan tombol putar.",
+    "Buka info foto untuk melihat ukuran, resolusi, dan detail pengambilan."
+   ],
+   "faq": [
+    [
+     "Format apa saja yang bisa dibuka?",
+     "JPG, PNG, WebP, GIF, SVG, BMP, HEIC, dan AVIF."
+    ],
+    [
+     "Bisakah saya menyimpan gambar?",
+     "Penampil ini hanya untuk melihat. Gunakan alat konversi gambar untuk menyimpan dalam format lain."
+    ],
+    [
+     "Apakah foto saya diunggah?",
+     "Tidak. Gambar hanya dibuka di browser Anda."
+    ]
+   ]
+  },
+  "image-crop": {
+   "short": "Potong foto",
+   "card": "Potong foto bebas atau dengan rasio pas foto dan persegi.",
+   "title": "Potong foto online gratis — Persegi, pas foto, potong lingkaran",
+   "desc": "Potong foto secara bebas, 1:1, 16:9, atau rasio pas foto dan foto KTP/identitas, atau buat foto profil bulat PNG transparan. Gratis, tanpa daftar, tanpa unggah.",
+   "h1": "Potong gambar",
+   "lead": "Simpan hanya bagian yang Anda butuhkan. Mendukung rasio 1:1, 16:9, pas foto identitas, dan potongan lingkaran.",
+   "steps": [
+    "Pilih foto.",
+    "Pilih rasio atau bentuk, lalu seret kotak potong. Putar jika perlu.",
+    "Tekan simpan gambar hasil potongan."
+   ],
+   "faq": [
+    [
+     "Bisakah saya membuat foto profil lingkaran?",
+     "Bisa. Pilih lingkaran (PNG) untuk menyimpan gambar bulat dengan latar transparan."
+    ],
+    [
+     "Ukuran pas foto paspor apa yang tersedia?",
+     "Tersedia preset rasio 35×45 mm. Periksa ketentuan pasti di negara Anda."
+    ],
+    [
+     "Apakah foto saya diunggah?",
+     "Tidak. Pemotongan dilakukan di browser Anda."
+    ]
+   ]
+  },
+  "image-dpi": {
+   "short": "Ubah DPI",
+   "card": "Ubah DPI foto menjadi 300 tanpa menurunkan kualitas.",
+   "title": "Ubah DPI gambar jadi 300 online gratis — JPG, PNG",
+   "desc": "Ubah DPI gambar JPG dan PNG menjadi 300 atau nilai lain dan lihat ukuran cetak dalam cm secara langsung. Kualitas asli, gratis, tanpa daftar, tanpa unggah.",
+   "h1": "Ubah DPI gambar",
+   "lead": "Ubah hanya informasi DPI yang diminta percetakan atau syarat pengiriman, misalnya 300 DPI. Kualitas gambar tetap sama.",
+   "steps": [
+    "Pilih atau seret gambar (bisa lebih dari satu).",
+    "Pilih DPI baru, misalnya 300 untuk dicetak.",
+    "Tekan ubah DPI dan simpan file."
+   ],
+   "faq": [
+    [
+     "Apakah mengubah DPI mengubah kualitas?",
+     "Tidak. Pikselnya tetap sama; hanya informasi ukuran cetak yang berubah."
+    ],
+    [
+     "Format apa saja yang didukung?",
+     "JPG dan PNG. Format lain bisa dikonversi ke PNG lalu ditulis."
+    ],
+    [
+     "Apakah gambar saya diunggah?",
+     "Tidak. Semua proses berlangsung di browser Anda."
+    ]
+   ]
+  },
+  "image-watermark": {
+   "short": "Watermark foto",
+   "card": "Tambahkan watermark teks atau logo ke banyak foto sekaligus.",
+   "title": "Tambah watermark foto online gratis — Teks atau logo, sekaligus banyak",
+   "desc": "Tambahkan watermark teks atau logo PNG transparan di 9 posisi atau sebagai pola berulang ke banyak foto sekaligus. Gratis, tanpa daftar, dan foto tidak diunggah.",
+   "h1": "Tambahkan watermark ke foto",
+   "lead": "Lindungi foto Anda dari penyalinan dengan menambahkan watermark teks atau logo ke banyak gambar sekaligus.",
+   "steps": [
+    "Pilih atau seret foto (bisa lebih dari satu).",
+    "Pilih teks atau logo, lalu atur ukuran, opasitas, sudut, dan posisi atau pola berulang.",
+    "Periksa pratinjau dan simpan tiap foto atau semuanya sebagai ZIP."
+   ],
+   "faq": [
+    [
+     "Bisakah saya memakai logo sendiri?",
+     "Bisa. Unggah gambar logo; PNG transparan memberikan hasil terbaik."
+    ],
+    [
+     "Bisakah saya memberi watermark pada salinan KTP/identitas?",
+     "Bisa. Tambahkan teks seperti 'Hanya untuk pengajuan' agar salinannya tidak bisa dipakai ulang."
+    ],
+    [
+     "Apakah foto saya diunggah?",
+     "Tidak. Watermark ditambahkan di browser Anda."
+    ]
+   ]
+  },
+  "exif-remove": {
+   "short": "Hapus EXIF",
+   "card": "Lihat dan hapus lokasi GPS serta metadata foto.",
+   "title": "Hapus EXIF & lokasi GPS dari foto online gratis",
+   "desc": "Lihat koordinat GPS, tanggal pengambilan, dan detail perangkat dalam tabel, lalu hapus tanpa menurunkan kualitas. Gratis, tanpa daftar, dan foto tidak diunggah.",
+   "h1": "Hapus metadata foto (EXIF)",
+   "lead": "Foto ponsel menyimpan lokasi pengambilan (GPS) dan detail perangkat. Periksa dan hapus sebelum dibagikan.",
+   "steps": [
+    "Pilih atau seret foto (bisa lebih dari satu).",
+    "Tinjau informasi lokasi, tanggal, dan perangkat yang ditemukan.",
+    "Pilih hapus semua atau hanya lokasi, lalu simpan."
+   ],
+   "faq": [
+    [
+     "Apakah menghapus EXIF menurunkan kualitas?",
+     "Tidak. Metadata JPG, PNG, dan WebP dihapus tanpa mengompresi ulang gambar."
+    ],
+    [
+     "Apakah foto saya akan berputar salah?",
+     "Saat menghapus semua info, tag rotasi tetap disimpan agar foto tetap tegak."
+    ],
+    [
+     "Apakah foto saya diunggah?",
+     "Tidak. Data lokasi hanya ditampilkan di layar Anda dan tidak pernah dikirim ke mana pun."
+    ]
+   ]
+  },
+  "svg-to-png": {
+   "short": "SVG ke PNG",
+   "card": "Ubah logo dan ikon SVG menjadi gambar PNG yang tajam.",
+   "title": "Konversi SVG ke PNG online gratis — 2x, 4x, ukuran bebas",
+   "desc": "Ubah logo dan ikon SVG menjadi PNG tajam dengan skala 2x, 4x, atau ukuran piksel bebas, dengan latar transparan tetap terjaga. Gratis, tanpa daftar, tanpa unggah.",
+   "h1": "Ubah SVG ke PNG",
+   "lead": "Ubah logo dan ikon SVG menjadi gambar PNG tajam sesuai ukuran yang Anda butuhkan, dengan transparansi tetap terjaga.",
+   "steps": [
+    "Pilih atau seret file SVG.",
+    "Pilih skala (1x, 2x, 4x…) atau ukuran pasti.",
+    "Tekan konversi dan simpan file PNG."
+   ],
+   "faq": [
+    [
+     "Apakah akan buram di ukuran besar?",
+     "Tidak. SVG adalah format vektor, jadi tetap tajam di skala berapa pun."
+    ],
+    [
+     "Apakah latar transparan tetap dipertahankan?",
+     "Ya, pada hasil PNG dan WebP."
+    ],
+    [
+     "Apakah file saya diunggah?",
+     "Tidak. Konversi dilakukan di browser Anda."
+    ]
+   ]
+  },
+  "gif-maker": {
+   "short": "Buat GIF",
+   "card": "Buat GIF animasi dari foto.",
+   "title": "Buat GIF — Bikin GIF animasi dari gambar online gratis",
+   "desc": "Buat GIF animasi dari beberapa foto dan atur urutan, kecepatan, pengulangan, dan ukuran. Tanpa watermark, gratis, tanpa daftar, dan foto tidak diunggah.",
+   "h1": "Buat GIF animasi",
+   "lead": "Gabungkan beberapa foto secara berurutan untuk membuat GIF bergerak. Tidak ada watermark yang ditambahkan.",
+   "steps": [
+    "Pilih atau seret foto (hingga 100).",
+    "Atur urutan, jeda bingkai, jumlah pengulangan, ukuran, dan warna.",
+    "Tekan buat GIF, periksa pratinjau, dan simpan."
+   ],
+   "faq": [
+    [
+     "Apakah ada watermark?",
+     "Tidak. DoguBox tidak pernah menambahkan watermark."
+    ],
+    [
+     "Bagaimana jika ukuran foto saya berbeda-beda?",
+     "GIF mengikuti rasio foto pertama dan mengisi celahnya dengan warna yang Anda pilih."
+    ],
+    [
+     "Apakah foto saya diunggah?",
+     "Tidak. GIF dibuat di browser Anda."
+    ]
+   ]
+  }
+ }
+}

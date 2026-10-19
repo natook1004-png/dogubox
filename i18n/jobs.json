@@ -1,0 +1,4463 @@
+[
+ {
+  "id": 0,
+  "text": "필요한 프로그램을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.",
+  "ctx": [
+   "e; s.onload = res; s.onerror = function () { delete loading[k]; rej(new Error('필요한 프로그램을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.')); }; document.head.appendChild(s); }); return loading[k]; } function P",
+   " = true; s.onload = res; s.onerror = function () { delete loading[k]; rej(new Error('필요한 프로그램을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.')); }; document.head.appendChild(s); }); return loading[k]; } function Z"
+  ]
+ },
+ {
+  "id": 1,
+  "text": "암호가 걸린 PDF입니다. 비밀번호를 알고 있다면 도구박스의 \"PDF 비밀번호 해제\"(dogubox.kr/pdf-unlock/)에서 먼저 풀어 주세요.",
+  "ctx": [
+   "oreEncryption: true }).then(function (d) { if (d.isEncrypted) { var e = new Error('암호가 걸린 PDF입니다. 비밀번호를 알고 있다면 도구박스의 \"PDF 비밀번호 해제\"(dogubox.kr/pdf-unlock/)에서 먼저 풀어 주세요.'); e.enc = true; throw e; } return d; }); }); } // ---------- 스타일 -",
+   " }).catch(function (e) { if (e && e.name === 'PasswordException') e = new Error('암호가 걸린 PDF입니다. 비밀번호를 알고 있다면 도구박스의 \"PDF 비밀번호 해제\"(dogubox.kr/pdf-unlock/)에서 먼저 풀어 주세요.'); else if (e && /Invalid PDF|PDF header|parse/i.test(e.message || '')) e = new Er"
+  ]
+ },
+ {
+  "id": 2,
+  "text": "처리 중 문제가 생겼습니다. 다른 파일로 다시 시도해 보세요.",
+  "ctx": [
+   "ck' : 'none'; }, fail: function (e) { this.prog(null); this.say((e && e.message) || '처리 중 문제가 생겼습니다. 다른 파일로 다시 시도해 보세요.', 'err'); if (window.console) console.error(e); } }; } function dropzone(opt) { ",
+   "ck' : 'none'; }, fail: function (e) { this.prog(null); this.say((e && e.message) || '처리 중 문제가 생겼습니다. 다른 파일로 다시 시도해 보세요.', 'err'); if (window.console) console.error(e); } }; } var IMG_EXT = /\\.(jpe?g|jfi"
+  ]
+ },
+ {
+  "id": 3,
+  "text": "파일을 여기로 끌어오거나 눌러서 선택하세요",
+  "ctx": [
+   " { class: 'yp-drop', tabindex: '0', role: 'button' }, [ h('b', { text: opt.title || '파일을 여기로 끌어오거나 눌러서 선택하세요' }), h('span', { text: opt.sub || '파일은 이 기기에서만 처리되고 어디에도 올라가지 않습니다.' }), inp]); "
+  ]
+ },
+ {
+  "id": 4,
+  "text": "파일은 이 기기에서만 처리되고 어디에도 올라가지 않습니다.",
+  "ctx": [
+   "b', { text: opt.title || '파일을 여기로 끌어오거나 눌러서 선택하세요' }), h('span', { text: opt.sub || '파일은 이 기기에서만 처리되고 어디에도 올라가지 않습니다.' }), inp]); function take(list) { var fs = Array.prototype.slice.call(list || []",
+   "ept: '.xlsx,.xls,.csv,.ods', title: '엑셀 파일(.xlsx, .xls, .csv)을 여기로 끌어오거나 눌러서 선택하세요', sub: '파일은 이 기기에서만 처리되고 어디에도 올라가지 않습니다.', bad: '엑셀 파일만 변환할 수 있습니다.', filter: function (f) { return /\\.(xlsx|xlsm|xls|csv|ods"
+  ]
+ },
+ {
+  "id": 5,
+  "text": "\" 부분을 이해하지 못했습니다. 예: 1-3, 5, 8-10",
+  "ctx": [
+   " else if (/^\\d+$/.test(part)) { a = b = +part; } else throw new Error('\"' + part + '\" 부분을 이해하지 못했습니다. 예: 1-3, 5, 8-10'); if (a < 1 || b < 1 || a > n || b > n) throw new Error('페이지 번호는 1부터 ' + n + ' 사이로 "
+  ]
+ },
+ {
+  "id": 6,
+  "text": "페이지 번호는 1부터 ",
+  "ctx": [
+   "해하지 못했습니다. 예: 1-3, 5, 8-10'); if (a < 1 || b < 1 || a > n || b > n) throw new Error('페이지 번호는 1부터 ' + n + ' 사이로 입력하세요. (\"' + part + '\")'); var r = []; if (a <= b) for (var i = a; i <="
+  ]
+ },
+ {
+  "id": 7,
+  "text": " 사이로 입력하세요. (\"",
+  "ctx": [
+   " 8-10'); if (a < 1 || b < 1 || a > n || b > n) throw new Error('페이지 번호는 1부터 ' + n + ' 사이로 입력하세요. (\"' + part + '\")'); var r = []; if (a <= b) for (var i = a; i <= b; i++) r.push(i); els"
+  ]
+ },
+ {
+  "id": 8,
+  "text": "페이지 범위를 입력하세요. 예: 1-3, 5",
+  "ctx": [
+   "; j >= b; j--) r.push(j); out.push(r); }); if (!out.length) throw new Error('페이지 범위를 입력하세요. 예: 1-3, 5'); return out; } function toRanges(nums) { nums = nums.slice().sort(function ("
+  ]
+ },
+ {
+  "id": 9,
+  "text": "미리보기 불가",
+  "ctx": [
+   "on (c) { s.box.innerHTML = ''; s.box.appendChild(c); }, function () { s.box.textContent = '미리보기 불가'; }).then(next); } return next(); } // 화면 좌표(회전 반영)의 사각형에 PNG를 올바른 방향으로 그림 "
+  ]
+ },
+ {
+  "id": 10,
+  "text": "개 파일을 만들었습니다.",
+  "ctx": [
+   "div', { class: 'yp-row', style: 'margin-top:0' }, [ h('b', { text: files.length + '개 파일을 만들었습니다.' }), h('button', { class: 'yp-btn pri', type: 'button', onclick: function () { "
+  ]
+ },
+ {
+  "id": 11,
+  "text": "압축 중…",
+  "ctx": [
+   "utton', onclick: function () { var b = this; b.disabled = true; b.textContent = '압축 중…'; ZIP().then(function (Z) { var z = new Z(); files.forEach(function (f) { z.file"
+  ]
+ },
+ {
+  "id": 12,
+  "text": "전체 ZIP 다운로드",
+  "ctx": [
+   "function (zb) { save(zb, zipName, 'application/zip'); b.disabled = false; b.textContent = '전체 ZIP 다운로드'; }, function (e) { b.disabled = false; b.textContent = '전체 ZIP 다운로드'; alertErr(e); }); ",
+   "lse; b.textContent = '전체 ZIP 다운로드'; }, function (e) { b.disabled = false; b.textContent = '전체 ZIP 다운로드'; alertErr(e); }); } }, ['전체 ZIP 다운로드'])])); } var ul = h('ul', { class: '"
+  ]
+ },
+ {
+  "id": 13,
+  "text": "저장",
+  "ctx": [
+   " { class: 'yp-btn sm', type: 'button', onclick: function () { save(f.blob, f.name); } }, ['저장'])])); }); wrap.appendChild(ul); return wrap; } function alertErr(e) { var",
+   "ss: 'tools' }, [h('button', { type: 'button', onclick: function () { save(b, name); } }, ['저장'])])])); c.width = c.height = 1; U.prog(i / list.length); return tick().th"
+  ]
+ },
+ {
+  "id": 14,
+  "text": "오류가 생겼습니다.",
+  "ctx": [
+   "(e) { var m = root.querySelector('.yp-msg'); if (m) { m.textContent = (e && e.message) || '오류가 생겼습니다.'; m.className = 'yp-msg err'; } } // 한 개의 PDF를 받아서 처리하는 도구의 공통 틀 function singlePdf(s"
+  ]
+ },
+ {
+  "id": 15,
+  "text": "PDF 파일만 올릴 수 있습니다.",
+  "ctx": [
+   "dz = dropzone({ accept: 'application/pdf,.pdf', filter: isPdf, onBad: function () { U.say('PDF 파일만 올릴 수 있습니다.', 'err'); }, onFiles: function (fs) { openFile(fs[0]); } }); var card = h('div', { cla",
+   "filter: isPdf, title: 'PDF 파일을 여기로 끌어오거나 눌러서 선택하세요 (여러 개 가능)', onBad: function () { U.say('PDF 파일만 올릴 수 있습니다.', 'err'); }, onFiles: addFiles }); root.appendChild(h('div', { class: 'yp-card' }, [ad"
+  ]
+ },
+ {
+  "id": 16,
+  "text": "파일을 여는 중…",
+  "ctx": [
+   "U.bar, U.msg, U.res]); root.appendChild(card); function openFile(f) { U.say('파일을 여는 중…'); U.done(''); U.prog(null); f.arrayBuffer().then(function (buf) { return Pr",
+   "s: 'yp-card' }, [dz, head, body, U.bar, U.msg, U.res])); function go(f) { U.say('파일을 여는 중…'); U.done(''); dz.hidden = true; head.hidden = false; body.hidden = false; head.inne"
+  ]
+ },
+ {
+  "id": 17,
+  "text": "쪽 · ",
+  "ctx": [
+   "pendChild(h('span', { class: 'meta', style: 'color:#5d6570;font-size:14px', text: cur.n + '쪽 · ' + fmt(f.size) })); head.appendChild(h('button', { class: 'yp-btn sm', type: 'bu",
+   " }), h('span', { class: 'nm', text: it.f.name }), h('span', { class: 'meta', text: it.n + '쪽 · ' + fmt(it.f.size) }), h('button', { class: 'yp-btn sm', type: 'button', title: '"
+  ]
+ },
+ {
+  "id": 18,
+  "text": "다른 파일",
+  "ctx": [
+   " head.appendChild(h('button', { class: 'yp-btn sm', type: 'button', onclick: reset }, ['다른 파일'])); body.innerHTML = ''; U.say(''); setup.ready(cur, body, U); ",
+   "true; body.hidden = true; body.innerHTML = ''; U.say(''); U.done(''); U.prog(null); } }, ['다른 파일'])); f.arrayBuffer().then(function (buf) { return opt.ready({ file: f, buf: buf, nam"
+  ]
+ },
+ {
+  "id": 19,
+  "text": "PDF 파일을 읽을 수 없습니다. 손상된 파일인지 확인하세요.",
+  "ctx": [
+   " else if (e && /Invalid PDF|PDF header|parse/i.test(e.message || '')) e = new Error('PDF 파일을 읽을 수 없습니다. 손상된 파일인지 확인하세요.'); U.fail(e); }); } function reset() { if (cur && cur.js) cur.js.des"
+  ]
+ },
+ {
+  "id": 20,
+  "text": "PDF 합치기",
+  "ctx": [
+   "btn = h('button', { class: 'yp-btn pri', type: 'button', disabled: true, onclick: run }, ['PDF 합치기']); var add = dropzone({ accept: 'application/pdf,.pdf', multiple: true, filter: isPdf"
+  ]
+ },
+ {
+  "id": 21,
+  "text": "PDF 파일을 여기로 끌어오거나 눌러서 선택하세요 (여러 개 가능)",
+  "ctx": [
+   "ar add = dropzone({ accept: 'application/pdf,.pdf', multiple: true, filter: isPdf, title: 'PDF 파일을 여기로 끌어오거나 눌러서 선택하세요 (여러 개 가능)', onBad: function () { U.say('PDF 파일만 올릴 수 있습니다.', 'err'); }, onFiles: addFiles }); ro"
+  ]
+ },
+ {
+  "id": 22,
+  "text": "끌어서 또는 ↑↓ 버튼으로 순서를 바꿀 수 있습니다.",
+  "ctx": [
+   "div', { class: 'yp-row' }, [btn, h('span', { style: 'color:#5d6570;font-size:13px', text: '끌어서 또는 ↑↓ 버튼으로 순서를 바꿀 수 있습니다.' })]), U.bar, U.msg, U.res])); sortable(list, 'li', function (a, b) { move(items, a, b"
+  ]
+ },
+ {
+  "id": 23,
+  "text": "암호가 걸린 PDF라 건너뜁니다.",
+  "ctx": [
+   "d.getPageCount() }; }); }) .catch(function (e) { U.say(f.name + ': ' + (e.enc ? '암호가 걸린 PDF라 건너뜁니다.' : '읽을 수 없는 PDF라 건너뜁니다.'), 'err'); return null; }); })).then(function (r) { r.forEac"
+  ]
+ },
+ {
+  "id": 24,
+  "text": "읽을 수 없는 PDF라 건너뜁니다.",
+  "ctx": [
+   " }) .catch(function (e) { U.say(f.name + ': ' + (e.enc ? '암호가 걸린 PDF라 건너뜁니다.' : '읽을 수 없는 PDF라 건너뜁니다.'), 'err'); return null; }); })).then(function (r) { r.forEach(function (x) { if (x) "
+  ]
+ },
+ {
+  "id": 25,
+  "text": "위로",
+  "ctx": [
+   "' + fmt(it.f.size) }), h('button', { class: 'yp-btn sm', type: 'button', title: '위로', onclick: function () { move(items, i, i - 1); draw(); } }, ['↑']), h('button',"
+  ]
+ },
+ {
+  "id": 26,
+  "text": "아래로",
+  "ctx": [
+   "; draw(); } }, ['↑']), h('button', { class: 'yp-btn sm', type: 'button', title: '아래로', onclick: function () { move(items, i, i + 1); draw(); } }, ['↓']), h('button',"
+  ]
+ },
+ {
+  "id": 27,
+  "text": "빼기",
+  "ctx": [
+   "; draw(); } }, ['↓']), h('button', { class: 'yp-btn sm', type: 'button', title: '빼기', onclick: function () { items.splice(i, 1); draw(); } }, ['✕'])])); }); btn.d",
+   ": p.url, alt: '' })]); var x = h('button', { class: 'x', type: 'button', title: '빼기', onclick: function (e) { e.stopPropagation(); if (p === active) active = null; else place"
+  ]
+ },
+ {
+  "id": 28,
+  "text": "개 파일, 총 ",
+  "ctx": [
+   "reduce(function (s, x) { return s + x.n; }, 0); U.say(items.length ? items.length + '개 파일, 총 ' + tot + '쪽' + (items.length < 2 ? ' · 파일을 하나 더 추가하세요.' : '') : ''); } function ru"
+  ]
+ },
+ {
+  "id": 29,
+  "text": "쪽",
+  "ctx": [
+   " x) { return s + x.n; }, 0); U.say(items.length ? items.length + '개 파일, 총 ' + tot + '쪽' + (items.length < 2 ? ' · 파일을 하나 더 추가하세요.' : '') : ''); } function run() { ",
+   "t' && mode !== 'ranges') return; pick(no); } }, [box, h('div', { class: 'cap', text: no + '쪽' })]); grid.appendChild(card); slots.push({ no: no, box: box, card: card }); "
+  ]
+ },
+ {
+  "id": 30,
+  "text": " · 파일을 하나 더 추가하세요.",
+  "ctx": [
+   "); U.say(items.length ? items.length + '개 파일, 총 ' + tot + '쪽' + (items.length < 2 ? ' · 파일을 하나 더 추가하세요.' : '') : ''); } function run() { btn.disabled = true; U.done(''); U.say('합치는"
+  ]
+ },
+ {
+  "id": 31,
+  "text": "합치는 중…",
+  "ctx": [
+   "세요.' : '') : ''); } function run() { btn.disabled = true; U.done(''); U.say('합치는 중…'); U.prog(0); PL().then(function (L) { return L.PDFDocument.create().then(fu"
+  ]
+ },
+ {
+  "id": 32,
+  "text": "_합침.pdf",
+  "ctx": [
+   "; }); }).then(function (bytes) { var name = base(items[0].f.name) + '_합침.pdf'; save(bytes, name); U.prog(null); U.say(''); U.done('<b>완료!</b> ' + items"
+  ]
+ },
+ {
+  "id": 33,
+  "text": "<b>완료!</b> ",
+  "ctx": [
+   "].f.name) + '_합침.pdf'; save(bytes, name); U.prog(null); U.say(''); U.done('<b>완료!</b> ' + items.length + '개 파일을 하나로 합쳤습니다 (' + fmt(bytes.length) + '). 다운로드가 시작되지 않으면 '); ",
+   " if (files.length === 1) save(files[0].blob, files[0].name); U.done('<b>완료!</b> '); U.res.appendChild(resultLinks(files, cur.name + '_나눔.zip')); }).catch(functio"
+  ]
+ },
+ {
+  "id": 34,
+  "text": "개 파일을 하나로 합쳤습니다 (",
+  "ctx": [
+   "save(bytes, name); U.prog(null); U.say(''); U.done('<b>완료!</b> ' + items.length + '개 파일을 하나로 합쳤습니다 (' + fmt(bytes.length) + '). 다운로드가 시작되지 않으면 '); U.res.appendChild(h('button', { clas"
+  ]
+ },
+ {
+  "id": 35,
+  "text": "). 다운로드가 시작되지 않으면 ",
+  "ctx": [
+   "; U.done('<b>완료!</b> ' + items.length + '개 파일을 하나로 합쳤습니다 (' + fmt(bytes.length) + '). 다운로드가 시작되지 않으면 '); U.res.appendChild(h('button', { class: 'yp-btn sm', type: 'button', onclick: fu"
+  ]
+ },
+ {
+  "id": 36,
+  "text": "다시 저장",
+  "ctx": [
+   "n', { class: 'yp-btn sm', type: 'button', onclick: function () { save(bytes, name); } }, ['다시 저장'])); btn.disabled = false; }).catch(function (e) { btn.disabled = false; U.f",
+   "n', { class: 'yp-btn sm', type: 'button', onclick: function () { save(bytes, name); } }, ['다시 저장'])); }).catch(function (e) { btn.disabled = false; U.fail(e); }); } "
+  ]
+ },
+ {
+  "id": 37,
+  "text": "예: 1-3, 5, 8-10",
+  "ctx": [
+   "; var mode = 'extract'; var rng = h('input', { type: 'text', placeholder: '예: 1-3, 5, 8-10' }); var every = h('input', { type: 'number', min: '1', value: '1' }); fun"
+  ]
+ },
+ {
+  "id": 38,
+  "text": "페이지 범위",
+  "ctx": [
+   "} var rngWrap = h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '페이지 범위' }), rng])]); var evWrap = h('div', { class: 'yp-opt', hidden: true }, [h('div', n"
+  ]
+ },
+ {
+  "id": 39,
+  "text": "몇 쪽씩 나눌까요?",
+  "ctx": [
+   " evWrap = h('div', { class: 'yp-opt', hidden: true }, [h('div', null, [h('label', { text: '몇 쪽씩 나눌까요?' }), every])]); var grid = h('div', { class: 'yp-grid' }); var btn = h('bu"
+  ]
+ },
+ {
+  "id": 40,
+  "text": "나누기",
+  "ctx": [
+   "}); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['나누기']); body.appendChild(h('div', { class: 'yp-radio' }, [ radio('extract', "
+  ]
+ },
+ {
+  "id": 41,
+  "text": "원하는 페이지만 뽑아서 PDF 1개로",
+  "ctx": [
+   "]); body.appendChild(h('div', { class: 'yp-radio' }, [ radio('extract', '원하는 페이지만 뽑아서 PDF 1개로', '입력한 범위의 페이지를 순서대로 모아 하나의 파일로 만듭니다.'), radio('ranges', '범위마다 따로 저장', '\"1-3, 4-"
+  ]
+ },
+ {
+  "id": 42,
+  "text": "입력한 범위의 페이지를 순서대로 모아 하나의 파일로 만듭니다.",
+  "ctx": [
+   "hild(h('div', { class: 'yp-radio' }, [ radio('extract', '원하는 페이지만 뽑아서 PDF 1개로', '입력한 범위의 페이지를 순서대로 모아 하나의 파일로 만듭니다.'), radio('ranges', '범위마다 따로 저장', '\"1-3, 4-6\"처럼 입력하면 범위마다 파일이 하나씩 생깁니다.'), "
+  ]
+ },
+ {
+  "id": 43,
+  "text": "범위마다 따로 저장",
+  "ctx": [
+   " '원하는 페이지만 뽑아서 PDF 1개로', '입력한 범위의 페이지를 순서대로 모아 하나의 파일로 만듭니다.'), radio('ranges', '범위마다 따로 저장', '\"1-3, 4-6\"처럼 입력하면 범위마다 파일이 하나씩 생깁니다.'), radio('each', '모든 페이지를 낱장으로', cur.n +"
+  ]
+ },
+ {
+  "id": 44,
+  "text": "\"1-3, 4-6\"처럼 입력하면 범위마다 파일이 하나씩 생깁니다.",
+  "ctx": [
+   " PDF 1개로', '입력한 범위의 페이지를 순서대로 모아 하나의 파일로 만듭니다.'), radio('ranges', '범위마다 따로 저장', '\"1-3, 4-6\"처럼 입력하면 범위마다 파일이 하나씩 생깁니다.'), radio('each', '모든 페이지를 낱장으로', cur.n + '쪽 → PDF ' + cur.n + '개 (ZIP으로 한번에 저장)'"
+  ]
+ },
+ {
+  "id": 45,
+  "text": "모든 페이지를 낱장으로",
+  "ctx": [
+   "('ranges', '범위마다 따로 저장', '\"1-3, 4-6\"처럼 입력하면 범위마다 파일이 하나씩 생깁니다.'), radio('each', '모든 페이지를 낱장으로', cur.n + '쪽 → PDF ' + cur.n + '개 (ZIP으로 한번에 저장)'), radio('every', 'N쪽씩 나누기', '예"
+  ]
+ },
+ {
+  "id": 46,
+  "text": "쪽 → PDF ",
+  "ctx": [
+   " '\"1-3, 4-6\"처럼 입력하면 범위마다 파일이 하나씩 생깁니다.'), radio('each', '모든 페이지를 낱장으로', cur.n + '쪽 → PDF ' + cur.n + '개 (ZIP으로 한번에 저장)'), radio('every', 'N쪽씩 나누기', '예: 2를 넣으면 1-2, 3-4, …"
+  ]
+ },
+ {
+  "id": 47,
+  "text": "개 (ZIP으로 한번에 저장)",
+  "ctx": [
+   "위마다 파일이 하나씩 생깁니다.'), radio('each', '모든 페이지를 낱장으로', cur.n + '쪽 → PDF ' + cur.n + '개 (ZIP으로 한번에 저장)'), radio('every', 'N쪽씩 나누기', '예: 2를 넣으면 1-2, 3-4, … 로 나눕니다.')])); body.a"
+  ]
+ },
+ {
+  "id": 48,
+  "text": "N쪽씩 나누기",
+  "ctx": [
+   "모든 페이지를 낱장으로', cur.n + '쪽 → PDF ' + cur.n + '개 (ZIP으로 한번에 저장)'), radio('every', 'N쪽씩 나누기', '예: 2를 넣으면 1-2, 3-4, … 로 나눕니다.')])); body.appendChild(rngWrap); body.appendChild"
+  ]
+ },
+ {
+  "id": 49,
+  "text": "예: 2를 넣으면 1-2, 3-4, … 로 나눕니다.",
+  "ctx": [
+   "로', cur.n + '쪽 → PDF ' + cur.n + '개 (ZIP으로 한번에 저장)'), radio('every', 'N쪽씩 나누기', '예: 2를 넣으면 1-2, 3-4, … 로 나눕니다.')])); body.appendChild(rngWrap); body.appendChild(evWrap); body.appendChil"
+  ]
+ },
+ {
+  "id": 50,
+  "text": "아래 미리보기를 눌러 페이지를 고를 수도 있습니다.",
+  "ctx": [
+   " body.appendChild(h('p', { style: 'color:#5d6570;font-size:13px;margin:10px 0 0', text: '아래 미리보기를 눌러 페이지를 고를 수도 있습니다.' })); body.appendChild(grid); body.appendChild(h('div', { class: 'yp-row' }, [btn]"
+  ]
+ },
+ {
+  "id": 51,
+  "text": "나누는 중…",
+  "ctx": [
+   "(e) { U.say(e.message, 'err'); return; } btn.disabled = true; U.done(''); U.say('나누는 중…'); U.prog(0); PL().then(function (L) { var files = [], i = 0; "
+  ]
+ },
+ {
+  "id": 52,
+  "text": "_나눔.zip",
+  "ctx": [
+   "name); U.done('<b>완료!</b> '); U.res.appendChild(resultLinks(files, cur.name + '_나눔.zip')); }).catch(function (e) { btn.disabled = false; U.fail(e); }); } "
+  ]
+ },
+ {
+  "id": 53,
+  "text": "변경 내용 저장",
+  "ctx": [
+   "}); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['변경 내용 저장']); body.appendChild(h('div', { class: 'yp-row', style: 'margin-top:0' }, [ "
+  ]
+ },
+ {
+  "id": 54,
+  "text": "전체 오른쪽 회전",
+  "ctx": [
+   "function () { pages.forEach(function (p) { p.rot = (p.rot + 90) % 360; }); paint(); } }, ['전체 오른쪽 회전']), h('button', { class: 'yp-btn sm', type: 'button', onclick: function () { pag"
+  ]
+ },
+ {
+  "id": 55,
+  "text": "순서 뒤집기",
+  "ctx": [
+   "class: 'yp-btn sm', type: 'button', onclick: function () { pages.reverse(); draw(); } }, ['순서 뒤집기']), h('button', { class: 'yp-btn sm', type: 'button', onclick: function () { pag"
+  ]
+ },
+ {
+  "id": 56,
+  "text": "처음 상태로",
+  "ctx": [
+   "a.no - b.no; }); pages.forEach(function (p) { p.rot = 0; p.del = false; }); draw(); } }, ['처음 상태로'])])); body.appendChild(h('p', { style: 'color:#5d6570;font-size:13px;margin:10px "
+  ]
+ },
+ {
+  "id": 57,
+  "text": "페이지마다 ⟲ ⟳ 로 회전, 🗑 로 삭제, ◀ ▶ 또는 끌어서 순서를 바꿉니다.",
+  "ctx": [
+   " body.appendChild(h('p', { style: 'color:#5d6570;font-size:13px;margin:10px 0 0', text: '페이지마다 ⟲ ⟳ 로 회전, 🗑 로 삭제, ◀ ▶ 또는 끌어서 순서를 바꿉니다.' })); body.appendChild(grid); body.appendChild(h('div', { class: 'yp-row' }, [btn]"
+  ]
+ },
+ {
+  "id": 58,
+  "text": "왼쪽으로 회전",
+  "ctx": [
+   " h('div', { class: 'tools' }, [ h('button', { type: 'button', title: '왼쪽으로 회전', onclick: function () { p.rot = (p.rot + 270) % 360; paint(); } }, ['⟲']), "
+  ]
+ },
+ {
+  "id": 59,
+  "text": "오른쪽으로 회전",
+  "ctx": [
+   " + 270) % 360; paint(); } }, ['⟲']), h('button', { type: 'button', title: '오른쪽으로 회전', onclick: function () { p.rot = (p.rot + 90) % 360; paint(); } }, ['⟳']), "
+  ]
+ },
+ {
+  "id": 60,
+  "text": "삭제/복구",
+  "ctx": [
+   "t + 90) % 360; paint(); } }, ['⟳']), h('button', { type: 'button', title: '삭제/복구', onclick: function () { p.del = !p.del; paint(); } }, ['🗑']), h('button'"
+  ]
+ },
+ {
+  "id": 61,
+  "text": "앞으로",
+  "ctx": [
+   "del = !p.del; paint(); } }, ['🗑']), h('button', { type: 'button', title: '앞으로', onclick: function () { move(pages, idx, idx - 1); draw(); } }, ['◀']), h"
+  ]
+ },
+ {
+  "id": 62,
+  "text": "뒤로",
+  "ctx": [
+   " idx, idx - 1); draw(); } }, ['◀']), h('button', { type: 'button', title: '뒤로', onclick: function () { move(pages, idx, idx + 1); draw(); } }, ['▶'])])]); p"
+  ]
+ },
+ {
+  "id": 63,
+  "text": "삭제됨 (원래 ",
+  "ctx": [
+   "List.toggle('del', p.del); p.card.querySelector('.cap').textContent = p.del ? '삭제됨 (원래 ' + p.no + '쪽)' : k + '쪽' + (p.no !== k ? ' (원래 ' + p.no + ')' : '') + (p.rot ? ' · ' + p.r"
+  ]
+ },
+ {
+  "id": 64,
+  "text": "쪽)",
+  "ctx": [
+   ".del); p.card.querySelector('.cap').textContent = p.del ? '삭제됨 (원래 ' + p.no + '쪽)' : k + '쪽' + (p.no !== k ? ' (원래 ' + p.no + ')' : '') + (p.rot ? ' · ' + p.rot + '°' : '')"
+  ]
+ },
+ {
+  "id": 65,
+  "text": " (원래 ",
+  "ctx": [
+   "Selector('.cap').textContent = p.del ? '삭제됨 (원래 ' + p.no + '쪽)' : k + '쪽' + (p.no !== k ? ' (원래 ' + p.no + ')' : '') + (p.rot ? ' · ' + p.rot + '°' : ''); var c = p.card.query"
+  ]
+ },
+ {
+  "id": 66,
+  "text": "남는 페이지 ",
+  "ctx": [
+   "); btn.disabled = !pages.some(function (p) { return !p.del; }); U.say('남는 페이지 ' + k + '쪽 / 원래 ' + cur.n + '쪽'); } draw(); thumbs(cur.js, pages.ma"
+  ]
+ },
+ {
+  "id": 67,
+  "text": "쪽 / 원래 ",
+  "ctx": [
+   ".disabled = !pages.some(function (p) { return !p.del; }); U.say('남는 페이지 ' + k + '쪽 / 원래 ' + cur.n + '쪽'); } draw(); thumbs(cur.js, pages.map(function (p) {"
+  ]
+ },
+ {
+  "id": 68,
+  "text": "저장하는 중…",
+  "ctx": [
+   "filter(function (p) { return !p.del; }); btn.disabled = true; U.done(''); U.say('저장하는 중…'); PL().then(function (L) { return L.PDFDocument.create().then(funct",
+   " if (!placed.length) return; saveBtn.disabled = true; U.done(''); U.say('저장하는 중…'); PL().then(function (L) { var embeds = {}; var jobs = "
+  ]
+ },
+ {
+  "id": 69,
+  "text": "_정리.pdf",
+  "ctx": [
+   "); }); }).then(function (bytes) { var name = cur.name + '_정리.pdf'; save(bytes, name); btn.disabled = false; U.say(''); U.done('<b>완료!</b> ' + k"
+  ]
+ },
+ {
+  "id": 70,
+  "text": "쪽짜리 PDF를 저장했습니다 (",
+  "ctx": [
+   " name); btn.disabled = false; U.say(''); U.done('<b>완료!</b> ' + keep.length + '쪽짜리 PDF를 저장했습니다 (' + fmt(bytes.length) + '). '); U.res.appendChild(h('button', { class: 'yp-btn "
+  ]
+ },
+ {
+  "id": 71,
+  "text": "약하게 — 화질 우선 (150dpi)",
+  "ctx": [
+   "y, U) { var lv = h('select', null, [ h('option', { value: '150|0.7' }, ['약하게 — 화질 우선 (150dpi)']), h('option', { value: '110|0.6', selected: true }, ['보통 — 추천 (110dpi)']), "
+  ]
+ },
+ {
+  "id": 72,
+  "text": "보통 — 추천 (110dpi)",
+  "ctx": [
+   ", ['약하게 — 화질 우선 (150dpi)']), h('option', { value: '110|0.6', selected: true }, ['보통 — 추천 (110dpi)']), h('option', { value: '80|0.45' }, ['강하게 — 용량 우선 (80dpi)'])]); var gr"
+  ]
+ },
+ {
+  "id": 73,
+  "text": "강하게 — 용량 우선 (80dpi)",
+  "ctx": [
+   "6', selected: true }, ['보통 — 추천 (110dpi)']), h('option', { value: '80|0.45' }, ['강하게 — 용량 우선 (80dpi)'])]); var gray = h('input', { type: 'checkbox' }); var btn = h('button', {"
+  ]
+ },
+ {
+  "id": 74,
+  "text": "용량 줄이기",
+  "ctx": [
+   "}); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['용량 줄이기']); body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { t",
+   "suffix: '_압축', keepSmaller: true, title: '용량을 줄일 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '용량 줄이기' }, resize: { fmt: 'same', q: 92, rmode: 'long', val: 1920, suffix: '_크기변경', title: '크"
+  ]
+ },
+ {
+  "id": 75,
+  "text": "압축 강도",
+  "ctx": [
+   " body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '압축 강도' }), lv]), h('div', null, [h('label', { text: '옵션' }), h('label', { style: 'font"
+  ]
+ },
+ {
+  "id": 76,
+  "text": "옵션",
+  "ctx": [
+   " null, [h('label', { text: '압축 강도' }), lv]), h('div', null, [h('label', { text: '옵션' }), h('label', { style: 'font-weight:400;color:#1f2328;display:flex;gap:6px;align-items:c",
+   "' }, [h('div', null, [h('label', { text: '화질' }), q]), h('div', null, [h('label', { text: '옵션' }), h('label', { style: 'font-weight:400;color:#1f2328;display:flex;gap:6px;align-items:c"
+  ]
+ },
+ {
+  "id": 77,
+  "text": "흑백으로 (더 작아짐)",
+  "ctx": [
+   " style: 'font-weight:400;color:#1f2328;display:flex;gap:6px;align-items:center' }, [gray, '흑백으로 (더 작아짐)'])])])); body.appendChild(h('p', { style: 'color:#8a5a00;background:#fff7e6;border"
+  ]
+ },
+ {
+  "id": 78,
+  "text": "각 페이지를 사진처럼 다시 저장하는 방식입니다. 용량은 크게 줄지만, 결과 파일에서는 글자 선택·검색이 되지 않습니다. 스캔본·사진이 많은 PDF에 효과가 큽니다.",
+  "ctx": [
+   "solid #f3d9a4;border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 0 0', text: '각 페이지를 사진처럼 다시 저장하는 방식입니다. 용량은 크게 줄지만, 결과 파일에서는 글자 선택·검색이 되지 않습니다. 스캔본·사진이 많은 PDF에 효과가 큽니다.' })); body.appendChild(h('div', { class: 'yp-row' }, [btn])); function run"
+  ]
+ },
+ {
+  "id": 79,
+  "text": "페이지를 다시 저장하는 중… (쪽수가 많으면 시간이 걸립니다)",
+  "ctx": [
+   "alue.split('|'), dpi = +o[0], q = +o[1]; btn.disabled = true; U.done(''); U.say('페이지를 다시 저장하는 중… (쪽수가 많으면 시간이 걸립니다)'); U.prog(0); PL().then(function (L) { return L.PDFDocument.create()"
+  ]
+ },
+ {
+  "id": 80,
+  "text": "_압축.pdf",
+  "ctx": [
+   "s.length, pct = Math.round((1 - after / before) * 100); var name = cur.name + '_압축.pdf'; if (after >= before) { U.done('<b>이 파일은 이미 충분히 작습니다.</b> 결과(' "
+  ]
+ },
+ {
+  "id": 81,
+  "text": "<b>이 파일은 이미 충분히 작습니다.</b> 결과(",
+  "ctx": [
+   " var name = cur.name + '_압축.pdf'; if (after >= before) { U.done('<b>이 파일은 이미 충분히 작습니다.</b> 결과(' + fmt(after) + ')가 원본(' + fmt(before) + ')보다 작지 않아 저장하지 않았습니다. 더 강한 단계나 흑백을 시도해 보세요.'); "
+  ]
+ },
+ {
+  "id": 82,
+  "text": ")가 원본(",
+  "ctx": [
+   "f (after >= before) { U.done('<b>이 파일은 이미 충분히 작습니다.</b> 결과(' + fmt(after) + ')가 원본(' + fmt(before) + ')보다 작지 않아 저장하지 않았습니다. 더 강한 단계나 흑백을 시도해 보세요.'); return; "
+  ]
+ },
+ {
+  "id": 83,
+  "text": ")보다 작지 않아 저장하지 않았습니다. 더 강한 단계나 흑백을 시도해 보세요.",
+  "ctx": [
+   " U.done('<b>이 파일은 이미 충분히 작습니다.</b> 결과(' + fmt(after) + ')가 원본(' + fmt(before) + ')보다 작지 않아 저장하지 않았습니다. 더 강한 단계나 흑백을 시도해 보세요.'); return; } save(bytes, name); U.done('"
+  ]
+ },
+ {
+  "id": 84,
+  "text": "% 줄어듦) ",
+  "ctx": [
+   " U.done('<b>완료!</b> ' + fmt(before) + ' → <b>' + fmt(after) + '</b> (' + pct + '% 줄어듦) '); U.res.appendChild(h('button', { class: 'yp-btn sm', type: 'button', onclick"
+  ]
+ },
+ {
+  "id": 85,
+  "text": "PNG (선명, 용량 큼)",
+  "ctx": [
+   "n (cur, body, U) { var fmtSel = h('select', null, [h('option', { value: 'png' }, ['PNG (선명, 용량 큼)']), h('option', { value: 'jpg', selected: true }, ['JPG (용량 작음)'])]); var res = h("
+  ]
+ },
+ {
+  "id": 86,
+  "text": "JPG (용량 작음)",
+  "ctx": [
+   "n', { value: 'png' }, ['PNG (선명, 용량 큼)']), h('option', { value: 'jpg', selected: true }, ['JPG (용량 작음)'])]); var res = h('select', null, [h('option', { value: '1' }, ['보통 (72dpi)']), h("
+  ]
+ },
+ {
+  "id": 87,
+  "text": "보통 (72dpi)",
+  "ctx": [
+   " }, ['JPG (용량 작음)'])]); var res = h('select', null, [h('option', { value: '1' }, ['보통 (72dpi)']), h('option', { value: '2', selected: true }, ['선명 (144dpi) — 추천']), h('option', { value"
+  ]
+ },
+ {
+  "id": 88,
+  "text": "선명 (144dpi) — 추천",
+  "ctx": [
+   "h('option', { value: '1' }, ['보통 (72dpi)']), h('option', { value: '2', selected: true }, ['선명 (144dpi) — 추천']), h('option', { value: '3' }, ['인쇄용 (216dpi)'])]); var rng = h('input', { type: "
+  ]
+ },
+ {
+  "id": 89,
+  "text": "인쇄용 (216dpi)",
+  "ctx": [
+   "ion', { value: '2', selected: true }, ['선명 (144dpi) — 추천']), h('option', { value: '3' }, ['인쇄용 (216dpi)'])]); var rng = h('input', { type: 'text', placeholder: '비우면 전체 (예: 1-3, 5)' }); "
+  ]
+ },
+ {
+  "id": 90,
+  "text": "비우면 전체 (예: 1-3, 5)",
+  "ctx": [
+   "ue: '3' }, ['인쇄용 (216dpi)'])]); var rng = h('input', { type: 'text', placeholder: '비우면 전체 (예: 1-3, 5)' }); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, "
+  ]
+ },
+ {
+  "id": 91,
+  "text": "이미지로 변환",
+  "ctx": [
+   "}); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['이미지로 변환']); body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { t"
+  ]
+ },
+ {
+  "id": 92,
+  "text": "파일 형식",
+  "ctx": [
+   " body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '파일 형식' }), fmtSel]), h('div', null, [h('label', { text: '해상도' }), res]), h('div', null, [h('labe"
+  ]
+ },
+ {
+  "id": 93,
+  "text": "해상도",
+  "ctx": [
+   "'div', null, [h('label', { text: '파일 형식' }), fmtSel]), h('div', null, [h('label', { text: '해상도' }), res]), h('div', null, [h('label', { text: '페이지 (선택)' }), rng])])); body.appen",
+   ", it.f.name], ['형식', KNAME[it.kind] + (it.kind === 'gif' ? ' (움직이는 GIF는 그대로 재생)' : '')], ['해상도', it.d.w + ' × ' + it.d.h + ' px (' + (it.d.w * it.d.h / 1e6).toFixed(1) + 'MP)'], ['용량', "
+  ]
+ },
+ {
+  "id": 94,
+  "text": "페이지 (선택)",
+  "ctx": [
+   "), h('div', null, [h('label', { text: '해상도' }), res]), h('div', null, [h('label', { text: '페이지 (선택)' }), rng])])); body.appendChild(h('div', { class: 'yp-row' }, [btn])); var"
+  ]
+ },
+ {
+  "id": 95,
+  "text": "변환 중…",
+  "ctx": [
+   "', sc = +res.value; btn.disabled = true; U.done(''); grid.innerHTML = ''; U.say('변환 중…'); U.prog(0); var files = [], i = 0; function next() { if ",
+   "ow' }, [btn])); function run() { btn.disabled = true; U.done(''); U.say('변환 중…'); U.prog(0); var pages = [], i = 0, chars = 0; function next() { "
+  ]
+ },
+ {
+  "id": 96,
+  "text": "쪽.",
+  "ctx": [
+   "ob(c, mime, 0.9); }).then(function (b) { var name = cur.name + '_' + no + '쪽.' + type; files.push({ name: name, blob: b }); var url = URL.createObjectUR"
+  ]
+ },
+ {
+  "id": 97,
+  "text": "_이미지.zip",
+  "ctx": [
+   "name); U.done('<b>완료!</b> '); U.res.appendChild(resultLinks(files, cur.name + '_이미지.zip')); U.res.querySelector('.yp-list').hidden = true; }).catch(function"
+  ]
+ },
+ {
+  "id": 98,
+  "text": "Letter (미국)",
+  "ctx": [
+   " [h('option', { value: 'a4', selected: true }, ['A4']), h('option', { value: 'letter' }, ['Letter (미국)']), h('option', { value: 'fit' }, ['이미지 크기 그대로'])]); var ori = h('select', null, [h('o"
+  ]
+ },
+ {
+  "id": 99,
+  "text": "이미지 크기 그대로",
+  "ctx": [
+   "'A4']), h('option', { value: 'letter' }, ['Letter (미국)']), h('option', { value: 'fit' }, ['이미지 크기 그대로'])]); var ori = h('select', null, [h('option', { value: 'auto', selected: true }, ['자동"
+  ]
+ },
+ {
+  "id": 100,
+  "text": "자동 (이미지에 맞춤)",
+  "ctx": [
+   "대로'])]); var ori = h('select', null, [h('option', { value: 'auto', selected: true }, ['자동 (이미지에 맞춤)']), h('option', { value: 'p' }, ['세로']), h('option', { value: 'l' }, ['가로'])]); var ma"
+  ]
+ },
+ {
+  "id": 101,
+  "text": "세로",
+  "ctx": [
+   "tion', { value: 'auto', selected: true }, ['자동 (이미지에 맞춤)']), h('option', { value: 'p' }, ['세로']), h('option', { value: 'l' }, ['가로'])]); var mar = h('select', null, [h('option', { ",
+   "{ onchange: draw }, [h('option', { value: 'auto' }, ['자동']), h('option', { value: 'p' }, ['세로']), h('option', { value: 'l' }, ['가로'])]); var fs = h('select', { onchange: draw"
+  ]
+ },
+ {
+  "id": 102,
+  "text": "가로",
+  "ctx": [
+   "e }, ['자동 (이미지에 맞춤)']), h('option', { value: 'p' }, ['세로']), h('option', { value: 'l' }, ['가로'])]); var mar = h('select', null, [h('option', { value: '0' }, ['없음']), h('option', { ",
+   "d: o[0] === 0.2 }, [o[1]]); })); var wAngle = h('select', null, [[45, '대각선'], [0, '가로']].map(function (o) { return h('option', { value: o[0] }, [o[1]]); })); var wColor"
+  ]
+ },
+ {
+  "id": 103,
+  "text": "없음",
+  "ctx": [
+   " { value: 'l' }, ['가로'])]); var mar = h('select', null, [h('option', { value: '0' }, ['없음']), h('option', { value: '18', selected: true }, ['좁게']), h('option', { value: '40' }, ['넓"
+  ]
+ },
+ {
+  "id": 104,
+  "text": "좁게",
+  "ctx": [
+   "null, [h('option', { value: '0' }, ['없음']), h('option', { value: '18', selected: true }, ['좁게']), h('option', { value: '40' }, ['넓게'])]); var btn = h('button', { class: 'yp-btn pri"
+  ]
+ },
+ {
+  "id": 105,
+  "text": "넓게",
+  "ctx": [
+   "음']), h('option', { value: '18', selected: true }, ['좁게']), h('option', { value: '40' }, ['넓게'])]); var btn = h('button', { class: 'yp-btn pri', type: 'button', disabled: true, onc"
+  ]
+ },
+ {
+  "id": 106,
+  "text": "PDF 만들기",
+  "ctx": [
+   "btn = h('button', { class: 'yp-btn pri', type: 'button', disabled: true, onclick: run }, ['PDF 만들기']); var dz = dropzone({ accept: 'image/*', multiple: true, filter: isImg, title: '사진·이"
+  ]
+ },
+ {
+  "id": 107,
+  "text": "사진·이미지를 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)",
+  "ctx": [
+   " 만들기']); var dz = dropzone({ accept: 'image/*', multiple: true, filter: isImg, title: '사진·이미지를 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', sub: 'JPG, PNG, WEBP 등. 휴대폰 사진도 바로 됩니다.', onBad: function () { U.say('이미지 파일만 올릴 수 있습니다."
+  ]
+ },
+ {
+  "id": 108,
+  "text": "JPG, PNG, WEBP 등. 휴대폰 사진도 바로 됩니다.",
+  "ctx": [
+   "e/*', multiple: true, filter: isImg, title: '사진·이미지를 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', sub: 'JPG, PNG, WEBP 등. 휴대폰 사진도 바로 됩니다.', onBad: function () { U.say('이미지 파일만 올릴 수 있습니다.', 'err'); }, onFiles: function (fs) { fs."
+  ]
+ },
+ {
+  "id": 109,
+  "text": "이미지 파일만 올릴 수 있습니다.",
+  "ctx": [
+   "러서 선택하세요 (여러 장 가능)', sub: 'JPG, PNG, WEBP 등. 휴대폰 사진도 바로 됩니다.', onBad: function () { U.say('이미지 파일만 올릴 수 있습니다.', 'err'); }, onFiles: function (fs) { fs.forEach(function (f) { items.push({ f: f, url: UR"
+  ]
+ },
+ {
+  "id": 110,
+  "text": "용지 크기",
+  "ctx": [
+   "rd' }, [dz, list, h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '용지 크기' }), size]), h('div', null, [h('label', { text: '방향' }), ori]), h('div', null, [h('label',"
+  ]
+ },
+ {
+  "id": 111,
+  "text": "방향",
+  "ctx": [
+   "h('div', null, [h('label', { text: '용지 크기' }), size]), h('div', null, [h('label', { text: '방향' }), ori]), h('div', null, [h('label', { text: '여백' }), mar])]), h('div', { class: '",
+   "l, [h('label', { text: '진하기' }), wAlpha]), h('div', null, [h('label', { text: '방향' }), wAngle]), h('div', null, [h('label', { text: '색' }), wColor]), h('div', null, [h('lab"
+  ]
+ },
+ {
+  "id": 112,
+  "text": "여백",
+  "ctx": [
+   "]), h('div', null, [h('label', { text: '방향' }), ori]), h('div', null, [h('label', { text: '여백' }), mar])]), h('div', { class: 'yp-row' }, [btn]), U.bar, U.msg, U.res])); sort"
+  ]
+ },
+ {
+  "id": 113,
+  "text": "장 → PDF ",
+  "ctx": [
+   "'])])); }); btn.disabled = !items.length; U.say(items.length ? items.length + '장 → PDF ' + items.length + '쪽' : ''); } function loadImg(url) { return new Promise(function"
+  ]
+ },
+ {
+  "id": 114,
+  "text": "이미지를 읽지 못했습니다. (HEIC 등 일부 형식은 JPG로 바꿔서 올려 주세요)",
+  "ctx": [
+   "w Image(); im.onload = function () { res(im); }; im.onerror = function () { rej(new Error('이미지를 읽지 못했습니다. (HEIC 등 일부 형식은 JPG로 바꿔서 올려 주세요)')); }; im.src = url; }); } function run() { btn.disabled = true; U.done(''); U.s"
+  ]
+ },
+ {
+  "id": 115,
+  "text": "PDF를 만드는 중…",
+  "ctx": [
+   " }; im.src = url; }); } function run() { btn.disabled = true; U.done(''); U.say('PDF를 만드는 중…'); U.prog(0); var PS = { a4: [595.28, 841.89], letter: [612, 792] }, m = +mar.value;"
+  ]
+ },
+ {
+  "id": 116,
+  "text": "_외",
+  "ctx": [
+   "}).then(function (bytes) { var name = base(items[0].f.name) + (items.length > 1 ? '_외' + (items.length - 1) + '장' : '') + '.pdf'; save(bytes, name); U.prog(null); U.say"
+  ]
+ },
+ {
+  "id": 117,
+  "text": "장",
+  "ctx": [
+   " var name = base(items[0].f.name) + (items.length > 1 ? '_외' + (items.length - 1) + '장' : '') + '.pdf'; save(bytes, name); U.prog(null); U.say(''); btn.disabled = false;"
+  ]
+ },
+ {
+  "id": 118,
+  "text": "쪽 PDF를 만들었습니다 (",
+  "ctx": [
+   "rog(null); U.say(''); btn.disabled = false; U.done('<b>완료!</b> ' + items.length + '쪽 PDF를 만들었습니다 (' + fmt(bytes.length) + '). '); U.res.appendChild(h('button', { class: 'yp-btn sm',"
+  ]
+ },
+ {
+  "id": 119,
+  "text": "서명 그리기",
+  "ctx": [
+   " pText = h('div', { hidden: true }), pImg = h('div', { hidden: true }); [['draw', '서명 그리기'], ['text', '글자 넣기'], ['img', '이미지·도장']].forEach(function (t, i) { tabs.appendCh"
+  ]
+ },
+ {
+  "id": 120,
+  "text": "글자 넣기",
+  "ctx": [
+   "hidden: true }), pImg = h('div', { hidden: true }); [['draw', '서명 그리기'], ['text', '글자 넣기'], ['img', '이미지·도장']].forEach(function (t, i) { tabs.appendChild(h('button', { t"
+  ]
+ },
+ {
+  "id": 121,
+  "text": "이미지·도장",
+  "ctx": [
+   "Img = h('div', { hidden: true }); [['draw', '서명 그리기'], ['text', '글자 넣기'], ['img', '이미지·도장']].forEach(function (t, i) { tabs.appendChild(h('button', { type: 'button', clas"
+  ]
+ },
+ {
+  "id": 122,
+  "text": "검정",
+  "ctx": [
+   "} var colors = h('span', { style: 'display:flex;gap:6px' }); [['#111111', '검정'], ['#1a3fa8', '파랑'], ['#c8102e', '빨강']].forEach(function (c, i) { colors.append",
+   "+ 'pt']); })); var tColor = h('select', null, [h('option', { value: '#111111' }, ['검정']), h('option', { value: '#1a3fa8' }, ['파랑']), h('option', { value: '#c8102e' }, ['빨강'])])"
+  ]
+ },
+ {
+  "id": 123,
+  "text": "파랑",
+  "ctx": [
+   "s = h('span', { style: 'display:flex;gap:6px' }); [['#111111', '검정'], ['#1a3fa8', '파랑'], ['#c8102e', '빨강']].forEach(function (c, i) { colors.appendChild(h('button', {",
+   "ct', null, [h('option', { value: '#111111' }, ['검정']), h('option', { value: '#1a3fa8' }, ['파랑']), h('option', { value: '#c8102e' }, ['빨강'])]); var tBold = h('input', { type: 'c"
+  ]
+ },
+ {
+  "id": 124,
+  "text": "빨강",
+  "ctx": [
+   "le: 'display:flex;gap:6px' }); [['#111111', '검정'], ['#1a3fa8', '파랑'], ['#c8102e', '빨강']].forEach(function (c, i) { colors.appendChild(h('button', { type: 'button', ti",
+   "}, ['검정']), h('option', { value: '#1a3fa8' }, ['파랑']), h('option', { value: '#c8102e' }, ['빨강'])]); var tBold = h('input', { type: 'checkbox' }); pText.appendChild(h('d"
+  ]
+ },
+ {
+  "id": 125,
+  "text": "되돌리기",
+  "ctx": [
+   "ss: 'yp-btn sm', type: 'button', onclick: function () { strokes.pop(); redrawPad(); } }, ['되돌리기']), h('button', { class: 'yp-btn sm', type: 'button', onclick: function () { str",
+   "s: 'yi-btn sm', type: 'button', onclick: function () { picks.pop(); drawSw(); go(); } }, ['되돌리기']); var bClr = h('button', { class: 'yi-btn sm', type: 'button', onclick: function"
+  ]
+ },
+ {
+  "id": 126,
+  "text": "지우기",
+  "ctx": [
+   "ass: 'yp-btn sm', type: 'button', onclick: function () { strokes = []; redrawPad(); } }, ['지우기']), h('button', { class: 'yp-btn pri', type: 'button', onclick: function () { va"
+  ]
+ },
+ {
+  "id": 127,
+  "text": "먼저 서명을 그려 주세요.",
+  "ctx": [
+   "s: 'yp-btn pri', type: 'button', onclick: function () { var c = padPng(); if (!c) { U.say('먼저 서명을 그려 주세요.', 'err'); return; } useSrc(c); } }, ['이 서명 사용'])])); // 글자 var tIn = h('in"
+  ]
+ },
+ {
+  "id": 128,
+  "text": "이 서명 사용",
+  "ctx": [
+   " { var c = padPng(); if (!c) { U.say('먼저 서명을 그려 주세요.', 'err'); return; } useSrc(c); } }, ['이 서명 사용'])])); // 글자 var tIn = h('input', { type: 'text', placeholder: '예: 홍길동 / 2"
+  ]
+ },
+ {
+  "id": 129,
+  "text": "예: 홍길동 / 2026. 9. 28. / 확인함",
+  "ctx": [
+   " ['이 서명 사용'])])); // 글자 var tIn = h('input', { type: 'text', placeholder: '예: 홍길동 / 2026. 9. 28. / 확인함' }); var tSize = h('select', null, [10, 12, 14, 18, 24, 32].map(function (s) { ret"
+  ]
+ },
+ {
+  "id": 130,
+  "text": "넣을 글자",
+  "ctx": [
+   "(h('div', { class: 'yp-opt', style: 'margin-top:0' }, [h('div', null, [h('label', { text: '넣을 글자' }), tIn]), h('div', null, [h('label', { text: '크기' }), tSize]), h('div', null, [h('label'"
+  ]
+ },
+ {
+  "id": 131,
+  "text": "크기",
+  "ctx": [
+   "[h('div', null, [h('label', { text: '넣을 글자' }), tIn]), h('div', null, [h('label', { text: '크기' }), tSize]), h('div', null, [h('label', { text: '색' }), tColor])])); var today = ",
+   " [h('div', null, [h('label', { text: '글자' }), wText]), h('div', null, [h('label', { text: '크기' }), wSize]), h('div', null, [h('label', { text: '진하기' }), wAlpha]), h('div', "
+  ]
+ },
+ {
+  "id": 132,
+  "text": "색",
+  "ctx": [
+   ", h('div', null, [h('label', { text: '크기' }), tSize]), h('div', null, [h('label', { text: '색' }), tColor])])); var today = new Date(); pText.appendChild(h('div', { cla",
+   " h('div', null, [h('label', { text: '방향' }), wAngle]), h('div', null, [h('label', { text: '색' }), wColor]), h('div', null, [h('label', { text: '배치' }), wTile])])])); body.appe"
+  ]
+ },
+ {
+  "id": 133,
+  "text": "굵게",
+  "ctx": [
+   "ss: 'yp-row' }, [h('label', { style: 'display:flex;gap:6px;align-items:center' }, [tBold, '굵게']), h('button', { class: 'yp-btn sm', type: 'button', onclick: function () { tIn"
+  ]
+ },
+ {
+  "id": 134,
+  "text": "오늘 날짜",
+  "ctx": [
+   "today.getFullYear() + '. ' + (today.getMonth() + 1) + '. ' + today.getDate() + '.'; } }, ['오늘 날짜']), h('button', { class: 'yp-btn pri', type: 'button', onclick: function () { "
+  ]
+ },
+ {
+  "id": 135,
+  "text": "넣을 글자를 입력하세요.",
+  "ctx": [
+   "n pri', type: 'button', onclick: function () { if (!tIn.value.trim()) { U.say('넣을 글자를 입력하세요.', 'err'); return; } var t = textPng(tIn.value.trim(), { size: +tSize.value, co"
+  ]
+ },
+ {
+  "id": 136,
+  "text": "이 글자 사용",
+  "ctx": [
+   " color: tColor.value, bold: tBold.checked }); useSrc(t.canvas, t.w, t.h); } }, ['이 글자 사용'])])); // 이미지 pImg.appendChild(dropzone({ accept: 'image/png,image/jpeg,im"
+  ]
+ },
+ {
+  "id": 137,
+  "text": "서명·도장 이미지를 선택하세요",
+  "ctx": [
+   "g.appendChild(dropzone({ accept: 'image/png,image/jpeg,image/webp', filter: isImg, title: '서명·도장 이미지를 선택하세요', sub: '배경이 투명한 PNG가 가장 자연스럽습니다. (도구박스의 도장 만들기·전자서명 만들기로 만들 수 있어요)', onBad: function () { "
+  ]
+ },
+ {
+  "id": 138,
+  "text": "배경이 투명한 PNG가 가장 자연스럽습니다. (도구박스의 도장 만들기·전자서명 만들기로 만들 수 있어요)",
+  "ctx": [
+   "accept: 'image/png,image/jpeg,image/webp', filter: isImg, title: '서명·도장 이미지를 선택하세요', sub: '배경이 투명한 PNG가 가장 자연스럽습니다. (도구박스의 도장 만들기·전자서명 만들기로 만들 수 있어요)', onBad: function () { U.say('이미지 파일만 가능합니다.', 'err'); }, onFiles: function (fs) { "
+  ]
+ },
+ {
+  "id": 139,
+  "text": "이미지 파일만 가능합니다.",
+  "ctx": [
+   " '배경이 투명한 PNG가 가장 자연스럽습니다. (도구박스의 도장 만들기·전자서명 만들기로 만들 수 있어요)', onBad: function () { U.say('이미지 파일만 가능합니다.', 'err'); }, onFiles: function (fs) { var im = new Image(); im.onload = function"
+  ]
+ },
+ {
+  "id": 140,
+  "text": "① 넣을 서명·글자·도장 만들기",
+  "ctx": [
+   "body.appendChild(h('div', { class: 'yp-card', style: 'margin-top:14px' }, [h('b', { text: '① 넣을 서명·글자·도장 만들기' }), h('div', { style: 'height:10px' }), tabs, pDraw, pText, pImg])); // 2) 페이지에 "
+  ]
+ },
+ {
+  "id": 141,
+  "text": "◀ 이전",
+  "ctx": [
+   "button', { class: 'yp-btn sm', type: 'button', onclick: function () { go(page - 1); } }, ['◀ 이전']), info, h('button', { class: 'yp-btn sm', type: 'button', onclick: function ()"
+  ]
+ },
+ {
+  "id": 142,
+  "text": "다음 ▶",
+  "ctx": [
+   "button', { class: 'yp-btn sm', type: 'button', onclick: function () { go(page + 1); } }, ['다음 ▶']), h('button', { class: 'yp-btn sm', type: 'button', onclick: allPages }, ['모든 "
+  ]
+ },
+ {
+  "id": 143,
+  "text": "모든 페이지에 넣기",
+  "ctx": [
+   "음 ▶']), h('button', { class: 'yp-btn sm', type: 'button', onclick: allPages }, ['모든 페이지에 넣기'])]); // 모든 페이지에 넣기: 페이지마다 크기·방향(/Rotate 포함)이 다를 수 있으므로 // 비율을 그대로 복사하지 않고"
+  ]
+ },
+ {
+  "id": 144,
+  "text": "먼저 이 페이지에서 넣을 위치를 잡은 뒤 누르세요.",
+  "ctx": [
+   ".width, h: v.height }; }); } function allPages() { if (!active) { U.say('먼저 이 페이지에서 넣을 위치를 잡은 뒤 누르세요.', 'err'); return; } var a = active, nos = []; for (var p = 1; p <= cur.n; p++) i"
+  ]
+ },
+ {
+  "id": 145,
+  "text": "모든 페이지의 같은 위치에 넣었습니다.",
+  "ctx": [
+   " fh / 2)), fw: fw, fh: fh, url: a.url }); }); paintLayer(); U.say('모든 페이지의 같은 위치에 넣었습니다.', 'ok'); }).catch(function (e) { U.fail(e); }); } var viewBox = "
+  ]
+ },
+ {
+  "id": 146,
+  "text": "PDF 저장",
+  "ctx": [
+   " var saveBtn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['PDF 저장']); body.appendChild(h('div', { class: 'yp-card' }, [h('b', { text: '② 페이지에서 위치 잡기",
+   " saveBtn.disabled = !cnt; saveBtn.textContent = cnt ? 'PDF 저장 (' + cnt + '곳)' : 'PDF 저장'; } function stampEl(p, act) { var d = h('div', { class: 'yp-sta"
+  ]
+ },
+ {
+  "id": 147,
+  "text": "② 페이지에서 위치 잡기",
+  "ctx": [
+   "n }, ['PDF 저장']); body.appendChild(h('div', { class: 'yp-card' }, [h('b', { text: '② 페이지에서 위치 잡기' }), h('p', { style: 'color:#5d6570;font-size:13px;margin:6px 0 0', text: '페이지를 "
+  ]
+ },
+ {
+  "id": 148,
+  "text": "페이지를 누르면 그 자리에 들어갑니다. 끌어서 옮기고, 오른쪽 아래 빨간 점으로 크기를 바꿉니다.",
+  "ctx": [
+   "위치 잡기' }), h('p', { style: 'color:#5d6570;font-size:13px;margin:6px 0 0', text: '페이지를 누르면 그 자리에 들어갑니다. 끌어서 옮기고, 오른쪽 아래 빨간 점으로 크기를 바꿉니다.' }), nav, viewBox, h('div', { class: 'yp-row' }, [saveBtn])])); functio"
+  ]
+ },
+ {
+  "id": 149,
+  "text": "이제 ②의 페이지에서 넣을 위치를 누르세요.",
+  "ctx": [
+   "l; } // 2026-10-12: 새로 만든 것이 이미 놓은 항목을 덮어쓰지 않게 — 기존 것은 확정하고 새 위치를 누르게 함 U.say('이제 ②의 페이지에서 넣을 위치를 누르세요.', 'ok'); paintLayer(); viewBox.scrollIntoView({ behavior: 'smooth', block: 'cent"
+  ]
+ },
+ {
+  "id": 150,
+  "text": "먼저 ①에서 넣을 서명·글자·도장을 만드세요.",
+  "ctx": [
+   "eAt(t.x, t.y); }); function placeAt(cx, cy) { if (!src) { U.say('먼저 ①에서 넣을 서명·글자·도장을 만드세요.', 'err'); return; } var r = viewBox.getBoundingClientRect(), fx = (cx - r.left) "
+  ]
+ },
+ {
+  "id": 151,
+  "text": "PDF 저장 (",
+  "ctx": [
+   "length + (active ? 1 : 0); saveBtn.disabled = !cnt; saveBtn.textContent = cnt ? 'PDF 저장 (' + cnt + '곳)' : 'PDF 저장'; } function stampEl(p, act) { var d = h"
+  ]
+ },
+ {
+  "id": 152,
+  "text": "곳)",
+  "ctx": [
+   "1 : 0); saveBtn.disabled = !cnt; saveBtn.textContent = cnt ? 'PDF 저장 (' + cnt + '곳)' : 'PDF 저장'; } function stampEl(p, act) { var d = h('div', { cla"
+  ]
+ },
+ {
+  "id": 153,
+  "text": "_서명.pdf",
+  "ctx": [
+   "ur.lib.save(); }); }).then(function (bytes) { var name = cur.name + '_서명.pdf'; save(bytes, name); U.say(''); saveBtn.disabled = false; paintLayer(); U.done"
+  ]
+ },
+ {
+  "id": 154,
+  "text": "곳에 넣은 PDF를 저장했습니다 (",
+  "ctx": [
+   "aveBtn.disabled = false; paintLayer(); U.done('<b>완료!</b> ' + placed.length + '곳에 넣은 PDF를 저장했습니다 (' + fmt(bytes.length) + '). '); U.res.appendChild(h('button', { class: 'yp-btn "
+  ]
+ },
+ {
+  "id": 155,
+  "text": "아래 가운데",
+  "ctx": [
+   "}), onWm = h('input', { type: 'checkbox' }); var nPos = h('select', null, [['bc', '아래 가운데'], ['br', '아래 오른쪽'], ['bl', '아래 왼쪽'], ['tc', '위 가운데'], ['tr', '위 오른쪽']].map(function (o) {"
+  ]
+ },
+ {
+  "id": 156,
+  "text": "아래 오른쪽",
+  "ctx": [
+   "t', { type: 'checkbox' }); var nPos = h('select', null, [['bc', '아래 가운데'], ['br', '아래 오른쪽'], ['bl', '아래 왼쪽'], ['tc', '위 가운데'], ['tr', '위 오른쪽']].map(function (o) { return h('option'"
+  ]
+ },
+ {
+  "id": 157,
+  "text": "아래 왼쪽",
+  "ctx": [
+   "box' }); var nPos = h('select', null, [['bc', '아래 가운데'], ['br', '아래 오른쪽'], ['bl', '아래 왼쪽'], ['tc', '위 가운데'], ['tr', '위 오른쪽']].map(function (o) { return h('option', { value: o[0] }"
+  ]
+ },
+ {
+  "id": 158,
+  "text": "위 가운데",
+  "ctx": [
+   "var nPos = h('select', null, [['bc', '아래 가운데'], ['br', '아래 오른쪽'], ['bl', '아래 왼쪽'], ['tc', '위 가운데'], ['tr', '위 오른쪽']].map(function (o) { return h('option', { value: o[0] }, [o[1]]); })); "
+  ]
+ },
+ {
+  "id": 159,
+  "text": "위 오른쪽",
+  "ctx": [
+   "ect', null, [['bc', '아래 가운데'], ['br', '아래 오른쪽'], ['bl', '아래 왼쪽'], ['tc', '위 가운데'], ['tr', '위 오른쪽']].map(function (o) { return h('option', { value: o[0] }, [o[1]]); })); var nFmt ="
+  ]
+ },
+ {
+  "id": 160,
+  "text": "1쪽",
+  "ctx": [
+   " var nFmt = h('select', null, [['n', '1'], ['nt', '1 / 10'], ['dash', '- 1 -'], ['page', '1쪽'], ['pageT', '1 / 10쪽']].map(function (o) { return h('option', { value: o[0] }, [o[1]]); }"
+  ]
+ },
+ {
+  "id": 161,
+  "text": "1 / 10쪽",
+  "ctx": [
+   "elect', null, [['n', '1'], ['nt', '1 / 10'], ['dash', '- 1 -'], ['page', '1쪽'], ['pageT', '1 / 10쪽']].map(function (o) { return h('option', { value: o[0] }, [o[1]]); })); var nStart"
+  ]
+ },
+ {
+  "id": 162,
+  "text": "대외비",
+  "ctx": [
+   "= h('input', { type: 'checkbox' }); var wText = h('input', { type: 'text', value: '대외비', maxlength: '40' }); var wSize = h('select', null, [24, 36, 48, 64, 80].map(funct"
+  ]
+ },
+ {
+  "id": 163,
+  "text": "아주 연하게",
+  "ctx": [
+   " s, selected: s === 48 }, [s + 'pt']); })); var wAlpha = h('select', null, [[0.1, '아주 연하게'], [0.2, '연하게'], [0.35, '보통'], [0.55, '진하게']].map(function (o) { return h('option', { valu"
+  ]
+ },
+ {
+  "id": 164,
+  "text": "연하게",
+  "ctx": [
+   "== 48 }, [s + 'pt']); })); var wAlpha = h('select', null, [[0.1, '아주 연하게'], [0.2, '연하게'], [0.35, '보통'], [0.55, '진하게']].map(function (o) { return h('option', { value: o[0], selec"
+  ]
+ },
+ {
+  "id": 165,
+  "text": "보통",
+  "ctx": [
+   "pt']); })); var wAlpha = h('select', null, [[0.1, '아주 연하게'], [0.2, '연하게'], [0.35, '보통'], [0.55, '진하게']].map(function (o) { return h('option', { value: o[0], selected: o[0] === "
+  ]
+ },
+ {
+  "id": 166,
+  "text": "진하게",
+  "ctx": [
+   " var wAlpha = h('select', null, [[0.1, '아주 연하게'], [0.2, '연하게'], [0.35, '보통'], [0.55, '진하게']].map(function (o) { return h('option', { value: o[0], selected: o[0] === 0.2 }, [o[1]]);"
+  ]
+ },
+ {
+  "id": 167,
+  "text": "대각선",
+  "ctx": [
+   "[0], selected: o[0] === 0.2 }, [o[1]]); })); var wAngle = h('select', null, [[45, '대각선'], [0, '가로']].map(function (o) { return h('option', { value: o[0] }, [o[1]]); })); "
+  ]
+ },
+ {
+  "id": 168,
+  "text": "회색",
+  "ctx": [
+   "tion', { value: o[0] }, [o[1]]); })); var wColor = h('select', null, [['#6b7280', '회색'], ['#c8102e', '빨강'], ['#1a3fa8', '파랑'], ['#000000', '검정']].map(function (o) { return h('o"
+  ]
+ },
+ {
+  "id": 169,
+  "text": "가운데 1개",
+  "ctx": [
+   "n h('option', { value: o[0] }, [o[1]]); })); var wTile = h('select', null, [['c', '가운데 1개'], ['t', '바둑판 (여러 개)']].map(function (o) { return h('option', { value: o[0] }, [o[1]]); })"
+  ]
+ },
+ {
+  "id": 170,
+  "text": "바둑판 (여러 개)",
+  "ctx": [
+   "alue: o[0] }, [o[1]]); })); var wTile = h('select', null, [['c', '가운데 1개'], ['t', '바둑판 (여러 개)']].map(function (o) { return h('option', { value: o[0] }, [o[1]]); })); var rng = "
+  ]
+ },
+ {
+  "id": 171,
+  "text": "비우면 전체",
+  "ctx": [
+   " { value: o[0] }, [o[1]]); })); var rng = h('input', { type: 'text', placeholder: '비우면 전체' }); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, "
+  ]
+ },
+ {
+  "id": 172,
+  "text": "적용해서 저장",
+  "ctx": [
+   "}); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['적용해서 저장']); body.appendChild(h('div', { class: 'yp-card', style: 'margin-top:14px' }, [h('"
+  ]
+ },
+ {
+  "id": 173,
+  "text": "페이지 번호 넣기",
+  "ctx": [
+   "[h('label', { style: 'display:flex;gap:8px;align-items:center;font-weight:700' }, [onNum, '페이지 번호 넣기']), h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '위치' }), n"
+  ]
+ },
+ {
+  "id": 174,
+  "text": "위치",
+  "ctx": [
+   "페이지 번호 넣기']), h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '위치' }), nPos]), h('div', null, [h('label', { text: '모양' }), nFmt]), h('div', null, [h('label'",
+   " op, ang, mg, h('div', { style: 'grid-column:1/-1' }, [h('label', { class: 'yi-lb', text: '위치' }), posSeg]), field('저장 형식', fmtSel)])); B.opt.appendChild(prevBox); preview(); }; "
+  ]
+ },
+ {
+  "id": 175,
+  "text": "모양",
+  "ctx": [
+   ", [h('div', null, [h('label', { text: '위치' }), nPos]), h('div', null, [h('label', { text: '모양' }), nFmt]), h('div', null, [h('label', { text: '시작 번호' }), nStart]), h('div', null, [h('l",
+   "d(stage); body.appendChild(h('div', { class: 'yi-opt' }, [field('비율', rat), field('모양', shp), field('저장 형식', outSel)])); var bSave = h('button', { class: 'yi-btn pri', "
+  ]
+ },
+ {
+  "id": 176,
+  "text": "시작 번호",
+  "ctx": [
+   "), h('div', null, [h('label', { text: '모양' }), nFmt]), h('div', null, [h('label', { text: '시작 번호' }), nStart]), h('div', null, [h('label', { text: '글자 크기' }), nSize])]), h('labe"
+  ]
+ },
+ {
+  "id": 177,
+  "text": "글자 크기",
+  "ctx": [
+   "'div', null, [h('label', { text: '시작 번호' }), nStart]), h('div', null, [h('label', { text: '글자 크기' }), nSize])]), h('label', { style: 'display:flex;gap:6px;align-items:center;mar",
+   "[h('div', null, [h('label', { text: '용지 방향' }), ori]), h('div', null, [h('label', { text: '글자 크기' }), fs]), h('div', null, [h('label', { text: '옵션' }), h('label', { style: 'fo"
+  ]
+ },
+ {
+  "id": 178,
+  "text": "첫 페이지(표지)에는 번호를 넣지 않기",
+  "ctx": [
+   "tyle: 'display:flex;gap:6px;align-items:center;margin-top:10px;font-size:14px' }, [nSkip, '첫 페이지(표지)에는 번호를 넣지 않기'])])); body.appendChild(h('div', { class: 'yp-card' }, [h('label', { style: 'displ"
+  ]
+ },
+ {
+  "id": 179,
+  "text": "워터마크(글자) 넣기",
+  "ctx": [
+   " [h('label', { style: 'display:flex;gap:8px;align-items:center;font-weight:700' }, [onWm, '워터마크(글자) 넣기']), h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '글자' }), w"
+  ]
+ },
+ {
+  "id": 180,
+  "text": "글자",
+  "ctx": [
+   "마크(글자) 넣기']), h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '글자' }), wText]), h('div', null, [h('label', { text: '크기' }), wSize]), h('div', null, [h('labe",
+   "ox.appendChild(c); }).catch(function () { }); } var typeSeg = seg([['text', '글자'], ['logo', '로고 이미지']], 'text', function (v) { st.type = v; tBox.hidden = v !== 'text'; lB"
+  ]
+ },
+ {
+  "id": 181,
+  "text": "진하기",
+  "ctx": [
+   ", h('div', null, [h('label', { text: '크기' }), wSize]), h('div', null, [h('label', { text: '진하기' }), wAlpha]), h('div', null, [h('label', { text: '방향' }), wAngle]), h('div', ",
+   "거', 0, 100, 15, 1, '', function (v) { st.clean = v; go(); }); var dark = slider('진하기', 0, 100, 50, 1, '', function (v) { st.dark = v; go(); }); var op = slider('불투명도"
+  ]
+ },
+ {
+  "id": 182,
+  "text": "배치",
+  "ctx": [
+   ", h('div', null, [h('label', { text: '색' }), wColor]), h('div', null, [h('label', { text: '배치' }), wTile])])])); body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, "
+  ]
+ },
+ {
+  "id": 183,
+  "text": "적용할 페이지 (선택)",
+  "ctx": [
+   " body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '적용할 페이지 (선택)' }), rng])])); var prev = h('div', { class: 'yp-view', style: 'width:260px' }); "
+  ]
+ },
+ {
+  "id": 184,
+  "text": "1쪽 미리보기",
+  "ctx": [
+   "ss: 'yp-row' }, [btn, h('button', { class: 'yp-btn', type: 'button', onclick: preview }, ['1쪽 미리보기'])])); body.appendChild(prev); function label(i, total) { var n "
+  ]
+ },
+ {
+  "id": 185,
+  "text": "페이지 번호나 워터마크 중 하나 이상을 켜 주세요.",
+  "ctx": [
+   "on run() { if (!onNum.checked && !(onWm.checked && wText.value.trim())) { U.say('페이지 번호나 워터마크 중 하나 이상을 켜 주세요.', 'err'); return; } try { if (rng.value.trim()) parseRanges(rng.value, cur.n); }"
+  ]
+ },
+ {
+  "id": 186,
+  "text": "_번호",
+  "ctx": [
+   " // 파일 이름: 넣은 것에 맞춰 _번호 / _워터마크 / _번호_워터마크 var sfx = (onNum.checked ? '_번호' : '') + (onWm.checked && wText.value.trim() ? '_워터마크' : ''); btn.disabled = tru"
+  ]
+ },
+ {
+  "id": 187,
+  "text": "_워터마크",
+  "ctx": [
+   " var sfx = (onNum.checked ? '_번호' : '') + (onWm.checked && wText.value.trim() ? '_워터마크' : ''); btn.disabled = true; U.done(''); U.say('적용하는 중…'); U.prog(0); "
+  ]
+ },
+ {
+  "id": 188,
+  "text": "적용하는 중…",
+  "ctx": [
+   "d && wText.value.trim() ? '_워터마크' : ''); btn.disabled = true; U.done(''); U.say('적용하는 중…'); U.prog(0); PL().then(function (L) { return L.PDFDocument.load(cur.buf, { igno"
+  ]
+ },
+ {
+  "id": 189,
+  "text": "<b>완료!</b> 저장했습니다 (",
+  "ctx": [
+   "'; save(bytes, name); U.prog(null); U.say(''); btn.disabled = false; U.done('<b>완료!</b> 저장했습니다 (' + fmt(bytes.length) + '). '); U.res.appendChild(h('button', { class: 'yp-bt"
+  ]
+ },
+ {
+  "id": 190,
+  "text": "추출한 글자가 여기에 나옵니다.",
+  "ctx": [
+   "ody, U) { var ta = h('textarea', { class: 'yp-text', readonly: true, placeholder: '추출한 글자가 여기에 나옵니다.' }); var mark = h('input', { type: 'checkbox', checked: true }); var btn ="
+  ]
+ },
+ {
+  "id": 191,
+  "text": "글자 추출",
+  "ctx": [
+   "}); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['글자 추출']); var cp = h('button', { class: 'yp-btn', type: 'button', disabled: true, onclic"
+  ]
+ },
+ {
+  "id": 192,
+  "text": "복사했습니다.",
+  "ctx": [
+   ", onclick: function () { navigator.clipboard.writeText(ta.value).then(function () { U.say('복사했습니다.', 'ok'); }, function () { ta.select(); U.say('Ctrl+C로 복사하세요.'); }); } }, ['전체 복사']); "
+  ]
+ },
+ {
+  "id": 193,
+  "text": "Ctrl+C로 복사하세요.",
+  "ctx": [
+   "(ta.value).then(function () { U.say('복사했습니다.', 'ok'); }, function () { ta.select(); U.say('Ctrl+C로 복사하세요.'); }); } }, ['전체 복사']); var dl = h('button', { class: 'yp-btn', type: 'button', di"
+  ]
+ },
+ {
+  "id": 194,
+  "text": "전체 복사",
+  "ctx": [
+   " U.say('복사했습니다.', 'ok'); }, function () { ta.select(); U.say('Ctrl+C로 복사하세요.'); }); } }, ['전체 복사']); var dl = h('button', { class: 'yp-btn', type: 'button', disabled: true, onclic"
+  ]
+ },
+ {
+  "id": 195,
+  "text": "TXT 저장",
+  "ctx": [
+   "b(['\\ufeff' + ta.value], { type: 'text/plain;charset=utf-8' }), cur.name + '.txt'); } }, ['TXT 저장']); body.appendChild(h('div', { class: 'yp-row' }, [btn, cp, dl, h('label', { styl"
+  ]
+ },
+ {
+  "id": 196,
+  "text": "페이지 구분 표시",
+  "ctx": [
+   "l, h('label', { style: 'display:flex;gap:6px;align-items:center;font-size:14px' }, [mark, '페이지 구분 표시'])])); body.appendChild(ta); function run() { btn.disabled = tru"
+  ]
+ },
+ {
+  "id": 197,
+  "text": "추출하는 중…",
+  "ctx": [
+   " body.appendChild(ta); function run() { btn.disabled = true; U.say('추출하는 중…'); U.prog(0); var out = [], i = 0, chars = 0; function next() { if ("
+  ]
+ },
+ {
+  "id": 198,
+  "text": "쪽 ────\n",
+  "ctx": [
+   " '\\n\\n').trim(); chars += s.length; out.push((mark.checked ? '──── ' + no + '쪽 ────\\n' : '') + s); U.prog(no / cur.n); return tick().then(next); }); "
+  ]
+ },
+ {
+  "id": 199,
+  "text": "글자를 찾지 못했습니다. 스캔한 이미지로 된 PDF는 글자 정보가 없어 추출할 수 없습니다.",
+  "ctx": [
+   "; btn.disabled = false; cp.disabled = dl.disabled = !chars; if (!chars) U.say('글자를 찾지 못했습니다. 스캔한 이미지로 된 PDF는 글자 정보가 없어 추출할 수 없습니다.', 'err'); else U.say(cur.n + '쪽에서 ' + chars.toLocaleString('ko-KR') + '자를 추출했습"
+  ]
+ },
+ {
+  "id": 200,
+  "text": "쪽에서 ",
+  "ctx": [
+   " 찾지 못했습니다. 스캔한 이미지로 된 PDF는 글자 정보가 없어 추출할 수 없습니다.', 'err'); else U.say(cur.n + '쪽에서 ' + chars.toLocaleString('ko-KR') + '자를 추출했습니다.', 'ok'); }).catch(function (e) { "
+  ]
+ },
+ {
+  "id": 201,
+  "text": "자를 추출했습니다.",
+  "ctx": [
+   "수 없습니다.', 'err'); else U.say(cur.n + '쪽에서 ' + chars.toLocaleString('ko-KR') + '자를 추출했습니다.', 'ok'); }).catch(function (e) { btn.disabled = false; U.fail(e); }); } "
+  ]
+ },
+ {
+  "id": 202,
+  "text": "팝업이 막혀 있습니다. 팝업을 허용한 뒤 다시 누르세요.",
+  "ctx": [
+   "rintEls(els, title) { var w = window.open('', '_blank'); if (!w) { alertErr(new Error('팝업이 막혀 있습니다. 팝업을 허용한 뒤 다시 누르세요.')); return; } var styles = Array.prototype.map.call(document.querySelectorAll('style')"
+  ]
+ },
+ {
+  "id": 203,
+  "text": "워드(DOCX)로 변환",
+  "ctx": [
+   "; } var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['워드(DOCX)로 변환']); body.appendChild(h('div', { class: 'yp-radio' }, [ radio('text', '글자"
+  ]
+ },
+ {
+  "id": 204,
+  "text": "글자 편집용 (추천)",
+  "ctx": [
+   "변환']); body.appendChild(h('div', { class: 'yp-radio' }, [ radio('text', '글자 편집용 (추천)', '글자를 뽑아 문단으로 정리합니다. 워드·한글에서 바로 고쳐 쓸 수 있습니다. 표·그림 배치는 단순해집니다.'), radio('image',"
+  ]
+ },
+ {
+  "id": 205,
+  "text": "글자를 뽑아 문단으로 정리합니다. 워드·한글에서 바로 고쳐 쓸 수 있습니다. 표·그림 배치는 단순해집니다.",
+  "ctx": [
+   "body.appendChild(h('div', { class: 'yp-radio' }, [ radio('text', '글자 편집용 (추천)', '글자를 뽑아 문단으로 정리합니다. 워드·한글에서 바로 고쳐 쓸 수 있습니다. 표·그림 배치는 단순해집니다.'), radio('image', '모양 그대로', '각 페이지를 그림으로 넣어 원본과 똑같이 보입니다. 글자는 고칠 수 없습니다.'), "
+  ]
+ },
+ {
+  "id": 206,
+  "text": "모양 그대로",
+  "ctx": [
+   " '글자를 뽑아 문단으로 정리합니다. 워드·한글에서 바로 고쳐 쓸 수 있습니다. 표·그림 배치는 단순해집니다.'), radio('image', '모양 그대로', '각 페이지를 그림으로 넣어 원본과 똑같이 보입니다. 글자는 고칠 수 없습니다.'), radio('both', '둘 다 (그림 + 글자)',"
+  ]
+ },
+ {
+  "id": 207,
+  "text": "각 페이지를 그림으로 넣어 원본과 똑같이 보입니다. 글자는 고칠 수 없습니다.",
+  "ctx": [
+   "단으로 정리합니다. 워드·한글에서 바로 고쳐 쓸 수 있습니다. 표·그림 배치는 단순해집니다.'), radio('image', '모양 그대로', '각 페이지를 그림으로 넣어 원본과 똑같이 보입니다. 글자는 고칠 수 없습니다.'), radio('both', '둘 다 (그림 + 글자)', '페이지마다 원본 그림 다음에 글자를 붙입니다. 모양 확인과 편집을 함께 하고 싶을"
+  ]
+ },
+ {
+  "id": 208,
+  "text": "둘 다 (그림 + 글자)",
+  "ctx": [
+   "image', '모양 그대로', '각 페이지를 그림으로 넣어 원본과 똑같이 보입니다. 글자는 고칠 수 없습니다.'), radio('both', '둘 다 (그림 + 글자)', '페이지마다 원본 그림 다음에 글자를 붙입니다. 모양 확인과 편집을 함께 하고 싶을 때 좋습니다.')])); body.appendChild(h("
+  ]
+ },
+ {
+  "id": 209,
+  "text": "페이지마다 원본 그림 다음에 글자를 붙입니다. 모양 확인과 편집을 함께 하고 싶을 때 좋습니다.",
+  "ctx": [
+   " '각 페이지를 그림으로 넣어 원본과 똑같이 보입니다. 글자는 고칠 수 없습니다.'), radio('both', '둘 다 (그림 + 글자)', '페이지마다 원본 그림 다음에 글자를 붙입니다. 모양 확인과 편집을 함께 하고 싶을 때 좋습니다.')])); body.appendChild(h('div', { class: 'yp-row' }, [btn])); function run"
+  ]
+ },
+ {
+  "id": 210,
+  "text": "(이 페이지에는 글자 정보가 없습니다)",
+  "ctx": [
+   ": r[1] } }); pages.push({ w: v1.width, h: v1.height, paras: r[0].length ? r[0] : [{ text: '(이 페이지에는 글자 정보가 없습니다)' }] }); } pg.cleanup(); U.prog(no / cur.n); return tick().then(next); "
+  ]
+ },
+ {
+  "id": 211,
+  "text": " <br>※ 글자를 찾지 못했습니다. 스캔본 PDF는 \"모양 그대로\"를 쓰세요.",
+  "ctx": [
+   "ll); btn.disabled = false; U.say(''); var warn = mode !== 'image' && !chars ? ' <br>※ 글자를 찾지 못했습니다. 스캔본 PDF는 \"모양 그대로\"를 쓰세요.' : ''; U.done('<b>완료!</b> 워드 파일을 저장했습니다 (' + fmt(blob.size) + '). 한글(HWP) 프로그램"
+  ]
+ },
+ {
+  "id": 212,
+  "text": "<b>완료!</b> 워드 파일을 저장했습니다 (",
+  "ctx": [
+   "mage' && !chars ? ' <br>※ 글자를 찾지 못했습니다. 스캔본 PDF는 \"모양 그대로\"를 쓰세요.' : ''; U.done('<b>완료!</b> 워드 파일을 저장했습니다 (' + fmt(blob.size) + '). 한글(HWP) 프로그램에서도 열 수 있습니다. ' + warn + ' '); U.res.appen"
+  ]
+ },
+ {
+  "id": 213,
+  "text": "). 한글(HWP) 프로그램에서도 열 수 있습니다. ",
+  "ctx": [
+   " \"모양 그대로\"를 쓰세요.' : ''; U.done('<b>완료!</b> 워드 파일을 저장했습니다 (' + fmt(blob.size) + '). 한글(HWP) 프로그램에서도 열 수 있습니다. ' + warn + ' '); U.res.appendChild(h('button', { class: 'yp-btn sm', type: 'but"
+  ]
+ },
+ {
+  "id": 214,
+  "text": "보통 (용량 작음)",
+  "ctx": [
+   "nction (cur, body, U) { var q = h('select', null, [h('option', { value: '1.5' }, ['보통 (용량 작음)']), h('option', { value: '2', selected: true }, ['선명 (추천)']), h('option', { value: '3' }, "
+  ]
+ },
+ {
+  "id": 215,
+  "text": "선명 (추천)",
+  "ctx": [
+   "'option', { value: '1.5' }, ['보통 (용량 작음)']), h('option', { value: '2', selected: true }, ['선명 (추천)']), h('option', { value: '3' }, ['아주 선명 (용량 큼)'])]); var notes = h('input', { type"
+  ]
+ },
+ {
+  "id": 216,
+  "text": "아주 선명 (용량 큼)",
+  "ctx": [
+   "), h('option', { value: '2', selected: true }, ['선명 (추천)']), h('option', { value: '3' }, ['아주 선명 (용량 큼)'])]); var notes = h('input', { type: 'checkbox', checked: true }); var btn"
+  ]
+ },
+ {
+  "id": 217,
+  "text": "파워포인트(PPTX)로 변환",
+  "ctx": [
+   "}); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['파워포인트(PPTX)로 변환']); body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { t"
+  ]
+ },
+ {
+  "id": 218,
+  "text": "화질",
+  "ctx": [
+   " body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '화질' }), q]), h('div', null, [h('label', { text: '옵션' }), h('label', { style: 'font-weight:400"
+  ]
+ },
+ {
+  "id": 219,
+  "text": "슬라이드 노트에 페이지 글자 넣기",
+  "ctx": [
+   "style: 'font-weight:400;color:#1f2328;display:flex;gap:6px;align-items:center' }, [notes, '슬라이드 노트에 페이지 글자 넣기'])])])); body.appendChild(h('p', { style: 'color:#5d6570;font-size:13px;margin:10p"
+  ]
+ },
+ {
+  "id": 220,
+  "text": "PDF 한 쪽이 슬라이드 한 장이 됩니다. 발표 자료로 쓰거나 슬라이드 위에 도형·글자를 더해 편집할 수 있습니다.",
+  "ctx": [
+   " body.appendChild(h('p', { style: 'color:#5d6570;font-size:13px;margin:10px 0 0', text: 'PDF 한 쪽이 슬라이드 한 장이 됩니다. 발표 자료로 쓰거나 슬라이드 위에 도형·글자를 더해 편집할 수 있습니다.' })); body.appendChild(h('div', { class: 'yp-row' }, [btn])); function run"
+  ]
+ },
+ {
+  "id": 221,
+  "text": "장짜리 파워포인트를 저장했습니다 (",
+  "ctx": [
+   "U.prog(null); U.say(''); btn.disabled = false; U.done('<b>완료!</b> ' + cur.n + '장짜리 파워포인트를 저장했습니다 (' + fmt(blob.size) + '). '); U.res.appendChild(h('button', { class: 'yp-btn sm'"
+  ]
+ },
+ {
+  "id": 222,
+  "text": "높음",
+  "ctx": [
+   "FIDELITY', 'UNSUPPORTED_COMPLEX_LAYOUT', 'OCR_REQUIRED']; var P2X_QN = { HIGH_FIDELITY: '높음', PARTIAL_FIDELITY: '부분', UNSUPPORTED_COMPLEX_LAYOUT: '복잡한 배치', OCR_REQUIRED: '글자 인식(OCR) "
+  ]
+ },
+ {
+  "id": 223,
+  "text": "부분",
+  "ctx": [
+   "COMPLEX_LAYOUT', 'OCR_REQUIRED']; var P2X_QN = { HIGH_FIDELITY: '높음', PARTIAL_FIDELITY: '부분', UNSUPPORTED_COMPLEX_LAYOUT: '복잡한 배치', OCR_REQUIRED: '글자 인식(OCR) 필요', EMPTY: '빈 페이지' }; "
+  ]
+ },
+ {
+  "id": 224,
+  "text": "복잡한 배치",
+  "ctx": [
+   " var P2X_QN = { HIGH_FIDELITY: '높음', PARTIAL_FIDELITY: '부분', UNSUPPORTED_COMPLEX_LAYOUT: '복잡한 배치', OCR_REQUIRED: '글자 인식(OCR) 필요', EMPTY: '빈 페이지' }; function p2xHex(c) { return c.map(fu"
+  ]
+ },
+ {
+  "id": 225,
+  "text": "글자 인식(OCR) 필요",
+  "ctx": [
+   "DELITY: '높음', PARTIAL_FIDELITY: '부분', UNSUPPORTED_COMPLEX_LAYOUT: '복잡한 배치', OCR_REQUIRED: '글자 인식(OCR) 필요', EMPTY: '빈 페이지' }; function p2xHex(c) { return c.map(function (v) { var s = (Math.max("
+  ]
+ },
+ {
+  "id": 226,
+  "text": "빈 페이지",
+  "ctx": [
+   "DELITY: '부분', UNSUPPORTED_COMPLEX_LAYOUT: '복잡한 배치', OCR_REQUIRED: '글자 인식(OCR) 필요', EMPTY: '빈 페이지' }; function p2xHex(c) { return c.map(function (v) { var s = (Math.max(0, Math.min(255,"
+  ]
+ },
+ {
+  "id": 227,
+  "text": "<p style=\"font-size:12px;color:#5d6570\">미리보기는 앞부분만 보여 줍니다.</p>",
+  "ctx": [
+   "html += '</tr>'; } return html + '</table>' + (sh.maxR > maxR || sh.maxC > maxC ? '<p style=\"font-size:12px;color:#5d6570\">미리보기는 앞부분만 보여 줍니다.</p>' : ''); } T.pdf2excel = function () { singlePdf({ needLib: false, rea"
+  ]
+ },
+ {
+  "id": 228,
+  "text": "엑셀(XLSX)로 변환",
+  "ctx": [
+   "}); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['엑셀(XLSX)로 변환']); body.appendChild(h('label', { style: 'display:flex;gap:6px;align-items:center;"
+  ]
+ },
+ {
+  "id": 229,
+  "text": "모든 페이지를 한 시트에 이어 붙이기 (기본: 페이지마다 시트 1개)",
+  "ctx": [
+   "ild(h('label', { style: 'display:flex;gap:6px;align-items:center;font-size:14px' }, [one, '모든 페이지를 한 시트에 이어 붙이기 (기본: 페이지마다 시트 1개)'])); body.appendChild(h('p', { style: 'color:#5d6570;font-size:13px;margin:10px 0 "
+  ]
+ },
+ {
+  "id": 230,
+  "text": "PDF의 표 선을 읽어 칸·병합·테두리·배경색·굵은 글씨·열 너비를 엑셀로 옮기고, 숫자·금액·퍼센트·날짜는 계산 가능한 값으로 바꿉니다. 선이 없는 표는 글자 위치로 칸을 나눕니다. 변환 품질을 페이지마다 알려 드리니 결과를 확인한 뒤 쓰세요.",
+  "ctx": [
+   " body.appendChild(h('p', { style: 'color:#5d6570;font-size:13px;margin:10px 0 0', text: 'PDF의 표 선을 읽어 칸·병합·테두리·배경색·굵은 글씨·열 너비를 엑셀로 옮기고, 숫자·금액·퍼센트·날짜는 계산 가능한 값으로 바꿉니다. 선이 없는 표는 글자 위치로 칸을 나눕니다. 변환 품질을 페이지마다 알려 드리니 결과를 확인한 뒤 쓰세요.' })); body.appendChild(h('div', { class: 'yp-row' }, [btn])); var prev = h"
+  ]
+ },
+ {
+  "id": 231,
+  "text": "표를 분석하는 중…",
+  "ctx": [
+   "endChild(prev); function run() { btn.disabled = true; U.done(''); U.say('표를 분석하는 중…'); U.prog(0); prev.innerHTML = ''; var pages = [], i = 0; function nex"
+  ]
+ },
+ {
+  "id": 232,
+  "text": "전체",
+  "ctx": [
+   "nction () { var sheets = []; if (one.checked) { var sh = p2xSheet('전체'); pages.forEach(function (pm, k) { if (k) sh.R++; p2xAppend(sh, pm); }); sheets.push(sh);"
+  ]
+ },
+ {
+  "id": 233,
+  "text": " 스캔한 이미지 페이지는 글자를 뽑을 수 없습니다(글자 인식 기능 없음).",
+  "ctx": [
+   "X_QN[k] + ' ' + cnt[k] + '쪽'; }).join(' · '); var note = cnt.OCR_REQUIRED ? ' 스캔한 이미지 페이지는 글자를 뽑을 수 없습니다(글자 인식 기능 없음).' : ''; if (cnt.UNSUPPORTED_COMPLEX_LAYOUT) note += ' 복잡한 배치로 판정된 페이지는 칸이 어긋날"
+  ]
+ },
+ {
+  "id": 234,
+  "text": " 복잡한 배치로 판정된 페이지는 칸이 어긋날 수 있으니 꼭 확인하세요.",
+  "ctx": [
+   " 뽑을 수 없습니다(글자 인식 기능 없음).' : ''; if (cnt.UNSUPPORTED_COMPLEX_LAYOUT) note += ' 복잡한 배치로 판정된 페이지는 칸이 어긋날 수 있으니 꼭 확인하세요.'; if (cnt.PARTIAL_FIDELITY) note += ' \"부분\" 페이지는 표 선이 없어 글자 위치로 칸을 나눴습니다.'; "
+  ]
+ },
+ {
+  "id": 235,
+  "text": " \"부분\" 페이지는 표 선이 없어 글자 위치로 칸을 나눴습니다.",
+  "ctx": [
+   " 복잡한 배치로 판정된 페이지는 칸이 어긋날 수 있으니 꼭 확인하세요.'; if (cnt.PARTIAL_FIDELITY) note += ' \"부분\" 페이지는 표 선이 없어 글자 위치로 칸을 나눴습니다.'; var any = sheets.some(function (s) { return s.maxR >= 0; }); "
+  ]
+ },
+ {
+  "id": 236,
+  "text": "<b>완료!</b> 엑셀 파일을 저장했습니다 (",
+  "ctx": [
+   " var any = sheets.some(function (s) { return s.maxR >= 0; }); U.done(any ? '<b>완료!</b> 엑셀 파일을 저장했습니다 (' + sheets.length + '개 시트, ' + fmt(blob.size) + '). 변환 품질: ' + qs + '.' + note + ' ' : '<b>"
+  ]
+ },
+ {
+  "id": 237,
+  "text": "개 시트, ",
+  "ctx": [
+   ".maxR >= 0; }); U.done(any ? '<b>완료!</b> 엑셀 파일을 저장했습니다 (' + sheets.length + '개 시트, ' + fmt(blob.size) + '). 변환 품질: ' + qs + '.' + note + ' ' : '<b>글자를 찾지 못했습니다.</b> 스캔한 이미지 P"
+  ]
+ },
+ {
+  "id": 238,
+  "text": "). 변환 품질: ",
+  "ctx": [
+   " U.done(any ? '<b>완료!</b> 엑셀 파일을 저장했습니다 (' + sheets.length + '개 시트, ' + fmt(blob.size) + '). 변환 품질: ' + qs + '.' + note + ' ' : '<b>글자를 찾지 못했습니다.</b> 스캔한 이미지 PDF는 표를 뽑을 수 없습니다. '); "
+  ]
+ },
+ {
+  "id": 239,
+  "text": "<b>글자를 찾지 못했습니다.</b> 스캔한 이미지 PDF는 표를 뽑을 수 없습니다. ",
+  "ctx": [
+   "다 (' + sheets.length + '개 시트, ' + fmt(blob.size) + '). 변환 품질: ' + qs + '.' + note + ' ' : '<b>글자를 찾지 못했습니다.</b> 스캔한 이미지 PDF는 표를 뽑을 수 없습니다. '); U.res.appendChild(h('button', { class: 'yp-btn sm', type: 'button', oncli"
+  ]
+ },
+ {
+  "id": 240,
+  "text": "<b style=\"font-size:14px\">미리보기 (첫 시트)</b>",
+  "ctx": [
+   "function () { save(blob, name); } }, ['다시 저장'])); if (any) prev.innerHTML = '<b style=\"font-size:14px\">미리보기 (첫 시트)</b>' + p2xPreview(sheets[0]); }); }).catch(function (e) { btn.disabled ="
+  ]
+ },
+ {
+  "id": 241,
+  "text": "워드 파일(.docx)을 여기로 끌어오거나 눌러서 선택하세요",
+  "ctx": [
+   ": '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document', title: '워드 파일(.docx)을 여기로 끌어오거나 눌러서 선택하세요', sub: '파일은 이 기기에서만 처리됩니다. 옛날 .doc 파일은 워드에서 .docx로 다시 저장해 주세요.', bad: '.docx 파일만 변환할"
+  ]
+ },
+ {
+  "id": 242,
+  "text": "파일은 이 기기에서만 처리됩니다. 옛날 .doc 파일은 워드에서 .docx로 다시 저장해 주세요.",
+  "ctx": [
+   "cument.wordprocessingml.document', title: '워드 파일(.docx)을 여기로 끌어오거나 눌러서 선택하세요', sub: '파일은 이 기기에서만 처리됩니다. 옛날 .doc 파일은 워드에서 .docx로 다시 저장해 주세요.', bad: '.docx 파일만 변환할 수 있습니다.', filter: function (f) { return /\\.docx$/i.test(f.name"
+  ]
+ },
+ {
+  "id": 243,
+  "text": ".docx 파일만 변환할 수 있습니다.",
+  "ctx": [
+   "오거나 눌러서 선택하세요', sub: '파일은 이 기기에서만 처리됩니다. 옛날 .doc 파일은 워드에서 .docx로 다시 저장해 주세요.', bad: '.docx 파일만 변환할 수 있습니다.', filter: function (f) { return /\\.docx$/i.test(f.name); }, ready: function (c"
+  ]
+ },
+ {
+  "id": 244,
+  "text": "PDF로 저장",
+  "ctx": [
+   "btn = h('button', { class: 'yp-btn pri', type: 'button', disabled: true, onclick: run }, ['PDF로 저장']); var pbtn = h('button', { class: 'yp-btn', type: 'button', disabled: true, oncl",
+   "; var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['PDF로 저장']); var pbtn = h('button', { class: 'yp-btn', type: 'button', onclick: function "
+  ]
+ },
+ {
+  "id": 245,
+  "text": "인쇄로 PDF 저장 (글자 선택 가능)",
+  "ctx": [
+   "tEls(Array.prototype.slice.call(inner.querySelectorAll('section.docx')), cur.name); } }, ['인쇄로 PDF 저장 (글자 선택 가능)']); body.appendChild(h('div', { class: 'yp-row', style: 'margin-top:0' }, [btn, pb"
+  ]
+ },
+ {
+  "id": 246,
+  "text": "\"PDF로 저장\"은 보이는 모양 그대로 바로 저장합니다. 글자 검색이 되는 PDF가 필요하면 \"인쇄로 PDF 저장\"에서 대상(프린터)을 \"PDF로 저장\"으로 고르세요.",
+  "ctx": [
+   " body.appendChild(h('p', { style: 'color:#5d6570;font-size:13px;margin:8px 0 0', text: '\"PDF로 저장\"은 보이는 모양 그대로 바로 저장합니다. 글자 검색이 되는 PDF가 필요하면 \"인쇄로 PDF 저장\"에서 대상(프린터)을 \"PDF로 저장\"으로 고르세요.' })); body.appendChild(box); U.say('문서를 그리는 중…'); return DOCXP().t"
+  ]
+ },
+ {
+  "id": 247,
+  "text": "문서를 그리는 중…",
+  "ctx": [
+   "로 PDF 저장\"에서 대상(프린터)을 \"PDF로 저장\"으로 고르세요.' })); body.appendChild(box); U.say('문서를 그리는 중…'); return DOCXP().then(function (D) { return D.renderAsync(new Blob([cur"
+  ]
+ },
+ {
+  "id": 248,
+  "text": "미리보기를 확인한 뒤 저장하세요. (",
+  "ctx": [
+   "rgin = '0 auto 16px'; s.style.boxShadow = '0 1px 4px rgba(0,0,0,.2)'; }); U.say('미리보기를 확인한 뒤 저장하세요. (' + secs.length + '개 구역)'); }).catch(function () { throw new Error('워드 파일을 읽지 못했습니다"
+  ]
+ },
+ {
+  "id": 249,
+  "text": "개 구역)",
+  "ctx": [
+   " = '0 1px 4px rgba(0,0,0,.2)'; }); U.say('미리보기를 확인한 뒤 저장하세요. (' + secs.length + '개 구역)'); }).catch(function () { throw new Error('워드 파일을 읽지 못했습니다. 암호가 걸렸거나 손상된 파일인지 확인하세"
+  ]
+ },
+ {
+  "id": 250,
+  "text": "워드 파일을 읽지 못했습니다. 암호가 걸렸거나 손상된 파일인지 확인하세요.",
+  "ctx": [
+   " 확인한 뒤 저장하세요. (' + secs.length + '개 구역)'); }).catch(function () { throw new Error('워드 파일을 읽지 못했습니다. 암호가 걸렸거나 손상된 파일인지 확인하세요.'); }); function run() { btn.disabled = true; U.done(''); U.say('PDF로 만드는"
+  ]
+ },
+ {
+  "id": 251,
+  "text": "PDF로 만드는 중… 페이지가 많으면 시간이 걸립니다.",
+  "ctx": [
+   "지 확인하세요.'); }); function run() { btn.disabled = true; U.done(''); U.say('PDF로 만드는 중… 페이지가 많으면 시간이 걸립니다.'); U.prog(0); var secs = Array.prototype.slice.call(inner.querySelectorAll('sect"
+  ]
+ },
+ {
+  "id": 252,
+  "text": "<b>완료!</b> PDF를 저장했습니다 (",
+  "ctx": [
+   "df'; save(bytes, name); U.prog(null); U.say(''); btn.disabled = false; U.done('<b>완료!</b> PDF를 저장했습니다 (' + fmt(bytes.length) + '). 모양이 원본과 조금 다를 수 있으니 확인해 주세요. '); U.res.appendChild(",
+   "'; save(bytes, name); U.prog(null); U.say(''); btn.disabled = false; U.done('<b>완료!</b> PDF를 저장했습니다 (' + fmt(bytes.length) + '). '); U.res.appendChild(h('button', { class: 'yp-bt"
+  ]
+ },
+ {
+  "id": 253,
+  "text": "). 모양이 원본과 조금 다를 수 있으니 확인해 주세요. ",
+  "ctx": [
+   "btn.disabled = false; U.done('<b>완료!</b> PDF를 저장했습니다 (' + fmt(bytes.length) + '). 모양이 원본과 조금 다를 수 있으니 확인해 주세요. '); U.res.appendChild(h('button', { class: 'yp-btn sm', type: 'button', onclick"
+  ]
+ },
+ {
+  "id": 254,
+  "text": "엑셀 파일(.xlsx, .xls, .csv)을 여기로 끌어오거나 눌러서 선택하세요",
+  "ctx": [
+   "T.excel2pdf = function () { singleFile({ accept: '.xlsx,.xls,.csv,.ods', title: '엑셀 파일(.xlsx, .xls, .csv)을 여기로 끌어오거나 눌러서 선택하세요', sub: '파일은 이 기기에서만 처리되고 어디에도 올라가지 않습니다.', bad: '엑셀 파일만 변환할 수 있습니다.', filter: functi"
+  ]
+ },
+ {
+  "id": 255,
+  "text": "엑셀 파일만 변환할 수 있습니다.",
+  "ctx": [
+   "일(.xlsx, .xls, .csv)을 여기로 끌어오거나 눌러서 선택하세요', sub: '파일은 이 기기에서만 처리되고 어디에도 올라가지 않습니다.', bad: '엑셀 파일만 변환할 수 있습니다.', filter: function (f) { return /\\.(xlsx|xlsm|xls|csv|ods)$/i.test(f.name); }, "
+  ]
+ },
+ {
+  "id": 256,
+  "text": " (숨긴 시트)",
+  "ctx": [
+   "l, [h('input', { type: 'checkbox', value: n, checked: !hid, onchange: draw }), n + (hid ? ' (숨긴 시트)' : '')])); }); // 엑셀 인쇄처럼 숨긴 행·열을 뺀 시트 (병합 칸은 보이는 범위로 줄임) function vis"
+  ]
+ },
+ {
+  "id": 257,
+  "text": "자동",
+  "ctx": [
+   " } var ori = h('select', { onchange: draw }, [h('option', { value: 'auto' }, ['자동']), h('option', { value: 'p' }, ['세로']), h('option', { value: 'l' }, ['가로'])]); ",
+   "50, op: 100, size: 'orig', bg: 'chk' }, last = null; var inkSeg = seg([['auto', '자동'], ['red', '빨강'], ['blue', '파랑'], ['black', '검정']], 'auto', function (v) { st.ink = v; go("
+  ]
+ },
+ {
+  "id": 258,
+  "text": "인쇄로 PDF 저장",
+  "ctx": [
+   " printEls(Array.prototype.slice.call(box.querySelectorAll('.yp-sheet')), cur.name); } }, ['인쇄로 PDF 저장']); body.appendChild(h('div', null, [h('b', { style: 'font-size:14px', text: '넣을"
+  ]
+ },
+ {
+  "id": 259,
+  "text": "넣을 시트",
+  "ctx": [
+   "저장']); body.appendChild(h('div', null, [h('b', { style: 'font-size:14px', text: '넣을 시트' }), picks])); body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h"
+  ]
+ },
+ {
+  "id": 260,
+  "text": "용지 방향",
+  "ctx": [
+   " body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '용지 방향' }), ori]), h('div', null, [h('label', { text: '글자 크기' }), fs]), h('div', null"
+  ]
+ },
+ {
+  "id": 261,
+  "text": "칸 테두리 표시",
+  "ctx": [
+   " style: 'font-weight:400;color:#1f2328;display:flex;gap:6px;align-items:center' }, [grid, '칸 테두리 표시'])])])); body.appendChild(h('div', { class: 'yp-row' }, [btn, pbtn])); "
+  ]
+ },
+ {
+  "id": 262,
+  "text": "개 시트",
+  "ctx": [
+   " btn.disabled = pbtn.disabled = !names.length; U.say(names.length + '개 시트'); } draw(); function run() { var els = Array.pr"
+  ]
+ },
+ {
+  "id": 263,
+  "text": "PDF로 만드는 중…",
+  "ctx": [
+   ".yp-sheet')); if (!els.length) return; btn.disabled = true; U.done(''); U.say('PDF로 만드는 중…'); U.prog(0); var wide = els.some(function (e) { return e.offsetWidth > e.offs",
+   "); } function toPdf() { bPdf.disabled = true; U.done(''); U.say('PDF로 만드는 중…'); U.prog(0); var shadows = pagesEls.map(function (e) { var s = e.style.boxShado"
+  ]
+ },
+ {
+  "id": 264,
+  "text": "암호가 걸린 엑셀 파일은 열 수 없습니다.",
+  "ctx": [
+   "ch(function (e) { throw e && e.message && /password|encrypt/i.test(e.message) ? new Error('암호가 걸린 엑셀 파일은 열 수 없습니다.') : new Error('엑셀 파일을 읽지 못했습니다. (' + ((e && e.message) || '') + ')'); }); } }); "
+  ]
+ },
+ {
+  "id": 265,
+  "text": "엑셀 파일을 읽지 못했습니다. (",
+  "ctx": [
+   "&& /password|encrypt/i.test(e.message) ? new Error('암호가 걸린 엑셀 파일은 열 수 없습니다.') : new Error('엑셀 파일을 읽지 못했습니다. (' + ((e && e.message) || '') + ')'); }); } }); }; // ---------- 한글(HWP·HWPX)"
+  ]
+ },
+ {
+  "id": 266,
+  "text": "한글 파일(.hwp, .hwpx)을 여기로 끌어오거나 눌러서 선택하세요",
+  "ctx": [
+   "스트 ---------- T.hwp = function () { singleFile({ accept: '.hwp,.hwpx', title: '한글 파일(.hwp, .hwpx)을 여기로 끌어오거나 눌러서 선택하세요', sub: '한글 프로그램이 없어도 됩니다. 파일은 이 기기에서만 처리됩니다.', bad: '.hwp 또는 .hwpx 파일만 변환할 수 있습니다.', "
+  ]
+ },
+ {
+  "id": 267,
+  "text": "한글 프로그램이 없어도 됩니다. 파일은 이 기기에서만 처리됩니다.",
+  "ctx": [
+   "File({ accept: '.hwp,.hwpx', title: '한글 파일(.hwp, .hwpx)을 여기로 끌어오거나 눌러서 선택하세요', sub: '한글 프로그램이 없어도 됩니다. 파일은 이 기기에서만 처리됩니다.', bad: '.hwp 또는 .hwpx 파일만 변환할 수 있습니다.', filter: function (f) { return /\\.hwpx?$/i.te"
+  ]
+ },
+ {
+  "id": 268,
+  "text": ".hwp 또는 .hwpx 파일만 변환할 수 있습니다.",
+  "ctx": [
+   " 파일(.hwp, .hwpx)을 여기로 끌어오거나 눌러서 선택하세요', sub: '한글 프로그램이 없어도 됩니다. 파일은 이 기기에서만 처리됩니다.', bad: '.hwp 또는 .hwpx 파일만 변환할 수 있습니다.', filter: function (f) { return /\\.hwpx?$/i.test(f.name); }, ready: function ("
+  ]
+ },
+ {
+  "id": 269,
+  "text": "워드(DOCX)로 저장",
+  "ctx": [
+   "bDoc = h('button', { class: 'yp-btn', type: 'button', disabled: true, onclick: toDocx }, ['워드(DOCX)로 저장']); var bTxt = h('button', { class: 'yp-btn', type: 'button', disabled: true, oncl"
+  ]
+ },
+ {
+  "id": 270,
+  "text": "텍스트(TXT)로 저장",
+  "ctx": [
+   "' + texts.join('\\n\\n')], { type: 'text/plain;charset=utf-8' }), cur.name + '.txt'); } }, ['텍스트(TXT)로 저장']); var bPrn = h('button', { class: 'yp-btn', type: 'button', disabled: true, oncl"
+  ]
+ },
+ {
+  "id": 271,
+  "text": "인쇄",
+  "ctx": [
+   "ype: 'button', disabled: true, onclick: function () { printEls(pagesEls, cur.name); } }, ['인쇄']); body.appendChild(h('div', { class: 'yp-row', style: 'margin-top:0' }, [bPdf, b",
+   "len < 5) E.len = 5; return E; }); } function permText(P) { var f = [[4, '인쇄'], [8, '편집'], [16, '복사'], [32, '주석'], [256, '양식 입력'], [1024, '페이지 구성']]; var no = f.fi"
+  ]
+ },
+ {
+  "id": 272,
+  "text": "문서를 여는 중…",
+  "ctx": [
+   "i.test(cur.file.name) || (new Uint8Array(cur.buf.slice(0, 2))[0] === 0x50); U.say('문서를 여는 중…'); var p = isX ? openHwpx() : openHwp(); return p.then(function () { "
+  ]
+ },
+ {
+  "id": 273,
+  "text": "쪽을 불러왔습니다. 모양이 원본과 조금 다를 수 있으니 미리보기를 확인하세요.",
+  "ctx": [
+   "led = bTxt.disabled = bPrn.disabled = !pagesEls.length; U.say(pagesEls.length + '쪽을 불러왔습니다. 모양이 원본과 조금 다를 수 있으니 미리보기를 확인하세요.', 'ok'); }); function openHwp() { return HWP().then(function (Hj"
+  ]
+ },
+ {
+  "id": 274,
+  "text": "암호가 걸렸거나 배포용으로 잠긴 한글 문서는 열 수 없습니다.",
+  "ctx": [
+   " catch (e) { throw new Error(/encrypt|password|distribut/i.test(e && e.message || '') ? '암호가 걸렸거나 배포용으로 잠긴 한글 문서는 열 수 없습니다.' : '한글 파일을 읽지 못했습니다. 한글 2002 이전 형식이거나 손상된 파일일 수 있습니다. (' + ((e && e.message) || '') + ')')"
+  ]
+ },
+ {
+  "id": 275,
+  "text": "한글 파일을 읽지 못했습니다. 한글 2002 이전 형식이거나 손상된 파일일 수 있습니다. (",
+  "ctx": [
+   "|password|distribut/i.test(e && e.message || '') ? '암호가 걸렸거나 배포용으로 잠긴 한글 문서는 열 수 없습니다.' : '한글 파일을 읽지 못했습니다. 한글 2002 이전 형식이거나 손상된 파일일 수 있습니다. (' + ((e && e.message) || '') + ')'); } var scroller = holder.firstChild && hold"
+  ]
+ },
+ {
+  "id": 276,
+  "text": "문서 내용을 찾지 못했습니다.",
+  "ctx": [
+   ".replace(/\\n{3,}/g, '\\n\\n').trim(); }); if (!pagesEls.length) throw new Error('문서 내용을 찾지 못했습니다.'); }); } // hwp.js는 구역 하나를 한 쪽 높이에 모두 그려서 넘친 내용이 PDF에서 잘림 → "
+  ]
+ },
+ {
+  "id": 277,
+  "text": "HWPX 문서 본문을 찾지 못했습니다.",
+  "ctx": [
+   " - parseInt(b.replace(/\\D/g, ''), 10); }); if (!names.length) throw new Error('HWPX 문서 본문을 찾지 못했습니다.'); return Promise.all(names.map(function (n) { return z.file(n).async('string'"
+  ]
+ },
+ {
+  "id": 278,
+  "text": "쪽, ",
+  "ctx": [
+   "alse; U.done('<b>완료!</b> PDF를 저장했습니다 (' + (po.pageCount || pagesEls.length) + '쪽, ' + fmt(bytes.length) + '). '); U.res.appendChild(h('button', { class: 'yp-btn "
+  ]
+ },
+ {
+  "id": 279,
+  "text": "<b>완료!</b> 글자 위주의 워드 파일을 저장했습니다 (",
+  "ctx": [
+   ") { bDoc.disabled = false; save(blob, cur.name + '.docx'); U.done('<b>완료!</b> 글자 위주의 워드 파일을 저장했습니다 (' + fmt(blob.size) + '). 표·그림 배치는 단순해집니다.'); }).catch(function (e) { bDoc.disable"
+  ]
+ },
+ {
+  "id": 280,
+  "text": "). 표·그림 배치는 단순해집니다.",
+  "ctx": [
+   "ame + '.docx'); U.done('<b>완료!</b> 글자 위주의 워드 파일을 저장했습니다 (' + fmt(blob.size) + '). 표·그림 배치는 단순해집니다.'); }).catch(function (e) { bDoc.disabled = false; U.fail(e); }); } "
+  ]
+ },
+ {
+  "id": 281,
+  "text": "편집",
+  "ctx": [
+   "len = 5; return E; }); } function permText(P) { var f = [[4, '인쇄'], [8, '편집'], [16, '복사'], [32, '주석'], [256, '양식 입력'], [1024, '페이지 구성']]; var no = f.filter(functi"
+  ]
+ },
+ {
+  "id": 282,
+  "text": "복사",
+  "ctx": [
+   " return E; }); } function permText(P) { var f = [[4, '인쇄'], [8, '편집'], [16, '복사'], [32, '주석'], [256, '양식 입력'], [1024, '페이지 구성']]; var no = f.filter(function (x) { ret"
+  ]
+ },
+ {
+  "id": 283,
+  "text": "주석",
+  "ctx": [
+   " }); } function permText(P) { var f = [[4, '인쇄'], [8, '편집'], [16, '복사'], [32, '주석'], [256, '양식 입력'], [1024, '페이지 구성']]; var no = f.filter(function (x) { return !(P & x["
+  ]
+ },
+ {
+  "id": 284,
+  "text": "양식 입력",
+  "ctx": [
+   " function permText(P) { var f = [[4, '인쇄'], [8, '편집'], [16, '복사'], [32, '주석'], [256, '양식 입력'], [1024, '페이지 구성']]; var no = f.filter(function (x) { return !(P & x[0]); }).map(func"
+  ]
+ },
+ {
+  "id": 285,
+  "text": "페이지 구성",
+  "ctx": [
+   "xt(P) { var f = [[4, '인쇄'], [8, '편집'], [16, '복사'], [32, '주석'], [256, '양식 입력'], [1024, '페이지 구성']]; var no = f.filter(function (x) { return !(P & x[0]); }).map(function (x) { return "
+  ]
+ },
+ {
+  "id": 286,
+  "text": " 제한",
+  "ctx": [
+   "!(P & x[0]); }).map(function (x) { return x[1]; }); return no.length ? no.join('·') + ' 제한' : '제한 없음'; } // 복호화한 문서에 남은 보안 흔적(XRef 스트림, 암호 사전) 제거 function stripSecurity(L, doc"
+  ]
+ },
+ {
+  "id": 287,
+  "text": "제한 없음",
+  "ctx": [
+   "0]); }).map(function (x) { return x[1]; }); return no.length ? no.join('·') + ' 제한' : '제한 없음'; } // 복호화한 문서에 남은 보안 흔적(XRef 스트림, 암호 사전) 제거 function stripSecurity(L, doc) { va",
+   "고, 편집 제한(' + permText(E.P) + ')이 걸린 파일입니다.' : '열 때 비밀번호가 필요한 파일입니다.' + (permText(E.P) !== '제한 없음' ? ' (' + permText(E.P) + ')' : ''); var algo = E.R >= 5 ? 'AES-256' : E.V ==="
+  ]
+ },
+ {
+  "id": 288,
+  "text": "보기",
+  "ctx": [
+   "np.type === 'password' ? 'text' : 'password'; eye.textContent = inp.type === 'password' ? '보기' : '숨기기'; } }, ['보기']); return { el: h('div', { style: 'display:flex;gap:6px' }, [inp,",
+   "d' ? 'text' : 'password'; eye.textContent = inp.type === 'password' ? '보기' : '숨기기'; } }, ['보기']); return { el: h('div', { style: 'display:flex;gap:6px' }, [inp, eye]), inp: inp }; "
+  ]
+ },
+ {
+  "id": 289,
+  "text": "숨기기",
+  "ctx": [
+   " === 'password' ? 'text' : 'password'; eye.textContent = inp.type === 'password' ? '보기' : '숨기기'; } }, ['보기']); return { el: h('div', { style: 'display:flex;gap:6px' }, [inp, eye]), "
+  ]
+ },
+ {
+  "id": 290,
+  "text": "파일을 확인하는 중…",
+  "ctx": [
+   " = true; body.innerHTML = ''; U.say(''); U.done(''); } function open(f) { U.say('파일을 확인하는 중…'); U.done(''); Promise.all([f.arrayBuffer(), PLC()]).then(function (r) { var",
+   " = true; body.innerHTML = ''; U.say(''); U.done(''); } function open(f) { U.say('파일을 확인하는 중…'); U.done(''); Promise.all([f.arrayBuffer(), PLC()]).then(function (r) { var"
+  ]
+ },
+ {
+  "id": 291,
+  "text": "이 PDF에는 비밀번호가 걸려 있지 않습니다. 바로 다른 도구에서 편집할 수 있습니다.",
+  "ctx": [
+   "ss: 'yp-btn sm', type: 'button', onclick: reset }, ['다른 파일'])); if (!E) { U.say('이 PDF에는 비밀번호가 걸려 있지 않습니다. 바로 다른 도구에서 편집할 수 있습니다.', 'ok'); return; } if (E.unsupported) { U.say('인증서 방식 등 표준이 아닌 보안이 걸린 PDF라 해제할 수"
+  ]
+ },
+ {
+  "id": 292,
+  "text": "인증서 방식 등 표준이 아닌 보안이 걸린 PDF라 해제할 수 없습니다.",
+  "ctx": [
+   "려 있지 않습니다. 바로 다른 도구에서 편집할 수 있습니다.', 'ok'); return; } if (E.unsupported) { U.say('인증서 방식 등 표준이 아닌 보안이 걸린 PDF라 해제할 수 없습니다.', 'err'); return; } return userOk(E, '').then(function (noOpenPw) { "
+  ]
+ },
+ {
+  "id": 293,
+  "text": "열기 비밀번호는 없고, 편집 제한(",
+  "ctx": [
+   " L, E: E, restrictOnly: noOpenPw, name: base(f.name) }; var kind = noOpenPw ? '열기 비밀번호는 없고, 편집 제한(' + permText(E.P) + ')이 걸린 파일입니다.' : '열 때 비밀번호가 필요한 파일입니다.' + (permText(E.P) !== '제한 없음' ? "
+  ]
+ },
+ {
+  "id": 294,
+  "text": ")이 걸린 파일입니다.",
+  "ctx": [
+   "base(f.name) }; var kind = noOpenPw ? '열기 비밀번호는 없고, 편집 제한(' + permText(E.P) + ')이 걸린 파일입니다.' : '열 때 비밀번호가 필요한 파일입니다.' + (permText(E.P) !== '제한 없음' ? ' (' + permText(E.P) + ')' : '');"
+  ]
+ },
+ {
+  "id": 295,
+  "text": "열 때 비밀번호가 필요한 파일입니다.",
+  "ctx": [
+   " var kind = noOpenPw ? '열기 비밀번호는 없고, 편집 제한(' + permText(E.P) + ')이 걸린 파일입니다.' : '열 때 비밀번호가 필요한 파일입니다.' + (permText(E.P) !== '제한 없음' ? ' (' + permText(E.P) + ')' : ''); var algo = E"
+  ]
+ },
+ {
+  "id": 296,
+  "text": "보안 방식: ",
+  "ctx": [
+   "' }, [h('b', { text: '🔒 ' + kind }), h('br'), h('small', { style: 'color:#5d6570', text: '보안 방식: ' + algo })])); var pw = pwInput(noOpenPw ? '권한(편집) 비밀번호' : '비밀번호'); "
+  ]
+ },
+ {
+  "id": 297,
+  "text": "권한(편집) 비밀번호",
+  "ctx": [
+   "e: 'color:#5d6570', text: '보안 방식: ' + algo })])); var pw = pwInput(noOpenPw ? '권한(편집) 비밀번호' : '비밀번호'); var btn = h('button', { class: 'yp-btn pri', type: 'button', oncli",
+   "dden: true }, [ h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '권한(편집) 비밀번호' }), opw.el])]), h('div', { class: 'yp-radio', style: 'flex-direction:row;flex-wra"
+  ]
+ },
+ {
+  "id": 298,
+  "text": "비밀번호",
+  "ctx": [
+   "0', text: '보안 방식: ' + algo })])); var pw = pwInput(noOpenPw ? '권한(편집) 비밀번호' : '비밀번호'); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }"
+  ]
+ },
+ {
+  "id": 299,
+  "text": "비밀번호 해제",
+  "ctx": [
+   " var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['비밀번호 해제']); pw.inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') r"
+  ]
+ },
+ {
+  "id": 300,
+  "text": "권한(편집) 비밀번호 입력",
+  "ctx": [
+   ".appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: noOpenPw ? '권한(편집) 비밀번호 입력' : '비밀번호 입력' }), pw.el])])); body.appendChild(h('div', { class: 'yp-row' }, [b"
+  ]
+ },
+ {
+  "id": 301,
+  "text": "비밀번호 입력",
+  "ctx": [
+   "', { class: 'yp-opt' }, [h('div', null, [h('label', { text: noOpenPw ? '권한(편집) 비밀번호 입력' : '비밀번호 입력' }), pw.el])])); body.appendChild(h('div', { class: 'yp-row' }, [btn])); "
+  ]
+ },
+ {
+  "id": 302,
+  "text": "비밀번호를 알고 있는 파일만 해제할 수 있습니다. 비밀번호를 추측하거나 우회하는 기능은 없습니다. 입력한 비밀번호는 이 기기 밖으로 전송되지 않습니다.",
+  "ctx": [
+   " body.appendChild(h('p', { style: 'color:#5d6570;font-size:13px;margin:10px 0 0', text: '비밀번호를 알고 있는 파일만 해제할 수 있습니다. 비밀번호를 추측하거나 우회하는 기능은 없습니다. 입력한 비밀번호는 이 기기 밖으로 전송되지 않습니다.' })); U.say(''); setTimeout(function () { pw.inp.focus(); }, 50); "
+  ]
+ },
+ {
+  "id": 303,
+  "text": "비밀번호를 입력하세요.",
+  "ctx": [
+   " }, 50); function run() { var p = pw.inp.value; if (!p) { U.say('비밀번호를 입력하세요.', 'err'); return; } btn.disabled = true; U.done(''); U.say('확인하는 중…'); "
+  ]
+ },
+ {
+  "id": 304,
+  "text": "확인하는 중…",
+  "ctx": [
+   "ay('비밀번호를 입력하세요.', 'err'); return; } btn.disabled = true; U.done(''); U.say('확인하는 중…'); Promise.all([ownerOk(E, p), userOk(E, p)]).then(function (ok) { "
+  ]
+ },
+ {
+  "id": 305,
+  "text": "비밀번호가 맞지 않습니다. 대소문자와 한/영 입력 상태를 확인하세요.",
+  "ctx": [
+   "0], isUser = ok[1] && !noOpenPw; if (!isOwner && !isUser) throw new Error('비밀번호가 맞지 않습니다. 대소문자와 한/영 입력 상태를 확인하세요.'); if (!isOwner && !(E.P & 8)) throw new Error('입력한 비밀번호로는 파일을 열 수만 있습니다. "
+  ]
+ },
+ {
+  "id": 306,
+  "text": "입력한 비밀번호로는 파일을 열 수만 있습니다. 편집 제한까지 풀려면 권한(소유자) 비밀번호가 필요합니다. 문서를 만든 사람에게 문의하세요.",
+  "ctx": [
+   "다. 대소문자와 한/영 입력 상태를 확인하세요.'); if (!isOwner && !(E.P & 8)) throw new Error('입력한 비밀번호로는 파일을 열 수만 있습니다. 편집 제한까지 풀려면 권한(소유자) 비밀번호가 필요합니다. 문서를 만든 사람에게 문의하세요.'); U.say('해제하는 중…'); return L.PDFDocument.load(buf, { pass"
+  ]
+ },
+ {
+  "id": 307,
+  "text": "해제하는 중…",
+  "ctx": [
+   "을 열 수만 있습니다. 편집 제한까지 풀려면 권한(소유자) 비밀번호가 필요합니다. 문서를 만든 사람에게 문의하세요.'); U.say('해제하는 중…'); return L.PDFDocument.load(buf, { password: p, updateMetadata: false });"
+  ]
+ },
+ {
+  "id": 308,
+  "text": "_암호해제.pdf",
+  "ctx": [
+   "oc.save(); }).then(function (bytes) { var name = cur.name + '_암호해제.pdf'; save(bytes, name); btn.disabled = false; U.say(''); U.done('<b>완료!</b> 비"
+  ]
+ },
+ {
+  "id": 309,
+  "text": "<b>완료!</b> 비밀번호와 편집 제한을 없앤 PDF를 저장했습니다 (",
+  "ctx": [
+   "+ '_암호해제.pdf'; save(bytes, name); btn.disabled = false; U.say(''); U.done('<b>완료!</b> 비밀번호와 편집 제한을 없앤 PDF를 저장했습니다 (' + fmt(bytes.length) + '). 이제 다른 PDF 도구에서 자유롭게 편집할 수 있습니다. '); U.res.appen"
+  ]
+ },
+ {
+  "id": 310,
+  "text": "). 이제 다른 PDF 도구에서 자유롭게 편집할 수 있습니다. ",
+  "ctx": [
+   "; U.done('<b>완료!</b> 비밀번호와 편집 제한을 없앤 PDF를 저장했습니다 (' + fmt(bytes.length) + '). 이제 다른 PDF 도구에서 자유롭게 편집할 수 있습니다. '); U.res.appendChild(h('button', { class: 'yp-btn sm', type: 'button', onc"
+  ]
+ },
+ {
+  "id": 311,
+  "text": "PDF 파일을 읽을 수 없습니다.",
+  "ctx": [
+   "unction (e) { U.fail(/Invalid PDF|header|parse/i.test((e && e.message) || '') ? new Error('PDF 파일을 읽을 수 없습니다.') : e); }); } }; // ---------- PDF 암호 걸기 ---------- T.protect = function () { "
+  ]
+ },
+ {
+  "id": 312,
+  "text": "이미 비밀번호가 걸린 PDF입니다. 먼저 \"PDF 비밀번호 해제\"로 풀고 다시 걸어 주세요.",
+  "ctx": [
+   "r[1]; return readEnc(L, buf).then(function (E) { if (E) throw new Error('이미 비밀번호가 걸린 PDF입니다. 먼저 \"PDF 비밀번호 해제\"로 풀고 다시 걸어 주세요.'); return L.PDFDocument.load(buf, { updateMetadata: false }); }).then(fu"
+  ]
+ },
+ {
+  "id": 313,
+  "text": "파일을 열 때 필요한 비밀번호",
+  "ctx": [
+   ".catch(function (e) { U.fail(e); }); } function build() { var upw = pwInput('파일을 열 때 필요한 비밀번호'), upw2 = pwInput('한 번 더 입력'); var usePerm = h('input', { type: 'checkbox' }); "
+  ]
+ },
+ {
+  "id": 314,
+  "text": "한 번 더 입력",
+  "ctx": [
+   " } function build() { var upw = pwInput('파일을 열 때 필요한 비밀번호'), upw2 = pwInput('한 번 더 입력'); var usePerm = h('input', { type: 'checkbox' }); var opw = pwInput('제한을 풀 때 "
+  ]
+ },
+ {
+  "id": 315,
+  "text": "제한을 풀 때 쓰는 비밀번호 (열기 비밀번호와 다르게)",
+  "ctx": [
+   "한 번 더 입력'); var usePerm = h('input', { type: 'checkbox' }); var opw = pwInput('제한을 풀 때 쓰는 비밀번호 (열기 비밀번호와 다르게)'); var perms = [['printing', '인쇄 허용', true], ['copying', '글자·그림 복사 허용', false], ['mo"
+  ]
+ },
+ {
+  "id": 316,
+  "text": "인쇄 허용",
+  "ctx": [
+   " var opw = pwInput('제한을 풀 때 쓰는 비밀번호 (열기 비밀번호와 다르게)'); var perms = [['printing', '인쇄 허용', true], ['copying', '글자·그림 복사 허용', false], ['modifying', '내용 편집 허용', false], ['annotating"
+  ]
+ },
+ {
+  "id": 317,
+  "text": "글자·그림 복사 허용",
+  "ctx": [
+   "풀 때 쓰는 비밀번호 (열기 비밀번호와 다르게)'); var perms = [['printing', '인쇄 허용', true], ['copying', '글자·그림 복사 허용', false], ['modifying', '내용 편집 허용', false], ['annotating', '주석·메모 허용', false], ['fillingFo"
+  ]
+ },
+ {
+  "id": 318,
+  "text": "내용 편집 허용",
+  "ctx": [
+   "ar perms = [['printing', '인쇄 허용', true], ['copying', '글자·그림 복사 허용', false], ['modifying', '내용 편집 허용', false], ['annotating', '주석·메모 허용', false], ['fillingForms', '양식(빈칸) 입력 허용', true], ['doc"
+  ]
+ },
+ {
+  "id": 319,
+  "text": "주석·메모 허용",
+  "ctx": [
+   "rue], ['copying', '글자·그림 복사 허용', false], ['modifying', '내용 편집 허용', false], ['annotating', '주석·메모 허용', false], ['fillingForms', '양식(빈칸) 입력 허용', true], ['documentAssembly', '페이지 추가·삭제 허용', fal"
+  ]
+ },
+ {
+  "id": 320,
+  "text": "양식(빈칸) 입력 허용",
+  "ctx": [
+   "e], ['modifying', '내용 편집 허용', false], ['annotating', '주석·메모 허용', false], ['fillingForms', '양식(빈칸) 입력 허용', true], ['documentAssembly', '페이지 추가·삭제 허용', false]]; var boxes = {}; var per"
+  ]
+ },
+ {
+  "id": 321,
+  "text": "페이지 추가·삭제 허용",
+  "ctx": [
+   "tating', '주석·메모 허용', false], ['fillingForms', '양식(빈칸) 입력 허용', true], ['documentAssembly', '페이지 추가·삭제 허용', false]]; var boxes = {}; var permWrap = h('div', { hidden: true }, [ "
+  ]
+ },
+ {
+  "id": 322,
+  "text": "AES-256 (가장 안전, 추천)",
+  "ctx": [
+   "); var algo = h('select', null, [h('option', { value: 'AES-256', selected: true }, ['AES-256 (가장 안전, 추천)']), h('option', { value: 'AES-128' }, ['AES-128 (아주 오래된 뷰어 호환)'])]); var btn = h('bu"
+  ]
+ },
+ {
+  "id": 323,
+  "text": "AES-128 (아주 오래된 뷰어 호환)",
+  "ctx": [
+   "'AES-256', selected: true }, ['AES-256 (가장 안전, 추천)']), h('option', { value: 'AES-128' }, ['AES-128 (아주 오래된 뷰어 호환)'])]); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ["
+  ]
+ },
+ {
+  "id": 324,
+  "text": "비밀번호 걸기",
+  "ctx": [
+   "])]); var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['비밀번호 걸기']); body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { tex"
+  ]
+ },
+ {
+  "id": 325,
+  "text": "열기 비밀번호",
+  "ctx": [
+   " body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '열기 비밀번호' }), upw.el]), h('div', null, [h('label', { text: '비밀번호 확인' }), upw2.el])])); body.a"
+  ]
+ },
+ {
+  "id": 326,
+  "text": "비밀번호 확인",
+  "ctx": [
+   "iv', null, [h('label', { text: '열기 비밀번호' }), upw.el]), h('div', null, [h('label', { text: '비밀번호 확인' }), upw2.el])])); body.appendChild(h('label', { style: 'display:flex;gap:8px;align-"
+  ]
+ },
+ {
+  "id": 327,
+  "text": "인쇄·복사·편집 제한도 걸기",
+  "ctx": [
+   "e: 'display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:700' }, [usePerm, '인쇄·복사·편집 제한도 걸기'])); body.appendChild(permWrap); body.appendChild(h('div', { class: 'yp-opt' }"
+  ]
+ },
+ {
+  "id": 328,
+  "text": "암호화 방식",
+  "ctx": [
+   " body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '암호화 방식' }), algo])])); body.appendChild(h('p', { style: 'color:#8a5a00;background:#fff7e6;b"
+  ]
+ },
+ {
+  "id": 329,
+  "text": "비밀번호를 잊으면 파일을 열 수 없습니다. 도구박스는 비밀번호를 저장하지 않아 찾아 드릴 수 없으니 꼭 따로 적어 두세요.",
+  "ctx": [
+   "solid #f3d9a4;border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 0 0', text: '비밀번호를 잊으면 파일을 열 수 없습니다. 도구박스는 비밀번호를 저장하지 않아 찾아 드릴 수 없으니 꼭 따로 적어 두세요.' })); body.appendChild(h('div', { class: 'yp-row' }, [btn])); function run() {"
+  ]
+ },
+ {
+  "id": 330,
+  "text": "열기 비밀번호 두 칸이 서로 다릅니다.",
+  "ctx": [
+   " u = upw.inp.value, u2 = upw2.inp.value, o = opw.inp.value; if (u !== u2) { U.say('열기 비밀번호 두 칸이 서로 다릅니다.', 'err'); return; } if (!u && !usePerm.checked) { U.say('열기 비밀번호를 입력하거나, 편집 제한을 켜 "
+  ]
+ },
+ {
+  "id": 331,
+  "text": "열기 비밀번호를 입력하거나, 편집 제한을 켜 주세요.",
+  "ctx": [
+   "ay('열기 비밀번호 두 칸이 서로 다릅니다.', 'err'); return; } if (!u && !usePerm.checked) { U.say('열기 비밀번호를 입력하거나, 편집 제한을 켜 주세요.', 'err'); return; } if (usePerm.checked && !o) { U.say('편집 제한을 걸려면 권한(편집) 비밀번호를 입력"
+  ]
+ },
+ {
+  "id": 332,
+  "text": "편집 제한을 걸려면 권한(편집) 비밀번호를 입력하세요.",
+  "ctx": [
+   "비밀번호를 입력하거나, 편집 제한을 켜 주세요.', 'err'); return; } if (usePerm.checked && !o) { U.say('편집 제한을 걸려면 권한(편집) 비밀번호를 입력하세요.', 'err'); return; } if (usePerm.checked && u && o === u) { U.say('권한 비밀번호는 열기 비밀번호"
+  ]
+ },
+ {
+  "id": 333,
+  "text": "권한 비밀번호는 열기 비밀번호와 다르게 정해야 제한이 유지됩니다.",
+  "ctx": [
+   "편집) 비밀번호를 입력하세요.', 'err'); return; } if (usePerm.checked && u && o === u) { U.say('권한 비밀번호는 열기 비밀번호와 다르게 정해야 제한이 유지됩니다.', 'err'); return; } if (algo.value === 'AES-128' && /[^\\x20-\\x7e]/.test(u + o)) { "
+  ]
+ },
+ {
+  "id": 334,
+  "text": "AES-128 방식에서는 비밀번호에 영문·숫자·기호만 쓸 수 있습니다. 한글 비밀번호는 AES-256을 고르세요.",
+  "ctx": [
+   "'); return; } if (algo.value === 'AES-128' && /[^\\x20-\\x7e]/.test(u + o)) { U.say('AES-128 방식에서는 비밀번호에 영문·숫자·기호만 쓸 수 있습니다. 한글 비밀번호는 AES-256을 고르세요.', 'err'); return; } var P = {}; if (usePerm.checked) perms.forEach(functio"
+  ]
+ },
+ {
+  "id": 335,
+  "text": "암호화하는 중…",
+  "ctx": [
+   "n'; P.contentAccessibility = true; btn.disabled = true; U.done(''); U.say('암호화하는 중…'); var L = cur.L; L.PDFDocument.load(cur.buf, { updateMetadata: false }).t"
+  ]
+ },
+ {
+  "id": 336,
+  "text": "_암호.pdf",
+  "ctx": [
+   " return doc.save(); }).then(function (bytes) { var name = cur.name + '_암호.pdf'; save(bytes, name); btn.disabled = false; U.say(''); U.done('<b>완료!</b> ' + (u "
+  ]
+ },
+ {
+  "id": 337,
+  "text": "열 때 비밀번호를 묻는 ",
+  "ctx": [
+   "save(bytes, name); btn.disabled = false; U.say(''); U.done('<b>완료!</b> ' + (u ? '열 때 비밀번호를 묻는 ' : '편집이 제한된 ') + 'PDF를 저장했습니다 (' + algo.value + ', ' + fmt(bytes.length) + '). '); "
+  ]
+ },
+ {
+  "id": 338,
+  "text": "편집이 제한된 ",
+  "ctx": [
+   " btn.disabled = false; U.say(''); U.done('<b>완료!</b> ' + (u ? '열 때 비밀번호를 묻는 ' : '편집이 제한된 ') + 'PDF를 저장했습니다 (' + algo.value + ', ' + fmt(bytes.length) + '). '); U.res.appe"
+  ]
+ },
+ {
+  "id": 339,
+  "text": "PDF를 저장했습니다 (",
+  "ctx": [
+   "= false; U.say(''); U.done('<b>완료!</b> ' + (u ? '열 때 비밀번호를 묻는 ' : '편집이 제한된 ') + 'PDF를 저장했습니다 (' + algo.value + ', ' + fmt(bytes.length) + '). '); U.res.appendChild(h('button',"
+  ]
+ },
+ {
+  "id": 340,
+  "text": "도구를 불러오지 못했습니다.",
+  "ctx": [
+   " userOk: userOk, readEnc: readEnc }; if (T[TOOL]) T[TOOL](); else root.textContent = '도구를 불러오지 못했습니다.'; window.__yhPdf = { parseRanges: parseRanges, toRanges: toRanges }; })(); "
+  ]
+ },
+ {
+  "id": 341,
+  "text": "이미지",
+  "ctx": [
+   " 'WebP', gif: 'GIF', bmp: 'BMP', heic: 'HEIC', svg: 'SVG', avif: 'AVIF', ico: 'ICO', img: '이미지' }; function dropzone(opt) { var inp = h('input', { type: 'file', accept: opt.accept"
+  ]
+ },
+ {
+  "id": 342,
+  "text": "사진을 여기로 끌어오거나 눌러서 선택하세요",
+  "ctx": [
+   " { class: 'yi-drop', tabindex: '0', role: 'button' }, [ h('b', { text: opt.title || '사진을 여기로 끌어오거나 눌러서 선택하세요' }), h('span', { text: opt.sub || '사진은 이 기기에서만 처리되고 어디에도 올라가지 않습니다.' }), inp]); "
+  ]
+ },
+ {
+  "id": 343,
+  "text": "사진은 이 기기에서만 처리되고 어디에도 올라가지 않습니다.",
+  "ctx": [
+   "b', { text: opt.title || '사진을 여기로 끌어오거나 눌러서 선택하세요' }), h('span', { text: opt.sub || '사진은 이 기기에서만 처리되고 어디에도 올라가지 않습니다.' }), inp]); function take(list) { var fs = Array.prototype.slice.call(list || []"
+  ]
+ },
+ {
+  "id": 344,
+  "text": "붙여넣은 이미지.png",
+  "ctx": [
+   "ion (f) { if (isImg(f)) fs.push(new File([f], f.name && f.name !== 'image.png' ? f.name : '붙여넣은 이미지.png', { type: f.type })); }); if (fs.length) { e.preventDefault(); cb(fs); } }); }"
+  ]
+ },
+ {
+  "id": 345,
+  "text": "이미지를 열 수 없습니다. 손상되었거나 이 브라우저가 지원하지 않는 형식입니다.",
+  "ctx": [
+   "unction () { res(im); }; im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('이미지를 열 수 없습니다. 손상되었거나 이 브라우저가 지원하지 않는 형식입니다.')); }; im.decoding = 'async'; im.src = u; im._url = u; }); } function svgSiz"
+  ]
+ },
+ {
+  "id": 346,
+  "text": "HEIC 사진을 읽지 못했습니다. ",
+  "ctx": [
+   " toType: 'image/png', multiple: false }).catch(function (e) { throw new Error('HEIC 사진을 읽지 못했습니다. ' + (e && e.message ? '(' + e.message + ')' : '') + ' 손상된 파일이거나 지원하지 않는 HEIC 형식일 수 있습니다.');"
+  ]
+ },
+ {
+  "id": 347,
+  "text": " 손상된 파일이거나 지원하지 않는 HEIC 형식일 수 있습니다.",
+  "ctx": [
+   " throw new Error('HEIC 사진을 읽지 못했습니다. ' + (e && e.message ? '(' + e.message + ')' : '') + ' 손상된 파일이거나 지원하지 않는 HEIC 형식일 수 있습니다.'); }); }).then(function (b) { return blobImage(Array.isArray(b) ? b[0] :"
+  ]
+ },
+ {
+  "id": 348,
+  "text": "이미지를 저장하지 못했습니다. 크기가 너무 크면 줄여서 다시 시도하세요.",
+  "ctx": [
+   "(function (res, rej) { c.toBlob(function (b) { if (!b) return rej(new Error('이미지를 저장하지 못했습니다. 크기가 너무 크면 줄여서 다시 시도하세요.')); if (fmtk === 'webp' && b.type !== 'image/webp') return rej(new Error('이 브라우저는 "
+  ]
+ },
+ {
+  "id": 349,
+  "text": "이 브라우저는 WebP 저장을 지원하지 않습니다. JPG나 PNG를 고르거나 크롬·엣지에서 사용하세요.",
+  "ctx": [
+   "시 시도하세요.')); if (fmtk === 'webp' && b.type !== 'image/webp') return rej(new Error('이 브라우저는 WebP 저장을 지원하지 않습니다. JPG나 PNG를 고르거나 크롬·엣지에서 사용하세요.')); res(b); }, MIME[fmtk], q); }); } function hasAlpha(c) { var "
+  ]
+ },
+ {
+  "id": 350,
+  "text": "카메라·휴대폰",
+  "ctx": [
+   ".v : null; } var mk = g(i0, 0x010F), md = g(i0, 0x0110); if (mk || md) rows.push(['카메라·휴대폰', [mk, md && mk && String(md).indexOf(mk) === 0 ? String(md).slice(mk.length).trim() : md]"
+  ]
+ },
+ {
+  "id": 351,
+  "text": "찍은 날짜",
+  "ctx": [
+   "ter(Boolean).join(' ')]); var dt = g(ex, 0x9003) || g(i0, 0x0132); if (dt) rows.push(['찍은 날짜', String(dt).replace(/^(\\d{4}):(\\d\\d):(\\d\\d)/, '$1-$2-$3') + (g(ex, 0x9011) ? ' (' + g(ex,"
+  ]
+ },
+ {
+  "id": 352,
+  "text": "위치(GPS)",
+  "ctx": [
+   ", 0x9011) ? ' (' + g(ex, 0x9011) + ')' : '')]); var gp = gpsOf(t); if (gp) rows.push(['위치(GPS)', gp.lat.toFixed(6) + ', ' + gp.lon.toFixed(6) + (gp.alt != null ? ' · 고도 ' + Math.round(g"
+  ]
+ },
+ {
+  "id": 353,
+  "text": " · 고도 ",
+  "ctx": [
+   "p) rows.push(['위치(GPS)', gp.lat.toFixed(6) + ', ' + gp.lon.toFixed(6) + (gp.alt != null ? ' · 고도 ' + Math.round(gp.alt) + 'm' : '')]); var ln = g(ex, 0xA434); if (ln) rows.push(['렌즈', "
+  ]
+ },
+ {
+  "id": 354,
+  "text": "렌즈",
+  "ctx": [
+   "· 고도 ' + Math.round(gp.alt) + 'm' : '')]); var ln = g(ex, 0xA434); if (ln) rows.push(['렌즈', ln]); var et = g(ex, 0x829A), fn = g(ex, 0x829D), iso = g(ex, 0x8827), fl = g(ex, 0x"
+  ]
+ },
+ {
+  "id": 355,
+  "text": "초",
+  "ctx": [
+   "so = g(ex, 0x8827), fl = g(ex, 0x920A), parts = []; if (et) parts.push(et >= 1 ? et + '초' : '1/' + Math.round(1 / et) + '초'); if (fn) parts.push('f/' + (+fn).toFixed(1)); if (iso)",
+   "20A), parts = []; if (et) parts.push(et >= 1 ? et + '초' : '1/' + Math.round(1 / et) + '초'); if (fn) parts.push('f/' + (+fn).toFixed(1)); if (iso) parts.push('ISO ' + [].concat(iso"
+  ]
+ },
+ {
+  "id": 356,
+  "text": "촬영 설정",
+  "ctx": [
+   "t(iso)[0]); if (fl) parts.push((+fl).toFixed(0) + 'mm'); if (parts.length) rows.push(['촬영 설정', parts.join(' · ')]); var sw = g(i0, 0x0131); if (sw) rows.push(['소프트웨어', sw]); v"
+  ]
+ },
+ {
+  "id": 357,
+  "text": "소프트웨어",
+  "ctx": [
+   ") rows.push(['촬영 설정', parts.join(' · ')]); var sw = g(i0, 0x0131); if (sw) rows.push(['소프트웨어', sw]); var ar = g(i0, 0x013B); if (ar) rows.push(['작성자', ar]); var cp = g(i0, 0x8"
+  ]
+ },
+ {
+  "id": 358,
+  "text": "작성자",
+  "ctx": [
+   "0x0131); if (sw) rows.push(['소프트웨어', sw]); var ar = g(i0, 0x013B); if (ar) rows.push(['작성자', ar]); var cp = g(i0, 0x8298); if (cp) rows.push(['저작권', cp]); var sn = g(ex, 0xA"
+  ]
+ },
+ {
+  "id": 359,
+  "text": "저작권",
+  "ctx": [
+   ", 0x013B); if (ar) rows.push(['작성자', ar]); var cp = g(i0, 0x8298); if (cp) rows.push(['저작권', cp]); var sn = g(ex, 0xA431); if (sn) rows.push(['기기 일련번호', sn]); var or = g(i0,"
+  ]
+ },
+ {
+  "id": 360,
+  "text": "기기 일련번호",
+  "ctx": [
+   ", 0x8298); if (cp) rows.push(['저작권', cp]); var sn = g(ex, 0xA431); if (sn) rows.push(['기기 일련번호', sn]); var or = g(i0, 0x0112); if (or && or !== 1) rows.push(['회전 정보', ({ 3: '180°', "
+  ]
+ },
+ {
+  "id": 361,
+  "text": "회전 정보",
+  "ctx": [
+   "n) rows.push(['기기 일련번호', sn]); var or = g(i0, 0x0112); if (or && or !== 1) rows.push(['회전 정보', ({ 3: '180°', 6: '시계 방향 90°', 8: '반시계 방향 90°', 2: '좌우 반전', 4: '상하 반전', 5: '반전+회전', 7: '반"
+  ]
+ },
+ {
+  "id": 362,
+  "text": "시계 방향 90°",
+  "ctx": [
+   "n]); var or = g(i0, 0x0112); if (or && or !== 1) rows.push(['회전 정보', ({ 3: '180°', 6: '시계 방향 90°', 8: '반시계 방향 90°', 2: '좌우 반전', 4: '상하 반전', 5: '반전+회전', 7: '반전+회전' })[or] || String(or)]); "
+  ]
+ },
+ {
+  "id": 363,
+  "text": "반시계 방향 90°",
+  "ctx": [
+   "= g(i0, 0x0112); if (or && or !== 1) rows.push(['회전 정보', ({ 3: '180°', 6: '시계 방향 90°', 8: '반시계 방향 90°', 2: '좌우 반전', 4: '상하 반전', 5: '반전+회전', 7: '반전+회전' })[or] || String(or)]); var n = exifC"
+  ]
+ },
+ {
+  "id": 364,
+  "text": "좌우 반전",
+  "ctx": [
+   "if (or && or !== 1) rows.push(['회전 정보', ({ 3: '180°', 6: '시계 방향 90°', 8: '반시계 방향 90°', 2: '좌우 반전', 4: '상하 반전', 5: '반전+회전', 7: '반전+회전' })[or] || String(or)]); var n = exifCount(t); ",
+   "('button', { class: 'yi-btn sm', type: 'button', onclick: function () { flip(true); } }, ['좌우 반전']), h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { flip(false); "
+  ]
+ },
+ {
+  "id": 365,
+  "text": "상하 반전",
+  "ctx": [
+   " !== 1) rows.push(['회전 정보', ({ 3: '180°', 6: '시계 방향 90°', 8: '반시계 방향 90°', 2: '좌우 반전', 4: '상하 반전', 5: '반전+회전', 7: '반전+회전' })[or] || String(or)]); var n = exifCount(t); rows.push([",
+   "'button', { class: 'yi-btn sm', type: 'button', onclick: function () { flip(false); } }, ['상하 반전']), h('button', { class: 'yi-btn sm', type: 'button', onclick: reset }, ['전체 선택'"
+  ]
+ },
+ {
+  "id": 366,
+  "text": "반전+회전",
+  "ctx": [
+   ".push(['회전 정보', ({ 3: '180°', 6: '시계 방향 90°', 8: '반시계 방향 90°', 2: '좌우 반전', 4: '상하 반전', 5: '반전+회전', 7: '반전+회전' })[or] || String(or)]); var n = exifCount(t); rows.push(['전체 항목 수', n",
+   "보', ({ 3: '180°', 6: '시계 방향 90°', 8: '반시계 방향 90°', 2: '좌우 반전', 4: '상하 반전', 5: '반전+회전', 7: '반전+회전' })[or] || String(or)]); var n = exifCount(t); rows.push(['전체 항목 수', n + '개' + (t."
+  ]
+ },
+ {
+  "id": 367,
+  "text": "전체 항목 수",
+  "ctx": [
+   ", 5: '반전+회전', 7: '반전+회전' })[or] || String(or)]); var n = exifCount(t); rows.push(['전체 항목 수', n + '개' + (t.ifd1 && t.ifd1[0x0201] ? ' (+ 미리보기 썸네일)' : '')]); return rows; } /"
+  ]
+ },
+ {
+  "id": 368,
+  "text": "개",
+  "ctx": [
+   ": '반전+회전' })[or] || String(or)]); var n = exifCount(t); rows.push(['전체 항목 수', n + '개' + (t.ifd1 && t.ifd1[0x0201] ? ' (+ 미리보기 썸네일)' : '')]); return rows; } // ---- 메타",
+   "' + EXT[k], check: '저장본 확인: 위치 없음' + (x2 ? '' : ', XMP 없음') + (left ? ', 남은 항목 ' + left + '개' + (mode === 'all' ? '(회전 정보)' : '') : ', 촬영 정보 없음') + ' · 화질 손실 없음', left: left }; "
+  ]
+ },
+ {
+  "id": 369,
+  "text": " (+ 미리보기 썸네일)",
+  "ctx": [
+   " var n = exifCount(t); rows.push(['전체 항목 수', n + '개' + (t.ifd1 && t.ifd1[0x0201] ? ' (+ 미리보기 썸네일)' : '')]); return rows; } // ---- 메타데이터 지우기 (무손실) ---- // mode: 'all' 전부 삭제(회전 정"
+  ]
+ },
+ {
+  "id": 370,
+  "text": "JPG 구조를 읽지 못했습니다.",
+  "ctx": [
+   " s, i, orient = 1; if (k === 'jpg') { s = jpegSegs(u8); if (!s) throw new Error('JPG 구조를 읽지 못했습니다.'); var keep = [], ex = null; s.forEach(function (g) { var kd = segKind",
+   "if (k === 'jpg') { var out = u8.slice(); s = jpegSegs(out); if (!s) throw new Error('JPG 구조를 읽지 못했습니다.'); var jf = null, ex = null; s.forEach(function (g) { var kd = segKind(out, g)"
+  ]
+ },
+ {
+  "id": 371,
+  "text": "PNG 구조를 읽지 못했습니다.",
+  "ctx": [
+   "cat(parts); } if (k === 'png') { s = pngChunks(u8); if (!s) throw new Error('PNG 구조를 읽지 못했습니다.'); var DROP = { eXIf: 1, tEXt: 1, zTXt: 1, iTXt: 1, tIME: 1 }; return cat([u8.",
+   "array(2)]); } if (k === 'png') { s = pngChunks(u8); if (!s) throw new Error('PNG 구조를 읽지 못했습니다.'); var ppm = Math.round(dpi / 0.0254), d = new Uint8Array(9); wr32(d, 0, ppm); wr32("
+  ]
+ },
+ {
+  "id": 372,
+  "text": "WebP 구조를 읽지 못했습니다.",
+  "ctx": [
+   "e); }))); } if (k === 'webp') { s = webpChunks(u8); if (!s) throw new Error('WebP 구조를 읽지 못했습니다.'); var ks = s.filter(function (c) { return c.t !== 'EXIF' && c.t !== 'XMP '; }), out"
+  ]
+ },
+ {
+  "id": 373,
+  "text": "이 형식은 무손실로 정보를 지울 수 없습니다.",
+  "ctx": [
+   "== 'VP8X'; })[0]; if (vx) out[vx.d] &= ~0x0C; return out; } throw new Error('이 형식은 무손실로 정보를 지울 수 없습니다.'); } // ---- DPI 읽기·쓰기 (무손실) ---- function readDpi(u8, k) { var s, i; if (k"
+  ]
+ },
+ {
+  "id": 374,
+  "text": "DPI는 JPG와 PNG에만 기록할 수 있습니다.",
+  "ctx": [
+   "parts.push(u8.subarray(c.s, c.e)); }); return cat(parts); } throw new Error('DPI는 JPG와 PNG에만 기록할 수 있습니다.'); } // 사진 한 장을 여는 공통 틀 function singleImage(setup) { var U = ui(), cur = null;"
+  ]
+ },
+ {
+  "id": 375,
+  "text": "사진 파일만 올릴 수 있습니다.",
+  "ctx": [
+   "etup.title, sub: setup.sub, filter: setup.filter, onBad: function () { U.say(setup.bad || '사진 파일만 올릴 수 있습니다.', 'err'); }, onFiles: function (fs) { open(fs[0]); } }); root.appendChild(h('div', { c",
+   "isImg(f); } : isImg, onBad: function () { U.say(PRESET === 'svg' ? 'SVG 파일만 올릴 수 있습니다.' : '사진 파일만 올릴 수 있습니다.', 'err'); }, onFiles: add }); onPaste(add); var fmtSeg = seg((PRESET === 'heic' ? "
+  ]
+ },
+ {
+  "id": 376,
+  "text": "사진을 여는 중…",
+  "ctx": [
+   "U.res])); onPaste(function (fs) { open(fs[0]); }); function open(f) { U.say('사진을 여는 중…'); U.done(''); U.prog(null); decode(f).then(function (d) { cur = { file: f, "
+  ]
+ },
+ {
+  "id": 377,
+  "text": "다른 사진",
+  "ctx": [
+   " head.appendChild(h('button', { class: 'yi-btn sm', type: 'button', onclick: reset }, ['다른 사진'])); body.innerHTML = ''; U.say(''); return setup.ready(cur, body, U); "
+  ]
+ },
+ {
+  "id": 378,
+  "text": "이 브라우저는 이미지 복사를 지원하지 않습니다. PNG 저장을 이용하세요.",
+  "ctx": [
+   " function copyPng(c, U) { if (!(navigator.clipboard && window.ClipboardItem)) { U.say('이 브라우저는 이미지 복사를 지원하지 않습니다. PNG 저장을 이용하세요.', 'err'); return; } c.toBlob(function (b) { navigator.clipboard.write([new ClipboardIt"
+  ]
+ },
+ {
+  "id": 379,
+  "text": "복사했습니다. 한글·워드·PPT에 붙여넣기(Ctrl+V) 하세요.",
+  "ctx": [
+   "vigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function () { U.say('복사했습니다. 한글·워드·PPT에 붙여넣기(Ctrl+V) 하세요.', 'ok'); }, function () { U.say('복사하지 못했습니다. PNG 저장을 이용하세요.', 'err'); }); }, 'image/png');"
+  ]
+ },
+ {
+  "id": 380,
+  "text": "복사하지 못했습니다. PNG 저장을 이용하세요.",
+  "ctx": [
+   "function () { U.say('복사했습니다. 한글·워드·PPT에 붙여넣기(Ctrl+V) 하세요.', 'ok'); }, function () { U.say('복사하지 못했습니다. PNG 저장을 이용하세요.', 'err'); }); }, 'image/png'); } // ================================================="
+  ]
+ },
+ {
+  "id": 381,
+  "text": "도장·서명 사진을 여기로 끌어오거나 눌러서 선택하세요",
+  "ctx": [
+   "p2, q2, hh - 1 / 3) * 255]; } T.stamp = function () { singleImage({ title: '도장·서명 사진을 여기로 끌어오거나 눌러서 선택하세요', sub: '종이에 찍은 도장·서명을 휴대폰으로 찍은 사진도 됩니다. 사진은 이 기기에서만 처리됩니다.', ready: function ("
+  ]
+ },
+ {
+  "id": 382,
+  "text": "종이에 찍은 도장·서명을 휴대폰으로 찍은 사진도 됩니다. 사진은 이 기기에서만 처리됩니다.",
+  "ctx": [
+   " function () { singleImage({ title: '도장·서명 사진을 여기로 끌어오거나 눌러서 선택하세요', sub: '종이에 찍은 도장·서명을 휴대폰으로 찍은 사진도 됩니다. 사진은 이 기기에서만 처리됩니다.', ready: function (cur, body, U) { var src = toCanvas(cur.d, 2000, '#ffffff'"
+  ]
+ },
+ {
+  "id": 383,
+  "text": "종이 색과 잉크를 분석하는 중…",
+  "ctx": [
+   "eight; var px = src.getContext('2d').getImageData(0, 0, W, H).data; U.say('종이 색과 잉크를 분석하는 중…'); return tick().then(function () { var pm = paperModel(px, W, H), sc = "
+  ]
+ },
+ {
+  "id": 384,
+  "text": "잉크색 선명하게",
+  "ctx": [
+   " '검정']], 'auto', function (v) { st.ink = v; go(); }); var colSeg = seg([['ink', '잉크색 선명하게'], ['orig', '원래 질감'], ['red', '빨강'], ['blue', '파랑'], ['black', '검정']], 'ink', function (v)"
+  ]
+ },
+ {
+  "id": 385,
+  "text": "원래 질감",
+  "ctx": [
+   "ion (v) { st.ink = v; go(); }); var colSeg = seg([['ink', '잉크색 선명하게'], ['orig', '원래 질감'], ['red', '빨강'], ['blue', '파랑'], ['black', '검정']], 'ink', function (v) { st.color = v; go"
+  ]
+ },
+ {
+  "id": 386,
+  "text": "민감도",
+  "ctx": [
+   "black', '검정']], 'ink', function (v) { st.color = v; go(); }); var sens = slider('민감도', 0, 100, 50, 1, '', function (v) { st.sens = v; go(); }); var clean = slider('잡"
+  ]
+ },
+ {
+  "id": 387,
+  "text": "잡티 제거",
+  "ctx": [
+   "도', 0, 100, 50, 1, '', function (v) { st.sens = v; go(); }); var clean = slider('잡티 제거', 0, 100, 15, 1, '', function (v) { st.clean = v; go(); }); var dark = slider('진"
+  ]
+ },
+ {
+  "id": 388,
+  "text": "불투명도",
+  "ctx": [
+   "'진하기', 0, 100, 50, 1, '', function (v) { st.dark = v; go(); }); var op = slider('불투명도', 10, 100, 100, 1, '%', function (v) { st.op = v; go(); }); var size = sel([['or",
+   "대비)', 3, 80, st.lsize, 1, '%', function (v) { st.lsize = v; pv(); }); var op = slider('불투명도', 5, 100, st.op, 1, '%', function (v) { st.op = v; pv(); }); var ang = slider('기울기', -"
+  ]
+ },
+ {
+  "id": 389,
+  "text": "잘라낸 원래 크기",
+  "ctx": [
+   " 100, 100, 1, '%', function (v) { st.op = v; go(); }); var size = sel([['orig', '잘라낸 원래 크기'], ['300', '가로 300px'], ['600', '가로 600px'], ['1000', '가로 1000px']], 'orig'); size.onchang"
+  ]
+ },
+ {
+  "id": 390,
+  "text": "가로 300px",
+  "ctx": [
+   "ction (v) { st.op = v; go(); }); var size = sel([['orig', '잘라낸 원래 크기'], ['300', '가로 300px'], ['600', '가로 600px'], ['1000', '가로 1000px']], 'orig'); size.onchange = function () { st."
+  ]
+ },
+ {
+  "id": 391,
+  "text": "가로 600px",
+  "ctx": [
+   "; go(); }); var size = sel([['orig', '잘라낸 원래 크기'], ['300', '가로 300px'], ['600', '가로 600px'], ['1000', '가로 1000px']], 'orig'); size.onchange = function () { st.size = size.value; go"
+  ]
+ },
+ {
+  "id": 392,
+  "text": "가로 1000px",
+  "ctx": [
+   "var size = sel([['orig', '잘라낸 원래 크기'], ['300', '가로 300px'], ['600', '가로 600px'], ['1000', '가로 1000px']], 'orig'); size.onchange = function () { st.size = size.value; go(); }; var in"
+  ]
+ },
+ {
+  "id": 393,
+  "text": "잉크 색 찾기",
+  "ctx": [
+   "', { class: 'yi-note' }); body.appendChild(h('div', { class: 'yi-opt' }, [field('잉크 색 찾기', inkSeg), field('결과 색', colSeg), sens, clean, dark, op, field('저장 크기', size, 'yi-stsize')"
+  ]
+ },
+ {
+  "id": 394,
+  "text": "결과 색",
+  "ctx": [
+   " body.appendChild(h('div', { class: 'yi-opt' }, [field('잉크 색 찾기', inkSeg), field('결과 색', colSeg), sens, clean, dark, op, field('저장 크기', size, 'yi-stsize')])); body.app"
+  ]
+ },
+ {
+  "id": 395,
+  "text": "저장 크기",
+  "ctx": [
+   "yi-opt' }, [field('잉크 색 찾기', inkSeg), field('결과 색', colSeg), sens, clean, dark, op, field('저장 크기', size, 'yi-stsize')])); body.appendChild(info); var before = h('div',"
+  ]
+ },
+ {
+  "id": 396,
+  "text": "투명 확인",
+  "ctx": [
+   ": 'box' }), after = h('div', { class: 'box yi-chk' }); var bgSeg = seg([['chk', '투명 확인'], ['white', '흰 종이'], ['doc', '문서 위']], 'chk', function (v) { st.bg = v; paintBg(); }); "
+  ]
+ },
+ {
+  "id": 397,
+  "text": "흰 종이",
+  "ctx": [
+   "h('div', { class: 'box yi-chk' }); var bgSeg = seg([['chk', '투명 확인'], ['white', '흰 종이'], ['doc', '문서 위']], 'chk', function (v) { st.bg = v; paintBg(); }); function pa"
+  ]
+ },
+ {
+  "id": 398,
+  "text": "문서 위",
+  "ctx": [
+   " 'box yi-chk' }); var bgSeg = seg([['chk', '투명 확인'], ['white', '흰 종이'], ['doc', '문서 위']], 'chk', function (v) { st.bg = v; paintBg(); }); function paintBg() { after.c"
+  ]
+ },
+ {
+  "id": 399,
+  "text": "원본",
+  "ctx": [
+   "endChild(h('div', { class: 'yi-pv' }, [h('figure', null, [before, h('figcaption', { text: '원본' })]), h('figure', null, [after, h('figcaption', null, ['결과 (투명 PNG) ', bgSeg])])])); "
+  ]
+ },
+ {
+  "id": 400,
+  "text": "결과 (투명 PNG) ",
+  "ctx": [
+   "fore, h('figcaption', { text: '원본' })]), h('figure', null, [after, h('figcaption', null, ['결과 (투명 PNG) ', bgSeg])])])); var pv0 = thumb(src, W, H, 700); before.appendChild(pv0); "
+  ]
+ },
+ {
+  "id": 401,
+  "text": "_투명.png",
+  "ctx": [
+   ", onclick: function () { if (!last) return; last.toBlob(function (b) { save(b, cur.name + '_투명.png'); U.done('<b>완료!</b> 투명 배경 PNG를 저장했습니다 (' + last.width + '×' + last.height + ', ' + fmt(b"
+  ]
+ },
+ {
+  "id": 402,
+  "text": "<b>완료!</b> 투명 배경 PNG를 저장했습니다 (",
+  "ctx": [
+   " () { if (!last) return; last.toBlob(function (b) { save(b, cur.name + '_투명.png'); U.done('<b>완료!</b> 투명 배경 PNG를 저장했습니다 (' + last.width + '×' + last.height + ', ' + fmt(b.size) + '). '); }, 'image/png'); } }, ['투"
+  ]
+ },
+ {
+  "id": 403,
+  "text": "투명 PNG 저장",
+  "ctx": [
+   "(' + last.width + '×' + last.height + ', ' + fmt(b.size) + '). '); }, 'image/png'); } }, ['투명 PNG 저장']); var bCopy = h('button', { class: 'yi-btn', type: 'button', onclick: function"
+  ]
+ },
+ {
+  "id": 404,
+  "text": "이미지 복사",
+  "ctx": [
+   "class: 'yi-btn', type: 'button', onclick: function () { if (last) copyPng(last, U); } }, ['이미지 복사']); body.appendChild(h('div', { class: 'yi-row' }, [bSave, bCopy])); v",
+   "'button', disabled: true, onclick: function () { if (last) copyPng(outCanvas(), U); } }, ['이미지 복사']); body.appendChild(h('div', { class: 'yi-row' }, [bSave, bCopy])); view."
+  ]
+ },
+ {
+  "id": 405,
+  "text": "<span style=\"color:#5d6570;font-size:14px\">잉크를 찾지 못했습니다. 잉크 색을 직접 고르거나 민감도를 높여 보세요.</span>",
+  "ctx": [
+   " g.putImageData(im, 0, 0); if (!found) { last = null; after.innerHTML = '<span style=\"color:#5d6570;font-size:14px\">잉크를 찾지 못했습니다. 잉크 색을 직접 고르거나 민감도를 높여 보세요.</span>'; bSave.disabled = bCopy.disabled = true; info.textContent = ''; return; } var"
+  ]
+ },
+ {
+  "id": 406,
+  "text": "찾은 잉크: ",
+  "ctx": [
+   ".appendChild(thumb(t, t.width, t.height, 700)); paintBg(); info.textContent = '찾은 잉크: ' + ({ red: '빨강', blue: '파랑', black: '검정' })[kind] + (st.ink === 'auto' ? ' (자동)' : '') + '"
+  ]
+ },
+ {
+  "id": 407,
+  "text": " (자동)",
+  "ctx": [
+   "ntent = '찾은 잉크: ' + ({ red: '빨강', blue: '파랑', black: '검정' })[kind] + (st.ink === 'auto' ? ' (자동)' : '') + ' · 결과 ' + t.width + '×' + t.height + 'px' + (r.removed ? ' · 잡티 ' + r.removed + ",
+   "('i', { style: 'background:' + rgb2hex(pk.c) }), rgb2hex(pk.c).toUpperCase() + (pk.auto ? ' (자동)' : ''), b])); }); bSave.disabled = bCopy.disabled = !picks.length; "
+  ]
+ },
+ {
+  "id": 408,
+  "text": " · 결과 ",
+  "ctx": [
+   "' + ({ red: '빨강', blue: '파랑', black: '검정' })[kind] + (st.ink === 'auto' ? ' (자동)' : '') + ' · 결과 ' + t.width + '×' + t.height + 'px' + (r.removed ? ' · 잡티 ' + r.removed + '개 지움' : '') + '."
+  ]
+ },
+ {
+  "id": 409,
+  "text": " · 잡티 ",
+  "ctx": [
+   "nk === 'auto' ? ' (자동)' : '') + ' · 결과 ' + t.width + '×' + t.height + 'px' + (r.removed ? ' · 잡티 ' + r.removed + '개 지움' : '') + '. 흰 부분이 남으면 민감도를 낮추고, 도장이 끊기면 민감도를 높이세요.'; wind"
+  ]
+ },
+ {
+  "id": 410,
+  "text": "개 지움",
+  "ctx": [
+   " : '') + ' · 결과 ' + t.width + '×' + t.height + 'px' + (r.removed ? ' · 잡티 ' + r.removed + '개 지움' : '') + '. 흰 부분이 남으면 민감도를 낮추고, 도장이 끊기면 민감도를 높이세요.'; window.__yhImg = { tool: "
+  ]
+ },
+ {
+  "id": 411,
+  "text": ". 흰 부분이 남으면 민감도를 낮추고, 도장이 끊기면 민감도를 높이세요.",
+  "ctx": [
+   " ' + t.width + '×' + t.height + 'px' + (r.removed ? ' · 잡티 ' + r.removed + '개 지움' : '') + '. 흰 부분이 남으면 민감도를 낮추고, 도장이 끊기면 민감도를 높이세요.'; window.__yhImg = { tool: 'stamp', ink: kind, w: t.width, h: t.height, remove"
+  ]
+ },
+ {
+  "id": 412,
+  "text": "배경을 지울 사진을 여기로 끌어오거나 눌러서 선택하세요",
+  "ctx": [
+   "// 배경색 지우기 (누른 색과 비슷한 색을 투명하게) T.bgcolor = function () { singleImage({ title: '배경을 지울 사진을 여기로 끌어오거나 눌러서 선택하세요', sub: '흰 배경 상품 사진, 스캔한 서명·로고처럼 배경색이 단순할수록 깔끔합니다. 사진은 이 기기에서만 처리됩니다.', ready: "
+  ]
+ },
+ {
+  "id": 413,
+  "text": "흰 배경 상품 사진, 스캔한 서명·로고처럼 배경색이 단순할수록 깔끔합니다. 사진은 이 기기에서만 처리됩니다.",
+  "ctx": [
+   "function () { singleImage({ title: '배경을 지울 사진을 여기로 끌어오거나 눌러서 선택하세요', sub: '흰 배경 상품 사진, 스캔한 서명·로고처럼 배경색이 단순할수록 깔끔합니다. 사진은 이 기기에서만 처리됩니다.', ready: function (cur, body, U) { var src = toCanvas(cur.d, 2500), W = src."
+  ]
+ },
+ {
+  "id": 414,
+  "text": "누른 곳과 이어진 배경만",
+  "ctx": [
+   "div', { class: 'yi-row', style: 'margin-top:8px' }); var modeSeg = seg([['flood', '누른 곳과 이어진 배경만'], ['global', '사진 전체에서 같은 색']], st.mode, function (v) { st.mode = v; go(); }); var"
+  ]
+ },
+ {
+  "id": 415,
+  "text": "사진 전체에서 같은 색",
+  "ctx": [
+   "e: 'margin-top:8px' }); var modeSeg = seg([['flood', '누른 곳과 이어진 배경만'], ['global', '사진 전체에서 같은 색']], st.mode, function (v) { st.mode = v; go(); }); var tol = slider('허용 범위', 0, 10"
+  ]
+ },
+ {
+  "id": 416,
+  "text": "허용 범위",
+  "ctx": [
+   "'사진 전체에서 같은 색']], st.mode, function (v) { st.mode = v; go(); }); var tol = slider('허용 범위', 0, 100, st.tol, 1, '', function (v) { st.tol = v; go(); }); var fe = slider('가장자"
+  ]
+ },
+ {
+  "id": 417,
+  "text": "가장자리 부드럽게",
+  "ctx": [
+   " 범위', 0, 100, st.tol, 1, '', function (v) { st.tol = v; go(); }); var fe = slider('가장자리 부드럽게', 0, 100, st.feather, 1, '', function (v) { st.feather = v; go(); }); var ch = sli"
+  ]
+ },
+ {
+  "id": 418,
+  "text": "가장자리 깎기",
+  "ctx": [
+   " 100, st.feather, 1, '', function (v) { st.feather = v; go(); }); var ch = slider('가장자리 깎기', 0, 3, 0, 1, 'px', function (v) { st.choke = v; go(); }); var fillSel = sel([['no"
+  ]
+ },
+ {
+  "id": 419,
+  "text": "투명하게 (PNG)",
+  "ctx": [
+   "3, 0, 1, 'px', function (v) { st.choke = v; go(); }); var fillSel = sel([['none', '투명하게 (PNG)'], ['#ffffff', '흰색으로 채우기'], ['#000000', '검은색으로 채우기'], ['custom', '다른 색으로 채우기']], 'none'); "
+  ]
+ },
+ {
+  "id": 420,
+  "text": "흰색으로 채우기",
+  "ctx": [
+   " { st.choke = v; go(); }); var fillSel = sel([['none', '투명하게 (PNG)'], ['#ffffff', '흰색으로 채우기'], ['#000000', '검은색으로 채우기'], ['custom', '다른 색으로 채우기']], 'none'); var fillC = h('in"
+  ]
+ },
+ {
+  "id": 421,
+  "text": "검은색으로 채우기",
+  "ctx": [
+   "; var fillSel = sel([['none', '투명하게 (PNG)'], ['#ffffff', '흰색으로 채우기'], ['#000000', '검은색으로 채우기'], ['custom', '다른 색으로 채우기']], 'none'); var fillC = h('input', { type: 'color', val"
+  ]
+ },
+ {
+  "id": 422,
+  "text": "다른 색으로 채우기",
+  "ctx": [
+   "el([['none', '투명하게 (PNG)'], ['#ffffff', '흰색으로 채우기'], ['#000000', '검은색으로 채우기'], ['custom', '다른 색으로 채우기']], 'none'); var fillC = h('input', { type: 'color', value: '#ffffff', hidden: tru"
+  ]
+ },
+ {
+  "id": 423,
+  "text": "<b>지울 배경을 사진에서 누르세요.</b> 여러 번 누르면 여러 색을 함께 지웁니다. 가장자리 색이 단순하면 <b>자동 선택</b>이 편합니다.",
+  "ctx": [
+   "cked; }; body.appendChild(h('p', { class: 'yi-note', style: 'margin-top:0', html: '<b>지울 배경을 사진에서 누르세요.</b> 여러 번 누르면 여러 색을 함께 지웁니다. 가장자리 색이 단순하면 <b>자동 선택</b>이 편합니다.' })); var bAuto = h('button', { class: 'yi-btn sm', type: 'button', onclick: autoP"
+  ]
+ },
+ {
+  "id": 424,
+  "text": "배경 자동 선택",
+  "ctx": [
+   " var bAuto = h('button', { class: 'yi-btn sm', type: 'button', onclick: autoPick }, ['배경 자동 선택']); var bUndo = h('button', { class: 'yi-btn sm', type: 'button', onclick: functio"
+  ]
+ },
+ {
+  "id": 425,
+  "text": "모두 취소",
+  "ctx": [
+   "ss: 'yi-btn sm', type: 'button', onclick: function () { picks = []; drawSw(); go(); } }, ['모두 취소']); var bOrig = h('button', { class: 'yi-btn sm', type: 'button' }, ['원본 비교(누르고 있기"
+  ]
+ },
+ {
+  "id": 426,
+  "text": "원본 비교(누르고 있기)",
+  "ctx": [
+   "} }, ['모두 취소']); var bOrig = h('button', { class: 'yi-btn sm', type: 'button' }, ['원본 비교(누르고 있기)']); ['pointerdown', 'pointerup', 'pointerleave', 'pointercancel'].forEach(function"
+  ]
+ },
+ {
+  "id": 427,
+  "text": "지우는 방식",
+  "ctx": [
+   "age); body.appendChild(sw); body.appendChild(h('div', { class: 'yi-opt' }, [field('지우는 방식', modeSeg), tol, fe, ch, h('div', null, [h('label', { text: '지운 자리' }), fillSel, fillC])])"
+  ]
+ },
+ {
+  "id": 428,
+  "text": "지운 자리",
+  "ctx": [
+   "s: 'yi-opt' }, [field('지우는 방식', modeSeg), tol, fe, ch, h('div', null, [h('label', { text: '지운 자리' }), fillSel, fillC])])); body.appendChild(h('label', { style: 'display:flex;gap:6"
+  ]
+ },
+ {
+  "id": 429,
+  "text": "저장할 때 빈 여백 잘라내기",
+  "ctx": [
+   "style: 'display:flex;gap:6px;align-items:center;font-size:14px;margin-top:10px' }, [trim, '저장할 때 빈 여백 잘라내기'])); var bSave = h('button', { class: 'yi-btn pri', type: 'button', disabled: true"
+  ]
+ },
+ {
+  "id": 430,
+  "text": "PNG 저장",
+  "ctx": [
+   " = h('button', { class: 'yi-btn pri', type: 'button', disabled: true, onclick: saveIt }, ['PNG 저장']); var bCopy = h('button', { class: 'yi-btn', type: 'button', disabled: true, onc"
+  ]
+ },
+ {
+  "id": 431,
+  "text": "이 색 빼기",
+  "ctx": [
+   "picks.forEach(function (pk, i) { var b = h('button', { type: 'button', title: '이 색 빼기', text: '×' }); b.onclick = function () { picks.splice(i, 1); drawSw(); go(); }; "
+  ]
+ },
+ {
+  "id": 432,
+  "text": "가장자리가 이미 투명합니다.",
+  "ctx": [
+   " for (y = 0; y < H; y++) { add(y * W); add(y * W + W - 1); } if (!best) { U.say('가장자리가 이미 투명합니다.', 'err'); return; } var c = [best.r / best.n, best.g / best.n, best.b / best.n],"
+  ]
+ },
+ {
+  "id": 433,
+  "text": "배경 ",
+  "ctx": [
+   "length, removedPct: Math.round(gone / n * 1000) / 10 }; if (picks.length) U.say('배경 ' + (Math.round(gone / n * 1000) / 10) + '%를 지웠습니다. 물체가 같이 지워지면 허용 범위를 낮추고, 배경이 남으면 높이세요.')"
+  ]
+ },
+ {
+  "id": 434,
+  "text": "%를 지웠습니다. 물체가 같이 지워지면 허용 범위를 낮추고, 배경이 남으면 높이세요.",
+  "ctx": [
+   "0) / 10 }; if (picks.length) U.say('배경 ' + (Math.round(gone / n * 1000) / 10) + '%를 지웠습니다. 물체가 같이 지워지면 허용 범위를 낮추고, 배경이 남으면 높이세요.'); } function compose(fillColor) { var out = canvas(W, H), g = o"
+  ]
+ },
+ {
+  "id": 435,
+  "text": "_배경변경.jpg",
+  "ctx": [
+   "ncode(c, f ? 'jpg' : 'png', 0.92).then(function (b) { save(b, cur.name + (f ? '_배경변경.jpg' : '_배경제거.png')); U.done('<b>완료!</b> ' + (f ? '배경을 바꾼 JPG' : '투명 배경 PNG') + '를"
+  ]
+ },
+ {
+  "id": 436,
+  "text": "_배경제거.png",
+  "ctx": [
+   "jpg' : 'png', 0.92).then(function (b) { save(b, cur.name + (f ? '_배경변경.jpg' : '_배경제거.png')); U.done('<b>완료!</b> ' + (f ? '배경을 바꾼 JPG' : '투명 배경 PNG') + '를 저장했습니다 (' + c"
+  ]
+ },
+ {
+  "id": 437,
+  "text": "배경을 바꾼 JPG",
+  "ctx": [
+   "e(b, cur.name + (f ? '_배경변경.jpg' : '_배경제거.png')); U.done('<b>완료!</b> ' + (f ? '배경을 바꾼 JPG' : '투명 배경 PNG') + '를 저장했습니다 (' + c.width + '×' + c.height + ', ' + fmt(b.size) + '). '); "
+  ]
+ },
+ {
+  "id": 438,
+  "text": "투명 배경 PNG",
+  "ctx": [
+   " (f ? '_배경변경.jpg' : '_배경제거.png')); U.done('<b>완료!</b> ' + (f ? '배경을 바꾼 JPG' : '투명 배경 PNG') + '를 저장했습니다 (' + c.width + '×' + c.height + ', ' + fmt(b.size) + '). '); win"
+  ]
+ },
+ {
+  "id": 439,
+  "text": "를 저장했습니다 (",
+  "ctx": [
+   "g' : '_배경제거.png')); U.done('<b>완료!</b> ' + (f ? '배경을 바꾼 JPG' : '투명 배경 PNG') + '를 저장했습니다 (' + c.width + '×' + c.height + ', ' + fmt(b.size) + '). '); window.__yhImg.save"
+  ]
+ },
+ {
+  "id": 440,
+  "text": "변환할 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)",
+  "ctx": [
+   "); } var PRE = { convert: { fmt: 'jpg', q: 90, rmode: 'none', suffix: '', title: '변환할 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '변환하기' }, compress: { fmt: 'same', q: 75, rmode: 'none', quant: true, colors: 2"
+  ]
+ },
+ {
+  "id": 441,
+  "text": "변환하기",
+  "ctx": [
+   "', q: 90, rmode: 'none', suffix: '', title: '변환할 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '변환하기' }, compress: { fmt: 'same', q: 75, rmode: 'none', quant: true, colors: 256, suffix: '"
+  ]
+ },
+ {
+  "id": 442,
+  "text": "_압축",
+  "ctx": [
+   "' }, compress: { fmt: 'same', q: 75, rmode: 'none', quant: true, colors: 256, suffix: '_압축', keepSmaller: true, title: '용량을 줄일 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '용량 줄이기' }, "
+  ]
+ },
+ {
+  "id": 443,
+  "text": "용량을 줄일 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)",
+  "ctx": [
+   " q: 75, rmode: 'none', quant: true, colors: 256, suffix: '_압축', keepSmaller: true, title: '용량을 줄일 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '용량 줄이기' }, resize: { fmt: 'same', q: 92, rmode: 'long', val: 1920, suffix: '_크"
+  ]
+ },
+ {
+  "id": 444,
+  "text": "_크기변경",
+  "ctx": [
+   "능)', btn: '용량 줄이기' }, resize: { fmt: 'same', q: 92, rmode: 'long', val: 1920, suffix: '_크기변경', title: '크기를 바꿀 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '크기 바꾸기' }, heic: { fmt: 'jp"
+  ]
+ },
+ {
+  "id": 445,
+  "text": "크기를 바꿀 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)",
+  "ctx": [
+   "기' }, resize: { fmt: 'same', q: 92, rmode: 'long', val: 1920, suffix: '_크기변경', title: '크기를 바꿀 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '크기 바꾸기' }, heic: { fmt: 'jpg', q: 92, rmode: 'none', suffix: '', title: '아이폰 H"
+  ]
+ },
+ {
+  "id": 446,
+  "text": "크기 바꾸기",
+  "ctx": [
+   "ong', val: 1920, suffix: '_크기변경', title: '크기를 바꿀 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '크기 바꾸기' }, heic: { fmt: 'jpg', q: 92, rmode: 'none', suffix: '', title: '아이폰 HEIC 사진을 여기로 끌어오",
+   ": _변환' }); var sizeBox = h('div', null, [h('label', { text: PRESET === 'svg' ? '크기' : '크기 바꾸기' }), rsel, h('div', { style: 'display:flex;gap:6px;margin-top:6px' }, [v1, v2]), fitSel, P"
+  ]
+ },
+ {
+  "id": 447,
+  "text": "아이폰 HEIC 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)",
+  "ctx": [
+   "장 가능)', btn: '크기 바꾸기' }, heic: { fmt: 'jpg', q: 92, rmode: 'none', suffix: '', title: '아이폰 HEIC 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: 'JPG로 변환', accept: '.heic,.heif,image/heic,image/heif,image/*' }, svg: { fmt: '"
+  ]
+ },
+ {
+  "id": 448,
+  "text": "JPG로 변환",
+  "ctx": [
+   " 92, rmode: 'none', suffix: '', title: '아이폰 HEIC 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: 'JPG로 변환', accept: '.heic,.heif,image/heic,image/heif,image/*' }, svg: { fmt: 'png', q: 92, rmo"
+  ]
+ },
+ {
+  "id": 449,
+  "text": "SVG 파일을 여기로 끌어오거나 눌러서 선택하세요 (여러 개 가능)",
+  "ctx": [
+   "heif,image/*' }, svg: { fmt: 'png', q: 92, rmode: 'scale', val: 2, suffix: '', title: 'SVG 파일을 여기로 끌어오거나 눌러서 선택하세요 (여러 개 가능)', btn: 'PNG로 변환', accept: '.svg,image/svg+xml' } }; T.convert = function () { var "
+  ]
+ },
+ {
+  "id": 450,
+  "text": "PNG로 변환",
+  "ctx": [
+   " rmode: 'scale', val: 2, suffix: '', title: 'SVG 파일을 여기로 끌어오거나 눌러서 선택하세요 (여러 개 가능)', btn: 'PNG로 변환', accept: '.svg,image/svg+xml' } }; T.convert = function () { var P = PRE[PRESET] "
+  ]
+ },
+ {
+  "id": 451,
+  "text": "SVG 파일만 올릴 수 있습니다.",
+  "ctx": [
+   " { return isHeic(f) || isImg(f); } : isImg, onBad: function () { U.say(PRESET === 'svg' ? 'SVG 파일만 올릴 수 있습니다.' : '사진 파일만 올릴 수 있습니다.', 'err'); }, onFiles: add }); onPaste(add); var fmtSeg = seg"
+  ]
+ },
+ {
+  "id": 452,
+  "text": "같은 형식",
+  "ctx": [
+   "Files: add }); onPaste(add); var fmtSeg = seg((PRESET === 'heic' ? [] : [['same', '같은 형식']]).concat([['jpg', 'JPG'], ['png', 'PNG'], ['webp', 'WebP']]), o.fmt, function (v) { o.fm",
+   ") { rat.set('1'); ratio = 1; fitRatio(); } show(); }); var outSel = sel([['same', '같은 형식'], ['jpg', 'JPG'], ['png', 'PNG'], ['webp', 'WebP']], 'same'); function rot(dir) {"
+  ]
+ },
+ {
+  "id": 453,
+  "text": "품질",
+  "ctx": [
+   "NG'], ['webp', 'WebP']]), o.fmt, function (v) { o.fmt = v; sync(); }); var q = slider('품질', 10, 100, o.q, 1, '', function (v) { o.q = v; }); var rsel = sel([['none', '원래 크기 그대로"
+  ]
+ },
+ {
+  "id": 454,
+  "text": "원래 크기 그대로",
+  "ctx": [
+   "lider('품질', 10, 100, o.q, 1, '', function (v) { o.q = v; }); var rsel = sel([['none', '원래 크기 그대로'], ['long', '긴 변을 맞춤 (px)'], ['width', '가로를 맞춤 (px)'], ['height', '세로를 맞춤 (px)'], ['percen"
+  ]
+ },
+ {
+  "id": 455,
+  "text": "긴 변을 맞춤 (px)",
+  "ctx": [
+   "q, 1, '', function (v) { o.q = v; }); var rsel = sel([['none', '원래 크기 그대로'], ['long', '긴 변을 맞춤 (px)'], ['width', '가로를 맞춤 (px)'], ['height', '세로를 맞춤 (px)'], ['percent', '비율로 (%)'], ['exact', "
+  ]
+ },
+ {
+  "id": 456,
+  "text": "가로를 맞춤 (px)",
+  "ctx": [
+   "q = v; }); var rsel = sel([['none', '원래 크기 그대로'], ['long', '긴 변을 맞춤 (px)'], ['width', '가로를 맞춤 (px)'], ['height', '세로를 맞춤 (px)'], ['percent', '비율로 (%)'], ['exact', '정확한 크기 (가로×세로)']].concat("
+  ]
+ },
+ {
+  "id": 457,
+  "text": "세로를 맞춤 (px)",
+  "ctx": [
+   "el([['none', '원래 크기 그대로'], ['long', '긴 변을 맞춤 (px)'], ['width', '가로를 맞춤 (px)'], ['height', '세로를 맞춤 (px)'], ['percent', '비율로 (%)'], ['exact', '정확한 크기 (가로×세로)']].concat(PRESET === 'svg' ? [['scale"
+  ]
+ },
+ {
+  "id": 458,
+  "text": "비율로 (%)",
+  "ctx": [
+   "'long', '긴 변을 맞춤 (px)'], ['width', '가로를 맞춤 (px)'], ['height', '세로를 맞춤 (px)'], ['percent', '비율로 (%)'], ['exact', '정확한 크기 (가로×세로)']].concat(PRESET === 'svg' ? [['scale', '배율 (1x·2x·4x…)']] : "
+  ]
+ },
+ {
+  "id": 459,
+  "text": "정확한 크기 (가로×세로)",
+  "ctx": [
+   "], ['width', '가로를 맞춤 (px)'], ['height', '세로를 맞춤 (px)'], ['percent', '비율로 (%)'], ['exact', '정확한 크기 (가로×세로)']].concat(PRESET === 'svg' ? [['scale', '배율 (1x·2x·4x…)']] : []), o.rmode); var v1 = h"
+  ]
+ },
+ {
+  "id": 460,
+  "text": "배율 (1x·2x·4x…)",
+  "ctx": [
+   "['percent', '비율로 (%)'], ['exact', '정확한 크기 (가로×세로)']].concat(PRESET === 'svg' ? [['scale', '배율 (1x·2x·4x…)']] : []), o.rmode); var v1 = h('input', { type: 'number', min: 1, value: o.val, class:"
+  ]
+ },
+ {
+  "id": 461,
+  "text": "예: 1920",
+  "ctx": [
+   " var v1 = h('input', { type: 'number', min: 1, value: o.val, class: 'yi-in', placeholder: '예: 1920' }), v2 = h('input', { type: 'number', min: 1, class: 'yi-in', placeholder: '세로', hidden: ",
+   "ode === 'percent' ? '예: 50' : o.rmode === 'scale' ? '예: 2' : o.rmode === 'exact' ? '가로' : '예: 1920'; qBox.hidden = o.fmt === 'png'; bgBox.hidden = !(o.fmt === 'jpg' || (o.fmt === 'sam"
+  ]
+ },
+ {
+  "id": 462,
+  "text": "비율 유지 + 여백 채우기",
+  "ctx": [
+   " 1, class: 'yi-in', placeholder: '세로', hidden: true }); var fitSel = sel([['contain', '비율 유지 + 여백 채우기'], ['cover', '비율 유지 + 넘치는 부분 자르기'], ['stretch', '늘려서 맞추기']], 'contain'); fitSel.hidden = t"
+  ]
+ },
+ {
+  "id": 463,
+  "text": "비율 유지 + 넘치는 부분 자르기",
+  "ctx": [
+   "er: '세로', hidden: true }); var fitSel = sel([['contain', '비율 유지 + 여백 채우기'], ['cover', '비율 유지 + 넘치는 부분 자르기'], ['stretch', '늘려서 맞추기']], 'contain'); fitSel.hidden = true; var presets = h('div', {"
+  ]
+ },
+ {
+  "id": 464,
+  "text": "늘려서 맞추기",
+  "ctx": [
+   "fitSel = sel([['contain', '비율 유지 + 여백 채우기'], ['cover', '비율 유지 + 넘치는 부분 자르기'], ['stretch', '늘려서 맞추기']], 'contain'); fitSel.hidden = true; var presets = h('div', { class: 'yi-row', style:"
+  ]
+ },
+ {
+  "id": 465,
+  "text": "인스타 1080",
+  "ctx": [
+   "r presets = h('div', { class: 'yi-row', style: 'margin-top:6px;gap:6px' }); [['1080', '인스타 1080'], ['1280', '1280'], ['1920', 'FHD 1920'], ['2560', '2560'], ['800', '블로그 800']].forEach(f"
+  ]
+ },
+ {
+  "id": 466,
+  "text": "블로그 800",
+  "ctx": [
+   " [['1080', '인스타 1080'], ['1280', '1280'], ['1920', 'FHD 1920'], ['2560', '2560'], ['800', '블로그 800']].forEach(function (p) { presets.appendChild(h('button', { class: 'yi-btn sm', type: 'but"
+  ]
+ },
+ {
+  "id": 467,
+  "text": "256색 (화질 우선)",
+  "ctx": [
+   " var quant = h('input', { type: 'checkbox', checked: o.quant }), colors = sel([['256', '256색 (화질 우선)'], ['128', '128색'], ['64', '64색 (용량 우선)']], String(o.colors)); var target = h('input',",
+   "복']], '0'); lp.onchange = function () { st.loop = +lp.value; }; var cl = sel([['256', '256색 (화질 우선)'], ['128', '128색'], ['64', '64색 (용량 우선)']], '256'); cl.onchange = function () { st.colors "
+  ]
+ },
+ {
+  "id": 468,
+  "text": "128색",
+  "ctx": [
+   ", { type: 'checkbox', checked: o.quant }), colors = sel([['256', '256색 (화질 우선)'], ['128', '128색'], ['64', '64색 (용량 우선)']], String(o.colors)); var target = h('input', { type: 'number'",
+   " function () { st.loop = +lp.value; }; var cl = sel([['256', '256색 (화질 우선)'], ['128', '128색'], ['64', '64색 (용량 우선)']], '256'); cl.onchange = function () { st.colors = +cl.value; }; "
+  ]
+ },
+ {
+  "id": 469,
+  "text": "64색 (용량 우선)",
+  "ctx": [
+   "box', checked: o.quant }), colors = sel([['256', '256색 (화질 우선)'], ['128', '128색'], ['64', '64색 (용량 우선)']], String(o.colors)); var target = h('input', { type: 'number', min: 10, class: 'yi-i",
+   "t.loop = +lp.value; }; var cl = sel([['256', '256색 (화질 우선)'], ['128', '128색'], ['64', '64색 (용량 우선)']], '256'); cl.onchange = function () { st.colors = +cl.value; }; var bg = h('input', "
+  ]
+ },
+ {
+  "id": 470,
+  "text": "비워두면 품질 값 사용",
+  "ctx": [
+   "rs)); var target = h('input', { type: 'number', min: 10, class: 'yi-in', placeholder: '비워두면 품질 값 사용' }); var suffix = h('input', { type: 'text', class: 'yi-in', value: o.suffix, placehol"
+  ]
+ },
+ {
+  "id": 471,
+  "text": "예: _변환",
+  "ctx": [
+   " var suffix = h('input', { type: 'text', class: 'yi-in', value: o.suffix, placeholder: '예: _변환' }); var sizeBox = h('div', null, [h('label', { text: PRESET === 'svg' ? '크기' : '크기 바꾸"
+  ]
+ },
+ {
+  "id": 472,
+  "text": "투명 부분 채울 색 (JPG)",
+  "ctx": [
+   " === 'resize' || PRESET === 'convert' ? presets : null]); var qBox = q, bgBox = field('투명 부분 채울 색 (JPG)', bg), quantBox = h('div', null, [h('label', { text: 'PNG 용량 줄이기' }), h('label', { style: "
+  ]
+ },
+ {
+  "id": 473,
+  "text": "PNG 용량 줄이기",
+  "ctx": [
+   "= q, bgBox = field('투명 부분 채울 색 (JPG)', bg), quantBox = h('div', null, [h('label', { text: 'PNG 용량 줄이기' }), h('label', { style: 'display:flex;gap:6px;align-items:center;font-size:14px;font-weig"
+  ]
+ },
+ {
+  "id": 474,
+  "text": "색상 수 줄이기 (TinyPNG 방식)",
+  "ctx": [
+   ":flex;gap:6px;align-items:center;font-size:14px;font-weight:400;color:#1f2328' }, [quant, '색상 수 줄이기 (TinyPNG 방식)']), colors]); var targetBox = field('목표 용량 KB (JPG·WebP, 선택)', target); var opt = "
+  ]
+ },
+ {
+  "id": 475,
+  "text": "목표 용량 KB (JPG·WebP, 선택)",
+  "ctx": [
+   ";color:#1f2328' }, [quant, '색상 수 줄이기 (TinyPNG 방식)']), colors]); var targetBox = field('목표 용량 KB (JPG·WebP, 선택)', target); var opt = h('div', { class: 'yi-opt' }, [field('저장 형식', fmtSeg), qBox, size"
+  ]
+ },
+ {
+  "id": 476,
+  "text": "저장 형식",
+  "ctx": [
+   "ld('목표 용량 KB (JPG·WebP, 선택)', target); var opt = h('div', { class: 'yi-opt' }, [field('저장 형식', fmtSeg), qBox, sizeBox, bgBox, PRESET === 'compress' ? quantBox : null, PRESET === 'comp",
+   "body.appendChild(h('div', { class: 'yi-opt' }, [field('비율', rat), field('모양', shp), field('저장 형식', outSel)])); var bSave = h('button', { class: 'yi-btn pri', type: 'button', oncli"
+  ]
+ },
+ {
+  "id": 477,
+  "text": "파일 이름 뒤에 붙일 말",
+  "ctx": [
+   " PRESET === 'compress' ? quantBox : null, PRESET === 'compress' ? targetBox : null, field('파일 이름 뒤에 붙일 말', suffix)]); var upRow = h('label', { style: 'display:flex;gap:6px;align-items:center;"
+  ]
+ },
+ {
+  "id": 478,
+  "text": "원본보다 크게 키우지 않기",
+  "ctx": [
+   "style: 'display:flex;gap:6px;align-items:center;font-size:14px;margin-top:10px' }, [noUp, '원본보다 크게 키우지 않기']); var btn = h('button', { class: 'yi-btn pri', type: 'button', disabled: true, oncli"
+  ]
+ },
+ {
+  "id": 479,
+  "text": "모두 저장 (ZIP)",
+  "ctx": [
+   " [P.btn]); var zipB = h('button', { class: 'yi-btn', type: 'button', hidden: true }, ['모두 저장 (ZIP)']); var note = h('p', { class: 'yi-note', text: PRESET === 'heic' ? '아이폰에서 바로 JPG로 저장되",
+   "aste(add); var zipB = h('button', { class: 'yi-btn', type: 'button', hidden: true }, ['모두 저장 (ZIP)']); var btn = h('button', { class: 'yi-btn pri', type: 'button', disabled: true }, [se"
+  ]
+ },
+ {
+  "id": 480,
+  "text": "아이폰에서 바로 JPG로 저장되게 하려면: 설정 → 카메라 → 포맷 → 높은 호환성.",
+  "ctx": [
+   " }, ['모두 저장 (ZIP)']); var note = h('p', { class: 'yi-note', text: PRESET === 'heic' ? '아이폰에서 바로 JPG로 저장되게 하려면: 설정 → 카메라 → 포맷 → 높은 호환성.' : PRESET === 'compress' ? 'JPG·WebP는 품질을 낮추고, PNG는 색상 수를 줄여 용량을 줄입니다. 결과가 원본보다 크면 원본을 그대로"
+  ]
+ },
+ {
+  "id": 481,
+  "text": "JPG·WebP는 품질을 낮추고, PNG는 색상 수를 줄여 용량을 줄입니다. 결과가 원본보다 크면 원본을 그대로 둡니다.",
+  "ctx": [
+   " === 'heic' ? '아이폰에서 바로 JPG로 저장되게 하려면: 설정 → 카메라 → 포맷 → 높은 호환성.' : PRESET === 'compress' ? 'JPG·WebP는 품질을 낮추고, PNG는 색상 수를 줄여 용량을 줄입니다. 결과가 원본보다 크면 원본을 그대로 둡니다.' : PRESET === 'svg' ? 'SVG는 벡터라서 배율을 키워도 깨지지 않습니다. 투명 배경은 PNG·WebP에서 유지됩니다.' : '여러 장을 한 번에"
+  ]
+ },
+ {
+  "id": 482,
+  "text": "SVG는 벡터라서 배율을 키워도 깨지지 않습니다. 투명 배경은 PNG·WebP에서 유지됩니다.",
+  "ctx": [
+   "JPG·WebP는 품질을 낮추고, PNG는 색상 수를 줄여 용량을 줄입니다. 결과가 원본보다 크면 원본을 그대로 둡니다.' : PRESET === 'svg' ? 'SVG는 벡터라서 배율을 키워도 깨지지 않습니다. 투명 배경은 PNG·WebP에서 유지됩니다.' : '여러 장을 한 번에 바꿀 수 있습니다. 사진 속 촬영 정보(EXIF·위치)는 변환하면서 지워집니다.' }); root.appendChild(h('d"
+  ]
+ },
+ {
+  "id": 483,
+  "text": "여러 장을 한 번에 바꿀 수 있습니다. 사진 속 촬영 정보(EXIF·위치)는 변환하면서 지워집니다.",
+  "ctx": [
+   "을 그대로 둡니다.' : PRESET === 'svg' ? 'SVG는 벡터라서 배율을 키워도 깨지지 않습니다. 투명 배경은 PNG·WebP에서 유지됩니다.' : '여러 장을 한 번에 바꿀 수 있습니다. 사진 속 촬영 정보(EXIF·위치)는 변환하면서 지워집니다.' }); root.appendChild(h('div', { class: 'yi-card' }, [dz, list, opt, upRow, note, h('d"
+  ]
+ },
+ {
+  "id": 484,
+  "text": "목록 비우기",
+  "ctx": [
+   ", type: 'button', onclick: function () { items = []; draw(); U.done(''); U.say(''); } }, ['목록 비우기'])]), U.bar, U.msg, U.res])); rsel.onchange = sync; v1.oninput = sync; v2.oninput = sy",
+   "tems.length = 0; draw(); U.done(''); U.say(''); if (setup.changed) setup.changed(); } }, ['목록 비우기']); var opt = h('div'), card = h('div', { class: 'yi-card' }, [dz, list, opt, h('div',"
+  ]
+ },
+ {
+  "id": 485,
+  "text": "예: 50",
+  "ctx": [
+   "act'; fitSel.hidden = o.rmode !== 'exact'; v1.placeholder = o.rmode === 'percent' ? '예: 50' : o.rmode === 'scale' ? '예: 2' : o.rmode === 'exact' ? '가로' : '예: 1920'; qBox.hidde"
+  ]
+ },
+ {
+  "id": 486,
+  "text": "예: 2",
+  "ctx": [
+   "= 'exact'; v1.placeholder = o.rmode === 'percent' ? '예: 50' : o.rmode === 'scale' ? '예: 2' : o.rmode === 'exact' ? '가로' : '예: 1920'; qBox.hidden = o.fmt === 'png'; bgBox.hidd"
+  ]
+ },
+ {
+  "id": 487,
+  "text": "원본이 더 작아 그대로 둠",
+  "ctx": [
+   " { class: 'meta ' + (it.out.miss ? 'bad' : it.out.kept ? '' : 'ok'), text: (it.out.kept ? '원본이 더 작아 그대로 둠' : '→ ' + fmt(it.out.blob.size) + (it.out.pct != null ? ' (' + (it.out.pct > 0 ? '-' : '+'"
+  ]
+ },
+ {
+  "id": 488,
+  "text": " · 목표 ",
+  "ctx": [
+   "' (' + (it.out.pct > 0 ? '-' : '+') + Math.abs(it.out.pct) + '%)' : '')) + (it.out.miss ? ' · 목표 ' + it.out.miss + 'KB에 못 맞춤(결과 ' + fmt(it.out.blob.size) + ')' : '') }) : null; var"
+  ]
+ },
+ {
+  "id": 489,
+  "text": "KB에 못 맞춤(결과 ",
+  "ctx": [
+   "'-' : '+') + Math.abs(it.out.pct) + '%)' : '')) + (it.out.miss ? ' · 목표 ' + it.out.miss + 'KB에 못 맞춤(결과 ' + fmt(it.out.blob.size) + ')' : '') }) : null; var li = h('li', null, [it.th || h",
+   "ss; }); if (missed.length) U.say(outs.length === 1 ? '목표 ' + missed[0].out.miss + 'KB에 못 맞춤(결과 ' + fmt(missed[0].out.blob.size) + '). 최저 품질과 크기 축소까지 해도 더 줄지 않았습니다. 크기를 직접 줄이거나 목표 용량을 다시 "
+  ]
+ },
+ {
+  "id": 490,
+  "text": "압축",
+  "ctx": [
+   "turn x.out; }).map(function (x) { return x.out; }); zipAll(outs, (PRESET === 'compress' ? '압축' : PRESET === 'resize' ? '크기변경' : '변환') + '_사진_' + outs.length + '장.zip', U).then(function"
+  ]
+ },
+ {
+  "id": 491,
+  "text": "크기변경",
+  "ctx": [
+   "x) { return x.out; }); zipAll(outs, (PRESET === 'compress' ? '압축' : PRESET === 'resize' ? '크기변경' : '변환') + '_사진_' + outs.length + '장.zip', U).then(function () { U.prog(null); }); }; "
+  ]
+ },
+ {
+  "id": 492,
+  "text": "변환",
+  "ctx": [
+   "rn x.out; }); zipAll(outs, (PRESET === 'compress' ? '압축' : PRESET === 'resize' ? '크기변경' : '변환') + '_사진_' + outs.length + '장.zip', U).then(function () { U.prog(null); }); }; functio"
+  ]
+ },
+ {
+  "id": 493,
+  "text": "_사진_",
+  "ctx": [
+   "; }); zipAll(outs, (PRESET === 'compress' ? '압축' : PRESET === 'resize' ? '크기변경' : '변환') + '_사진_' + outs.length + '장.zip', U).then(function () { U.prog(null); }); }; function run() { "
+  ]
+ },
+ {
+  "id": 494,
+  "text": "장.zip",
+  "ctx": [
+   "SET === 'compress' ? '압축' : PRESET === 'resize' ? '크기변경' : '변환') + '_사진_' + outs.length + '장.zip', U).then(function () { U.prog(null); }); }; function run() { btn.disabled = tru"
+  ]
+ },
+ {
+  "id": 495,
+  "text": "처리 중…",
+  "ctx": [
+   " { U.prog(null); }); }; function run() { btn.disabled = true; U.done(''); U.say('처리 중…'); U.prog(0); var i = 0, okN = 0, before = 0, after = 0; function next() { ",
+   "'); U.say(stop, 'err'); return; } btn.disabled = true; U.done(''); U.prog(0); U.say('처리 중…'); var i = 0; function next() { if (i >= items.length) return Promise."
+  ]
+ },
+ {
+  "id": 496,
+  "text": "실패",
+  "ctx": [
+   "ter += b.size; }); }).catch(function (e) { it.err = (e && e.message) || '실패'; }).then(function () { U.prog(i / items.length); draw(); return tick().then(next); }); ",
+   "t); }).then(function (out) { it.out = out; }, function (e) { it.err = (e && e.message) || '실패'; }) .then(function () { U.prog(i / items.length); draw(); return tick().then(ne"
+  ]
+ },
+ {
+  "id": 497,
+  "text": "변환하지 못했습니다. 파일을 확인해 주세요.",
+  "ctx": [
+   "h: x.out.h, kept: x.out.kept, miss: x.out.miss }; }) }; if (!outs.length) { U.say('변환하지 못했습니다. 파일을 확인해 주세요.', 'err'); return; } var sum = PRESET === 'compress' || PRESET === 'resize' ? ' 전체 "
+  ]
+ },
+ {
+  "id": 498,
+  "text": " 전체 ",
+  "ctx": [
+   "주세요.', 'err'); return; } var sum = PRESET === 'compress' || PRESET === 'resize' ? ' 전체 ' + fmt(before) + ' → ' + fmt(after) + (before ? ' (' + Math.round((1 - after / before) * 1"
+  ]
+ },
+ {
+  "id": 499,
+  "text": "줄어듦",
+  "ctx": [
+   "er) + (before ? ' (' + Math.round((1 - after / before) * 100) + '% ' + (after <= before ? '줄어듦' : '늘어남') + ')' : '') + '.' : ''; var missed = outs.filter(function (x) { return x"
+  ]
+ },
+ {
+  "id": 500,
+  "text": "늘어남",
+  "ctx": [
+   "efore ? ' (' + Math.round((1 - after / before) * 100) + '% ' + (after <= before ? '줄어듦' : '늘어남') + ')' : '') + '.' : ''; var missed = outs.filter(function (x) { return x.out.mis"
+  ]
+ },
+ {
+  "id": 501,
+  "text": "목표 ",
+  "ctx": [
+   "unction (x) { return x.out.miss; }); if (missed.length) U.say(outs.length === 1 ? '목표 ' + missed[0].out.miss + 'KB에 못 맞춤(결과 ' + fmt(missed[0].out.blob.size) + '). 최저 품질과 크기 축소까지",
+   "ssed[0].out.blob.size) + '). 최저 품질과 크기 축소까지 해도 더 줄지 않았습니다. 크기를 직접 줄이거나 목표 용량을 다시 정하세요.' : '목표 ' + missed[0].out.miss + 'KB에 못 맞춘 사진 ' + missed.length + '장이 있습니다(목록에 표시). 크기를 직접 줄이거나 목표 "
+  ]
+ },
+ {
+  "id": 502,
+  "text": "). 최저 품질과 크기 축소까지 해도 더 줄지 않았습니다. 크기를 직접 줄이거나 목표 용량을 다시 정하세요.",
+  "ctx": [
+   "ngth === 1 ? '목표 ' + missed[0].out.miss + 'KB에 못 맞춤(결과 ' + fmt(missed[0].out.blob.size) + '). 최저 품질과 크기 축소까지 해도 더 줄지 않았습니다. 크기를 직접 줄이거나 목표 용량을 다시 정하세요.' : '목표 ' + missed[0].out.miss + 'KB에 못 맞춘 사진 ' + missed.length + '장이 있습니다(목록에 표시). 크기를 직접 "
+  ]
+ },
+ {
+  "id": 503,
+  "text": "KB에 못 맞춘 사진 ",
+  "ctx": [
+   "최저 품질과 크기 축소까지 해도 더 줄지 않았습니다. 크기를 직접 줄이거나 목표 용량을 다시 정하세요.' : '목표 ' + missed[0].out.miss + 'KB에 못 맞춘 사진 ' + missed.length + '장이 있습니다(목록에 표시). 크기를 직접 줄이거나 목표 용량을 다시 정하세요.', 'err'); if (out"
+  ]
+ },
+ {
+  "id": 504,
+  "text": "장이 있습니다(목록에 표시). 크기를 직접 줄이거나 목표 용량을 다시 정하세요.",
+  "ctx": [
+   " 직접 줄이거나 목표 용량을 다시 정하세요.' : '목표 ' + missed[0].out.miss + 'KB에 못 맞춘 사진 ' + missed.length + '장이 있습니다(목록에 표시). 크기를 직접 줄이거나 목표 용량을 다시 정하세요.', 'err'); if (outs.length === 1) { save(outs[0].out.blob, outs[0].out.name); U.don"
+  ]
+ },
+ {
+  "id": 505,
+  "text": ")를 저장했습니다.",
+  "ctx": [
+   ".out.name); U.done('<b>완료!</b> ' + outs[0].out.name + ' (' + fmt(outs[0].out.blob.size) + ')를 저장했습니다.' + sum + (items.length > 1 ? ' 실패 ' + (items.length - 1) + '장.' : '')); } else U.d",
+   ".out.name); U.done('<b>완료!</b> ' + outs[0].out.name + ' (' + fmt(outs[0].out.blob.size) + ')를 저장했습니다.' + (setup.doneNote ? ' ' + setup.doneNote(items) : '')); } else U.done('<b>완료!</b>"
+  ]
+ },
+ {
+  "id": 506,
+  "text": " 실패 ",
+  "ctx": [
+   "].out.name + ' (' + fmt(outs[0].out.blob.size) + ')를 저장했습니다.' + sum + (items.length > 1 ? ' 실패 ' + (items.length - 1) + '장.' : '')); } else U.done('<b>완료!</b> ' + outs.length + '",
+   "e U.done('<b>완료!</b> ' + outs.length + '장을 처리했습니다.' + sum + (items.length > outs.length ? ' 실패 ' + (items.length - outs.length) + '장.' : '') + ' 각 파일의 \"저장\"을 누르거나 \"모두 저장 (ZIP)\"을 누르세요.'); "
+  ]
+ },
+ {
+  "id": 507,
+  "text": "장.",
+  "ctx": [
+   "].out.blob.size) + ')를 저장했습니다.' + sum + (items.length > 1 ? ' 실패 ' + (items.length - 1) + '장.' : '')); } else U.done('<b>완료!</b> ' + outs.length + '장을 처리했습니다.' + sum + (items.l",
+   "장을 처리했습니다.' + sum + (items.length > outs.length ? ' 실패 ' + (items.length - outs.length) + '장.' : '') + ' 각 파일의 \"저장\"을 누르거나 \"모두 저장 (ZIP)\"을 누르세요.'); }); } sync(); }; //"
+  ]
+ },
+ {
+  "id": 508,
+  "text": "장을 처리했습니다.",
+  "ctx": [
+   "' + (items.length - 1) + '장.' : '')); } else U.done('<b>완료!</b> ' + outs.length + '장을 처리했습니다.' + sum + (items.length > outs.length ? ' 실패 ' + (items.length - outs.length) + '장.' : '') "
+  ]
+ },
+ {
+  "id": 509,
+  "text": " 각 파일의 \"저장\"을 누르거나 \"모두 저장 (ZIP)\"을 누르세요.",
+  "ctx": [
+   " sum + (items.length > outs.length ? ' 실패 ' + (items.length - outs.length) + '장.' : '') + ' 각 파일의 \"저장\"을 누르거나 \"모두 저장 (ZIP)\"을 누르세요.'); }); } sync(); }; // ================================================"
+  ]
+ },
+ {
+  "id": 510,
+  "text": "자를 사진을 여기로 끌어오거나 눌러서 선택하세요",
+  "ctx": [
+   "=============== // 사진 자르기·회전·반전 T.crop = function () { singleImage({ title: '자를 사진을 여기로 끌어오거나 눌러서 선택하세요', ready: function (cur, body, U) { var src = toCanvas(cur.d, 8000), box = { "
+  ]
+ },
+ {
+  "id": 511,
+  "text": "자유",
+  "ctx": [
+   "; var sizeTxt = h('b', { style: 'font-size:14px' }); var rat = seg([['0', '자유'], ['1', '1:1'], ['1.3333', '4:3'], ['0.75', '3:4'], ['1.7778', '16:9'], ['0.5625', '9:16'"
+  ]
+ },
+ {
+  "id": 512,
+  "text": "여권 35×45",
+  "ctx": [
+   "], ['1.3333', '4:3'], ['0.75', '3:4'], ['1.7778', '16:9'], ['0.5625', '9:16'], ['0.7778', '여권 35×45'], ['0.75', '증명 3×4']].map(function (x, i) { return [x[0] + (i === 7 ? 'b' : ''), x[1]]; }"
+  ]
+ },
+ {
+  "id": 513,
+  "text": "증명 3×4",
+  "ctx": [
+   "['0.75', '3:4'], ['1.7778', '16:9'], ['0.5625', '9:16'], ['0.7778', '여권 35×45'], ['0.75', '증명 3×4']].map(function (x, i) { return [x[0] + (i === 7 ? 'b' : ''), x[1]]; }), '0', function (v)"
+  ]
+ },
+ {
+  "id": 514,
+  "text": "사각형",
+  "ctx": [
+   " = parseFloat(v) || 0; if (ratio) fitRatio(); show(); }); var shp = seg([['rect', '사각형'], ['circle', '원형 (PNG)']], 'rect', function (v) { shape = v; circ.hidden = v !== 'circle'"
+  ]
+ },
+ {
+  "id": 515,
+  "text": "원형 (PNG)",
+  "ctx": [
+   " 0; if (ratio) fitRatio(); show(); }); var shp = seg([['rect', '사각형'], ['circle', '원형 (PNG)']], 'rect', function (v) { shape = v; circ.hidden = v !== 'circle'; if (v === 'circle' && "
+  ]
+ },
+ {
+  "id": 516,
+  "text": "⟲ 왼쪽으로",
+  "ctx": [
+   " h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { rot(-1); } }, ['⟲ 왼쪽으로']), h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { rot(1); } }, "
+  ]
+ },
+ {
+  "id": 517,
+  "text": "⟳ 오른쪽으로",
+  "ctx": [
+   "), h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { rot(1); } }, ['⟳ 오른쪽으로']), h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { fli"
+  ]
+ },
+ {
+  "id": 518,
+  "text": "전체 선택",
+  "ctx": [
+   "'상하 반전']), h('button', { class: 'yi-btn sm', type: 'button', onclick: reset }, ['전체 선택'])])); body.appendChild(stage); body.appendChild(h('div', { class: 'yi-opt"
+  ]
+ },
+ {
+  "id": 519,
+  "text": "비율",
+  "ctx": [
+   " body.appendChild(stage); body.appendChild(h('div', { class: 'yi-opt' }, [field('비율', rat), field('모양', shp), field('저장 형식', outSel)])); var bSave = h('button', { cla"
+  ]
+ },
+ {
+  "id": 520,
+  "text": "자른 사진 저장",
+  "ctx": [
+   " var bSave = h('button', { class: 'yi-btn pri', type: 'button', onclick: saveIt }, ['자른 사진 저장']); body.appendChild(h('div', { class: 'yi-row' }, [bSave, sizeTxt])); var"
+  ]
+ },
+ {
+  "id": 521,
+  "text": "_자름.",
+  "ctx": [
+   " encode(fk === 'jpg' ? flatten(c) : c, fk, 0.92).then(function (b) { save(b, cur.name + '_자름.' + EXT[fk]); U.done('<b>완료!</b> ' + bx.w + '×' + bx.h + ' 크기로 저장했습니다 (' + fmt(b.size) + ')"
+  ]
+ },
+ {
+  "id": 522,
+  "text": " 크기로 저장했습니다 (",
+  "ctx": [
+   "on (b) { save(b, cur.name + '_자름.' + EXT[fk]); U.done('<b>완료!</b> ' + bx.w + '×' + bx.h + ' 크기로 저장했습니다 (' + fmt(b.size) + '). '); window.__yhImg.saved = { w: bx.w, h: bx.h, kind: fk }; }).catch(f"
+  ]
+ },
+ {
+  "id": 523,
+  "text": "처리하지 못했습니다. 파일을 확인해 주세요.",
+  "ctx": [
+   "x.out; }); if (setup.after) setup.after(items); if (!outs.length) { U.say('처리하지 못했습니다. 파일을 확인해 주세요.', 'err'); return; } if (outs.length === 1) { save(outs[0].out.blob, outs[0].out.na"
+  ]
+ },
+ {
+  "id": 524,
+  "text": "개 파일을 처리했습니다.",
+  "ctx": [
+   "? ' ' + setup.doneNote(items) : '')); } else U.done('<b>완료!</b> ' + outs.length + '개 파일을 처리했습니다.' + (items.length > outs.length ? ' 실패 ' + (items.length - outs.length) + '개.' : '') + (set"
+  ]
+ },
+ {
+  "id": 525,
+  "text": "개.",
+  "ctx": [
+   "+ '개 파일을 처리했습니다.' + (items.length > outs.length ? ' 실패 ' + (items.length - outs.length) + '개.' : '') + (setup.doneNote ? ' ' + setup.doneNote(items) : '') + ' \"모두 저장 (ZIP)\"을 누르세요.'); "
+  ]
+ },
+ {
+  "id": 526,
+  "text": " \"모두 저장 (ZIP)\"을 누르세요.",
+  "ctx": [
+   "ength - outs.length) + '개.' : '') + (setup.doneNote ? ' ' + setup.doneNote(items) : '') + ' \"모두 저장 (ZIP)\"을 누르세요.'); }); }; zipB.onclick = function () { var outs = items.filter(function (x) "
+  ]
+ },
+ {
+  "id": 527,
+  "text": "개.zip",
+  "ctx": [
+   "out; }).map(function (x) { return x.out; }); zipAll(outs, setup.zip + '_' + outs.length + '개.zip', U).then(function () { U.prog(null); }); }; return { U: U, items: items, opt: opt, dr"
+  ]
+ },
+ {
+  "id": 528,
+  "text": "DPI를 바꿀 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)",
+  "ctx": [
+   " T.dpi = function () { var dpi = 300, conv = null; var B = batch({ title: 'DPI를 바꿀 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: 'DPI 바꾸기', zip: 'DPI변경', inspect: function (it) { it.cur = readDpi(it"
+  ]
+ },
+ {
+  "id": 529,
+  "text": "DPI 바꾸기",
+  "ctx": [
+   " null; var B = batch({ title: 'DPI를 바꿀 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: 'DPI 바꾸기', zip: 'DPI변경', inspect: function (it) { it.cur = readDpi(it.u8, it.kind); "
+  ]
+ },
+ {
+  "id": 530,
+  "text": "DPI변경",
+  "ctx": [
+   " = batch({ title: 'DPI를 바꿀 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: 'DPI 바꾸기', zip: 'DPI변경', inspect: function (it) { it.cur = readDpi(it.u8, it.kind); if (it."
+  ]
+ },
+ {
+  "id": 531,
+  "text": "현재 ",
+  "ctx": [
+   ".h = d.h; it.d = d; }); }, row: function (it, li) { var t = (it.cur ? '현재 ' + it.cur.dpi + 'DPI' : '현재 DPI 정보 없음(보통 72·96으로 보임)'); if (it.w) t += ' · ' + it."
+  ]
+ },
+ {
+  "id": 532,
+  "text": "현재 DPI 정보 없음(보통 72·96으로 보임)",
+  "ctx": [
+   " }, row: function (it, li) { var t = (it.cur ? '현재 ' + it.cur.dpi + 'DPI' : '현재 DPI 정보 없음(보통 72·96으로 보임)'); if (it.w) t += ' · ' + it.w + '×' + it.h + ' → ' + (it.w / dpi * 2.54).toFixed("
+  ]
+ },
+ {
+  "id": 533,
+  "text": "PNG로 바꿔서 기록",
+  "ctx": [
+   " + 'cm'; if (it.kind !== 'jpg' && it.kind !== 'png') t += ' · ' + (conv.checked ? 'PNG로 바꿔서 기록' : 'JPG·PNG만 가능'); li.insertBefore(h('span', { class: 'meta', text: t }), li.child"
+  ]
+ },
+ {
+  "id": 534,
+  "text": "JPG·PNG만 가능",
+  "ctx": [
+   " if (it.kind !== 'jpg' && it.kind !== 'png') t += ' · ' + (conv.checked ? 'PNG로 바꿔서 기록' : 'JPG·PNG만 가능'); li.insertBefore(h('span', { class: 'meta', text: t }), li.children[2] || null);"
+  ]
+ },
+ {
+  "id": 535,
+  "text": "JPG·PNG만 DPI를 기록할 수 있습니다.",
+  "ctx": [
+   "); if (k !== 'jpg' && k !== 'png') { if (!conv.checked) throw new Error('JPG·PNG만 DPI를 기록할 수 있습니다.'); k = 'png'; p = (it.d ? Promise.resolve(it.d) : decode(it.f)).then(function (d"
+  ]
+ },
+ {
+  "id": 536,
+  "text": "DPI 기록을 확인하지 못했습니다.",
+  "ctx": [
+   "8, k, dpi), chk = readDpi(out, k); if (!chk || chk.dpi !== dpi) throw new Error('DPI 기록을 확인하지 못했습니다.'); return { blob: new Blob([out], { type: MIME[k] }), name: it.name + '_' + dpi "
+  ]
+ },
+ {
+  "id": 537,
+  "text": "사진의 픽셀(화질)은 그대로이고 인쇄 해상도 정보만 ",
+  "ctx": [
+   "dpi.' + EXT[k], dpi: chk.dpi }; }); }, doneNote: function () { return '사진의 픽셀(화질)은 그대로이고 인쇄 해상도 정보만 ' + dpi + 'DPI로 바뀌었습니다.'; }, after: function (items) { window.__yhImg = { tool: 'dpi'"
+  ]
+ },
+ {
+  "id": 538,
+  "text": "DPI로 바뀌었습니다.",
+  "ctx": [
+   "}); }, doneNote: function () { return '사진의 픽셀(화질)은 그대로이고 인쇄 해상도 정보만 ' + dpi + 'DPI로 바뀌었습니다.'; }, after: function (items) { window.__yhImg = { tool: 'dpi', dpi: dpi, outs: items"
+  ]
+ },
+ {
+  "id": 539,
+  "text": "직접 입력",
+  "ctx": [
+   "'], ['150', '150'], ['200', '200'], ['300', '300'], ['350', '350'], ['600', '600'], ['c', '직접 입력']], '300', function (v) { custom.hidden = v !== 'c'; dpi = v === 'c' ? (+custom.value || 3"
+  ]
+ },
+ {
+  "id": 540,
+  "text": "새 DPI (인쇄용은 보통 300)",
+  "ctx": [
+   " 'yi-opt' }, [h('div', { style: 'grid-column:1/-1' }, [h('label', { class: 'yi-lb', text: '새 DPI (인쇄용은 보통 300)' }), dsg, custom])])); B.opt.appendChild(h('label', { style: 'display:flex;gap:6px;ali"
+  ]
+ },
+ {
+  "id": 541,
+  "text": "JPG·PNG가 아닌 사진(WebP·HEIC 등)은 PNG로 바꿔서 기록",
+  "ctx": [
+   "style: 'display:flex;gap:6px;align-items:center;font-size:14px;margin-top:10px' }, [conv, 'JPG·PNG가 아닌 사진(WebP·HEIC 등)은 PNG로 바꿔서 기록'])); B.opt.appendChild(h('p', { class: 'yi-note', text: 'DPI를 바꿔도 사진의 가로·세로 픽셀과 화질은 변하"
+  ]
+ },
+ {
+  "id": 542,
+  "text": "DPI를 바꿔도 사진의 가로·세로 픽셀과 화질은 변하지 않습니다. 인쇄할 때의 크기(cm)만 달라집니다. 파일을 다시 압축하지 않습니다.",
+  "ctx": [
+   " 사진(WebP·HEIC 등)은 PNG로 바꿔서 기록'])); B.opt.appendChild(h('p', { class: 'yi-note', text: 'DPI를 바꿔도 사진의 가로·세로 픽셀과 화질은 변하지 않습니다. 인쇄할 때의 크기(cm)만 달라집니다. 파일을 다시 압축하지 않습니다.' })); }; // ===================================================================== /"
+  ]
+ },
+ {
+  "id": 543,
+  "text": "© 도구박스",
+  "ctx": [
+   "=== // 사진 워터마크 (글자·로고) T.watermark = function () { var st = { type: 'text', text: '© 도구박스', size: 5, color: '#ffffff', op: 50, pos: 'br', angle: 0, margin: 3, logo: null, lsize: 20"
+  ]
+ },
+ {
+  "id": 544,
+  "text": "워터마크를 넣을 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)",
+  "ctx": [
+   "le: 'text-align:center;padding:8px;min-height:120px' }); var B = batch({ title: '워터마크를 넣을 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '워터마크 넣기', zip: '워터마크', changed: function () { preview(); }, before: fu"
+  ]
+ },
+ {
+  "id": 545,
+  "text": "워터마크 넣기",
+  "ctx": [
+   "' }); var B = batch({ title: '워터마크를 넣을 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '워터마크 넣기', zip: '워터마크', changed: function () { preview(); }, before: function () { "
+  ]
+ },
+ {
+  "id": 546,
+  "text": "워터마크",
+  "ctx": [
+   "= batch({ title: '워터마크를 넣을 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '워터마크 넣기', zip: '워터마크', changed: function () { preview(); }, before: function () { if (st.ty"
+  ]
+ },
+ {
+  "id": 547,
+  "text": "로고 파일을 아직 읽는 중입니다. 미리보기에 로고가 보이면 다시 눌러 주세요.",
+  "ctx": [
+   "n () { if (st.type !== 'logo' || st.logo) return ''; return st.logoBusy ? '로고 파일을 아직 읽는 중입니다. 미리보기에 로고가 보이면 다시 눌러 주세요.' : '로고 파일을 먼저 고르세요. 로고 없이 저장하면 워터마크가 들어가지 않습니다.'; }, process: function (it) { "
+  ]
+ },
+ {
+  "id": 548,
+  "text": "로고 파일을 먼저 고르세요. 로고 없이 저장하면 워터마크가 들어가지 않습니다.",
+  "ctx": [
+   ") return ''; return st.logoBusy ? '로고 파일을 아직 읽는 중입니다. 미리보기에 로고가 보이면 다시 눌러 주세요.' : '로고 파일을 먼저 고르세요. 로고 없이 저장하면 워터마크가 들어가지 않습니다.'; }, process: function (it) { return decode(it.f).then(function (d) { "
+  ]
+ },
+ {
+  "id": 549,
+  "text": "_워터마크.",
+  "ctx": [
+   "= 'jpg' ? flatten(c) : c, fk, 0.92).then(function (b) { return { blob: b, name: it.name + '_워터마크.' + EXT[fk] }; }); }); }, after: function (items) { window.__yhImg = { "
+  ]
+ },
+ {
+  "id": 550,
+  "text": "사진을 올리면 첫 장에 미리 보여 줍니다.",
+  "ctx": [
+   "ox.appendChild(h('span', { style: 'color:#5d6570;font-size:14px;line-height:100px', text: '사진을 올리면 첫 장에 미리 보여 줍니다.' })); return; } (it.pd ? Promise.resolve(it.pd) : decode(it.f).then(function (d) { i"
+  ]
+ },
+ {
+  "id": 551,
+  "text": "로고 이미지",
+  "ctx": [
+   "); }).catch(function () { }); } var typeSeg = seg([['text', '글자'], ['logo', '로고 이미지']], 'text', function (v) { st.type = v; tBox.hidden = v !== 'text'; lBox.hidden = v !== 'l"
+  ]
+ },
+ {
+  "id": 552,
+  "text": "로고 파일을 열지 못했습니다. ",
+  "ctx": [
+   ".h = st.logo.el.height; B.U.say(''); pv(); }, function (e) { st.logoBusy = false; B.U.say('로고 파일을 열지 못했습니다. ' + ((e && e.message) || ''), 'err'); }); }; var lsize = slider('로고 크기 (사진 가로 대비)', 3, "
+  ]
+ },
+ {
+  "id": 553,
+  "text": "로고 크기 (사진 가로 대비)",
+  "ctx": [
+   "say('로고 파일을 열지 못했습니다. ' + ((e && e.message) || ''), 'err'); }); }; var lsize = slider('로고 크기 (사진 가로 대비)', 3, 80, st.lsize, 1, '%', function (v) { st.lsize = v; pv(); }); var op = slider('불투명"
+  ]
+ },
+ {
+  "id": 554,
+  "text": "기울기",
+  "ctx": [
+   "r('불투명도', 5, 100, st.op, 1, '%', function (v) { st.op = v; pv(); }); var ang = slider('기울기', -60, 60, 0, 5, '°', function (v) { st.angle = v; pv(); }); var mg = slider('가장자리 여백'"
+  ]
+ },
+ {
+  "id": 555,
+  "text": "가장자리 여백",
+  "ctx": [
+   "der('기울기', -60, 60, 0, 5, '°', function (v) { st.angle = v; pv(); }); var mg = slider('가장자리 여백', 0, 15, st.margin, 1, '%', function (v) { st.margin = v; pv(); }); var posSeg = seg(["
+  ]
+ },
+ {
+  "id": 556,
+  "text": "가운데",
+  "ctx": [
+   "v(); }); var posSeg = seg([['tl', '↖'], ['tc', '↑'], ['tr', '↗'], ['ml', '←'], ['mc', '가운데'], ['mr', '→'], ['bl', '↙'], ['bc', '↓'], ['br', '↘'], ['tile', '바둑판 반복']], 'br', function"
+  ]
+ },
+ {
+  "id": 557,
+  "text": "바둑판 반복",
+  "ctx": [
+   " ['ml', '←'], ['mc', '가운데'], ['mr', '→'], ['bl', '↙'], ['bc', '↓'], ['br', '↘'], ['tile', '바둑판 반복']], 'br', function (v) { st.pos = v; pv(); }); var fmtSel = sel([['same', '같은 형식'], ['"
+  ]
+ },
+ {
+  "id": 558,
+  "text": "로고 파일 (투명 PNG 추천)",
+  "ctx": [
+   "col), size]); var lBox = h('div', { style: 'display:contents', hidden: true }, [field('로고 파일 (투명 PNG 추천)', logoIn), lsize]); B.opt.appendChild(h('div', { class: 'yi-opt' }, [field('종류', typeS"
+  ]
+ },
+ {
+  "id": 559,
+  "text": "종류",
+  "ctx": [
+   "투명 PNG 추천)', logoIn), lsize]); B.opt.appendChild(h('div', { class: 'yi-opt' }, [field('종류', typeSeg), tBox, lBox, op, ang, mg, h('div', { style: 'grid-column:1/-1' }, [h('label', {"
+  ]
+ },
+ {
+  "id": 560,
+  "text": "정보를 확인하거나 지울 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)",
+  "ctx": [
+   "위치) 확인·삭제 T.exif = function () { var mode = 'all'; var B = batch({ title: '정보를 확인하거나 지울 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '정보 지우고 저장', zip: '정보삭제', inspect: function (it) { try { it.t = findExif(it.u"
+  ]
+ },
+ {
+  "id": 561,
+  "text": "정보 지우고 저장",
+  "ctx": [
+   "; var B = batch({ title: '정보를 확인하거나 지울 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '정보 지우고 저장', zip: '정보삭제', inspect: function (it) { try { it.t = findExif(it.u8, it.kind); it.gp"
+  ]
+ },
+ {
+  "id": 562,
+  "text": "정보삭제",
+  "ctx": [
+   "h({ title: '정보를 확인하거나 지울 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', btn: '정보 지우고 저장', zip: '정보삭제', inspect: function (it) { try { it.t = findExif(it.u8, it.kind); it.gps = gpsOf(it."
+  ]
+ },
+ {
+  "id": 563,
+  "text": "촬영 정보(EXIF) 없음",
+  "ctx": [
+   " if (!rows.length && !it.xmp) box.appendChild(h('span', { class: 'meta ok', text: '촬영 정보(EXIF) 없음' })); else { var tb = h('table', { class: 'yi-tbl' }); rows.fo"
+  ]
+ },
+ {
+  "id": 564,
+  "text": "XMP 정보",
+  "ctx": [
+   "null, [r[1]])])); }); if (it.xmp) tb.appendChild(h('tr', null, [h('th', { text: 'XMP 정보' }), h('td', { text: '있음 (편집 프로그램 기록 등)' })])); // 좌표는 글자로만 보여 줌 (외부 지도 링크 없음 — "
+  ]
+ },
+ {
+  "id": 565,
+  "text": "있음 (편집 프로그램 기록 등)",
+  "ctx": [
+   " if (it.xmp) tb.appendChild(h('tr', null, [h('th', { text: 'XMP 정보' }), h('td', { text: '있음 (편집 프로그램 기록 등)' })])); // 좌표는 글자로만 보여 줌 (외부 지도 링크 없음 — 좌표가 다른 사이트로 전송되지 않게) if (it.gp"
+  ]
+ },
+ {
+  "id": 566,
+  "text": "좌표 복사",
+  "ctx": [
+   " ', ' + it.gps.lon.toFixed(6), cpB = h('button', { class: 'yi-btn sm', type: 'button' }, ['좌표 복사']); cpB.onclick = function () { var ok = function () { cpB.textC",
+   " no); else no(); }; tb.appendChild(h('tr', null, [h('th', { text: '좌표 복사' }), h('td', null, [cpB])])); } box.appendChild(tb); } "
+  ]
+ },
+ {
+  "id": 567,
+  "text": "복사됨",
+  "ctx": [
+   " cpB.onclick = function () { var ok = function () { cpB.textContent = '복사됨'; }, no = function () { cpB.textContent = '복사 안 됨 — 위 좌표를 직접 선택하세요'; }; if ("
+  ]
+ },
+ {
+  "id": 568,
+  "text": "복사 안 됨 — 위 좌표를 직접 선택하세요",
+  "ctx": [
+   " var ok = function () { cpB.textContent = '복사됨'; }, no = function () { cpB.textContent = '복사 안 됨 — 위 좌표를 직접 선택하세요'; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.cli"
+  ]
+ },
+ {
+  "id": 569,
+  "text": "⚠ 위치 정보 있음",
+  "ctx": [
+   "d(tb); } if (it.gps) li.insertBefore(h('span', { class: 'meta bad', text: '⚠ 위치 정보 있음' }), li.children[2] || null); if (it.out) box.appendChild(h('div', { class: 'meta "
+  ]
+ },
+ {
+  "id": 570,
+  "text": "위치 정보가 남아 있어 저장하지 않았습니다.",
+  "ctx": [
+   " findExif(out, k), g2 = gpsOf(t2), x2 = hasXmp(out, k); if (g2) throw new Error('위치 정보가 남아 있어 저장하지 않았습니다.'); var left = exifCount(t2); return { blob: new Blob([out], { type: MI"
+  ]
+ },
+ {
+  "id": 571,
+  "text": "_정보삭제.",
+  "ctx": [
+   "ifCount(t2); return { blob: new Blob([out], { type: MIME[k] }), name: it.name + '_정보삭제.' + EXT[k], check: '저장본 확인: 위치 없음' + (x2 ? '' : ', XMP 없음') + (left ? ', 남은 항목 ' + left + '",
+   "= 'jpg' ? flatten(c) : c, fk, 0.95).then(function (b) { return { blob: b, name: it.name + '_정보삭제.' + EXT[fk], check: KNAME[k] + '는 ' + KNAME[fk] + '로 다시 저장하면서 모든 정보를 지웠습니다', left: 0 }; });"
+  ]
+ },
+ {
+  "id": 572,
+  "text": "저장본 확인: 위치 없음",
+  "ctx": [
+   "urn { blob: new Blob([out], { type: MIME[k] }), name: it.name + '_정보삭제.' + EXT[k], check: '저장본 확인: 위치 없음' + (x2 ? '' : ', XMP 없음') + (left ? ', 남은 항목 ' + left + '개' + (mode === 'all' ? '(회전 정보)' "
+  ]
+ },
+ {
+  "id": 573,
+  "text": ", XMP 없음",
+  "ctx": [
+   " type: MIME[k] }), name: it.name + '_정보삭제.' + EXT[k], check: '저장본 확인: 위치 없음' + (x2 ? '' : ', XMP 없음') + (left ? ', 남은 항목 ' + left + '개' + (mode === 'all' ? '(회전 정보)' : '') : ', 촬영 정보 없음') + "
+  ]
+ },
+ {
+  "id": 574,
+  "text": ", 남은 항목 ",
+  "ctx": [
+   "e: it.name + '_정보삭제.' + EXT[k], check: '저장본 확인: 위치 없음' + (x2 ? '' : ', XMP 없음') + (left ? ', 남은 항목 ' + left + '개' + (mode === 'all' ? '(회전 정보)' : '') : ', 촬영 정보 없음') + ' · 화질 손실 없음', left: l"
+  ]
+ },
+ {
+  "id": 575,
+  "text": "(회전 정보)",
+  "ctx": [
+   "확인: 위치 없음' + (x2 ? '' : ', XMP 없음') + (left ? ', 남은 항목 ' + left + '개' + (mode === 'all' ? '(회전 정보)' : '') : ', 촬영 정보 없음') + ' · 화질 손실 없음', left: left }; } // HEIC·GIF 등은 다시 "
+  ]
+ },
+ {
+  "id": 576,
+  "text": ", 촬영 정보 없음",
+  "ctx": [
+   " '' : ', XMP 없음') + (left ? ', 남은 항목 ' + left + '개' + (mode === 'all' ? '(회전 정보)' : '') : ', 촬영 정보 없음') + ' · 화질 손실 없음', left: left }; } // HEIC·GIF 등은 다시 저장하면서 정보를 모두 지움 "
+  ]
+ },
+ {
+  "id": 577,
+  "text": " · 화질 손실 없음",
+  "ctx": [
+   ") + (left ? ', 남은 항목 ' + left + '개' + (mode === 'all' ? '(회전 정보)' : '') : ', 촬영 정보 없음') + ' · 화질 손실 없음', left: left }; } // HEIC·GIF 등은 다시 저장하면서 정보를 모두 지움 return decode("
+  ]
+ },
+ {
+  "id": 578,
+  "text": "는 ",
+  "ctx": [
+   "en(function (b) { return { blob: b, name: it.name + '_정보삭제.' + EXT[fk], check: KNAME[k] + '는 ' + KNAME[fk] + '로 다시 저장하면서 모든 정보를 지웠습니다', left: 0 }; }); }); }, doneNo"
+  ]
+ },
+ {
+  "id": 579,
+  "text": "로 다시 저장하면서 모든 정보를 지웠습니다",
+  "ctx": [
+   "eturn { blob: b, name: it.name + '_정보삭제.' + EXT[fk], check: KNAME[k] + '는 ' + KNAME[fk] + '로 다시 저장하면서 모든 정보를 지웠습니다', left: 0 }; }); }); }, doneNote: function () { return mode === 'all' "
+  ]
+ },
+ {
+  "id": 580,
+  "text": "촬영 정보·위치·편집 기록을 지웠습니다(사진이 돌아가지 않도록 회전 정보만 남김).",
+  "ctx": [
+   "left: 0 }; }); }); }, doneNote: function () { return mode === 'all' ? '촬영 정보·위치·편집 기록을 지웠습니다(사진이 돌아가지 않도록 회전 정보만 남김).' : '위치 정보와 제조사 메모·미리보기 썸네일을 지웠습니다(카메라·날짜는 남김).'; }, after: function (items) { window"
+  ]
+ },
+ {
+  "id": 581,
+  "text": "위치 정보와 제조사 메모·미리보기 썸네일을 지웠습니다(카메라·날짜는 남김).",
+  "ctx": [
+   " function () { return mode === 'all' ? '촬영 정보·위치·편집 기록을 지웠습니다(사진이 돌아가지 않도록 회전 정보만 남김).' : '위치 정보와 제조사 메모·미리보기 썸네일을 지웠습니다(카메라·날짜는 남김).'; }, after: function (items) { window.__yhImg = { tool: 'exif', mode: mode, outs: it"
+  ]
+ },
+ {
+  "id": 582,
+  "text": "모든 정보 지우기",
+  "ctx": [
+   "blob.size, left: x.out.left } : { err: x.err }; }) }; } }); var ms = seg([['all', '모든 정보 지우기'], ['gps', '위치 정보만 지우기']], 'all', function (v) { mode = v; }); B.opt.appendChild(h('di"
+  ]
+ },
+ {
+  "id": 583,
+  "text": "위치 정보만 지우기",
+  "ctx": [
+   ".left } : { err: x.err }; }) }; } }); var ms = seg([['all', '모든 정보 지우기'], ['gps', '위치 정보만 지우기']], 'all', function (v) { mode = v; }); B.opt.appendChild(h('div', { class: 'yi-opt' }"
+  ]
+ },
+ {
+  "id": 584,
+  "text": "지울 범위",
+  "ctx": [
+   " 'yi-opt' }, [h('div', { style: 'grid-column:1/-1' }, [h('label', { class: 'yi-lb', text: '지울 범위' }), ms])])); B.opt.appendChild(h('p', { class: 'yi-note', text: 'JPG·PNG·WebP는 사진을 다시"
+  ]
+ },
+ {
+  "id": 585,
+  "text": "JPG·PNG·WebP는 사진을 다시 압축하지 않고 정보만 떼어내므로 화질이 그대로입니다. 사진 속 위치 좌표는 이 화면에서만 보이며 어디에도 전송되지 않습니다.",
+  "ctx": [
+   "yi-lb', text: '지울 범위' }), ms])])); B.opt.appendChild(h('p', { class: 'yi-note', text: 'JPG·PNG·WebP는 사진을 다시 압축하지 않고 정보만 떼어내므로 화질이 그대로입니다. 사진 속 위치 좌표는 이 화면에서만 보이며 어디에도 전송되지 않습니다.' })); }; // ===================================================================== /"
+  ]
+ },
+ {
+  "id": 586,
+  "text": "GIF로 만들 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장)",
+  "ctx": [
+   "colors: 256, bg: '#ffffff' }, last = null; var dz = dropzone({ multiple: true, title: 'GIF로 만들 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장)', onBad: function () { U.say('사진 파일만 올릴 수 있습니다.', 'err'); }, onFiles: add }); onPaste("
+  ]
+ },
+ {
+  "id": 587,
+  "text": "가로 240px",
+  "ctx": [
+   "일만 올릴 수 있습니다.', 'err'); }, onFiles: add }); onPaste(add); var wSel = sel([['240', '가로 240px'], ['320', '가로 320px'], ['480', '가로 480px'], ['640', '가로 640px'], ['800', '가로 800px']], '4"
+  ]
+ },
+ {
+  "id": 588,
+  "text": "가로 320px",
+  "ctx": [
+   "); }, onFiles: add }); onPaste(add); var wSel = sel([['240', '가로 240px'], ['320', '가로 320px'], ['480', '가로 480px'], ['640', '가로 640px'], ['800', '가로 800px']], '480'); wSel.onchange ="
+  ]
+ },
+ {
+  "id": 589,
+  "text": "가로 480px",
+  "ctx": [
+   "; onPaste(add); var wSel = sel([['240', '가로 240px'], ['320', '가로 320px'], ['480', '가로 480px'], ['640', '가로 640px'], ['800', '가로 800px']], '480'); wSel.onchange = function () { st.w ="
+  ]
+ },
+ {
+  "id": 590,
+  "text": "가로 640px",
+  "ctx": [
+   " var wSel = sel([['240', '가로 240px'], ['320', '가로 320px'], ['480', '가로 480px'], ['640', '가로 640px'], ['800', '가로 800px']], '480'); wSel.onchange = function () { st.w = +wSel.value; }; "
+  ]
+ },
+ {
+  "id": 591,
+  "text": "가로 800px",
+  "ctx": [
+   "240', '가로 240px'], ['320', '가로 320px'], ['480', '가로 480px'], ['640', '가로 640px'], ['800', '가로 800px']], '480'); wSel.onchange = function () { st.w = +wSel.value; }; var dl = slider('장면 넘"
+  ]
+ },
+ {
+  "id": 592,
+  "text": "장면 넘김 간격",
+  "ctx": [
+   "00px']], '480'); wSel.onchange = function () { st.w = +wSel.value; }; var dl = slider('장면 넘김 간격', 50, 3000, 500, 50, 'ms', function (v) { st.delay = v; }); var lp = sel([['0', '무한 반복"
+  ]
+ },
+ {
+  "id": 593,
+  "text": "무한 반복",
+  "ctx": [
+   "넘김 간격', 50, 3000, 500, 50, 'ms', function (v) { st.delay = v; }); var lp = sel([['0', '무한 반복'], ['1', '1번 재생'], ['3', '3번 반복']], '0'); lp.onchange = function () { st.loop = +lp.value;"
+  ]
+ },
+ {
+  "id": 594,
+  "text": "1번 재생",
+  "ctx": [
+   ", 500, 50, 'ms', function (v) { st.delay = v; }); var lp = sel([['0', '무한 반복'], ['1', '1번 재생'], ['3', '3번 반복']], '0'); lp.onchange = function () { st.loop = +lp.value; }; var cl ="
+  ]
+ },
+ {
+  "id": 595,
+  "text": "3번 반복",
+  "ctx": [
+   " function (v) { st.delay = v; }); var lp = sel([['0', '무한 반복'], ['1', '1번 재생'], ['3', '3번 반복']], '0'); lp.onchange = function () { st.loop = +lp.value; }; var cl = sel([['256', '2"
+  ]
+ },
+ {
+  "id": 596,
+  "text": "GIF 만들기",
+  "ctx": [
+   "btn = h('button', { class: 'yi-btn pri', type: 'button', disabled: true, onclick: run }, ['GIF 만들기']); var sv = h('button', { class: 'yi-btn', type: 'button', hidden: true, onclick: fun"
+  ]
+ },
+ {
+  "id": 597,
+  "text": "GIF 다시 저장",
+  "ctx": [
+   "utton', hidden: true, onclick: function () { if (last) save(last, 'animation.gif'); } }, ['GIF 다시 저장']); var out = h('div', { class: 'yi-stage yi-chk', style: 'text-align:center;padding:8"
+  ]
+ },
+ {
+  "id": 598,
+  "text": "반복",
+  "ctx": [
+   "lass: 'yi-card' }, [dz, list, h('div', { class: 'yi-opt' }, [field('크기', wSel), dl, field('반복', lp), field('색상 수', cl), field('비율이 다를 때 여백 색', bg)]), h('p', { class: 'yi-note', t"
+  ]
+ },
+ {
+  "id": 599,
+  "text": "색상 수",
+  "ctx": [
+   ", [dz, list, h('div', { class: 'yi-opt' }, [field('크기', wSel), dl, field('반복', lp), field('색상 수', cl), field('비율이 다를 때 여백 색', bg)]), h('p', { class: 'yi-note', text: '목록을 끌거나 ↑↓로 순"
+  ]
+ },
+ {
+  "id": 600,
+  "text": "비율이 다를 때 여백 색",
+  "ctx": [
+   "', { class: 'yi-opt' }, [field('크기', wSel), dl, field('반복', lp), field('색상 수', cl), field('비율이 다를 때 여백 색', bg)]), h('p', { class: 'yi-note', text: '목록을 끌거나 ↑↓로 순서를 바꿀 수 있습니다. 크기는 첫 장의 비율을 따"
+  ]
+ },
+ {
+  "id": 601,
+  "text": "목록을 끌거나 ↑↓로 순서를 바꿀 수 있습니다. 크기는 첫 장의 비율을 따릅니다. 최대 100장.",
+  "ctx": [
+   ", field('색상 수', cl), field('비율이 다를 때 여백 색', bg)]), h('p', { class: 'yi-note', text: '목록을 끌거나 ↑↓로 순서를 바꿀 수 있습니다. 크기는 첫 장의 비율을 따릅니다. 최대 100장.' }), h('div', { class: 'yi-row' }, [btn, sv]), U.bar, U.msg, U.res, out])); function a"
+  ]
+ },
+ {
+  "id": 602,
+  "text": "GIF를 만드는 중…",
+  "ctx": [
+   "{ return x.d; }); if (fr.length < 2) return; btn.disabled = true; U.done(''); U.say('GIF를 만드는 중…'); U.prog(0); load('gif').then(function () { var G = window.gifenc, enc = G."
+  ]
+ },
+ {
+  "id": 603,
+  "text": "만든 GIF 미리보기",
+  "ctx": [
+   "idden = false; out.hidden = false; out.innerHTML = ''; var im = h('img', { alt: '만든 GIF 미리보기', style: 'max-width:100%' }); im.src = URL.createObjectURL(b); out.appendChild(im); "
+  ]
+ },
+ {
+  "id": 604,
+  "text": "장면 GIF를 저장했습니다 (",
+  "ctx": [
+   "URL.createObjectURL(b); out.appendChild(im); U.done('<b>완료!</b> ' + fr.length + '장면 GIF를 저장했습니다 (' + W + '×' + H + ', ' + fmt(b.size) + '). '); window.__yhImg = { tool: 'gif', fr"
+  ]
+ },
+ {
+  "id": 605,
+  "text": "볼 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)",
+  "ctx": [
+   " s: 1, x: 0, y: 0, r: 0 }, bgMode = 'chk'; var dz = dropzone({ multiple: true, title: '볼 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', sub: 'JPG·PNG·WebP·GIF·SVG·BMP·HEIC·AVIF를 열 수 있습니다. 사진은 이 기기에서만 열립니다.', onBad: function "
+  ]
+ },
+ {
+  "id": 606,
+  "text": "JPG·PNG·WebP·GIF·SVG·BMP·HEIC·AVIF를 열 수 있습니다. 사진은 이 기기에서만 열립니다.",
+  "ctx": [
+   " var dz = dropzone({ multiple: true, title: '볼 사진을 여기로 끌어오거나 눌러서 선택하세요 (여러 장 가능)', sub: 'JPG·PNG·WebP·GIF·SVG·BMP·HEIC·AVIF를 열 수 있습니다. 사진은 이 기기에서만 열립니다.', onBad: function () { U.say('사진 파일만 열 수 있습니다.', 'err'); }, onFiles: add }); onPaste(a"
+  ]
+ },
+ {
+  "id": 607,
+  "text": "사진 파일만 열 수 있습니다.",
+  "ctx": [
+   "·PNG·WebP·GIF·SVG·BMP·HEIC·AVIF를 열 수 있습니다. 사진은 이 기기에서만 열립니다.', onBad: function () { U.say('사진 파일만 열 수 있습니다.', 'err'); }, onFiles: add }); onPaste(add); var img = h('img', { alt: '', draggabl"
+  ]
+ },
+ {
+  "id": 608,
+  "text": "이전 (←)",
+  "ctx": [
+   "div', { class: 'yi-row', style: 'margin-top:10px' }, [B('◀', function () { go(ix - 1); }, '이전 (←)'), B('▶', function () { go(ix + 1); }, '다음 (→)'), B('＋', function () { zoomAt(1.25); }, '확"
+  ]
+ },
+ {
+  "id": 609,
+  "text": "다음 (→)",
+  "ctx": [
+   "x' }, [B('◀', function () { go(ix - 1); }, '이전 (←)'), B('▶', function () { go(ix + 1); }, '다음 (→)'), B('＋', function () { zoomAt(1.25); }, '확대 (+)'), B('－', function () { zoomAt(0.8); }, '"
+  ]
+ },
+ {
+  "id": 610,
+  "text": "확대 (+)",
+  "ctx": [
+   ")'), B('▶', function () { go(ix + 1); }, '다음 (→)'), B('＋', function () { zoomAt(1.25); }, '확대 (+)'), B('－', function () { zoomAt(0.8); }, '축소 (-)'), B('화면 맞춤', fit), B('원래 크기', funct"
+  ]
+ },
+ {
+  "id": 611,
+  "text": "축소 (-)",
+  "ctx": [
+   "'), B('＋', function () { zoomAt(1.25); }, '확대 (+)'), B('－', function () { zoomAt(0.8); }, '축소 (-)'), B('화면 맞춤', fit), B('원래 크기', function () { one(); }), B('⟳ 회전', function () { v.r "
+  ]
+ },
+ {
+  "id": 612,
+  "text": "화면 맞춤",
+  "ctx": [
+   " () { zoomAt(1.25); }, '확대 (+)'), B('－', function () { zoomAt(0.8); }, '축소 (-)'), B('화면 맞춤', fit), B('원래 크기', function () { one(); }), B('⟳ 회전', function () { v.r = (v.r + 90) % 360"
+  ]
+ },
+ {
+  "id": 613,
+  "text": "원래 크기",
+  "ctx": [
+   "); }, '확대 (+)'), B('－', function () { zoomAt(0.8); }, '축소 (-)'), B('화면 맞춤', fit), B('원래 크기', function () { one(); }), B('⟳ 회전', function () { v.r = (v.r + 90) % 360; fit(); }), B('배"
+  ]
+ },
+ {
+  "id": 614,
+  "text": "⟳ 회전",
+  "ctx": [
+   "{ zoomAt(0.8); }, '축소 (-)'), B('화면 맞춤', fit), B('원래 크기', function () { one(); }), B('⟳ 회전', function () { v.r = (v.r + 90) % 360; fit(); }), B('배경', function () { bgMode = bgMode ="
+  ]
+ },
+ {
+  "id": 615,
+  "text": "배경",
+  "ctx": [
+   "기', function () { one(); }), B('⟳ 회전', function () { v.r = (v.r + 90) % 360; fit(); }), B('배경', function () { bgMode = bgMode === 'chk' ? 'dark' : bgMode === 'dark' ? 'white' : 'chk'; "
+  ]
+ },
+ {
+  "id": 616,
+  "text": "전체 화면",
+  "ctx": [
+   "= bgMode === 'chk' ? 'dark' : bgMode === 'dark' ? 'white' : 'chk'; paintBg(); }), B('전체 화면', function () { var el = stage; (el.requestFullscreen || el.webkitRequestFullscreen || fun"
+  ]
+ },
+ {
+  "id": 617,
+  "text": "사진 정보",
+  "ctx": [
+   "den: true }, [stage, bar, strip, h('h3', { style: 'font-size:16px;margin:16px 0 0', text: '사진 정보' }), info]); root.appendChild(h('div', { class: 'yi-card' }, [dz, wrap, U.msg])); "
+  ]
+ },
+ {
+  "id": 618,
+  "text": "사진 더 추가하기",
+  "ctx": [
+   "f, kind: kindOf(f) }); }); wrap.hidden = false; dz.querySelector('b').textContent = '사진 더 추가하기'; drawStrip(); go(start); items.forEach(function (it) { ensure(it).then(drawStrip, f"
+  ]
+ },
+ {
+  "id": 619,
+  "text": "여는 중…",
+  "ctx": [
+   "s.length) return; ix = (i + items.length) % items.length; var it = items[ix]; U.say('여는 중…'); ensure(it).then(function () { U.say(''); img.src = it.d.el.src; v.r = 0; "
+  ]
+ },
+ {
+  "id": 620,
+  "text": "파일 이름",
+  "ctx": [
+   "/ ' + items.length + ' · ' + it.f.name; info.innerHTML = ''; var rows = [['파일 이름', it.f.name], ['형식', KNAME[it.kind] + (it.kind === 'gif' ? ' (움직이는 GIF는 그대로 재생)' : '')], ["
+  ]
+ },
+ {
+  "id": 621,
+  "text": "형식",
+  "ctx": [
+   " · ' + it.f.name; info.innerHTML = ''; var rows = [['파일 이름', it.f.name], ['형식', KNAME[it.kind] + (it.kind === 'gif' ? ' (움직이는 GIF는 그대로 재생)' : '')], ['해상도', it.d.w + ' ×"
+  ]
+ },
+ {
+  "id": 622,
+  "text": " (움직이는 GIF는 그대로 재생)",
+  "ctx": [
+   "'; var rows = [['파일 이름', it.f.name], ['형식', KNAME[it.kind] + (it.kind === 'gif' ? ' (움직이는 GIF는 그대로 재생)' : '')], ['해상도', it.d.w + ' × ' + it.d.h + ' px (' + (it.d.w * it.d.h / 1e6).toFixed(1) + "
+  ]
+ },
+ {
+  "id": 623,
+  "text": "용량",
+  "ctx": [
+   "['해상도', it.d.w + ' × ' + it.d.h + ' px (' + (it.d.w * it.d.h / 1e6).toFixed(1) + 'MP)'], ['용량', fmt(it.f.size)]]; if (it.dpi) rows.push(['DPI', it.dpi.dpi + ' (' + (it.d.w / it"
+  ]
+ },
+ {
+  "id": 624,
+  "text": "cm로 인쇄)",
+  "ctx": [
+   "(it.d.w / it.dpi.dpi * 2.54).toFixed(1) + '×' + (it.d.h / it.dpi.dpi * 2.54).toFixed(1) + 'cm로 인쇄)']); if (it.f.lastModified) rows.push(['수정한 날짜', new Date(it.f.lastModified).toLoca"
+  ]
+ },
+ {
+  "id": 625,
+  "text": "수정한 날짜",
+  "ctx": [
+   " / it.dpi.dpi * 2.54).toFixed(1) + 'cm로 인쇄)']); if (it.f.lastModified) rows.push(['수정한 날짜', new Date(it.f.lastModified).toLocaleString('ko-KR')]); rows = rows.concat(exifSu"
+  ]
+ },
+ {
+  "id": 626,
+  "text": "도구를 시작하지 못했습니다. 브라우저를 최신으로 업데이트한 뒤 다시 시도하세요.",
+  "ctx": [
+   " try { T[TOOL](); } catch (e) { root.appendChild(h('p', { class: 'yi-msg err', text: '도구를 시작하지 못했습니다. 브라우저를 최신으로 업데이트한 뒤 다시 시도하세요.' })); if (window.console) console.error(e); } } })(); "
+  ]
+ }
+]

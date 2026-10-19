@@ -1,0 +1,829 @@
+{
+ "ui": {
+  "brand": "DoguBox",
+  "langName": "English",
+  "navTools": "All tools",
+  "navPdf": "PDF",
+  "navImage": "Image",
+  "koSite": "Korean site (more tools)",
+  "footer": "All tools run inside your browser. Your files are never uploaded to or stored on a server.",
+  "privacy": "Privacy policy (Korean)",
+  "terms": "Terms (Korean)",
+  "howTo": "How to use",
+  "faq": "FAQ",
+  "related": "More free tools",
+  "badge": "Free · No sign-up · Files stay on your device",
+  "moreKo": "Want more tools? DoguBox has 33 tools in Korean, including PDF to Word/Excel, signatures and stamps.",
+  "moreKoLink": "Open the Korean site with automatic translation",
+  "home": "Home",
+  "pdfTools": "PDF tools",
+  "imageTools": "Image tools",
+  "convertTools": "Convert documents",
+  "navConvert": "Convert"
+ },
+ "home": {
+  "title": "DoguBox — Free online PDF & image tools, no upload, no sign-up",
+  "desc": "Merge, split and compress PDFs, convert images to PDF, HEIC to JPG, compress and resize photos. Free, no sign-up, and your files never leave your browser.",
+  "h1": "Free PDF & image tools that never upload your files",
+  "sub": "Everything runs in your browser. No sign-up, no watermark, no file size tricks.",
+  "why": [
+   [
+    "Private by design",
+    "Files are processed on your own device. Nothing is sent to a server, so confidential documents stay confidential."
+   ],
+   [
+    "Free, no account",
+    "Every tool is free to use without registration, limits on daily use, or watermarks."
+   ],
+   [
+    "Works anywhere",
+    "Use it on Windows, Mac, Android or iPhone in any modern browser. Nothing to install."
+   ]
+  ]
+ },
+ "tools": {
+  "pdf-merge": {
+   "short": "Merge PDF",
+   "card": "Combine several PDFs into one file in the order you want.",
+   "title": "Merge PDF — Combine PDF files online free, no upload",
+   "desc": "Combine multiple PDF files into one PDF in any order. Free, no sign-up, and your files are merged in your browser without uploading.",
+   "h1": "Merge PDF files",
+   "lead": "Combine several PDFs into a single file. Drag to reorder, then save. Your files stay on your device.",
+   "steps": [
+    "Select or drag in two or more PDF files.",
+    "Drag the list or use the ↑↓ buttons to set the order.",
+    "Press the merge button. The combined PDF downloads automatically."
+   ],
+   "faq": [
+    [
+     "Are my files uploaded?",
+     "No. The PDFs are merged inside your browser, so they never leave your computer or phone."
+    ],
+    [
+     "Is there a limit on files or pages?",
+     "There is no fixed limit. Very large files depend on your device's memory, so if it slows down, merge in smaller groups."
+    ],
+    [
+     "Can I merge password-protected PDFs?",
+     "Encrypted PDFs are skipped. Remove the password first with a PDF unlock tool, then merge."
+    ]
+   ]
+  },
+  "pdf-split": {
+   "short": "Split PDF",
+   "card": "Extract pages or split a PDF into several files.",
+   "title": "Split PDF — Extract pages from a PDF online free",
+   "desc": "Extract selected pages, split by page ranges, or split every page into separate PDFs. Free, no sign-up, processed in your browser.",
+   "h1": "Split PDF",
+   "lead": "Pick the pages you need or split a PDF into several files. Nothing is uploaded.",
+   "steps": [
+    "Select a PDF file.",
+    "Choose how to split: selected pages, each range, every page, or every N pages. Enter ranges like 1-3, 5.",
+    "Press split and save the PDF or ZIP file."
+   ],
+   "faq": [
+    [
+     "How do I enter page ranges?",
+     "Use commas and hyphens, for example 1-3, 5, 8-10. You can also click the page previews to select pages."
+    ],
+    [
+     "Will the quality change?",
+     "No. Pages are copied as they are, so text and images keep their original quality."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. Splitting happens entirely in your browser."
+    ]
+   ]
+  },
+  "pdf-compress": {
+   "short": "Compress PDF",
+   "card": "Reduce PDF file size for email and upload limits.",
+   "title": "Compress PDF — Reduce PDF file size online free",
+   "desc": "Make large PDFs smaller to meet email and upload size limits. Choose the compression level. Free, no sign-up, and no upload.",
+   "h1": "Compress PDF",
+   "lead": "Shrink a PDF that is too large to send or upload. Choose quality or size first.",
+   "steps": [
+    "Select a PDF file.",
+    "Choose the compression strength. Normal is recommended; grayscale makes it even smaller.",
+    "Press compress and check the result before saving."
+   ],
+   "faq": [
+    [
+     "How much smaller will it get?",
+     "Scanned documents and photo-heavy PDFs often shrink by 50–90%. Text-only PDFs may not get smaller."
+    ],
+    [
+     "Can I still select text after compression?",
+     "This tool re-saves each page as an image, so text can no longer be selected or searched. Keep the original if you need that."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. Compression runs in your browser and the file stays on your device."
+    ]
+   ]
+  },
+  "image-to-pdf": {
+   "short": "Image to PDF",
+   "card": "Turn JPG, PNG and phone photos into one PDF.",
+   "title": "Image to PDF — Convert JPG, PNG to PDF online free",
+   "desc": "Convert JPG, PNG, WebP and phone photos into a single PDF with A4 or Letter pages, orientation and margins. Free, no sign-up, no upload.",
+   "h1": "Convert images to PDF",
+   "lead": "Combine photos and images into one PDF document. Set paper size, orientation and margins.",
+   "steps": [
+    "Select or drag in one or more images.",
+    "Choose paper size (A4, Letter or image size), orientation and margins.",
+    "Press create PDF to download the file."
+   ],
+   "faq": [
+    [
+     "Which image formats are supported?",
+     "JPG, PNG, WebP, GIF and other formats your browser can open. Convert HEIC photos to JPG first."
+    ],
+    [
+     "Can I change the image order?",
+     "Yes. Reorder the list before creating the PDF."
+    ],
+    [
+     "Are my photos uploaded?",
+     "No. The PDF is created in your browser."
+    ]
+   ]
+  },
+  "pdf-to-image": {
+   "short": "PDF to Image",
+   "card": "Save PDF pages as JPG or PNG images.",
+   "title": "PDF to JPG / PNG — Convert PDF pages to images free",
+   "desc": "Convert each PDF page to a JPG or PNG image at the resolution you choose and download them as a ZIP. Free, no sign-up, no upload.",
+   "h1": "Convert PDF to images",
+   "lead": "Save every page, or only selected pages, of a PDF as JPG or PNG images.",
+   "steps": [
+    "Select a PDF file.",
+    "Choose PNG or JPG, the resolution, and optionally the pages.",
+    "Press convert. Multiple pages are saved as one ZIP file."
+   ],
+   "faq": [
+    [
+     "Which resolution should I choose?",
+     "144 dpi is good for screens and documents. Choose 216 dpi for printing."
+    ],
+    [
+     "PNG or JPG?",
+     "PNG is sharper and larger. JPG is smaller and fine for photos."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. Conversion happens in your browser."
+    ]
+   ]
+  },
+  "heic-to-jpg": {
+   "short": "HEIC to JPG",
+   "card": "Convert iPhone HEIC photos to JPG in bulk.",
+   "title": "HEIC to JPG — Convert iPhone photos to JPG online free",
+   "desc": "Convert iPhone HEIC photos to JPG, PNG or WebP in bulk so they open on any site or PC. Free, no sign-up, and photos are not uploaded.",
+   "h1": "Convert HEIC to JPG",
+   "lead": "Turn iPhone HEIC photos into JPG files that work everywhere. Convert many at once.",
+   "steps": [
+    "Select or drag in HEIC photos (multiple allowed).",
+    "Choose the output format and quality if needed.",
+    "Press convert, then save each file or download all as a ZIP."
+   ],
+   "faq": [
+    [
+     "Why can't I upload HEIC files to some websites?",
+     "Many websites and Windows apps don't support HEIC, the default iPhone format. JPG works almost everywhere."
+    ],
+    [
+     "How do I make my iPhone save JPG directly?",
+     "Go to Settings → Camera → Formats and choose Most Compatible."
+    ],
+    [
+     "Are my photos uploaded?",
+     "No. Photos are converted in your browser. Location data in the photos is removed during conversion."
+    ]
+   ]
+  },
+  "image-compress": {
+   "short": "Compress Image",
+   "card": "Reduce JPG, PNG and WebP size, even to a target KB.",
+   "title": "Compress Image — Reduce JPG, PNG size online free",
+   "desc": "Reduce the file size of JPG, PNG and WebP images, or compress to a target size in KB. Batch processing, free, no sign-up, no upload.",
+   "h1": "Compress images",
+   "lead": "Make photos smaller for websites, email and upload limits. Set a quality or a target size.",
+   "steps": [
+    "Select or drag in images (multiple allowed).",
+    "Set the quality, or enter a target size in KB.",
+    "Press compress and save each file or all as a ZIP."
+   ],
+   "faq": [
+    [
+     "Will the image look worse?",
+     "At normal quality the difference is hard to see. Lower quality gives smaller files but more visible artifacts."
+    ],
+    [
+     "How does PNG compression work?",
+     "PNG files are compressed by reducing the number of colors, similar to TinyPNG."
+    ],
+    [
+     "Are my images uploaded?",
+     "No. Compression happens in your browser."
+    ]
+   ]
+  },
+  "image-resize": {
+   "short": "Resize Image",
+   "card": "Change image size by pixels or percentage.",
+   "title": "Resize Image — Change image size in pixels online free",
+   "desc": "Resize JPG, PNG and WebP images by width, height, longest side, percentage or exact size. Batch resize, free, no sign-up, no upload.",
+   "h1": "Resize images",
+   "lead": "Change the width and height of images in pixels or by percentage. Resize many at once.",
+   "steps": [
+    "Select or drag in images (multiple allowed).",
+    "Choose how to resize: longest side, width, height, percentage or exact size.",
+    "Press resize and save each file or all as a ZIP."
+   ],
+   "faq": [
+    [
+     "Will the aspect ratio be kept?",
+     "Yes, unless you choose an exact size. For an exact size you can add padding, crop or stretch."
+    ],
+    [
+     "Can I make images larger?",
+     "Yes, but enlarging can blur them. You can turn on 'don't enlarge beyond the original'."
+    ],
+    [
+     "Are my images uploaded?",
+     "No. Resizing happens in your browser."
+    ]
+   ]
+  },
+  "pdf-organize": {
+   "short": "Organize PDF",
+   "card": "Rotate, delete and reorder PDF pages.",
+   "title": "Organize PDF — Rotate, delete and reorder PDF pages free",
+   "desc": "Rotate, delete and reorder PDF pages with live previews, then save. Original quality, free, no sign-up, and files never leave your browser.",
+   "h1": "Organize PDF pages",
+   "lead": "Rotate, delete and drag pages into a new order while looking at previews, then save.",
+   "steps": [
+    "Select a PDF file.",
+    "Use ⟲ ⟳ to rotate, 🗑 to delete, and drag or ◀ ▶ to change the page order.",
+    "Press save to download the edited PDF."
+   ],
+   "faq": [
+    [
+     "Does editing reduce quality?",
+     "No. Pages are rearranged, not re-rendered, so text and images stay exactly as they were."
+    ],
+    [
+     "Can I undo a deleted page?",
+     "Yes. Press the delete button again to restore it, or reset to the original state before saving."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. Everything happens in your browser."
+    ]
+   ]
+  },
+  "pdf-sign": {
+   "short": "Sign PDF",
+   "card": "Add a drawn signature, text or stamp to a PDF.",
+   "title": "Sign PDF — Add signature to PDF online free, no upload",
+   "desc": "Draw your signature, type text or add a stamp image and place it anywhere on a PDF. Free, no sign-up, works on phones, and files stay on your device.",
+   "h1": "Sign a PDF",
+   "lead": "Draw a signature or create text or a stamp image, drag it onto the page and save.",
+   "steps": [
+    "Select a PDF and create a signature: draw it, type text or upload a signature image.",
+    "Tap the page where it should go, then drag to move and resize it.",
+    "Press save PDF. Use 'add to all pages' for the same spot on every page."
+   ],
+   "faq": [
+    [
+     "Is this a legally binding e-signature?",
+     "It places an image of your signature on the PDF. For certified digital signatures, use a service that issues signing certificates."
+    ],
+    [
+     "Can I add the date?",
+     "Yes. Use the text tab and press 'Today's date'."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. The PDF and your signature never leave your device."
+    ]
+   ]
+  },
+  "pdf-watermark": {
+   "short": "Page numbers & watermark",
+   "card": "Add page numbers or a text watermark to a PDF.",
+   "title": "Add page numbers & watermark to PDF online free",
+   "desc": "Add page numbers in the position and style you want and stamp a text watermark such as CONFIDENTIAL or COPY on every page. Free, no sign-up, no upload.",
+   "h1": "Add page numbers and watermarks to PDF",
+   "lead": "Choose the position, style and start number for page numbers, and add a watermark text at the same time.",
+   "steps": [
+    "Select a PDF file.",
+    "Turn on page numbers and/or watermark, then choose position, style, size and opacity.",
+    "Check the first-page preview and press apply and save."
+   ],
+   "faq": [
+    [
+     "Can I skip the cover page?",
+     "Yes. Turn on 'Don't number the first page (cover)'."
+    ],
+    [
+     "Can I apply it to some pages only?",
+     "Yes. Enter page ranges like 2-5, 8 in the pages field."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. The PDF is processed in your browser."
+    ]
+   ]
+  },
+  "pdf-to-text": {
+   "short": "PDF to Text",
+   "card": "Extract all text from a PDF to copy or save as TXT.",
+   "title": "PDF to Text — Extract text from PDF online free",
+   "desc": "Extract the text of every page of a PDF with page separators, then copy it or save it as a TXT file. Free, no sign-up, and the file is not uploaded.",
+   "h1": "Extract text from PDF",
+   "lead": "Pull out the text of a PDF page by page, then copy it or save it as TXT.",
+   "steps": [
+    "Select a PDF file.",
+    "Press extract text. Turn page separators on or off as you like.",
+    "Copy all the text or save it as a TXT file."
+   ],
+   "faq": [
+    [
+     "Why is no text found?",
+     "Scanned PDFs are images and contain no text layer. Text recognition (OCR) is not included."
+    ],
+    [
+     "Is the formatting kept?",
+     "Only the text is extracted. Line breaks are kept where possible; tables and layout are not."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. Extraction runs in your browser."
+    ]
+   ]
+  },
+  "pdf-unlock": {
+   "short": "Unlock PDF",
+   "card": "Remove a known password and restrictions from a PDF.",
+   "title": "Unlock PDF — Remove PDF password online free",
+   "desc": "Remove the open password and print, copy and edit restrictions from a PDF using the password you know. Free, no sign-up; the file and password stay on your device.",
+   "h1": "Remove a PDF password",
+   "lead": "Enter the password you know once and save a PDF that opens and edits without asking again.",
+   "steps": [
+    "Select the protected PDF.",
+    "Enter the password you know.",
+    "Press unlock and save the PDF without a password."
+   ],
+   "faq": [
+    [
+     "Can it crack an unknown password?",
+     "No. You can only unlock files whose password you know. There is no guessing or bypass feature."
+    ],
+    [
+     "What about edit restrictions only?",
+     "If a PDF opens without a password but restricts editing, enter the permissions password to remove the limits."
+    ],
+    [
+     "Is my password sent anywhere?",
+     "No. The file and password never leave your browser."
+    ]
+   ]
+  },
+  "pdf-protect": {
+   "short": "Protect PDF",
+   "card": "Add an AES-256 password and restrictions to a PDF.",
+   "title": "Protect PDF — Add password to PDF online free (AES-256)",
+   "desc": "Lock a PDF with an AES-256 open password and optionally restrict printing, copying and editing. Free, works on phones; the file and password stay on your device.",
+   "h1": "Add a password to PDF",
+   "lead": "Protect important PDFs with an AES-256 password and, if needed, restrict printing, copying and editing.",
+   "steps": [
+    "Select a PDF file.",
+    "Enter the open password twice. Optionally turn on print/copy/edit restrictions with a separate permissions password.",
+    "Press protect and save the encrypted PDF."
+   ],
+   "faq": [
+    [
+     "What if I forget the password?",
+     "The file can't be opened. DoguBox does not store passwords, so write it down somewhere safe."
+    ],
+    [
+     "Which encryption should I choose?",
+     "AES-256 is the most secure and recommended. Use AES-128 only for very old PDF viewers."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. Encryption happens in your browser."
+    ]
+   ]
+  },
+  "pdf-to-word": {
+   "short": "PDF to Word",
+   "card": "Convert PDF to an editable Word (DOCX) file.",
+   "title": "PDF to Word — Convert PDF to DOCX online free",
+   "desc": "Convert PDF to Word DOCX: choose editable text or keep the exact page look. Free, no sign-up, and your file is converted in your browser without uploading.",
+   "h1": "Convert PDF to Word",
+   "lead": "Turn PDF text into editable Word paragraphs, or create a Word file that looks exactly like the pages.",
+   "steps": [
+    "Select a PDF file.",
+    "Choose a mode: editable text (recommended), keep layout, or both.",
+    "Press convert and save the DOCX file."
+   ],
+   "faq": [
+    [
+     "Which mode should I use?",
+     "Choose editable text to change the content. Choose keep layout when the document must look identical."
+    ],
+    [
+     "Does it work with scanned PDFs?",
+     "Scanned pages have no text, so use keep layout. Text recognition (OCR) is not included."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. Conversion happens in your browser."
+    ]
+   ]
+  },
+  "word-to-pdf": {
+   "short": "Word to PDF",
+   "card": "Convert DOCX to PDF without Microsoft Word.",
+   "title": "Word to PDF — Convert DOCX to PDF online free",
+   "desc": "Preview a Word DOCX file and save it as an A4 PDF, or print to a text-selectable PDF. No Word needed, free, and files are not uploaded.",
+   "h1": "Convert Word to PDF",
+   "lead": "Preview DOCX documents and save them as PDF, even without Microsoft Word.",
+   "steps": [
+    "Select a .docx file.",
+    "Check the preview.",
+    "Press save as PDF, or use print to PDF for selectable text."
+   ],
+   "faq": [
+    [
+     "Does it support old .doc files?",
+     "Only .docx. Open a .doc file in Word and save it as .docx first."
+    ],
+    [
+     "Will it look exactly like Word?",
+     "It is very close, but complex layouts may differ slightly. Check the preview before saving."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. The document is converted in your browser."
+    ]
+   ]
+  },
+  "pdf-to-ppt": {
+   "short": "PDF to PowerPoint",
+   "card": "Turn each PDF page into a PowerPoint slide.",
+   "title": "PDF to PPT — Convert PDF to PowerPoint online free",
+   "desc": "Convert PDF to PowerPoint PPTX: each page becomes a slide, and page text goes into the slide notes. Free, no sign-up, no upload.",
+   "h1": "Convert PDF to PowerPoint",
+   "lead": "Turn PDF presentation files into PowerPoint slides for presenting and editing.",
+   "steps": [
+    "Select a PDF file.",
+    "Choose the image quality and whether to put page text in the slide notes.",
+    "Press convert and save the PPTX file."
+   ],
+   "faq": [
+    [
+     "Can I edit the text on slides?",
+     "Each slide shows the page as an image. You can add new shapes and text on top, and the original text is in the notes."
+    ],
+    [
+     "How long does it take?",
+     "A few seconds for most files; large PDFs at high quality take longer."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. Conversion happens in your browser."
+    ]
+   ]
+  },
+  "pdf-to-excel": {
+   "short": "PDF to Excel",
+   "card": "Convert PDF tables to an Excel (XLSX) sheet.",
+   "title": "PDF to Excel — Convert PDF tables to XLSX online free",
+   "desc": "Convert PDF tables to Excel with merged cells, borders, fills and numbers, dates and amounts as real values you can calculate. Free, no sign-up, no upload.",
+   "h1": "Convert PDF to Excel",
+   "lead": "Move PDF table cells, merges, formatting and numbers into Excel sheets ready for calculation.",
+   "steps": [
+    "Select a PDF file.",
+    "Choose one sheet per page or all pages on one sheet.",
+    "Press convert, check the quality report and save the XLSX file."
+   ],
+   "faq": [
+    [
+     "How accurate is it?",
+     "Tables with ruled lines convert best. The tool reports conversion quality per page so you know what to check."
+    ],
+    [
+     "Does it work with scanned PDFs?",
+     "No. Scanned images contain no text, and text recognition (OCR) is not included."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. Conversion happens in your browser."
+    ]
+   ]
+  },
+  "excel-to-pdf": {
+   "short": "Excel to PDF",
+   "card": "Convert XLSX, XLS or CSV sheets to PDF.",
+   "title": "Excel to PDF — Convert XLSX to PDF online free",
+   "desc": "Pick sheets from XLSX, XLS or CSV files and save them as A4 PDF, even on a phone and without Excel. Free, no sign-up, no upload.",
+   "h1": "Convert Excel to PDF",
+   "lead": "Choose the sheets you need and save them as a clean PDF without Excel.",
+   "steps": [
+    "Select an Excel or CSV file.",
+    "Choose the sheets, paper orientation and whether to show cell borders.",
+    "Press save as PDF."
+   ],
+   "faq": [
+    [
+     "Which formats are supported?",
+     "XLSX, XLS and CSV. Password-protected workbooks can't be opened."
+    ],
+    [
+     "Will formulas be kept?",
+     "The PDF shows the calculated values as they appear in the sheet."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. Conversion happens in your browser."
+    ]
+   ]
+  },
+  "stamp-transparent": {
+   "short": "Signature background remover",
+   "card": "Make a photo of a signature or stamp a transparent PNG.",
+   "title": "Remove signature background — Transparent PNG signature free",
+   "desc": "Take a photo of a signature or stamp on paper and turn it into a clean transparent PNG for Word, PDF or slides. Free, no sign-up, and photos are not uploaded.",
+   "h1": "Make a transparent signature or stamp",
+   "lead": "Upload a phone photo of a signature or stamp on paper and get a transparent PNG with only the ink.",
+   "steps": [
+    "Sign or stamp on white paper and take a bright photo from above.",
+    "Upload the photo. The tool finds the ink color automatically; adjust sensitivity if needed.",
+    "Save the transparent PNG or copy it to paste into documents."
+   ],
+   "faq": [
+    [
+     "What if white edges remain?",
+     "Lower the sensitivity. If the strokes break up, raise it."
+    ],
+    [
+     "Can I keep the original ink texture?",
+     "Yes. Choose 'original texture' instead of 'sharpen ink color'."
+    ],
+    [
+     "Are my photos uploaded?",
+     "No. The photo is processed in your browser."
+    ]
+   ]
+  },
+  "remove-background-color": {
+   "short": "Remove background color",
+   "card": "Erase a solid background and make it transparent.",
+   "title": "Remove background color — Make image background transparent free",
+   "desc": "Click a solid background in a product photo or logo to make it transparent, or replace it with another color. Free, no sign-up, and images are not uploaded.",
+   "h1": "Remove image background color",
+   "lead": "Click the background you want to remove and similar colors are erased. Great for logos and white-background product photos.",
+   "steps": [
+    "Select an image.",
+    "Click the background color you want to remove, or use automatic background selection.",
+    "Adjust tolerance and edges, then save as PNG (or fill with a color as JPG)."
+   ],
+   "faq": [
+    [
+     "Does it work on complex photos?",
+     "It works best on simple, solid backgrounds such as white product shots, logos and scans."
+    ],
+    [
+     "Can I fill the background with a color?",
+     "Yes. Choose white, black or any color instead of transparent."
+    ],
+    [
+     "Are my images uploaded?",
+     "No. Everything runs in your browser."
+    ]
+   ]
+  },
+  "image-convert": {
+   "short": "Convert Image",
+   "card": "Convert images between JPG, PNG and WebP.",
+   "title": "Image converter — Convert PNG, WebP, HEIC to JPG online free",
+   "desc": "Convert PNG, WebP, BMP and HEIC images to JPG, PNG or WebP in bulk, and adjust quality and size at the same time. Free, no sign-up, no upload.",
+   "h1": "Convert image format",
+   "lead": "Change image formats to JPG, PNG or WebP. Convert many at once and adjust quality and size.",
+   "steps": [
+    "Select or drag in images (multiple allowed).",
+    "Choose the output format, quality and size options.",
+    "Press convert and save each file or all as a ZIP."
+   ],
+   "faq": [
+    [
+     "Is transparency kept?",
+     "Yes for PNG and WebP. For JPG you can choose the fill color for transparent areas."
+    ],
+    [
+     "Is photo location data removed?",
+     "Yes. EXIF data such as GPS location is removed during conversion."
+    ],
+    [
+     "Are my images uploaded?",
+     "No. Conversion happens in your browser."
+    ]
+   ]
+  },
+  "image-viewer": {
+   "short": "Image Viewer",
+   "card": "Open HEIC, WebP, AVIF and more in your browser.",
+   "title": "Online image viewer — Open HEIC, WebP, AVIF files free",
+   "desc": "Open HEIC, WebP, AVIF, SVG and other images without installing software. Zoom, rotate and check resolution and photo details. Free, and photos are not uploaded.",
+   "h1": "Online image viewer",
+   "lead": "Open photos without installing anything, zoom and rotate, and check resolution and photo details.",
+   "steps": [
+    "Select or drag in images (multiple allowed).",
+    "Use ← → to browse, + − to zoom and the rotate button.",
+    "Open photo info to see size, resolution and capture details."
+   ],
+   "faq": [
+    [
+     "Which formats can it open?",
+     "JPG, PNG, WebP, GIF, SVG, BMP, HEIC and AVIF."
+    ],
+    [
+     "Can I save the image?",
+     "The viewer is for viewing. Use the image converter to save in another format."
+    ],
+    [
+     "Are my photos uploaded?",
+     "No. Images open only in your browser."
+    ]
+   ]
+  },
+  "image-crop": {
+   "short": "Crop Image",
+   "card": "Crop photos freely or to passport and square ratios.",
+   "title": "Crop image online free — Square, passport photo, circle crop",
+   "desc": "Crop photos to free, 1:1, 16:9 or passport and ID photo ratios, or make a round transparent PNG profile picture. Free, no sign-up, no upload.",
+   "h1": "Crop images",
+   "lead": "Keep only the part you need. Supports 1:1, 16:9, ID photo ratios and circle crops.",
+   "steps": [
+    "Select a photo.",
+    "Choose a ratio or shape and drag the crop box. Rotate if needed.",
+    "Press save cropped image."
+   ],
+   "faq": [
+    [
+     "Can I make a circle profile picture?",
+     "Yes. Choose circle (PNG) to save a round image with a transparent background."
+    ],
+    [
+     "Which passport size is included?",
+     "A 35×45 mm ratio preset is included. Check the exact requirements of your country."
+    ],
+    [
+     "Are my photos uploaded?",
+     "No. Cropping happens in your browser."
+    ]
+   ]
+  },
+  "image-dpi": {
+   "short": "Change DPI",
+   "card": "Change photo DPI to 300 without losing quality.",
+   "title": "Change image DPI to 300 online free — JPG, PNG",
+   "desc": "Change the DPI of JPG and PNG images to 300 or any value and see the print size in cm instantly. Original quality, free, no sign-up, no upload.",
+   "h1": "Change image DPI",
+   "lead": "Change only the DPI information that printers or submissions require, such as 300 DPI. Image quality stays the same.",
+   "steps": [
+    "Select or drag in images (multiple allowed).",
+    "Choose a new DPI, e.g. 300 for printing.",
+    "Press change DPI and save the files."
+   ],
+   "faq": [
+    [
+     "Does changing DPI change quality?",
+     "No. The pixels stay the same; only the print size information changes."
+    ],
+    [
+     "Which formats are supported?",
+     "JPG and PNG. Other formats can be converted to PNG and written."
+    ],
+    [
+     "Are my images uploaded?",
+     "No. Everything happens in your browser."
+    ]
+   ]
+  },
+  "image-watermark": {
+   "short": "Watermark Image",
+   "card": "Add text or logo watermarks to many photos at once.",
+   "title": "Add watermark to photos online free — Text or logo, batch",
+   "desc": "Add a text or transparent PNG logo watermark in 9 positions or as a tiled pattern to many photos at once. Free, no sign-up, and photos are not uploaded.",
+   "h1": "Add watermarks to photos",
+   "lead": "Protect your photos from copying by adding text or logo watermarks to many images at once.",
+   "steps": [
+    "Select or drag in photos (multiple allowed).",
+    "Choose text or logo, then set size, opacity, angle and position or tiled repeat.",
+    "Check the preview and save each photo or all as a ZIP."
+   ],
+   "faq": [
+    [
+     "Can I use my logo?",
+     "Yes. Upload a logo image; a transparent PNG looks best."
+    ],
+    [
+     "Can I watermark ID copies?",
+     "Yes. Add text like 'For submission only' so the copy can't be reused."
+    ],
+    [
+     "Are my photos uploaded?",
+     "No. Watermarks are added in your browser."
+    ]
+   ]
+  },
+  "exif-remove": {
+   "short": "Remove EXIF",
+   "card": "View and remove GPS location and photo metadata.",
+   "title": "Remove EXIF & GPS location from photos online free",
+   "desc": "View GPS coordinates, capture date and device details in a table and remove them without losing quality. Free, no sign-up, and photos are not uploaded.",
+   "h1": "Remove photo metadata (EXIF)",
+   "lead": "Phone photos contain where they were taken (GPS) and device details. Check and remove them before sharing.",
+   "steps": [
+    "Select or drag in photos (multiple allowed).",
+    "Review the location, date and device information found.",
+    "Choose remove all or location only, then save."
+   ],
+   "faq": [
+    [
+     "Does removing EXIF reduce quality?",
+     "No. JPG, PNG and WebP metadata is removed without re-compressing the image."
+    ],
+    [
+     "Will my photo rotate wrongly?",
+     "When removing all info, the rotation tag is kept so the photo stays upright."
+    ],
+    [
+     "Are my photos uploaded?",
+     "No. Location data is shown only on your screen and never sent anywhere."
+    ]
+   ]
+  },
+  "svg-to-png": {
+   "short": "SVG to PNG",
+   "card": "Convert SVG logos and icons to sharp PNG images.",
+   "title": "SVG to PNG converter online free — 2x, 4x, any size",
+   "desc": "Convert SVG logos and icons to sharp PNG at 2x, 4x or any pixel size with the transparent background kept. Free, no sign-up, no upload.",
+   "h1": "Convert SVG to PNG",
+   "lead": "Turn SVG logos and icons into sharp PNG images at the size you need, keeping transparency.",
+   "steps": [
+    "Select or drag in SVG files.",
+    "Choose the scale (1x, 2x, 4x…) or an exact size.",
+    "Press convert and save the PNG files."
+   ],
+   "faq": [
+    [
+     "Will it be blurry at large sizes?",
+     "No. SVG is a vector format, so it stays sharp at any scale."
+    ],
+    [
+     "Is the transparent background kept?",
+     "Yes, in PNG and WebP output."
+    ],
+    [
+     "Are my files uploaded?",
+     "No. Conversion happens in your browser."
+    ]
+   ]
+  },
+  "gif-maker": {
+   "short": "GIF Maker",
+   "card": "Make an animated GIF from photos.",
+   "title": "GIF maker — Make animated GIF from images online free",
+   "desc": "Make an animated GIF from several photos and choose order, speed, loop and size. No watermark, free, no sign-up, and photos are not uploaded.",
+   "h1": "Make an animated GIF",
+   "lead": "Join several photos in order to create a moving GIF. No watermark is added.",
+   "steps": [
+    "Select or drag in photos (up to 100).",
+    "Set the order, frame delay, loop count, size and colors.",
+    "Press make GIF, check the preview and save."
+   ],
+   "faq": [
+    [
+     "Is there a watermark?",
+     "No. DoguBox never adds a watermark."
+    ],
+    [
+     "What if my photos have different sizes?",
+     "The GIF follows the first photo's ratio and fills the gaps with the color you choose."
+    ],
+    [
+     "Are my photos uploaded?",
+     "No. The GIF is created in your browser."
+    ]
+   ]
+  }
+ }
+}

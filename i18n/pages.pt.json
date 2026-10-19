@@ -1,0 +1,829 @@
+{
+ "ui": {
+  "brand": "DoguBox",
+  "langName": "Português",
+  "navTools": "Todas as ferramentas",
+  "navPdf": "PDF",
+  "navImage": "Imagem",
+  "koSite": "Site em coreano (mais ferramentas)",
+  "footer": "Todas as ferramentas funcionam no seu navegador. Seus arquivos nunca são enviados nem armazenados em um servidor.",
+  "privacy": "Política de privacidade (em coreano)",
+  "terms": "Termos de uso (em coreano)",
+  "howTo": "Como usar",
+  "faq": "Perguntas frequentes",
+  "related": "Mais ferramentas grátis",
+  "badge": "Grátis · Sem cadastro · Os arquivos ficam no seu dispositivo",
+  "moreKo": "Quer mais ferramentas? O DoguBox tem 33 ferramentas em coreano, incluindo PDF para Word/Excel, assinaturas e carimbos.",
+  "moreKoLink": "Abrir o site em coreano com tradução automática",
+  "home": "Início",
+  "pdfTools": "Ferramentas de PDF",
+  "imageTools": "Ferramentas de imagem",
+  "convertTools": "Converter documentos",
+  "navConvert": "Converter"
+ },
+ "home": {
+  "title": "DoguBox — Ferramentas grátis de PDF e imagem online, sem upload e sem cadastro",
+  "desc": "Juntar PDF, dividir e comprimir PDF, converter imagem em PDF, HEIC para JPG, comprimir imagem e redimensionar imagem. Grátis, sem cadastro, e seus arquivos nunca saem do navegador.",
+  "h1": "Ferramentas grátis de PDF e imagem que nunca enviam seus arquivos",
+  "sub": "Tudo funciona no seu navegador. Sem cadastro, sem marca d'água, sem pegadinhas no tamanho do arquivo.",
+  "why": [
+   [
+    "Privacidade desde o início",
+    "Os arquivos são processados no seu próprio dispositivo. Nada é enviado a um servidor, então documentos confidenciais continuam confidenciais."
+   ],
+   [
+    "Grátis, sem conta",
+    "Todas as ferramentas são gratuitas, sem cadastro, sem limite de uso diário e sem marca d'água."
+   ],
+   [
+    "Funciona em qualquer lugar",
+    "Use no Windows, Mac, Android ou iPhone, em qualquer navegador moderno. Não precisa instalar nada."
+   ]
+  ]
+ },
+ "tools": {
+  "pdf-merge": {
+   "short": "Juntar PDF",
+   "card": "Junte vários PDFs em um único arquivo, na ordem que você quiser.",
+   "title": "Juntar PDF — Unir arquivos PDF online grátis, sem upload",
+   "desc": "Junte vários arquivos PDF em um só, na ordem que quiser. Grátis, sem cadastro, e os arquivos são unidos no seu navegador, sem upload.",
+   "h1": "Juntar arquivos PDF",
+   "lead": "Junte vários PDFs em um único arquivo. Arraste para reordenar e salve. Seus arquivos ficam no seu dispositivo.",
+   "steps": [
+    "Selecione ou arraste dois ou mais arquivos PDF.",
+    "Arraste a lista ou use os botões ↑↓ para definir a ordem.",
+    "Clique no botão de juntar. O PDF unido é baixado automaticamente."
+   ],
+   "faq": [
+    [
+     "Meus arquivos são enviados para algum lugar?",
+     "Não. Os PDFs são unidos dentro do seu navegador, então nunca saem do seu computador ou celular."
+    ],
+    [
+     "Existe limite de arquivos ou páginas?",
+     "Não há um limite fixo. Arquivos muito grandes dependem da memória do seu dispositivo; se ficar lento, junte em grupos menores."
+    ],
+    [
+     "Posso juntar PDFs protegidos por senha?",
+     "PDFs criptografados são ignorados. Remova a senha primeiro com uma ferramenta de desbloquear PDF e depois junte."
+    ]
+   ]
+  },
+  "pdf-split": {
+   "short": "Dividir PDF",
+   "card": "Extraia páginas ou divida um PDF em vários arquivos.",
+   "title": "Dividir PDF — Extrair páginas de PDF online grátis",
+   "desc": "Extraia as páginas escolhidas, divida por intervalos de páginas ou separe cada página em um PDF. Grátis, sem cadastro, processado no seu navegador.",
+   "h1": "Dividir PDF",
+   "lead": "Escolha as páginas de que precisa ou divida um PDF em vários arquivos. Nada é enviado.",
+   "steps": [
+    "Selecione um arquivo PDF.",
+    "Escolha como dividir: páginas escolhidas, cada intervalo, todas as páginas ou a cada N páginas. Digite intervalos como 1-3, 5.",
+    "Clique em dividir e salve o PDF ou o arquivo ZIP."
+   ],
+   "faq": [
+    [
+     "Como digito os intervalos de páginas?",
+     "Use vírgulas e hifens, por exemplo 1-3, 5, 8-10. Você também pode clicar nas prévias das páginas para selecioná-las."
+    ],
+    [
+     "A qualidade vai mudar?",
+     "Não. As páginas são copiadas como estão, então textos e imagens mantêm a qualidade original."
+    ],
+    [
+     "Meus arquivos são enviados para algum lugar?",
+     "Não. A divisão acontece inteiramente no seu navegador."
+    ]
+   ]
+  },
+  "pdf-compress": {
+   "short": "Comprimir PDF",
+   "card": "Reduza o tamanho do PDF para e-mail e limites de upload.",
+   "title": "Comprimir PDF — Reduzir o tamanho de PDF online grátis",
+   "desc": "Deixe PDFs grandes menores para caber nos limites de e-mail e de upload. Escolha o nível de compressão. Grátis, sem cadastro e sem upload.",
+   "h1": "Comprimir PDF",
+   "lead": "Diminua um PDF grande demais para enviar ou fazer upload. Escolha priorizar a qualidade ou o tamanho.",
+   "steps": [
+    "Selecione um arquivo PDF.",
+    "Escolha o nível de compressão. O médio é o recomendado; preto e branco deixa ainda menor.",
+    "Clique em comprimir e confira o resultado antes de salvar."
+   ],
+   "faq": [
+    [
+     "Quanto menor ele vai ficar?",
+     "Documentos escaneados e PDFs com muitas fotos costumam diminuir de 50 a 90%. PDFs só com texto podem não ficar menores."
+    ],
+    [
+     "Ainda consigo selecionar o texto depois da compressão?",
+     "Esta ferramenta salva cada página novamente como imagem, então o texto não pode mais ser selecionado nem pesquisado. Guarde o original se precisar disso."
+    ],
+    [
+     "Meus arquivos são enviados para algum lugar?",
+     "Não. A compressão roda no seu navegador e o arquivo fica no seu dispositivo."
+    ]
+   ]
+  },
+  "image-to-pdf": {
+   "short": "Imagem para PDF",
+   "card": "Transforme JPG, PNG e fotos do celular em um único PDF.",
+   "title": "Imagem para PDF — Converter JPG e PNG em PDF online grátis",
+   "desc": "Converta JPG, PNG, WebP e fotos do celular em um único PDF, com páginas A4 ou Carta, orientação e margens. Grátis, sem cadastro, sem upload.",
+   "h1": "Converter imagens em PDF",
+   "lead": "Junte fotos e imagens em um único documento PDF. Defina o tamanho do papel, a orientação e as margens.",
+   "steps": [
+    "Selecione ou arraste uma ou mais imagens.",
+    "Escolha o tamanho do papel (A4, Carta ou tamanho da imagem), a orientação e as margens.",
+    "Clique em criar PDF para baixar o arquivo."
+   ],
+   "faq": [
+    [
+     "Quais formatos de imagem são suportados?",
+     "JPG, PNG, WebP, GIF e outros formatos que o seu navegador consegue abrir. Converta fotos HEIC para JPG antes."
+    ],
+    [
+     "Posso mudar a ordem das imagens?",
+     "Sim. Reordene a lista antes de criar o PDF."
+    ],
+    [
+     "Minhas fotos são enviadas para algum lugar?",
+     "Não. O PDF é criado no seu navegador."
+    ]
+   ]
+  },
+  "pdf-to-image": {
+   "short": "PDF para imagem",
+   "card": "Salve as páginas do PDF como imagens JPG ou PNG.",
+   "title": "Converter PDF em JPG / PNG — PDF para imagem grátis",
+   "desc": "Converta cada página do PDF em imagem JPG ou PNG na resolução que você escolher e baixe tudo em um ZIP. Grátis, sem cadastro, sem upload.",
+   "h1": "Converter PDF em imagens",
+   "lead": "Salve todas as páginas de um PDF, ou só as escolhidas, como imagens JPG ou PNG.",
+   "steps": [
+    "Selecione um arquivo PDF.",
+    "Escolha PNG ou JPG, a resolução e, se quiser, as páginas.",
+    "Clique em converter. Várias páginas são salvas em um único arquivo ZIP."
+   ],
+   "faq": [
+    [
+     "Qual resolução devo escolher?",
+     "144 dpi é bom para telas e documentos. Escolha 216 dpi para impressão."
+    ],
+    [
+     "PNG ou JPG?",
+     "PNG é mais nítido e maior. JPG é menor e serve bem para fotos."
+    ],
+    [
+     "Meus arquivos são enviados para algum lugar?",
+     "Não. A conversão acontece no seu navegador."
+    ]
+   ]
+  },
+  "heic-to-jpg": {
+   "short": "HEIC para JPG",
+   "card": "Converta fotos HEIC do iPhone para JPG em lote.",
+   "title": "HEIC para JPG — Converter fotos do iPhone em JPG online grátis",
+   "desc": "Converta fotos HEIC do iPhone para JPG, PNG ou WebP em lote, para abrirem em qualquer site ou PC. Grátis, sem cadastro, e as fotos não são enviadas.",
+   "h1": "Converter HEIC para JPG",
+   "lead": "Transforme fotos HEIC do iPhone em arquivos JPG que funcionam em qualquer lugar. Converta várias de uma vez.",
+   "steps": [
+    "Selecione ou arraste fotos HEIC (várias permitidas).",
+    "Escolha o formato de saída e a qualidade, se precisar.",
+    "Clique em converter e salve cada arquivo ou baixe tudo em um ZIP."
+   ],
+   "faq": [
+    [
+     "Por que não consigo enviar arquivos HEIC para alguns sites?",
+     "Muitos sites e aplicativos do Windows não suportam HEIC, o formato padrão do iPhone. JPG funciona em quase todo lugar."
+    ],
+    [
+     "Como faço o iPhone salvar direto em JPG?",
+     "Vá em Ajustes → Câmera → Formatos e escolha Mais Compatível."
+    ],
+    [
+     "Minhas fotos são enviadas para algum lugar?",
+     "Não. As fotos são convertidas no seu navegador. Os dados de localização das fotos são removidos na conversão."
+    ]
+   ]
+  },
+  "image-compress": {
+   "short": "Comprimir imagem",
+   "card": "Reduza o tamanho de JPG, PNG e WebP, até mesmo para um tamanho alvo em KB.",
+   "title": "Comprimir imagem — Reduzir o tamanho de JPG e PNG online grátis",
+   "desc": "Reduza o tamanho de arquivo de imagens JPG, PNG e WebP ou comprima até um tamanho alvo em KB. Processamento em lote, grátis, sem cadastro, sem upload.",
+   "h1": "Comprimir imagens",
+   "lead": "Deixe as fotos menores para sites, e-mail e limites de upload. Defina uma qualidade ou um tamanho alvo.",
+   "steps": [
+    "Selecione ou arraste imagens (várias permitidas).",
+    "Defina a qualidade ou digite um tamanho alvo em KB.",
+    "Clique em comprimir e salve cada arquivo ou tudo em um ZIP."
+   ],
+   "faq": [
+    [
+     "A imagem vai ficar pior?",
+     "Na qualidade normal, a diferença é difícil de perceber. Uma qualidade menor gera arquivos menores, mas com mais defeitos visíveis."
+    ],
+    [
+     "Como funciona a compressão de PNG?",
+     "Os arquivos PNG são comprimidos reduzindo o número de cores, de forma parecida com o TinyPNG."
+    ],
+    [
+     "Minhas imagens são enviadas para algum lugar?",
+     "Não. A compressão acontece no seu navegador."
+    ]
+   ]
+  },
+  "image-resize": {
+   "short": "Redimensionar imagem",
+   "card": "Mude o tamanho da imagem em pixels ou porcentagem.",
+   "title": "Redimensionar imagem — Mudar o tamanho em pixels online grátis",
+   "desc": "Redimensione imagens JPG, PNG e WebP pela largura, altura, lado maior, porcentagem ou tamanho exato. Redimensionamento em lote, grátis, sem cadastro, sem upload.",
+   "h1": "Redimensionar imagens",
+   "lead": "Mude a largura e a altura das imagens em pixels ou por porcentagem. Redimensione várias de uma vez.",
+   "steps": [
+    "Selecione ou arraste imagens (várias permitidas).",
+    "Escolha como redimensionar: lado maior, largura, altura, porcentagem ou tamanho exato.",
+    "Clique em redimensionar e salve cada arquivo ou tudo em um ZIP."
+   ],
+   "faq": [
+    [
+     "A proporção é mantida?",
+     "Sim, a menos que você escolha um tamanho exato. Nesse caso, você pode adicionar margens, cortar ou esticar."
+    ],
+    [
+     "Posso aumentar as imagens?",
+     "Sim, mas ampliar pode deixá-las borradas. Você pode ativar a opção 'Não aumentar além do original'."
+    ],
+    [
+     "Minhas imagens são enviadas para algum lugar?",
+     "Não. O redimensionamento acontece no seu navegador."
+    ]
+   ]
+  },
+  "pdf-organize": {
+   "short": "Organizar PDF",
+   "card": "Gire, exclua e reordene páginas de PDF.",
+   "title": "Organizar PDF — Girar, excluir e reordenar páginas de PDF grátis",
+   "desc": "Gire, exclua e reordene páginas de PDF com pré-visualização ao vivo e salve. Qualidade original, grátis, sem cadastro, e os arquivos nunca saem do seu navegador.",
+   "h1": "Organizar páginas de PDF",
+   "lead": "Gire, exclua e arraste as páginas para uma nova ordem vendo as miniaturas e depois salve.",
+   "steps": [
+    "Selecione um arquivo PDF.",
+    "Use ⟲ ⟳ para girar, 🗑 para excluir e arraste ou use ◀ ▶ para mudar a ordem das páginas.",
+    "Clique em salvar para baixar o PDF editado."
+   ],
+   "faq": [
+    [
+     "A edição reduz a qualidade?",
+     "Não. As páginas são reorganizadas, não renderizadas de novo, então textos e imagens ficam exatamente como estavam."
+    ],
+    [
+     "Posso desfazer uma página excluída?",
+     "Sim. Clique de novo no botão de excluir para restaurá-la ou volte ao estado original antes de salvar."
+    ],
+    [
+     "Seus arquivos são enviados?",
+     "Não. Tudo acontece no seu navegador."
+    ]
+   ]
+  },
+  "pdf-sign": {
+   "short": "Assinar PDF",
+   "card": "Adicione uma assinatura desenhada, texto ou carimbo a um PDF.",
+   "title": "Assinar PDF — Adicionar assinatura em PDF online grátis, sem upload",
+   "desc": "Desenhe sua assinatura, digite um texto ou adicione a imagem de um carimbo e posicione em qualquer lugar do PDF. Grátis, sem cadastro, funciona no celular e os arquivos ficam no seu dispositivo.",
+   "h1": "Assinar um PDF",
+   "lead": "Desenhe uma assinatura ou crie um texto ou imagem de carimbo, arraste para a página e salve.",
+   "steps": [
+    "Selecione um PDF e crie uma assinatura: desenhe, digite um texto ou envie uma imagem da assinatura.",
+    "Toque na página onde ela deve ficar e arraste para mover e redimensionar.",
+    "Clique em salvar PDF. Use 'adicionar em todas as páginas' para colocá-la no mesmo lugar em todas as páginas."
+   ],
+   "faq": [
+    [
+     "Isso é uma assinatura eletrônica com validade jurídica?",
+     "A ferramenta coloca uma imagem da sua assinatura no PDF. Para assinaturas digitais certificadas, use um serviço que emita certificados de assinatura."
+    ],
+    [
+     "Posso adicionar a data?",
+     "Sim. Use a aba de texto e clique em 'Data de hoje'."
+    ],
+    [
+     "Seus arquivos são enviados?",
+     "Não. O PDF e a sua assinatura nunca saem do seu dispositivo."
+    ]
+   ]
+  },
+  "pdf-watermark": {
+   "short": "Numerar páginas e marca d'água",
+   "card": "Adicione números de página ou uma marca d'água de texto a um PDF.",
+   "title": "Numerar páginas PDF e adicionar marca d'água online grátis",
+   "desc": "Adicione números de página na posição e no estilo que quiser e aplique uma marca d'água de texto, como CONFIDENCIAL ou CÓPIA, em todas as páginas. Grátis, sem cadastro, sem upload.",
+   "h1": "Adicionar números de página e marca d'água ao PDF",
+   "lead": "Escolha a posição, o estilo e o número inicial da numeração e adicione um texto de marca d'água ao mesmo tempo.",
+   "steps": [
+    "Selecione um arquivo PDF.",
+    "Ative a numeração de páginas e/ou a marca d'água e escolha posição, estilo, tamanho e opacidade.",
+    "Confira a pré-visualização da primeira página e clique em aplicar e salvar."
+   ],
+   "faq": [
+    [
+     "Posso pular a capa?",
+     "Sim. Ative 'Não numerar a primeira página (capa)'."
+    ],
+    [
+     "Posso aplicar só em algumas páginas?",
+     "Sim. Digite intervalos de páginas como 2-5, 8 no campo de páginas."
+    ],
+    [
+     "Seus arquivos são enviados?",
+     "Não. O PDF é processado no seu navegador."
+    ]
+   ]
+  },
+  "pdf-to-text": {
+   "short": "PDF para texto",
+   "card": "Extraia todo o texto de um PDF para copiar ou salvar como TXT.",
+   "title": "PDF para texto — Extrair texto de PDF online grátis",
+   "desc": "Extraia o texto de todas as páginas de um PDF com separadores de página e copie ou salve como arquivo TXT. Grátis, sem cadastro, e o arquivo não é enviado.",
+   "h1": "Extrair texto de PDF",
+   "lead": "Tire o texto de um PDF página por página e copie ou salve como TXT.",
+   "steps": [
+    "Selecione um arquivo PDF.",
+    "Clique em extrair texto. Ative ou desative os separadores de página como preferir.",
+    "Copie todo o texto ou salve como arquivo TXT."
+   ],
+   "faq": [
+    [
+     "Por que nenhum texto foi encontrado?",
+     "PDFs digitalizados são imagens e não têm camada de texto. O reconhecimento de texto (OCR) não está incluído."
+    ],
+    [
+     "A formatação é mantida?",
+     "Só o texto é extraído. As quebras de linha são mantidas quando possível; tabelas e layout não."
+    ],
+    [
+     "Seus arquivos são enviados?",
+     "Não. A extração é feita no seu navegador."
+    ]
+   ]
+  },
+  "pdf-unlock": {
+   "short": "Desbloquear PDF",
+   "card": "Remova uma senha conhecida e as restrições de um PDF.",
+   "title": "Desbloquear PDF — Remover senha de PDF online grátis",
+   "desc": "Remova a senha de abertura e as restrições de impressão, cópia e edição de um PDF usando a senha que você conhece. Grátis, sem cadastro; o arquivo e a senha ficam no seu dispositivo.",
+   "h1": "Remover a senha de um PDF",
+   "lead": "Digite uma vez a senha que você conhece e salve um PDF que abre e pode ser editado sem pedir senha de novo.",
+   "steps": [
+    "Selecione o PDF protegido.",
+    "Digite a senha que você conhece.",
+    "Clique em desbloquear e salve o PDF sem senha."
+   ],
+   "faq": [
+    [
+     "Ele consegue quebrar uma senha desconhecida?",
+     "Não. Você só pode desbloquear arquivos cuja senha você conhece. Não há recurso para adivinhar ou burlar senhas."
+    ],
+    [
+     "E se houver apenas restrições de edição?",
+     "Se o PDF abre sem senha, mas restringe a edição, digite a senha de permissões para remover os limites."
+    ],
+    [
+     "Minha senha é enviada para algum lugar?",
+     "Não. O arquivo e a senha nunca saem do seu navegador."
+    ]
+   ]
+  },
+  "pdf-protect": {
+   "short": "Proteger PDF",
+   "card": "Adicione uma senha AES-256 e restrições a um PDF.",
+   "title": "Proteger PDF com senha — Colocar senha em PDF online grátis (AES-256)",
+   "desc": "Bloqueie um PDF com uma senha de abertura AES-256 e, se quiser, restrinja impressão, cópia e edição. Grátis, funciona no celular; o arquivo e a senha ficam no seu dispositivo.",
+   "h1": "Colocar senha em PDF",
+   "lead": "Proteja PDFs importantes com uma senha AES-256 e, se necessário, restrinja impressão, cópia e edição.",
+   "steps": [
+    "Selecione um arquivo PDF.",
+    "Digite a senha de abertura duas vezes. Se quiser, ative as restrições de impressão/cópia/edição com uma senha de permissões separada.",
+    "Clique em proteger e salve o PDF criptografado."
+   ],
+   "faq": [
+    [
+     "E se eu esquecer a senha?",
+     "O arquivo não poderá ser aberto. O DoguBox não guarda senhas, então anote-a em um lugar seguro."
+    ],
+    [
+     "Qual criptografia devo escolher?",
+     "AES-256 é a mais segura e a recomendada. Use AES-128 só para leitores de PDF muito antigos."
+    ],
+    [
+     "Seus arquivos são enviados?",
+     "Não. A criptografia acontece no seu navegador."
+    ]
+   ]
+  },
+  "pdf-to-word": {
+   "short": "PDF para Word",
+   "card": "Converta PDF em um arquivo Word (DOCX) editável.",
+   "title": "PDF para Word — Converter PDF em DOCX online grátis",
+   "desc": "Converta PDF para Word DOCX: escolha texto editável ou mantenha a aparência exata das páginas. Grátis, sem cadastro, e o arquivo é convertido no seu navegador, sem upload.",
+   "h1": "Converter PDF em Word",
+   "lead": "Transforme o texto do PDF em parágrafos editáveis no Word ou crie um arquivo Word idêntico às páginas.",
+   "steps": [
+    "Selecione um arquivo PDF.",
+    "Escolha um modo: texto editável (recomendado), manter layout ou ambos.",
+    "Clique em converter e salve o arquivo DOCX."
+   ],
+   "faq": [
+    [
+     "Qual modo devo usar?",
+     "Escolha texto editável para alterar o conteúdo. Escolha manter layout quando o documento precisar ficar idêntico."
+    ],
+    [
+     "Funciona com PDFs digitalizados?",
+     "Páginas digitalizadas não têm texto, então use manter layout. O reconhecimento de texto (OCR) não está incluído."
+    ],
+    [
+     "Seus arquivos são enviados?",
+     "Não. A conversão acontece no seu navegador."
+    ]
+   ]
+  },
+  "word-to-pdf": {
+   "short": "Word para PDF",
+   "card": "Converta DOCX em PDF sem o Microsoft Word.",
+   "title": "Word para PDF — Converter DOCX em PDF online grátis",
+   "desc": "Pré-visualize um arquivo Word DOCX e salve como PDF A4, ou imprima em um PDF com texto selecionável. Não precisa do Word, é grátis e os arquivos não são enviados.",
+   "h1": "Converter Word em PDF",
+   "lead": "Pré-visualize documentos DOCX e salve como PDF, mesmo sem o Microsoft Word.",
+   "steps": [
+    "Selecione um arquivo .docx.",
+    "Confira a pré-visualização.",
+    "Clique em salvar como PDF ou use imprimir em PDF para ter texto selecionável."
+   ],
+   "faq": [
+    [
+     "Aceita arquivos .doc antigos?",
+     "Só .docx. Abra o arquivo .doc no Word e salve como .docx primeiro."
+    ],
+    [
+     "Vai ficar exatamente igual ao Word?",
+     "Fica muito parecido, mas layouts complexos podem ter pequenas diferenças. Confira a pré-visualização antes de salvar."
+    ],
+    [
+     "Seus arquivos são enviados?",
+     "Não. O documento é convertido no seu navegador."
+    ]
+   ]
+  },
+  "pdf-to-ppt": {
+   "short": "PDF para PowerPoint",
+   "card": "Transforme cada página do PDF em um slide do PowerPoint.",
+   "title": "PDF para PPT — Converter PDF em PowerPoint online grátis",
+   "desc": "Converta PDF para PowerPoint PPTX: cada página vira um slide e o texto da página vai para as anotações do slide. Grátis, sem cadastro, sem upload.",
+   "h1": "Converter PDF em PowerPoint",
+   "lead": "Transforme apresentações em PDF em slides do PowerPoint para apresentar e editar.",
+   "steps": [
+    "Selecione um arquivo PDF.",
+    "Escolha a qualidade da imagem e se o texto da página deve ir para as anotações do slide.",
+    "Clique em converter e salve o arquivo PPTX."
+   ],
+   "faq": [
+    [
+     "Posso editar o texto dos slides?",
+     "Cada slide mostra a página como imagem. Você pode adicionar novas formas e textos por cima, e o texto original fica nas anotações."
+    ],
+    [
+     "Quanto tempo demora?",
+     "Alguns segundos para a maioria dos arquivos; PDFs grandes em alta qualidade demoram mais."
+    ],
+    [
+     "Seus arquivos são enviados?",
+     "Não. A conversão acontece no seu navegador."
+    ]
+   ]
+  },
+  "pdf-to-excel": {
+   "short": "PDF para Excel",
+   "card": "Converta tabelas de PDF em uma planilha Excel (XLSX).",
+   "title": "PDF para Excel — Converter tabelas de PDF em XLSX online grátis",
+   "desc": "Converta tabelas de PDF para Excel com células mescladas, bordas, preenchimentos e números, datas e valores como dados reais que você pode calcular. Grátis, sem cadastro, sem upload.",
+   "h1": "Converter PDF em Excel",
+   "lead": "Leve as células, mesclagens, formatação e números das tabelas do PDF para planilhas do Excel prontas para cálculo.",
+   "steps": [
+    "Selecione um arquivo PDF.",
+    "Escolha uma planilha por página ou todas as páginas em uma única planilha.",
+    "Clique em converter, confira o relatório de qualidade e salve o arquivo XLSX."
+   ],
+   "faq": [
+    [
+     "Qual é a precisão?",
+     "Tabelas com linhas de grade são convertidas melhor. A ferramenta mostra a qualidade da conversão por página para você saber o que conferir."
+    ],
+    [
+     "Funciona com PDFs digitalizados?",
+     "Não. Imagens digitalizadas não contêm texto, e o reconhecimento de texto (OCR) não está incluído."
+    ],
+    [
+     "Seus arquivos são enviados?",
+     "Não. A conversão acontece no seu navegador."
+    ]
+   ]
+  },
+  "excel-to-pdf": {
+   "short": "Excel para PDF",
+   "card": "Converta planilhas XLSX, XLS ou CSV em PDF.",
+   "title": "Excel para PDF — Converter XLSX em PDF online grátis",
+   "desc": "Escolha as planilhas de arquivos XLSX, XLS ou CSV e salve como PDF A4, até no celular e sem o Excel. Grátis, sem cadastro, sem upload.",
+   "h1": "Converter Excel em PDF",
+   "lead": "Escolha as planilhas de que precisa e salve como um PDF limpo, sem o Excel.",
+   "steps": [
+    "Selecione um arquivo Excel ou CSV.",
+    "Escolha as planilhas, a orientação do papel e se as bordas das células devem aparecer.",
+    "Clique em salvar como PDF."
+   ],
+   "faq": [
+    [
+     "Quais formatos são aceitos?",
+     "XLSX, XLS e CSV. Pastas de trabalho protegidas por senha não podem ser abertas."
+    ],
+    [
+     "As fórmulas são mantidas?",
+     "O PDF mostra os valores calculados como aparecem na planilha."
+    ],
+    [
+     "Seus arquivos são enviados?",
+     "Não. A conversão acontece no seu navegador."
+    ]
+   ]
+  },
+  "stamp-transparent": {
+   "short": "Remover fundo de assinatura",
+   "card": "Transforme a foto de uma assinatura ou carimbo em PNG transparente.",
+   "title": "Remover fundo de assinatura — Assinatura em PNG transparente grátis",
+   "desc": "Tire uma foto de uma assinatura ou carimbo no papel e transforme em um PNG transparente e limpo para Word, PDF ou slides. Grátis, sem cadastro, e as fotos não são enviadas.",
+   "h1": "Criar assinatura ou carimbo com fundo transparente",
+   "lead": "Envie uma foto do celular de uma assinatura ou carimbo no papel e receba um PNG transparente só com a tinta.",
+   "steps": [
+    "Assine ou carimbe em um papel branco e tire uma foto bem iluminada, de cima.",
+    "Envie a foto. A ferramenta detecta a cor da tinta automaticamente; ajuste a sensibilidade se necessário.",
+    "Salve o PNG transparente ou copie para colar em documentos."
+   ],
+   "faq": [
+    [
+     "E se sobrarem bordas brancas?",
+     "Diminua a sensibilidade. Se os traços ficarem falhados, aumente."
+    ],
+    [
+     "Posso manter a textura original da tinta?",
+     "Sim. Escolha 'textura original' em vez de 'realçar a cor da tinta'."
+    ],
+    [
+     "Minhas fotos são enviadas?",
+     "Não. A foto é processada no seu navegador."
+    ]
+   ]
+  },
+  "remove-background-color": {
+   "short": "Remover cor de fundo",
+   "card": "Apague um fundo de cor sólida e deixe-o transparente.",
+   "title": "Remover cor de fundo — Deixar o fundo da imagem transparente grátis",
+   "desc": "Clique no fundo de cor sólida de uma foto de produto ou logotipo para deixá-lo transparente ou trocá-lo por outra cor. Grátis, sem cadastro, e as imagens não são enviadas.",
+   "h1": "Remover a cor de fundo da imagem",
+   "lead": "Clique no fundo que deseja remover e as cores parecidas são apagadas. Ótimo para logotipos e fotos de produtos com fundo branco.",
+   "steps": [
+    "Selecione uma imagem.",
+    "Clique na cor de fundo que deseja remover ou use a seleção automática de fundo.",
+    "Ajuste a tolerância e as bordas e salve como PNG (ou preencha com uma cor e salve como JPG)."
+   ],
+   "faq": [
+    [
+     "Funciona em fotos complexas?",
+     "Funciona melhor em fundos simples e de cor sólida, como fotos de produtos em fundo branco, logotipos e digitalizações."
+    ],
+    [
+     "Posso preencher o fundo com uma cor?",
+     "Sim. Escolha branco, preto ou qualquer cor em vez de transparente."
+    ],
+    [
+     "Minhas imagens são enviadas?",
+     "Não. Tudo é feito no seu navegador."
+    ]
+   ]
+  },
+  "image-convert": {
+   "short": "Converter imagem",
+   "card": "Converta imagens entre JPG, PNG e WebP.",
+   "title": "Conversor de imagem — Converter PNG, WebP, HEIC em JPG online grátis",
+   "desc": "Converta imagens PNG, WebP, BMP e HEIC para JPG, PNG ou WebP em lote e ajuste a qualidade e o tamanho ao mesmo tempo. Grátis, sem cadastro, sem upload.",
+   "h1": "Converter formato de imagem",
+   "lead": "Mude o formato das imagens para JPG, PNG ou WebP. Converta várias de uma vez e ajuste qualidade e tamanho.",
+   "steps": [
+    "Selecione ou arraste imagens (várias ao mesmo tempo).",
+    "Escolha o formato de saída, a qualidade e as opções de tamanho.",
+    "Clique em converter e salve cada arquivo ou todos em um ZIP."
+   ],
+   "faq": [
+    [
+     "A transparência é mantida?",
+     "Sim, em PNG e WebP. Em JPG, você pode escolher a cor de preenchimento das áreas transparentes."
+    ],
+    [
+     "Os dados de localização da foto são removidos?",
+     "Sim. Dados EXIF, como a localização por GPS, são removidos na conversão."
+    ],
+    [
+     "Minhas imagens são enviadas?",
+     "Não. A conversão acontece no seu navegador."
+    ]
+   ]
+  },
+  "image-viewer": {
+   "short": "Visualizador de imagens",
+   "card": "Abra HEIC, WebP, AVIF e outros formatos no seu navegador.",
+   "title": "Visualizador de imagens online — Abrir arquivos HEIC, WebP, AVIF grátis",
+   "desc": "Abra imagens HEIC, WebP, AVIF, SVG e outras sem instalar programas. Dê zoom, gire e confira a resolução e os detalhes da foto. Grátis, e as fotos não são enviadas.",
+   "h1": "Visualizador de imagens online",
+   "lead": "Abra fotos sem instalar nada, dê zoom e gire, e confira a resolução e os detalhes da foto.",
+   "steps": [
+    "Selecione ou arraste imagens (várias ao mesmo tempo).",
+    "Use ← → para navegar, + − para dar zoom e o botão de girar.",
+    "Abra as informações da foto para ver tamanho, resolução e detalhes da captura."
+   ],
+   "faq": [
+    [
+     "Quais formatos ele abre?",
+     "JPG, PNG, WebP, GIF, SVG, BMP, HEIC e AVIF."
+    ],
+    [
+     "Posso salvar a imagem?",
+     "O visualizador serve para ver as imagens. Use o conversor de imagem para salvar em outro formato."
+    ],
+    [
+     "Minhas fotos são enviadas?",
+     "Não. As imagens são abertas só no seu navegador."
+    ]
+   ]
+  },
+  "image-crop": {
+   "short": "Cortar imagem",
+   "card": "Corte fotos livremente ou nas proporções de passaporte e quadrada.",
+   "title": "Cortar imagem online grátis — Recorte quadrado, foto de passaporte e circular",
+   "desc": "Corte fotos em formato livre, 1:1, 16:9 ou nas proporções de foto para passaporte e documento, ou crie uma foto de perfil redonda em PNG transparente. Grátis, sem cadastro, sem upload.",
+   "h1": "Cortar imagens",
+   "lead": "Fique só com a parte de que precisa. Aceita 1:1, 16:9, proporções de foto para documento e recorte circular.",
+   "steps": [
+    "Selecione uma foto.",
+    "Escolha uma proporção ou forma e arraste a área de corte. Gire se necessário.",
+    "Clique em salvar imagem cortada."
+   ],
+   "faq": [
+    [
+     "Posso fazer uma foto de perfil redonda?",
+     "Sim. Escolha círculo (PNG) para salvar uma imagem redonda com fundo transparente."
+    ],
+    [
+     "Qual tamanho de foto para passaporte está incluído?",
+     "Há uma predefinição com proporção de 35×45 mm. Confira os requisitos exatos do seu país."
+    ],
+    [
+     "Minhas fotos são enviadas?",
+     "Não. O corte é feito no seu navegador."
+    ]
+   ]
+  },
+  "image-dpi": {
+   "short": "Alterar DPI",
+   "card": "Altere o DPI da foto para 300 sem perder qualidade.",
+   "title": "Alterar DPI de imagem para 300 online grátis — JPG, PNG",
+   "desc": "Altere o DPI de imagens JPG e PNG para 300 ou qualquer valor e veja na hora o tamanho de impressão em cm. Qualidade original, grátis, sem cadastro, sem upload.",
+   "h1": "Alterar o DPI da imagem",
+   "lead": "Altere só a informação de DPI exigida por gráficas ou envios, como 300 DPI. A qualidade da imagem continua a mesma.",
+   "steps": [
+    "Selecione ou arraste imagens (várias ao mesmo tempo).",
+    "Escolha um novo DPI, por exemplo 300 para impressão.",
+    "Clique em alterar DPI e salve os arquivos."
+   ],
+   "faq": [
+    [
+     "Alterar o DPI muda a qualidade?",
+     "Não. Os pixels continuam os mesmos; só muda a informação de tamanho de impressão."
+    ],
+    [
+     "Quais formatos são aceitos?",
+     "JPG e PNG. Outros formatos podem ser convertidos em PNG e gravados."
+    ],
+    [
+     "Minhas imagens são enviadas?",
+     "Não. Tudo acontece no seu navegador."
+    ]
+   ]
+  },
+  "image-watermark": {
+   "short": "Marca d'água em imagem",
+   "card": "Adicione marcas d'água de texto ou logotipo em várias fotos de uma vez.",
+   "title": "Colocar marca d'água em fotos online grátis — Texto ou logo, em lote",
+   "desc": "Adicione uma marca d'água de texto ou logotipo em PNG transparente em 9 posições ou como padrão repetido em várias fotos de uma vez. Grátis, sem cadastro, e as fotos não são enviadas.",
+   "h1": "Adicionar marca d'água em fotos",
+   "lead": "Proteja suas fotos contra cópias adicionando marcas d'água de texto ou logotipo em várias imagens de uma vez.",
+   "steps": [
+    "Selecione ou arraste fotos (várias ao mesmo tempo).",
+    "Escolha texto ou logotipo e defina tamanho, opacidade, ângulo e posição ou repetição em mosaico.",
+    "Confira a pré-visualização e salve cada foto ou todas em um ZIP."
+   ],
+   "faq": [
+    [
+     "Posso usar meu logotipo?",
+     "Sim. Envie a imagem do logotipo; um PNG transparente fica melhor."
+    ],
+    [
+     "Posso colocar marca d'água em cópias de documentos?",
+     "Sim. Adicione um texto como 'Somente para envio' para que a cópia não possa ser reutilizada."
+    ],
+    [
+     "Minhas fotos são enviadas?",
+     "Não. As marcas d'água são adicionadas no seu navegador."
+    ]
+   ]
+  },
+  "exif-remove": {
+   "short": "Remover EXIF",
+   "card": "Veja e remova a localização GPS e os metadados da foto.",
+   "title": "Remover EXIF e localização GPS de fotos online grátis",
+   "desc": "Veja as coordenadas GPS, a data da captura e os detalhes do aparelho em uma tabela e remova-os sem perder qualidade. Grátis, sem cadastro, e as fotos não são enviadas.",
+   "h1": "Remover metadados da foto (EXIF)",
+   "lead": "Fotos do celular guardam onde foram tiradas (GPS) e detalhes do aparelho. Confira e remova antes de compartilhar.",
+   "steps": [
+    "Selecione ou arraste fotos (várias ao mesmo tempo).",
+    "Revise as informações de localização, data e aparelho encontradas.",
+    "Escolha remover tudo ou só a localização e salve."
+   ],
+   "faq": [
+    [
+     "Remover o EXIF reduz a qualidade?",
+     "Não. Os metadados de JPG, PNG e WebP são removidos sem recomprimir a imagem."
+    ],
+    [
+     "Minha foto vai ficar girada errado?",
+     "Ao remover todas as informações, a tag de rotação é mantida para a foto continuar na posição certa."
+    ],
+    [
+     "Minhas fotos são enviadas?",
+     "Não. Os dados de localização aparecem só na sua tela e nunca são enviados."
+    ]
+   ]
+  },
+  "svg-to-png": {
+   "short": "SVG para PNG",
+   "card": "Converta logotipos e ícones SVG em imagens PNG nítidas.",
+   "title": "Conversor de SVG para PNG online grátis — 2x, 4x, qualquer tamanho",
+   "desc": "Converta logotipos e ícones SVG em PNG nítido em 2x, 4x ou qualquer tamanho em pixels, mantendo o fundo transparente. Grátis, sem cadastro, sem upload.",
+   "h1": "Converter SVG em PNG",
+   "lead": "Transforme logotipos e ícones SVG em imagens PNG nítidas no tamanho de que precisa, mantendo a transparência.",
+   "steps": [
+    "Selecione ou arraste arquivos SVG.",
+    "Escolha a escala (1x, 2x, 4x…) ou um tamanho exato.",
+    "Clique em converter e salve os arquivos PNG."
+   ],
+   "faq": [
+    [
+     "Fica borrado em tamanhos grandes?",
+     "Não. SVG é um formato vetorial, então fica nítido em qualquer escala."
+    ],
+    [
+     "O fundo transparente é mantido?",
+     "Sim, na saída em PNG e WebP."
+    ],
+    [
+     "Seus arquivos são enviados?",
+     "Não. A conversão acontece no seu navegador."
+    ]
+   ]
+  },
+  "gif-maker": {
+   "short": "Criar GIF",
+   "card": "Crie um GIF animado a partir de fotos.",
+   "title": "Criar GIF — Fazer GIF animado com imagens online grátis",
+   "desc": "Crie um GIF animado com várias fotos e escolha a ordem, a velocidade, a repetição e o tamanho. Sem marca d'água, grátis, sem cadastro, e as fotos não são enviadas.",
+   "h1": "Criar um GIF animado",
+   "lead": "Junte várias fotos em sequência para criar um GIF animado. Nenhuma marca d'água é adicionada.",
+   "steps": [
+    "Selecione ou arraste fotos (até 100).",
+    "Defina a ordem, o tempo de cada quadro, o número de repetições, o tamanho e as cores.",
+    "Clique em criar GIF, confira a pré-visualização e salve."
+   ],
+   "faq": [
+    [
+     "Tem marca d'água?",
+     "Não. O DoguBox nunca adiciona marca d'água."
+    ],
+    [
+     "E se minhas fotos tiverem tamanhos diferentes?",
+     "O GIF segue a proporção da primeira foto e preenche os espaços com a cor que você escolher."
+    ],
+    [
+     "Minhas fotos são enviadas?",
+     "Não. O GIF é criado no seu navegador."
+    ]
+   ]
+  }
+ }
+}
