@@ -1,0 +1,97 @@
+<link rel="stylesheet" href="__KXCSS__">
+<style>
+.yt-tabs{display:flex;gap:6px;margin:10px 0 0;flex-wrap:wrap}.yt-tabs button{font:inherit;font-size:15px;font-weight:700;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}.yt-tabs button[aria-selected="true"]{border-color:#e62117;color:#fff;background:#e62117}
+.yt-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.yt-seg button{font:inherit;font-size:13px;padding:6px 12px;border:0;background:none;color:var(--muted);cursor:pointer}.yt-seg button[aria-pressed="true"]{background:#111827;color:#fff;font-weight:700}
+.yt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}
+.yt-form{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.yt-form input{flex:1 1 240px;font:inherit;font-size:17px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;outline:none;min-width:0}.yt-form input:focus{border-color:#e62117}
+.yt-form button{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;background:#e62117;color:#fff;padding:12px 22px;cursor:pointer}
+.yt-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.yt-kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.yt-kpi small{display:block;color:var(--muted);font-size:12px}.yt-kpi b{display:block;font-size:22px;margin-top:2px}.yt-kpi span{font-size:12px;color:var(--muted)}
+.yt-score{display:flex;gap:4px;margin-top:4px}.yt-score i{width:22px;height:8px;border-radius:4px;background:#e5e7eb}.yt-score i.on{background:#e62117}
+.yt-vid{display:flex;gap:10px;align-items:flex-start;text-align:left}.yt-vid img{width:96px;height:54px;object-fit:cover;border-radius:6px;flex:0 0 96px;background:#eee}.yt-vid a{color:var(--ink);text-decoration:none;font-weight:600;white-space:normal;display:block;max-width:360px}.yt-vid small{display:block;color:var(--muted);font-size:12px;white-space:normal}
+.yt-tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:#fde8e7;color:#b42318;margin-left:4px;vertical-align:middle}
+.yt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.yt-chips a{font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;color:var(--ink);text-decoration:none}.yt-chips a small{color:var(--muted);margin-left:4px}
+.yt-kw a{color:var(--ink);font-weight:700;text-decoration:none}.yt-kw a:hover{color:#e62117}
+#ytk-out .kx-tbl td,#ytk-out .kx-tbl th{white-space:nowrap}
+@media(max-width:600px){.yh-head h1 small{display:block;margin-top:4px}}
+</style>
+<div class="yh-head" style="max-width:none">
+<p class="yh-bc"><a href="/">홈</a><span>›</span>유튜브 키워드 분석·랭킹</p>
+<h1>유튜브 키워드 분석·랭킹 <small style="font-size:16px;color:var(--muted);font-weight:500">급상승 키워드 · 쇼츠/롱폼 · 네이버 검색수</small></h1>
+<p class="lead">지금 한국 유튜브 인기 급상승 영상에서 많이 쓰는 키워드 순위와, 키워드 하나의 상위 영상 조회수·하루 조회수·구독자 대비 성과·경쟁도를 확인합니다. 영상 주제·제목을 고를 때 쓰세요.</p>
+__RNAV__
+<div class="kx-vtabs" role="tablist" aria-label="화면"><button role="tab" id="t-rank" aria-selected="true">키워드 랭킹</button><button role="tab" id="t-kw" aria-selected="false">키워드 분석</button>
+</div>
+</div>
+<section class="kx-panel" id="p-rank" style="margin-top:14px">
+<div class="kx-cats" id="yc" role="group" aria-label="유튜브 분야"></div>
+<div class="yt-bar"><div class="yt-seg" id="yp" role="group" aria-label="기간"><button data-p="daily" aria-pressed="true">일간</button><button data-p="weekly" aria-pressed="false">주간</button></div>
+<div class="yt-seg" id="ys" role="group" aria-label="영상 종류"><button data-s="all" aria-pressed="true">전체</button><button data-s="shorts" aria-pressed="false">쇼츠</button><button data-s="long" aria-pressed="false">롱폼</button></div>
+<span class="kx-meta" id="ym" style="margin:0"></span></div>
+<div id="yo"></div>
+<h2 class="yh-cat" style="font-size:18px">지금 뜨는 영상 <small>시간당 조회수 순</small></h2>
+<div id="yv"></div>
+<p class="kx-note" id="yn"></p>
+</section>
+<section class="kx-panel" id="p-kw" style="margin-top:14px" hidden>
+<form class="yt-form" id="ytk-f" autocomplete="off"><input id="ytk-q" maxlength="30" placeholder="유튜브 키워드 입력 (예: 캠핑 브이로그)" aria-label="유튜브 키워드" required><button type="submit">분석</button></form>
+<div class="yt-bar"><div class="yt-seg" id="yks" role="group" aria-label="영상 종류"><button data-s="all" aria-pressed="true">전체</button><button data-s="shorts" aria-pressed="false">쇼츠</button><button data-s="long" aria-pressed="false">롱폼</button></div><span class="kx-meta" id="ykm" style="margin:0"></span></div>
+<div id="ytk-out"><p class="kx-empty">키워드를 입력하거나, 랭킹에서 키워드를 누르세요.</p></div>
+</section>
+<script src="__KXJS__"></script>
+<script>
+(function(){
+var K=window.KX,$=function(i){return document.getElementById(i)},esc=K.esc,P=new URLSearchParams(location.search);
+var CATS=[['0','전체'],['10','음악'],['20','게임'],['24','엔터테인먼트'],['17','스포츠'],['25','뉴스·정치'],['22','인물·블로그'],['23','코미디'],['26','노하우·스타일'],['27','교육'],['28','과학기술'],['1','영화·애니'],['2','자동차'],['15','동물']];
+var cat=P.get('cat')||'0',per=P.get('p')==='weekly'?'weekly':'daily',sub=['shorts','long'].indexOf(P.get('s'))>=0?P.get('s'):'all',RC={},KC={},kq='';
+function n(x){if(x==null)return '-';x=+x;return x>=1e8?(Math.round(x/1e7)/10)+'억':x>=1e4?(Math.round(x/1e3)/10)+'만':x.toLocaleString()}
+function dur(s){if(!s)return '';var m=Math.floor(s/60),ss=s%60;return m>=60?Math.floor(m/60)+':'+('0'+m%60).slice(-2)+':'+('0'+ss).slice(-2):m+':'+('0'+ss).slice(-2)}
+function ago(p){var d=(Date.now()-Date.parse(p))/864e5;return d<1?Math.max(1,Math.round(d*24))+'시간 전':d<30?Math.round(d)+'일 전':d<365?Math.round(d/30)+'개월 전':Math.round(d/365)+'년 전'}
+function nvTxt(v){return v==null?'-':v<0?'10 미만':n(v)}
+function seg(id,attr,val,cb){[].forEach.call($(id).querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.getAttribute(attr)===val);b.onclick=function(){cb(b.getAttribute(attr));seg(id,attr,b.getAttribute(attr),cb);};});}
+function url(){try{var u=new URL(location.href);if(tab==='kw'){u.searchParams.set('tab','kw');u.searchParams.set('q',kq);}else{u.searchParams.delete('tab');u.searchParams.delete('q');u.searchParams.set('cat',cat);u.searchParams.set('p',per);}u.searchParams.set('s',sub);history.replaceState(null,'',u)}catch(e){}}
+var PK=K.picker();K.dragKw($('yo'));
+var tab=P.get('tab')==='kw'?'kw':'rank';
+function showTab(t){tab=t;$('t-rank').setAttribute('aria-selected',t==='rank');$('t-kw').setAttribute('aria-selected',t==='kw');$('p-rank').hidden=t!=='rank';$('p-kw').hidden=t!=='kw';url();}
+$('t-rank').onclick=function(){showTab('rank');loadRank();};$('t-kw').onclick=function(){showTab('kw');$('ytk-q').focus();};
+// ---- 랭킹 ----
+$('yc').innerHTML=CATS.map(function(c){return '<button type="button" data-cid="'+c[0]+'" aria-pressed="'+(c[0]===cat)+'">'+esc(c[1])+'</button>'}).join('');
+[].forEach.call($('yc').querySelectorAll('button'),function(b){b.onclick=function(){cat=b.getAttribute('data-cid');[].forEach.call($('yc').querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b)});loadRank();};});
+seg('yp','data-p',per,function(v){per=v;drawRank();});
+function stateMsg(j){return j.state==='RATE_LIMITED'?'요청이 많습니다. 1분 뒤 다시 시도하세요.':j.state==='NOT_CONFIGURED'?'유튜브 데이터 연결 준비 중입니다.':j.message||'데이터를 가져오지 못했습니다. 잠시 후 다시 시도하세요.'}
+function loadRank(){url();if(RC[cat])return drawRank();$('yo').innerHTML='<div class="kx-status">급상승 영상을 모아 키워드를 집계하는 중… (분야당 하루 처음 한 번은 10초 정도)</div>';$('yv').innerHTML='';$('ym').textContent='';
+ fetch('/api/yt-rank?cat='+cat).then(function(r){return r.json()}).then(function(j){if(j.state!=='OK'){$('yo').innerHTML='<div class="kx-status">'+esc(stateMsg(j))+'</div>';return;}RC[cat]=j;drawRank();}).catch(function(){$('yo').innerHTML='<div class="kx-status">데이터를 가져오지 못했습니다.</div>';});}
+function moveCell(r){if(r.prevRank===undefined)return '<span class="kx-flat" title="비교할 이전 기록이 아직 없음">·</span>';return K.move(r);}
+function drawRank(){url();var j=RC[cat];if(!j)return;var b=j[sub]||{},rows=b[per]||[];
+ $('ym').textContent=j.name+' · '+(per==='daily'?'오늘':'최근 '+j.days7+'일')+' · '+(sub==='all'?'전체':sub==='shorts'?'쇼츠':'롱폼')+' · 기준 '+j.asOf+' · 영상 '+j.videos+'개(쇼츠 '+j.shortsN+')';
+ $('yo').innerHTML=rows.length?'<div class="kx-tw"><table class="kx-tbl kx-rank"><thead><tr><th>순위</th><th>변동</th><th class="l kcol">키워드</th><th class="l" style="min-width:120px">관심 지수</th><th>영상 수</th><th>네이버 월 검색수</th><th>분석</th></tr></thead><tbody>'+rows.map(function(r){
+  return '<tr'+(r.rank<=3?' class="top"':'')+'><td>'+K.pk(r.kw,PK)+' <b class="rk">'+r.rank+'</b></td><td>'+moveCell(r)+'</td><td class="l kcol yt-kw"><a href="#" data-k="'+esc(r.kw)+'">'+esc(r.kw)+'</a></td><td class="l"><span class="kx-ib"><i style="width:'+Math.max(2,r.idx)+'%"></i></span><em>'+r.idx+'</em></td><td>'+r.vids+'</td><td>'+(r.nv==null?'-':'<a href="/keyword/?q='+encodeURIComponent(r.kw)+'">'+nvTxt(r.nv)+'</a>')+'</td><td><button class="kx-mini" data-k="'+esc(r.kw)+'">유튜브 분석</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="kx-empty">'+(sub==='shorts'?'오늘 급상승 목록에 쇼츠가 적어 순위를 만들 키워드가 없습니다.':'집계된 키워드가 없습니다.')+'</p>';
+ var vs=b.videos||[];$('yv').innerHTML=vs.length?'<div class="kx-tw"><table class="kx-tbl"><thead><tr><th>#</th><th class="l">영상</th><th>조회수</th><th>시간당 조회수</th><th>길이</th></tr></thead><tbody>'+vs.slice(0,10).map(function(v,i){return '<tr><td>'+(i+1)+'</td><td class="l"><div class="yt-vid"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+encodeURIComponent(v.id)+'/mqdefault.jpg"><div><a href="https://www.youtube.com/watch?v='+encodeURIComponent(v.id)+'" target="_blank" rel="noopener">'+esc(v.t)+'</a><small>'+esc(v.ch)+' · '+ago(v.pub)+(v.short?' <span class="yt-tag">쇼츠</span>':'')+'</small></div></div></td><td>'+n(v.views)+'</td><td>'+n(v.vph)+'</td><td>'+dur(v.sec)+'</td></tr>'}).join('')+'</tbody></table></div>':'';
+ $('yn').innerHTML='집계 방법: '+esc(j.method)+' 변동은 '+(per==='daily'?'어제':'그 전 7일')+' 순위와 비교(NEW=그때 순위 밖, ·=비교 기록 없음). 쇼츠는 60초 이하 또는 3분 이하+#shorts 표기 영상(유튜브가 쇼츠 여부를 따로 주지 않아 근사). 네이버 월 검색수는 검색광고 최근 한 달 값'+(j.nvErr?' (오늘은 조회 실패)':'')+'. 출처: '+esc(j.source)+'.';
+ [].forEach.call(document.querySelectorAll('#yo [data-k]'),function(a){a.onclick=function(e){e.preventDefault();analyze(a.getAttribute('data-k'));};});PK.bind($('yo'));}
+// ---- 키워드 분석 ----
+function setSub(v){sub=v;seg('ys','data-s',v,setSub);seg('yks','data-s',v,setSub);drawRank();drawKw();}
+seg('ys','data-s',sub,setSub);seg('yks','data-s',sub,setSub);
+$('ytk-f').onsubmit=function(e){e.preventDefault();analyze($('ytk-q').value);};
+function analyze(q){q=K.clean(q);if(!q)return;kq=q;$('ytk-q').value=q;showTab('kw');window.scrollTo({top:$('p-kw').offsetTop-70,behavior:'smooth'});
+ if(KC[q])return drawKw();$('ytk-out').innerHTML='<div class="kx-status">유튜브에서 「'+esc(q)+'」 상위 영상을 모으는 중…</div>';$('ykm').textContent='';
+ fetch('/api/yt-kw?q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){if(j.state!=='OK'){$('ytk-out').innerHTML='<div class="kx-status">'+esc(stateMsg(j))+'</div>';return;}KC[q]=j;drawKw();}).catch(function(){$('ytk-out').innerHTML='<div class="kx-status">데이터를 가져오지 못했습니다.</div>';});}
+function drawKw(){url();var j=KC[kq];if(!j)return;var s=j.summary[sub]||{n:0},vs=j.videos.filter(function(v){return sub==='all'||(sub==='shorts'?v.short:!v.short)});
+ $('ykm').textContent='「'+j.q+'」 · 상위 '+j.videos.length+'개 영상 · '+j.fetchedAt.slice(0,10)+(j.cache==='HIT'?' (저장된 결과)':'');
+ if(!s.n){$('ytk-out').innerHTML='<p class="kx-empty">'+(sub==='all'?'검색 결과가 없습니다.':'이 종류의 영상이 상위 결과에 없습니다.')+'</p>';return;}
+ var sc='';for(var i=1;i<=5;i++)sc+='<i class="'+(i<=s.score?'on':'')+'"></i>';
+ var nv=j.naver&&j.naver.length?'<h2 class="yh-cat" style="font-size:18px">네이버 월 검색수 <small>블로그·쇼핑 재활용 판단</small></h2><div class="kx-tw"><table class="kx-tbl"><thead><tr><th class="l">키워드</th><th>월 검색수</th><th>PC</th><th>모바일</th><th>광고 경쟁</th></tr></thead><tbody>'+j.naver.map(function(r){return '<tr><td class="l"><a href="/keyword/?q='+encodeURIComponent(r.kw)+'">'+esc(r.kw)+'</a></td><td>'+(r.total==null?'-':(r.lt10?'10 미만':n(r.total)))+'</td><td>'+n(r.pc)+'</td><td>'+n(r.mobile)+'</td><td>'+esc(K.comp?K.comp(r.comp):(r.comp||'-'))+'</td></tr>'}).join('')+'</tbody></table></div>':(j.nvState==='UNMEASURED'?'<p class="kx-note">네이버 검색수는 지금 가져오지 못했습니다(미측정).</p>':'');
+ $('ytk-out').innerHTML='<div class="yt-kpis">'+
+  '<div class="yt-kpi"><small>기회 점수</small><b>'+s.score+' / 5</b><div class="yt-score">'+sc+'</div></div>'+
+  '<div class="yt-kpi"><small>하루 조회수 (중앙값)</small><b>'+n(s.medVpd)+'</b><span>수요 '+s.demand+'/100</span></div>'+
+  '<div class="yt-kpi"><small>조회수 (중앙값)</small><b>'+n(s.medViews)+'</b><span>상위 '+s.n+'개 기준</span></div>'+
+  '<div class="yt-kpi"><small>채널 구독자 (중앙값)</small><b>'+n(s.medSubs)+'</b><span>경쟁 '+s.comp+'/100</span></div>'+
+  '<div class="yt-kpi"><small>작은 채널 성공률</small><b>'+s.smallPct+'%</b><span>구독자 10만 미만이 구독자 이상 조회</span></div>'+
+  '<div class="yt-kpi"><small>최근 30일 영상</small><b>'+s.freshPct+'%</b><span>쇼츠 '+s.shortsPct+'% · 반응률 '+(s.engPct==null?'-':s.engPct+'%')+'</span></div></div>'+
+  (j.related.length?'<h2 class="yh-cat" style="font-size:18px">연관 키워드 <small>상위 영상 제목·태그에 자주 나온 말 · 누르면 분석</small></h2><div class="yt-chips">'+j.related.map(function(r){return '<a href="#" data-k="'+esc(r.kw)+'">'+esc(r.kw)+'<small>'+r.n+'</small></a>'}).join('')+'</div>':'')+nv+
+  '<h2 class="yh-cat" style="font-size:18px">상위 영상 <small>유튜브 검색 관련도순 · <a href="#" id="ytk-csv" style="color:#e62117">CSV 저장</a></small></h2><div class="kx-tw"><table class="kx-tbl"><thead><tr><th>#</th><th class="l">영상</th><th>조회수</th><th>하루 조회수</th><th>구독자</th><th>구독자 대비</th><th>좋아요</th><th>댓글</th><th>길이</th></tr></thead><tbody>'+vs.slice(0,30).map(function(v){return '<tr><td>'+v.rank+'</td><td class="l"><div class="yt-vid"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+encodeURIComponent(v.id)+'/mqdefault.jpg"><div><a href="https://www.youtube.com/watch?v='+encodeURIComponent(v.id)+'" target="_blank" rel="noopener">'+esc(v.t)+'</a><small>'+esc(v.ch)+' · '+ago(v.pub)+(v.short?' <span class="yt-tag">쇼츠</span>':'')+'</small></div></div></td><td>'+n(v.views)+'</td><td>'+n(v.vpd)+'</td><td>'+n(v.subs)+'</td><td>'+(v.ratio==null?'-':(v.ratio>=1?'<b class="kx-up">'+v.ratio+'배</b>':v.ratio+'배'))+'</td><td>'+n(v.likes)+'</td><td>'+n(v.cmts)+'</td><td>'+dur(v.sec)+'</td></tr>'}).join('')+'</tbody></table></div>'+
+  '<p class="kx-note">계산 방법: '+esc(j.method)+' 구독자 대비 = 조회수 ÷ 채널 구독자 수(1배 이상이면 채널 크기보다 잘 된 영상). 출처: '+esc(j.source)+'. 결과는 24시간 저장해 다시 씁니다.</p>';
+ [].forEach.call(document.querySelectorAll('#ytk-out [data-k]'),function(a){a.onclick=function(e){e.preventDefault();analyze(a.getAttribute('data-k'));};});
+ var c=$('ytk-csv');if(c)c.onclick=function(e){e.preventDefault();K.download('youtube_'+j.q+'.csv',[['순위','제목','채널','게시일','조회수','하루 조회수','구독자','구독자 대비','좋아요','댓글','길이(초)','쇼츠','URL']].concat(vs.map(function(v){return [v.rank,v.t,v.ch,v.pub.slice(0,10),v.views,v.vpd,v.subs,v.ratio,v.likes,v.cmts,v.sec,v.short?'Y':'N','https://www.youtube.com/watch?v='+v.id]})));};}
+if(tab==='kw'){showTab('kw');if(P.get('q'))analyze(P.get('q'));}else loadRank();
+})();
+</script>

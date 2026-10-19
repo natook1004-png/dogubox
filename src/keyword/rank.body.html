@@ -1,0 +1,50 @@
+<link rel="stylesheet" href="__KXCSS__">
+<style>@media(max-width:600px){.yh-head h1 small{display:block;margin-top:4px}}</style>
+<div class="yh-head" style="max-width:none">
+<p class="yh-bc"><a href="/">홈</a><span>›</span><a href="/keyword/">키워드 분석</a><span>›</span>쇼핑 랭킹</p>
+<h1>쇼핑 키워드 랭킹 <small style="font-size:16px;color:var(--muted);font-weight:500">분야별 · 일간 · 주간 · 월별</small></h1>
+<p class="lead">네이버 쇼핑 분야 안에서 클릭이 많은 키워드 순위입니다. 키워드를 체크하면 최대 5개까지 나란히 비교합니다.</p>
+<nav class="kx-rnav" aria-label="랭킹 메뉴"><a href="/keyword/blog-rank/">블로그 랭킹</a><a href="/keyword/rank/" class="on" aria-current="page">쇼핑 랭킹</a><a href="/realtime/youtube/">유튜브 랭킹</a></nav>
+</div>
+<section class="kx-panel" style="margin-top:14px">
+<div class="kx-cats" id="rc" role="group" aria-label="쇼핑 분야"></div>
+<div class="kx-rhead"><div class="kx-tabs" role="tablist" aria-label="기간" id="rp" style="margin:0;border:0"></div><span class="kx-meta" id="rm" style="margin:0"></span></div>
+<div id="ro" style="margin-top:10px"></div>
+<p class="kx-note" id="rn"></p>
+<div class="kx-cmpout" id="rx" hidden></div>
+</section>
+<script src="__KXJS__"></script>
+<script>
+(function(){
+var K=window.KX,$=function(i){return document.getElementById(i)},esc=K.esc,P=new URLSearchParams(location.search);
+var PK=K.picker({go:cmp,label:'쇼핑 비교'});
+var cid=P.get('cid')||K.CATS[0][0],per=K.PER[P.get('p')]?P.get('p'):'d',cache={};
+$('rc').innerHTML=K.CATS.map(function(c){return '<button type="button" data-cid="'+c[0]+'" aria-pressed="'+(c[0]===cid)+'">'+esc(c[1])+'</button>'}).join('');
+$('rp').innerHTML=['d','w','m'].map(function(p){return '<button role="tab" data-p="'+p+'" aria-selected="'+(p===per)+'">'+K.PER[p][1]+'</button>'}).join('');
+[].forEach.call($('rc').querySelectorAll('button'),function(b){b.onclick=function(){cid=b.getAttribute('data-cid');[].forEach.call($('rc').querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b)});load();};});
+[].forEach.call($('rp').querySelectorAll('button'),function(b){b.onclick=function(){per=b.getAttribute('data-p');[].forEach.call($('rp').querySelectorAll('button'),function(x){x.setAttribute('aria-selected',x===b)});draw();};});
+function url(){try{var u=new URL(location.href);u.searchParams.set('cid',cid);u.searchParams.set('p',per);history.replaceState(null,'',u)}catch(e){}}
+function load(){url();if(cache[cid])return draw();$('ro').innerHTML='<div class="kx-status">순위를 집계하는 중… (분야당 처음 한 번은 10초 정도 걸릴 수 있습니다)</div>';$('rm').textContent='';
+ fetch('/api/rank?cid='+cid).then(function(r){return r.json()}).then(function(j){if(j.state!=='OK'){$('ro').innerHTML='<div class="kx-status">'+esc(j.state==='RATE_LIMITED'?'요청이 많습니다. 1분 뒤 다시 시도하세요.':j.state==='NOT_CONFIGURED'?'데이터 연결 준비 중입니다.':'순위를 가져오지 못했습니다. 잠시 후 다시 시도하세요.')+'</div>';return;}cache[cid]=j;draw();})
+ .catch(function(){$('ro').innerHTML='<div class="kx-status">순위를 가져오지 못했습니다. 잠시 후 다시 시도하세요.</div>';});}
+function draw(){url();var j=cache[cid];if(!j)return;var rows=j[K.PER[per][0]]||[];
+ $('rm').textContent=j.name+' · '+K.PER[per][2]+' · 기준일 '+j.asOf;
+ $('ro').innerHTML=rows.length?K.rankTable(rows,{full:true,pick:PK}):'<p class="kx-empty">이 기간에 집계된 키워드가 없습니다.</p>';
+ $('rn').innerHTML='집계 방법: '+esc(j.method)+' 클릭 지수는 1위=100 기준 상대값(실제 클릭 수 아님). 변동은 바로 앞 같은 길이 기간의 순위와 비교, NEW는 직전 기간 클릭 0. 월 검색수는 검색광고 최근 한 달 값. 후보 '+j.candidates+'개 중 분야 내 클릭이 있는 '+j.ranked+'개'+(j.groupsOk<j.groupsTotal?' (일부 조회 실패 '+(j.groupsTotal-j.groupsOk)+'묶음 제외)':'')+'. 출처: '+esc(j.source)+'.';
+ PK.bind($('ro'));}
+function where(k){for(var c in cache){var j=cache[c],r=(j[K.PER[per][0]]||[]).filter(function(x){return x.kw===k})[0];if(r)return {name:j.name,rank:r.rank,idx:r.idx};}return null;}
+function cmp(ks){var x=$('rx');x.hidden=false;x.innerHTML='<div class="kx-status">'+ks.length+'개 키워드를 비교하는 중…</div>';try{x.scrollIntoView({behavior:'smooth'})}catch(e){}
+ fetch('/api/cmp?k='+encodeURIComponent(ks.join(','))).then(function(r){return r.json()}).then(function(D){if(D.state!=='OK'){x.innerHTML='<div class="kx-status">'+esc(D.state==='RATE_LIMITED'?'요청이 많습니다. 1분 뒤 다시 시도하세요.':'비교 데이터를 가져오지 못했습니다.')+'</div>';return;}
+  var dir={};if(D.trend&&D.trend.series)D.trend.series.forEach(function(t){dir[t.keyword]=t.summary});
+  var f1=function(v){return v==null?'-':Math.round(v).toLocaleString('ko-KR')},f2=function(v){return v==null?'-':(Math.round(v*100)/100)+'%'};
+  var rows=D.rows.map(function(r){var w=where(r.kw);return {kw:r.kw,w:w,total:r.total,lt10:r.lt10,clk:r.clkPc==null&&r.clkMo==null?null:(r.clkPc||0)+(r.clkMo||0),ctr:r.ctrMo!=null?r.ctrMo:r.ctrPc,comp:r.comp,depth:r.depth,mo:r.total?Math.round((r.mobile||0)/r.total*100)+'%':'-'}});
+  x.innerHTML='<button type="button" class="x" id="rx-x">닫기</button><h2>쇼핑 키워드 비교 <small>'+K.PER[per][1]+' 클릭 순위 기준 · <a href="#" id="rx-csv" style="color:var(--c)">CSV 저장</a></small></h2>'+
+   '<div class="kx-tw" style="margin-top:8px"><table class="kx-tbl"><thead><tr><th class="l">키워드</th><th>쇼핑 분야</th><th>클릭 순위</th><th class="l" style="min-width:110px">클릭 지수</th><th>월 검색수</th><th>모바일</th><th title="검색광고 월평균 클릭 수(PC+모바일)">월 광고 클릭</th><th title="모바일 광고 클릭률">광고 클릭률</th><th>광고 경쟁</th><th>최근 추세</th></tr></thead><tbody>'+
+   rows.map(function(r){return '<tr><td class="l"><a href="/keyword/?q='+encodeURIComponent(r.kw)+'&m=shop"><b>'+esc(r.kw)+'</b></a></td><td>'+(r.w?esc(r.w.name):'-')+'</td><td>'+(r.w?r.w.rank+'위':'-')+'</td><td class="l">'+(r.w?'<span class="kx-ib"><i style="width:'+Math.max(2,r.w.idx)+'%"></i></span><em>'+r.w.idx+'</em>':'-')+'</td><td>'+esc(K.vol(r))+'</td><td>'+r.mo+'</td><td>'+f1(r.clk)+'</td><td>'+f2(r.ctr)+'</td><td>'+esc(K.comp(r.comp))+'</td><td>'+K.dir(dir[r.kw])+'</td></tr>'}).join('')+'</tbody></table></div>'+K.trendChart(D)+
+   '<p class="kx-note">클릭 순위·지수는 쇼핑 분야 안에서의 '+K.PER[per][2]+' 값(분야가 다르면 서로 직접 비교 불가). 월 광고 클릭·클릭률·경쟁은 네이버 검색광고 키워드도구 최근 한 달 값.</p>';
+  $('rx-x').onclick=function(){x.hidden=true;};
+  $('rx-csv').onclick=function(e){e.preventDefault();K.download('shopping_keyword_compare.csv',[['키워드','쇼핑 분야','클릭 순위','클릭 지수','월 검색수','월 광고 클릭','광고 클릭률(%)','광고 경쟁']].concat(rows.map(function(r){return [r.kw,r.w?r.w.name:'',r.w?r.w.rank:'',r.w?r.w.idx:'',r.total,r.clk,r.ctr,r.comp]})));};})
+ .catch(function(){x.innerHTML='<div class="kx-status">비교 데이터를 가져오지 못했습니다.</div>';});}
+load();
+})();
+</script>

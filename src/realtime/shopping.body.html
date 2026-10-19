@@ -1,0 +1,145 @@
+<style>
+.kw-form{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.kw-form input{flex:1 1 220px;font:inherit;font-size:17px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;outline:none;min-width:0}
+.kw-form input:focus{border-color:var(--c)}
+.kw-form input.kw-c{flex:1 1 120px;font-size:15px;padding:10px 12px}
+.kw-form button{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;background:var(--c);color:#fff;padding:12px 22px;cursor:pointer}
+.kw-cmp{font-size:13px;color:var(--muted);margin:2px 2px 0}
+.kw-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.kw-chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--muted)}
+.kw-state{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:14px;margin-top:14px}
+.kw-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.kw-tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.kw-tile small{display:block;color:var(--muted);font-size:12px}.kw-tile b{display:block;font-size:22px;margin-top:2px}.kw-tile span{font-size:12px;color:var(--muted)}
+.kw-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.kw-box h2{font-size:17px;margin:0 0 8px}
+.kw-box ol{margin:0;padding-left:20px}.kw-box li{margin:5px 0;font-size:14px}.kw-box li a{color:var(--ink)}.kw-box li span{color:var(--muted);font-size:12px;margin-left:6px}
+.kw-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin:6px 0 0}.kw-legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.kw-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+.kw-up{color:#137333}.kw-down{color:#b42318}
+.kw-svg{width:100%;height:auto;display:block}
+.kw-tbl-wrap{overflow-x:auto}.kw-tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:460px}.kw-tbl th,.kw-tbl td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.kw-tbl th:nth-child(2),.kw-tbl td:nth-child(2){text-align:left}.kw-tbl th:first-child,.kw-tbl td:first-child{text-align:center;color:var(--muted)}.kw-tbl th{font-size:12px;color:var(--muted);font-weight:600}.kw-tbl a{color:var(--ink)}
+.kw-rel-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;font-size:13px}.kw-rel-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--muted)}.kw-rel-bar button.on{border-color:var(--c);color:var(--c);font-weight:700}.kw-rel-bar label{display:flex;gap:4px;align-items:center;margin-left:4px;color:var(--muted)}
+.kw-bar{display:flex;height:22px;border-radius:6px;overflow:hidden;font-size:12px;color:#fff;font-weight:700;margin:4px 0 10px}.kw-bar span{display:flex;align-items:center;padding:0 8px;white-space:nowrap}
+.kw-cols{display:flex;align-items:flex-end;gap:6px;height:110px;margin:6px 0 2px}.kw-cols div{flex:1;background:#7fb3ee;border-radius:4px 4px 0 0;min-height:2px;position:relative}.kw-cols div b{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted);font-weight:600}
+.kw-collab{display:flex;gap:6px;font-size:12px;color:var(--muted)}.kw-collab span{flex:1;text-align:center}
+.kw-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.kw-sel{font:inherit;font-size:15px;padding:11px 10px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.kw-miss{background:#fff8e6;border:1px solid #f1d48a;border-radius:12px;padding:10px 14px;font-size:13px;color:#7a5a00;margin:12px 0}
+.kw-tabs{display:flex;gap:6px;margin:6px 0 0}.kw-tabs a{font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none}.kw-tabs a.on{border-color:var(--c);color:var(--c);font-weight:700}
+</style>
+<div class="yh-head" style="max-width:960px">
+<p class="yh-bc"><a href="/">홈</a><span>›</span><a href="/realtime/">실시간 분석</a><span>›</span>쇼핑 키워드</p>
+<h1>쇼핑 키워드 분석</h1>
+<p class="lead">상품 키워드의 한 달 검색수·클릭수(PC·모바일), 광고 클릭률과 경쟁, 1~5위 예상 입찰가, 쇼핑 분야별 기기·성별·연령·요일 클릭 비율, 월별 검색수 추이, 연관 키워드 100개를 한 번에 확인합니다.</p>
+<div class="kw-tabs"><a href="/realtime/keyword/" id="tabblog">블로그 키워드</a><a class="on" href="/realtime/shopping/">쇼핑 키워드</a></div>
+<form class="kw-form" id="kwf" autocomplete="off">
+<input id="kwq" maxlength="30" placeholder="상품 키워드 입력 (예: 캠핑의자)" aria-label="키워드" required>
+<select id="kwcat" class="kw-sel" aria-label="쇼핑 분야"><option value="">분야 자동</option></select>
+<button type="submit">분석</button>
+</form>
+<div class="kw-chips" id="kwchips"></div>
+<div id="kwout"></div>
+</div>
+<script>
+(function(){
+var CATS=[['50000000','패션의류'],['50000001','패션잡화'],['50000002','화장품/미용'],['50000003','디지털/가전'],['50000004','가구/인테리어'],['50000005','출산/육아'],['50000006','식품'],['50000007','스포츠/레저'],['50000008','생활/건강'],['50000009','여가/생활편의'],['50005542','도서']];
+var ex=['캠핑의자','가습기','에어팟 케이스','단백질 쉐이크','러닝화'];
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var num=function(n){return n==null?'측정 안 됨':Number(n).toLocaleString('ko-KR')};
+$('kwcat').innerHTML+=CATS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('');
+$('kwchips').innerHTML=ex.map(function(k){return '<button type="button">'+esc(k)+'</button>'}).join('');
+$('kwchips').onclick=function(e){if(e.target.tagName==='BUTTON'){$('kwq').value=e.target.textContent;$('kwcat').value='';go()}};
+$('kwf').onsubmit=function(e){e.preventDefault();go()};
+function state(msg){$('kwout').innerHTML='<div class="kw-state">'+msg+'</div>'}
+function go(){
+  var q=$('kwq').value.trim(), cat=$('kwcat').value; if(!q) return;
+  state('네이버 데이터를 불러오는 중… (분야 확인에 몇 초 걸립니다)');
+  var qs='?q='+encodeURIComponent(q)+(cat?'&cat='+cat:'');
+  try{history.replaceState(null,'',qs)}catch(e){}
+  $('tabblog').href='/realtime/keyword/?q='+encodeURIComponent(q);
+  fetch('/api/shop'+qs).then(function(r){return r.json()}).then(render).catch(function(){state('연결에 실패했습니다. 잠시 후 다시 시도하세요.')});
+}
+function compWord(c){return c==='낮음'?'<span class="kw-up">낮음</span>':c==='높음'?'<span class="kw-down">높음</span>':esc(c||'-')}
+function bar(rows,labels,colors){if(!rows)return '<p class="kw-note">측정 안 됨</p>';return '<div class="kw-bar">'+rows.map(function(r,i){return r[1]>0?'<span style="width:'+r[1]+'%;background:'+colors[i]+'">'+labels[r[0]]+' '+r[1]+'%</span>':''}).join('')+'</div>'}
+function cols(rows,lab){if(!rows)return '<p class="kw-note">측정 안 됨</p>';var mx=Math.max.apply(null,rows.map(function(r){return r[1]}))||1;return '<div class="kw-cols">'+rows.map(function(r){return '<div style="height:'+Math.max(2,r[1]/mx*100)+'%"><b>'+r[1]+'%</b></div>'}).join('')+'</div><div class="kw-collab">'+rows.map(function(r){return '<span>'+(lab?lab(r[0]):esc(r[0]))+'</span>'}).join('')+'</div>'}
+function mchart(pts){
+  var W=640,H=200,P=34,v=pts.map(function(p){return p[1]||0}),mx=Math.max.apply(null,v)||1,n=pts.length;
+  var x=function(i){return P+(W-P*2)*i/Math.max(1,n-1)},y=function(a){return H-26-(H-46)*a/mx};
+  var line='<polyline fill="none" stroke="#1d6fd6" stroke-width="2.4" points="'+v.map(function(a,i){return x(i).toFixed(1)+','+y(a).toFixed(1)}).join(' ')+'"/>';
+  var dots=v.map(function(a,i){return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(a).toFixed(1)+'" r="3" fill="#1d6fd6"/>'}).join('');
+  var lab=pts.map(function(p,i){return (i%2&&n>8)?'':'<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" font-size="11" fill="#5d6570" text-anchor="middle">'+esc(p[0].slice(2).replace('-','.'))+'</text>'}).join('');
+  var g=[0,.5,1].map(function(f){return '<line x1="'+P+'" x2="'+(W-P)+'" y1="'+y(mx*f)+'" y2="'+y(mx*f)+'" stroke="#e3e6ea"/><text x="2" y="'+(y(mx*f)+4)+'" font-size="10" fill="#5d6570">'+(mx*f>=10000?Math.round(mx*f/1000)+'천':Math.round(mx*f))+'</text>'}).join('');
+  return '<svg class="kw-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="월별 검색수 추정 그래프">'+g+line+dots+lab+'</svg>';
+}
+var REL=[],relSort='total',relLow=false;
+function relTable(){
+  var rk=function(c){return c==='낮음'?0:c==='중간'?1:2};
+  var rows=REL.filter(function(r){return !relLow||r.comp==='낮음'}).slice().sort(function(a,b){return relSort==='total'?b.total-a.total:relSort==='clicks'?b.clicks-a.clicks:(rk(a.comp)-rk(b.comp))||b.total-a.total});
+  return '<table class="kw-tbl"><thead><tr><th>#</th><th>연관 키워드</th><th>월 검색수</th><th>광고 클릭</th><th>광고 경쟁</th></tr></thead><tbody>'
+   +rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td><a href="?q='+encodeURIComponent(r.kw)+'" data-kw="'+esc(r.kw)+'">'+esc(r.kw)+'</a></td><td><b>'+(r.lt10&&r.total<20?'&lt;20':num(r.total))+'</b></td><td>'+num(Math.round(r.clicks||0))+'</td><td>'+compWord(r.comp)+'</td></tr>'}).join('')
+   +'</tbody></table>'+(rows.length?'':'<p class="kw-note">조건에 맞는 키워드가 없습니다.</p>');
+}
+function render(j){
+  if(!j||j.state==='NOT_CONFIGURED'){state('데이터 연결 준비 중입니다.');return}
+  if(j.state==='BAD_REQUEST'||j.state==='RATE_LIMITED'){state(esc(j.message||'요청을 확인하세요.'));return}
+  if(j.state!=='OK'){state('네이버 데이터를 가져오지 못했습니다(측정 안 됨). 잠시 후 다시 시도하세요.');return}
+  var v=j.vol,c=j.category,s=j.shares,b=j.bid,m=j.monthly,rel=j.related,M=v.state==='MEASURED';
+  var f=function(n){return M?(v.lt10&&n<10?'10 미만':num(n)):'측정 안 됨'};
+  var b1=function(arr){if(!arr)return null;var r=arr.filter(function(x){return x[0]===1})[0];return r?r[1]:null};
+  var h='<div class="kw-tiles">'
+   +'<div class="kw-tile"><small>한 달 검색수</small><b>'+f(v.total)+'</b><span>'+(M?'PC '+f(v.pc)+' · 모바일 '+f(v.mobile):'')+'</span></div>'
+   +'<div class="kw-tile"><small>한 달 광고 클릭수</small><b>'+(M?num(Math.round(v.clicks)):'측정 안 됨')+'</b><span>'+(M?'PC '+num(Math.round(v.clkPc||0))+' · 모바일 '+num(Math.round(v.clkMo||0)):'')+'</span></div>'
+   +'<div class="kw-tile"><small>광고 클릭률</small><b>'+(M&&v.ctrMo!=null?v.ctrMo+'%':'측정 안 됨')+'</b><span>'+(M?'모바일 기준 · PC '+(v.ctrPc!=null?v.ctrPc+'%':'-'):'')+'</span></div>'
+   +'<div class="kw-tile"><small>광고 경쟁 정도</small><b>'+(M?compWord(v.comp):'측정 안 됨')+'</b><span>'+(M&&v.depth!=null?'평균 노출 광고 '+v.depth+'개':'')+'</span></div>'
+   +'<div class="kw-tile"><small>1위 예상 입찰가</small><b>'+(b.state==='MEASURED'&&b1(b.mobile)!=null?num(b1(b.mobile))+'원':'측정 안 됨')+'</b><span>'+(b.state==='MEASURED'?'모바일 기준 · PC '+(b1(b.pc)!=null?num(b1(b.pc))+'원':'-'):'')+'</span></div>'
+   +'<div class="kw-tile"><small>쇼핑 분야</small><b style="font-size:18px">'+(c.state==='MEASURED'?esc(c.name):'확인 안 됨')+'</b><span>'+(c.state==='MEASURED'?(c.auto?'클릭 데이터로 자동 판별':'직접 선택'):'')+'</span></div>'
+   +'</div>';
+  if(c.candidates&&c.candidates.length>1) h+='<p class="kw-note">이 키워드는 '+c.candidates.map(function(x){return '<a href="#" data-cat="'+x.cid+'">'+esc(x.name)+'</a>'}).join(' · ')+' 분야에서 클릭이 있습니다. 눌러서 분야를 바꿔 보세요.</p>';
+  if(s.state==='MEASURED'){
+    h+='<div class="kw-box"><h2>클릭 비율 ('+esc(c.name)+' 분야, 최근 3개월)</h2><div class="kw-grid2"><div><small>기기별</small>'+bar(s.device,{mo:'모바일',pc:'PC'},['#1d6fd6','#0b2545'])
+     +'<small>성별</small>'+bar(s.gender,{f:'여성',m:'남성'},['#d0281c','#1d6fd6'])+'</div>'
+     +'<div><small>연령별</small>'+cols(s.age,function(a){return a+'대'})+'</div><div><small>요일별</small>'+cols(s.weekday)+'</div></div>'
+     +'<p class="kw-note">네이버 쇼핑에서 이 키워드로 상품을 누른(클릭) 사람들의 비율입니다. 네이버 데이터랩 쇼핑인사이트 상대값으로 계산했습니다.</p></div>';
+  } else h+='<div class="kw-state">클릭 비율: 쇼핑 분야 클릭 데이터가 없어 측정 안 됨</div>';
+  if(m.state==='MEASURED'&&m.points&&m.points.length){
+    h+='<div class="kw-box"><h2>월별 검색수 (추정, 최근 1년)</h2>'+mchart(m.points)+'<p class="kw-note">네이버 검색어 트렌드(상대값)를 최근 한 달 검색수('+f(v.total)+')에 맞춰 환산한 <b>추정치</b>입니다. 기준 월: '+esc(m.basis||'-')+'</p></div>';
+  }
+  if(b.state==='MEASURED'){
+    var row=function(arr,p){var r=(arr||[]).filter(function(x){return x[0]===p})[0];return r?num(r[1])+'원':'-'};
+    h+='<div class="kw-box"><h2>순위별 예상 입찰가 (검색광고, 클릭당)</h2><div class="kw-tbl-wrap"><table class="kw-tbl"><thead><tr><th>순위</th><th>모바일</th><th>PC</th></tr></thead><tbody>'
+     +[1,2,3,4,5].map(function(p){return '<tr><td>'+p+'위</td><td>'+row(b.mobile,p)+'</td><td>'+row(b.pc,p)+'</td></tr>'}).join('')+'</tbody></table></div><p class="kw-note">네이버 검색광고가 추정한 평균 순위별 입찰가입니다. 실제 광고비와 다를 수 있습니다.</p></div>';
+  }
+  if(rel.state==='MEASURED'&&rel.items.length){
+    REL=rel.items;
+    h+='<div class="kw-box"><h2>연관 키워드 ('+REL.length+'개)</h2><div class="kw-rel-bar"><button type="button" data-s="total" class="on">검색수 많은 순</button><button type="button" data-s="clicks">광고 클릭 많은 순</button><button type="button" data-s="low">광고 경쟁 낮은 순</button><label><input type="checkbox" id="kwlow"> 경쟁 낮음만</label></div><div id="kwrel" class="kw-tbl-wrap">'+relTable()+'</div><p class="kw-note">키워드를 누르면 그 키워드로 다시 분석합니다.</p></div>';
+  } else h+='<div class="kw-state">연관 키워드: 측정 안 됨</div>';
+  h+='<div class="kw-miss"><b>제공하지 않는 정보:</b> '+esc((j.notProvided||[]).join(' · '))+' — 네이버가 공식 API로 제공하지 않아 표시하지 않습니다(화면 수집은 하지 않습니다).</div>';
+  h+='<p class="kw-note">출처: '+esc(j.source)+' · 조회 시각 '+esc(new Date(j.fetchedAt).toLocaleString('ko-KR'))+(j.cache==='HIT'?' (12시간 안의 저장된 결과)':'')+'</p>';
+  $('kwout').innerHTML=h;
+  var bar2=document.querySelector('.kw-rel-bar');
+  if(bar2){bar2.onclick=function(e){var bt=e.target.closest('button');if(!bt)return;relSort=bt.getAttribute('data-s');bar2.querySelectorAll('button').forEach(function(x){x.className=x===bt?'on':''});$('kwrel').innerHTML=relTable()};
+    $('kwlow').onchange=function(){relLow=this.checked;$('kwrel').innerHTML=relTable()};}
+  $('kwout').onclick=function(e){var a=e.target.closest('a[data-kw]'),ct=e.target.closest('a[data-cat]');
+    if(a){e.preventDefault();$('kwq').value=a.getAttribute('data-kw');$('kwcat').value='';go();window.scrollTo({top:0,behavior:'smooth'})}
+    else if(ct){e.preventDefault();$('kwcat').value=ct.getAttribute('data-cat');go()}};
+}
+var sp=new URLSearchParams(location.search);
+if(sp.get('q')){$('kwq').value=sp.get('q');if(sp.get('cat'))$('kwcat').value=sp.get('cat');go()}
+})();
+</script>
+<div class="yh-after">
+<h2>이렇게 보세요</h2>
+<ul>
+<li><b>검색수와 광고 클릭수가 많고 광고 경쟁이 낮은</b> 연관 키워드가 상품명·태그에 넣기 좋은 후보입니다.</li>
+<li><b>성별·연령 클릭 비율</b>로 상세페이지 사진·문구의 대상을 정하세요.</li>
+<li><b>월별 검색수 추이</b>로 시즌 상품인지(특정 달에만 오르는지) 확인하세요.</li>
+</ul>
+<h2>입력한 키워드는 어떻게 처리되나요</h2>
+<p class="warn">입력한 키워드는 결과 조회를 위해 네이버 검색광고 API와 네이버 API(NAVER API HUB)로 보내집니다. 같은 키워드 결과는 Cloudflare 캐시에 최대 12시간 보관되며, 도구박스는 검색어를 따로 기록하지 않습니다. <b>개인정보는 입력하지 마세요.</b></p>
+<h2>데이터 출처와 한계</h2>
+<ul>
+<li>검색수·광고 클릭수·클릭률·경쟁 정도·예상 입찰가: 네이버 검색광고 (최근 30일, 10 미만은 "10 미만")</li>
+<li>쇼핑 분야·기기·성별·연령·요일 클릭 비율: 네이버 데이터랩 쇼핑인사이트 (최근 3개월, 상대값). 분야는 클릭 데이터가 있는 분야 중 클릭이 있었던 날이 가장 많은 분야로 자동 선택합니다.</li>
+<li>월별 검색수: 검색어 트렌드 상대값을 최근 한 달 검색수에 맞춘 추정치입니다.</li>
+<li>상품 수·판매량·매출·평균 가격은 네이버가 공식 API로 제공하지 않아 표시하지 않습니다. 가져오지 못한 값은 0이 아니라 "측정 안 됨"으로 표시합니다.</li>
+</ul>
+</div>

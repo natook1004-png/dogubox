@@ -1,0 +1,28 @@
+<section class="kx-panel">
+<div class="kx-cats" id="rc" role="group" aria-label="쇼핑 분야"></div>
+<div class="kx-rhead"><div class="kx-tabs" role="tablist" aria-label="기간" id="rp" style="margin:0;border:0"></div><span class="kx-meta" id="rm" style="margin:0"></span></div>
+<div id="ro" style="margin-top:10px"></div>
+<p class="kx-note" id="rn"></p>
+</section>
+<script>
+(function(){
+var K=window.KX,$=function(i){return document.getElementById(i)},esc=K.esc,P=new URLSearchParams(location.search);
+var PK=K.picker();
+var cid=P.get('cid')||K.CATS[0][0],per=K.PER[P.get('p')]?P.get('p'):'d',cache={};
+$('rc').innerHTML=K.CATS.map(function(c){return '<button type="button" data-cid="'+c[0]+'" aria-pressed="'+(c[0]===cid)+'">'+esc(c[1])+'</button>'}).join('');
+$('rp').innerHTML=['d','w','m'].map(function(p){return '<button role="tab" data-p="'+p+'" aria-selected="'+(p===per)+'">'+K.PER[p][1]+'</button>'}).join('');
+[].forEach.call($('rc').querySelectorAll('button'),function(b){b.onclick=function(){cid=b.getAttribute('data-cid');[].forEach.call($('rc').querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b)});load();};});
+[].forEach.call($('rp').querySelectorAll('button'),function(b){b.onclick=function(){per=b.getAttribute('data-p');[].forEach.call($('rp').querySelectorAll('button'),function(x){x.setAttribute('aria-selected',x===b)});draw();};});
+function url(){try{var u=new URL(location.href);u.searchParams.set('cid',cid);u.searchParams.set('p',per);history.replaceState(null,'',u)}catch(e){}}
+function load(){url();if(cache[cid])return draw();$('ro').innerHTML='<div class="kx-status">순위를 집계하는 중… (분야당 처음 한 번은 10초 정도 걸릴 수 있습니다)</div>';$('rm').textContent='';
+ fetch('/api/rank?cid='+cid).then(function(r){return r.json()}).then(function(j){if(j.state!=='OK'){$('ro').innerHTML='<div class="kx-status">'+esc(j.state==='RATE_LIMITED'?'요청이 많습니다. 1분 뒤 다시 시도하세요.':j.state==='NOT_CONFIGURED'?'데이터 연결 준비 중입니다.':'순위를 가져오지 못했습니다. 잠시 후 다시 시도하세요.')+'</div>';return;}cache[cid]=j;draw();})
+ .catch(function(){$('ro').innerHTML='<div class="kx-status">순위를 가져오지 못했습니다. 잠시 후 다시 시도하세요.</div>';});}
+function draw(){url();var j=cache[cid];if(!j)return;var rows=j[K.PER[per][0]]||[];
+ $('rm').textContent=j.name+' · '+K.PER[per][2]+' · 기준일 '+j.asOf;
+ $('ro').innerHTML=rows.length?K.rankTable(rows,{full:true,pick:PK}):'<p class="kx-empty">이 기간에 집계된 키워드가 없습니다.</p>';
+ $('rn').innerHTML='집계 방법: '+esc(j.method)+' 클릭 지수는 1위=100 기준 상대값(실제 클릭 수 아님). 변동은 바로 앞 같은 길이 기간의 순위와 비교, NEW는 직전 기간 클릭 0. 월 검색수는 검색광고 최근 한 달 값. 후보 '+j.candidates+'개 중 분야 내 클릭이 있는 '+j.ranked+'개'+(j.groupsOk<j.groupsTotal?' (일부 조회 실패 '+(j.groupsTotal-j.groupsOk)+'묶음 제외)':'')+'. 출처: '+esc(j.source)+'.';
+ PK.bind($('ro'));}
+function start(){K.dragKw($('ro'));load();}
+if(!document.getElementById('v-rank').hidden)start();else window.addEventListener('yh-rank',start,{once:true});
+})();
+</script>

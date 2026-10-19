@@ -1,0 +1,566 @@
+#!/usr/bin/env python3
+"""무료도구함 빌드: tools.json + tools/<slug>.html (+ <slug>.after.html) → dist/ 와 worker.js
+
+새 도구 추가 방법
+  1) tools/<slug>.html 에 도구 본체(스타일+HTML+스크립트) 작성
+  2) (선택) tools/<slug>.after.html 에 사용법·FAQ 작성
+  3) tools.json 의 tools 배열에 항목 추가 (slug, title, short, icon, category, desc, lead, card, added)
+  4) python3 build.py  → dist/ 미리보기, worker.js 배포본 생성
+"""
+import json, html, os, re, pathlib
+
+ROOT = pathlib.Path(__file__).parent
+cfg = json.loads((ROOT / 'tools.json').read_text(encoding='utf-8'))
+site, tools = cfg['site'], cfg['tools']
+C = site['color']
+
+FAV = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="14" fill="%s"/>'
+       '<text x="32" y="44" font-size="32" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700">도</text></svg>' % C)
+
+CSS = """
+:root{--c:%s;--ink:#1f2328;--muted:#5d6570;--line:#e3e6ea}
+*{box-sizing:border-box}
+body{margin:0;background:#fafafa;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.6}
+a{color:inherit}
+.yh-top{background:#fff;border-bottom:1px solid var(--line)}
+.yh-top .in{max-width:960px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.yh-logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;font-size:18px}
+.yh-logo i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--c);color:#fff;font-style:normal;font-size:15px}
+.yh-top nav{margin-left:auto;font-size:14px}
+.yh-top nav a{text-decoration:none;color:var(--muted);margin-left:14px;white-space:nowrap}.yh-top nav a:hover{color:var(--c)}
+@media(max-width:420px){.yh-top nav a{margin-left:9px;font-size:13px}.yh-logo{font-size:16px}}
+main{max-width:960px;margin:0 auto;padding:22px 16px 40px}
+.yh-head{max-width:760px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px;line-height:1.35}
+.lead{color:var(--muted);margin:0 0 6px}
+.yh-after{max-width:760px;margin:0 auto}
+.yh-after h2{font-size:19px;margin:28px 0 8px}
+.yh-after li{margin:4px 0}
+.yh-after .warn{background:#fff7e6;border:1px solid #f3d9a4;border-radius:10px;padding:12px 14px;font-size:14px}
+.yh-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
+.yh-card{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;transition:border-color .15s,transform .15s}
+.yh-card:hover{border-color:var(--c);transform:translateY(-1px)}
+.yh-card i{flex:0 0 40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#fff4f3;color:var(--c);font-style:normal;font-weight:800;font-size:18px}
+.yh-card b{display:block;font-size:15px}
+.yh-card span{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px}
+.yh-more{max-width:760px;margin:36px auto 0}
+.yh-more h2{font-size:17px;margin:0}
+.yh-cat{font-size:18px;margin:28px 0 0}.yh-cat small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
+.yh-after code{background:#f1f2f4;border-radius:4px;padding:1px 5px;font-size:.92em}
+.yh-after a{color:var(--c)}
+.yh-bc{font-size:13px;color:var(--muted);margin:0 0 8px}.yh-bc a{color:var(--muted);text-decoration:none}.yh-bc a:hover{text-decoration:underline}.yh-bc span{margin:0 6px}
+.g-art{max-width:760px;margin:0 auto}.g-art h1{font-size:28px}.g-art h2{font-size:21px;margin:34px 0 10px;scroll-margin-top:12px}.g-art h3{font-size:17px;margin:22px 0 6px}.g-art p,.g-art li{font-size:16px}.g-art li{margin:6px 0}
+.g-meta{font-size:13px;color:var(--muted);margin:4px 0 16px}.g-meta span+span:before{content:" · "}
+.g-sum{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:16px 18px;margin:8px 0 18px}.g-sum-t{font-weight:800;margin:0 0 4px}.g-sum ol{margin:6px 0 10px;padding-left:22px}
+.g-facts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0}.g-facts span{font-size:13px;background:#f4f5f7;border-radius:999px;padding:3px 10px;color:var(--muted)}
+.g-cta{display:inline-block;background:var(--c);color:#fff!important;text-decoration:none!important;font-weight:800;padding:11px 18px;border-radius:10px}.g-cta:hover{filter:brightness(.95)}
+.g-toc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:0 0 8px}.g-toc p{margin:0 0 4px;font-weight:700;font-size:14px}.g-toc ol{margin:0;padding-left:20px}.g-toc li{font-size:14px;margin:2px 0}.g-toc a{text-decoration:none}
+.g-art figure{margin:16px 0}.g-art figure img{display:block;width:100%%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}.g-art figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.g-ba{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;align-items:start}.g-ba figure{margin:0}
+.g-checker img{background-color:#fff;background-image:linear-gradient(45deg,#e9ebee 25%%,transparent 25%%),linear-gradient(-45deg,#e9ebee 25%%,transparent 25%%),linear-gradient(45deg,transparent 75%%,#e9ebee 75%%),linear-gradient(-45deg,transparent 75%%,#e9ebee 75%%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.g-tblw{overflow-x:auto;margin:12px 0}.g-tbl{width:100%%;border-collapse:collapse;font-size:15px;background:#fff;min-width:520px}.g-tbl th,.g-tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.g-tbl th{background:#f6f7f8;white-space:nowrap}
+.g-art a{color:var(--c)}.g-art .warn{background:#fff7e6;border:1px solid #f3d9a4;border-radius:10px;padding:12px 14px;font-size:15px}
+.g-art .tip{background:#eef8f1;border:1px solid #cfe9d8;border-radius:10px;padding:12px 14px;font-size:15px}
+.g-art kbd{font-family:inherit;font-size:.85em;border:1px solid #cfd3d8;border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff}
+.g-end{margin:34px 0 0;text-align:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+.g-rel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:18px 0 0;font-size:15px}.g-rel b{margin-right:6px}
+@media(max-width:600px){.g-ba{grid-template-columns:1fr}.g-art h1{font-size:24px}}
+.yh-search{margin:16px 0 4px;position:relative}.yh-search input{width:100%%;font:inherit;font-size:17px;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none}.yh-search input:focus{border-color:var(--c)}
+.yh-hint{font-size:13px;color:var(--muted);margin:6px 2px 0}.yh-hint a{color:var(--muted);margin-right:8px}
+.yh-sec-btn{font:inherit;font-size:12px;font-weight:400;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:8px;cursor:pointer;vertical-align:middle}
+.yh-none{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:14px;margin-top:12px}
+.yh-cat a{text-decoration:none}.yh-cat a:hover{color:var(--c)}.yh-tips{margin:14px 0 0;padding-left:20px}.yh-tips li{margin:3px 0}.yh-tips a{color:var(--c)}
+footer{border-top:1px solid var(--line);background:#fff;font-size:13px;color:var(--muted)}
+footer .in{max-width:960px;margin:0 auto;padding:18px 16px}
+footer nav{margin-top:6px}footer nav a{color:var(--muted);margin-right:12px;white-space:nowrap}
+.yh-lic{width:100%%;border-collapse:collapse;font-size:14px;background:#fff}.yh-lic th,.yh-lic td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}.yh-lic th{background:#f6f7f8}
+@media(max-width:600px){.yh-lic,.yh-lic tbody,.yh-lic tr,.yh-lic td{display:block;width:100%%}.yh-lic thead{display:none}.yh-lic tr{border:1px solid var(--line);border-radius:8px;margin-bottom:8px}.yh-lic td{border:0;padding:4px 10px}}
+/* ---- 2026-10-12 시인성 개편 (A50+B50): 네이비 헤더·밝은 배경·큰 제목 ---- */
+:root{--navy:#111827;--bg:#f6f8fc;--ink:#172033;--muted:#475569;--line:#dde3ec}
+body{background:var(--bg);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+.yh-top{background:var(--navy);border-bottom:0;position:sticky;top:0;z-index:20}
+.yh-top .in{max-width:1200px;padding:10px 16px}
+.yh-logo{color:#fff}
+.yh-top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.yh-top nav::-webkit-scrollbar{display:none}
+.yh-top nav a{color:#cbd5e1;margin:0;padding:7px 10px;border-radius:8px;font-size:14px;font-weight:600}
+.yh-top nav a:hover,.yh-top nav a:focus-visible{color:#fff;background:rgba(255,255,255,.1)}
+.yh-top nav a.k{color:#fff;background:var(--c)}.yh-top nav a.k:hover{filter:brightness(1.08);background:var(--c)}
+@media(max-width:720px){.yh-top .in{flex-wrap:wrap;gap:6px}.yh-top nav{margin-left:0;width:100%%}.yh-top nav a{font-size:13px;padding:6px 9px}}
+main.wide{max-width:1200px}
+h1{font-size:30px;letter-spacing:-.02em}
+.yh-card{border-color:var(--line);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.yh-card:hover{box-shadow:0 6px 18px rgba(16,24,40,.08)}
+.yh-cat{font-size:21px;letter-spacing:-.01em}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+footer .in{max-width:1200px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+""" % C
+
+
+FOOT_DEFAULT = '무료 도구(PDF·이미지·도장 등)는 브라우저 안에서 처리되어 파일과 입력한 글이 서버로 전송·저장되지 않습니다. 키워드 분석은 입력한 키워드만 네이버 API 조회에 사용합니다.'
+
+LEGAL = [('privacy', '개인정보처리방침', '도구박스 도구는 파일과 입력한 글을 서버로 보내지 않습니다(키워드 분석 제외). 어떤 정보를 처리하고 처리하지 않는지 안내합니다.'),
+         ('terms', '이용약관', '도구박스 무료 도구의 이용 조건, 결과물 확인, 책임 범위, 금지하는 이용을 안내합니다.'),
+         ('licenses', '오픈소스 고지', '도구박스가 사용하는 공개 소프트웨어와 글꼴의 라이선스 목록입니다.')]
+
+
+SEO = json.loads((ROOT / 'seo.json').read_text(encoding='utf-8'))
+ORIGIN = 'https://' + site['primaryHost']
+OG = ORIGIN + '/og.png'
+HUB_OF = {h['cat']: h for h in SEO['hubs']}
+GUIDES_RAW = json.loads((ROOT / 'guides.json').read_text(encoding='utf-8')) if (ROOT / 'guides.json').exists() else []
+GUIDES = GUIDES_RAW
+GUIDE_NAV = '<a href="/guide/">가이드</a>' if GUIDES else ''
+exec((ROOT / 'i18n' / 'lang_head.py').read_text(encoding='utf-8'))
+
+
+def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None, wide=False):
+    t = html.escape(title)
+    d = html.escape(desc)
+    if kind == 'home':
+        ld = json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": site['name'], "alternateName": ["도구박스.kr", "dogubox"], "url": ORIGIN + '/', "inLanguage": "ko", "description": desc}, ensure_ascii=False)
+    elif kind == 'guide':
+        ld = None
+    elif kind == 'doc':
+        ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc}, ensure_ascii=False)
+    else:
+        ld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "name": title, "description": desc,
+                         "url": ORIGIN + path, "inLanguage": "ko", "isAccessibleForFree": True, "browserRequirements": "Requires JavaScript",
+                         "publisher": {"@type": "Organization", "name": site.get('operator') or site['name']},
+                         "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any",
+                         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}, ensure_ascii=False)
+    lds = ([ld] if ld else []) + [json.dumps(x, ensure_ascii=False) for x in (extra_ld or [])]
+    ld_html = ''.join(f'<script type="application/ld+json">{x}</script>' for x in lds)
+    return f"""<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{t}</title>
+<meta name="description" content="{d}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="{'article' if kind == 'guide' else 'website'}"><meta property="og:site_name" content="{html.escape(site['name'])}"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:locale" content="ko_KR">
+{hreflang_links(path)}
+<meta property="og:image" content="{OG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+{ld_html}
+<style>{CSS}{LANG_CSS}</style>
+</head><body>
+<header class="yh-top"><div class="in"><a class="yh-logo" href="/"><i>도</i>{html.escape(site['name'])}</a><nav aria-label="주 메뉴"><a href="/keyword/blog-rank/">블로그 키워드</a><a href="/keyword/rank/">쇼핑 키워드</a><a href="/realtime/youtube/">유튜브 키워드</a><a class="k" href="/keyword/compare/">선택 비교</a><a href="/pdf-tools/">PDF</a><a href="/convert-tools/">변환</a><a href="/image-tools/">이미지</a><a href="/stamp-sign-tools/">도장·서명</a>{GUIDE_NAV}<a href="/blog/">블로그</a><a href="/keyword/saved/">☆ 관심</a></nav>{lang_menu(path)}</div></header>
+<main{' class="wide"' if wide or kind == 'home' else ''}>
+{body}
+</main>
+<footer><div class="in">{foot or FOOT_DEFAULT} · {html.escape(site['name'])} · 운영 {html.escape(site.get('operator', ''))}
+<nav><a href="/blog/">블로그</a><a href="/privacy/"><b>개인정보처리방침</b></a><a href="/terms/">이용약관</a><a href="/licenses/">오픈소스 고지</a></nav></div></footer>
+{tail}{LANG_JS}</body></html>
+"""
+
+
+def card(t):
+    return (f'<a class="yh-card" href="/{t["slug"]}/"><i>{html.escape(t["icon"])}</i>'
+            f'<div><b>{html.escape(t["short"])}</b><span>{html.escape(t.get("card") or t["desc"])}</span></div></a>')
+
+
+def crumbs(items):
+    """items: [(name, path or None)] -> (html, BreadcrumbList ld)"""
+    parts = []
+    for i, (n, p) in enumerate(items):
+        parts.append(f'<a href="{p}">{html.escape(n)}</a>' if p and i < len(items) - 1 else html.escape(n))
+    ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": ORIGIN + p} for i, (n, p) in enumerate(items) if p]}
+    return '<nav class="yh-bc" aria-label="현재 위치">' + '<span>›</span>'.join(parts) + '</nav>', ld
+
+
+def faq_ld(after_html):
+    qs = []
+    for q, a in re.findall(r'<p><b>((?:(?!</?p[ >]).)+?)</b><br>((?:(?!</?p[ >]).)+?)</p>', after_html, flags=re.S):
+        qt = re.sub(r'<[^>]+>', '', q).strip(); at = re.sub(r'<[^>]+>', '', a).strip()
+        if qt and at: qs.append({"@type": "Question", "name": qt, "acceptedAnswer": {"@type": "Answer", "text": at}})
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qs} if qs else None
+
+
+import hashlib
+ASSETS, ASSET_VER = {}, {}
+MIME = {'.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8'}
+_raw = {f.name: f for f in sorted((ROOT / 'assets').glob('*'))} if (ROOT / 'assets').exists() else {}
+_txt = {n: f.read_text(encoding='utf-8') for n, f in _raw.items()}
+_pat = re.compile(r'\{\{asset:([\w.-]+)\}\}')
+for n in sorted(_txt, key=lambda n: bool(_pat.search(_txt[n]))):   # 참조 없는 파일 먼저
+    txt = _pat.sub(lambda m: '/assets/' + m.group(1) + '?v=' + ASSET_VER[m.group(1)], _txt[n])
+    ASSET_VER[n] = hashlib.sha256(txt.encode()).hexdigest()[:8]
+    ASSETS['/assets/' + n] = [MIME.get(_raw[n].suffix, 'text/plain; charset=utf-8'), txt]
+
+pages = {}
+# 홈
+cats = site.get('categories') or []
+for t in tools:
+    if t['category'] not in cats: cats.append(t['category'])
+def cat_head(c):
+    h = HUB_OF.get(c)
+    return f'<a href="/{h["slug"]}/">{html.escape(c)} 도구</a>' if h else f'{html.escape(c)} 도구'
+sections = ''.join(
+    f'<h2 class="yh-cat">{cat_head(c)} <small>{sum(1 for t in tools if t["category"] == c)}개</small></h2>'
+    f'<div class="yh-cards">{"".join(card(t) for t in tools if t["category"] == c)}</div>'
+    for c in cats if any(t['category'] == c for t in tools))
+def gcard_home(g):
+    return (f'<a class="yh-card" href="/guide/{g["slug"]}/"><i>i</i><div><b>{html.escape(g["h1"])}</b><span>{html.escape(g.get("card") or g["desc"])}</span></div></a>')
+BYSLUG0 = {t['slug']: t for t in tools}
+RECENT_JS = "<script>try{var k='dgb_recent',s=%s,a=JSON.parse(localStorage.getItem(k)||'[]');a=[s].concat(a.filter(function(x){return x!==s})).slice(0,8);localStorage.setItem(k,JSON.stringify(a))}catch(e){}</script>"
+IDX = [{"s": t['slug'], "t": t['title'], "sh": t['short'], "i": t['icon'], "c": t.get('card') or t['desc'], "d": t['desc'], "cat": t['category'],
+        "kw": SEO['tools'].get(t['slug'], {}).get('kw', []), "rel": SEO['tools'].get(t['slug'], {}).get('rel', [])} for t in tools]
+HOME_JS = r"""<script>(function(){
+var T=__IDX__,by={};T.forEach(function(x){by[x.s]=x;});
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function card(x){return '<a class="yh-card" href="/'+x.s+'/"><i>'+esc(x.i)+'</i><div><b>'+esc(x.sh)+'</b><span>'+esc(x.c)+'</span></div></a>';}
+function norm(s){return String(s).toLowerCase().replace(/\s+/g,'');}
+function score(x,q,loose){var toks=q.toLowerCase().split(/\s+/).filter(Boolean),hay=[norm(x.sh),norm(x.t)],kws=x.kw.map(norm),desc=norm(x.c+' '+x.d),tot=0,ok=true;
+ toks.forEach(function(tk){var t=norm(tk),s=0;
+  if(hay.some(function(h){return h.indexOf(t)>=0;}))s=10;
+  else if(kws.some(function(k){return k.indexOf(t)>=0||(k.length>=2&&t.indexOf(k)>=0);}))s=8;
+  else if(desc.indexOf(t)>=0)s=4;
+  if(!s)ok=false;tot+=s;});
+ if(!ok&&!loose)return 0;var nq=norm(q);if(hay.some(function(h){return h.indexOf(nq)>=0;}))tot+=5;if(kws.indexOf(nq)>=0)tot+=6;return tot;}
+var q=document.getElementById('yh-q'),sr=document.getElementById('yh-sr'),list=document.getElementById('yh-sr-list'),relh=document.getElementById('yh-sr-relh'),rel=document.getElementById('yh-sr-rel'),none=document.getElementById('yh-sr-none'),first=null;
+function run(){var v=q.value.trim();first=null;
+ try{history.replaceState(null,'',v?('?q='+encodeURIComponent(v)):location.pathname);}catch(e){}
+ if(!v){sr.hidden=true;return;}
+ function rank(loose){var r=T.map(function(x){return[x,score(x,v,loose)];}).filter(function(p){return p[1]>0;}).sort(function(a,b){return b[1]-a[1];});var top=r.length?r[0][1]:0;return r.filter(function(p){return p[1]>=top*0.5;}).map(function(p){return p[0];});}
+ var r=rank(false);if(!r.length)r=rank(true);r=r.slice(0,8);
+ sr.hidden=false;none.hidden=r.length>0;list.innerHTML=r.map(card).join('');first=r[0]||null;
+ var seen={},out=[];r.forEach(function(x){seen[x.s]=1;});
+ r.slice(0,3).forEach(function(x){x.rel.forEach(function(s){if(!seen[s]&&by[s]){seen[s]=1;out.push(by[s]);}});});
+ if(r[0])T.forEach(function(x){if(out.length<6&&!seen[x.s]&&x.cat===r[0].cat){seen[x.s]=1;out.push(x);}});
+ out=out.slice(0,6);relh.hidden=rel.hidden=!out.length;rel.innerHTML=out.map(card).join('');}
+q.addEventListener('input',run);
+q.addEventListener('keydown',function(e){if(e.key==='Enter'&&first){location.href='/'+first.s+'/';}});
+[].forEach.call(document.querySelectorAll('[data-q]'),function(a){a.addEventListener('click',function(e){e.preventDefault();q.value=a.getAttribute('data-q');run();q.focus();});});
+try{var v0=new URLSearchParams(location.search).get('q');if(v0){q.value=v0;run();}}catch(e){}
+try{var rc=JSON.parse(localStorage.getItem('dgb_recent')||'[]').filter(function(s){return by[s];});
+ if(rc.length){document.getElementById('yh-rc-list').innerHTML=rc.map(function(s){return card(by[s]);}).join('');document.getElementById('yh-rc').hidden=false;}
+ document.getElementById('yh-rc-clear').addEventListener('click',function(){try{localStorage.removeItem('dgb_recent');}catch(e){}document.getElementById('yh-rc').hidden=true;});
+}catch(e){}
+})();</script>"""
+HOME_JS = HOME_JS.replace('__IDX__', json.dumps(IDX, ensure_ascii=False).replace('</', '<\\/'))
+POP = [BYSLUG0[x] for x in SEO.get('popular', []) if x in BYSLUG0]
+H = SEO['home']
+KXCSS = '/assets/kx.css?v=' + ASSET_VER['kx.css']
+KXJS = '/assets/kwlib.js?v=' + ASSET_VER['kwlib.js']
+def kxsub(t): return t.replace('__KXCSS__', KXCSS).replace('__KXJS__', KXJS)
+def _tl(slug):
+    t = BYSLUG0[slug]; return f'<li><a href="/{slug}/">{html.escape(t["short"])}</a></li>'
+FLOWS = [('서류 제출 한 번에', ['dojang', 'pdf-sign', 'pdf-compress']),
+         ('휴대폰 사진 정리', ['heic-to-jpg', 'image-resize', 'exif-remove']),
+         ('한글·워드 문서 보내기', ['hwp-to-pdf', 'pdf-merge', 'pdf-protect'])]
+RANK_CATS = [('50000003', '디지털/가전'), ('50000000', '패션의류'), ('50000001', '패션잡화'), ('50000002', '화장품/미용'), ('50000004', '가구/인테리어'), ('50000005', '출산/육아'), ('50000006', '식품'), ('50000007', '스포츠/레저'), ('50000008', '생활/건강'), ('50000009', '여가/생활편의'), ('50005542', '도서')]
+EXKW = ['캠핑의자', '가습기', '텀블러', '다이어트 도시락', '전기요금']
+home_body = (
+    '<link rel="stylesheet" href="__KXCSS__">'
+    '<section class="kx-hero"><h1>검색은 쉽게.<br><em>분석은 깊이 있게.</em></h1>'
+    '<p class="sub">키워드 분석부터 PDF·이미지·도장 무료 도구까지. 가입 없이 바로 씁니다.</p>'
+    '<div class="kx-mode" role="tablist" aria-label="검색 종류"><button type="button" role="tab" id="hm-k" aria-selected="true" aria-controls="hp-k">키워드 분석</button><button type="button" role="tab" id="hm-t" aria-selected="false" aria-controls="hp-t">무료 도구 찾기</button></div>'
+    '<div id="hp-k" role="tabpanel"><form class="kx-sf" action="/keyword/" method="get" role="search" autocomplete="off">'
+    '<input name="q" maxlength="30" required placeholder="분석할 키워드 (예: 캠핑의자)" aria-label="분석할 키워드">'
+    '<select name="m" aria-label="분석 목적"><option value="blog">블로그·글감</option><option value="shop">쇼핑·상품</option></select>'
+    '<button type="submit">분석하기</button></form>'
+    '<div class="kx-chips" id="hk-chips"><span>예시</span>' + ''.join(f'<a href="/keyword/?q={k}">{html.escape(k)}</a>' for k in EXKW) + '</div></div>'
+    '<div id="hp-t" role="tabpanel" hidden><div class="yh-search"><input id="yh-q" type="search" placeholder="어떤 작업을 하시나요?  예) PDF 합치기, 도장, 용량 줄이기, 한글" autocomplete="off" aria-label="도구 검색"></div>'
+    '<div class="kx-chips"><span>자주 찾는</span><a href="?q=합치기" data-q="합치기">합치기</a><a href="?q=용량" data-q="용량">용량 줄이기</a><a href="?q=한글" data-q="한글">한글(HWP)</a><a href="?q=도장" data-q="도장">도장</a><a href="?q=엑셀" data-q="엑셀">엑셀</a><a href="?q=아이폰" data-q="아이폰">아이폰 사진</a></div></div>'
+    '</section>'
+    '<section id="yh-sr" hidden><h2 class="yh-cat" style="margin-top:4px">검색 결과</h2><div class="yh-cards" id="yh-sr-list"></div>'
+    '<p class="yh-none" id="yh-sr-none" hidden>찾는 도구가 없습니다. 다른 말로 검색해 보세요. 예) 합치기, 용량, 한글, 도장, 사진 크기</p>'
+    '<h2 class="yh-cat" id="yh-sr-relh">함께 쓰면 좋은 도구</h2><div class="yh-cards" id="yh-sr-rel"></div></section>'
+    '<div class="kx-grid">'
+    '<section class="kx-panel" aria-labelledby="rk-h"><div class="kx-rhead"><h2 id="rk-h">쇼핑 키워드 랭킹 <small>분야별 클릭 순위</small></h2>'
+    '<select id="rk-c" aria-label="쇼핑 분야">' + ''.join(f'<option value="{c}">{n}</option>' for c, n in RANK_CATS) + '</select></div>'
+    '<div class="kx-tabs" role="tablist" aria-label="랭킹 기간"><button type="button" role="tab" aria-selected="true" data-r="d">일간</button><button type="button" role="tab" aria-selected="false" data-r="w">주간</button><button type="button" role="tab" aria-selected="false" data-r="m">월별</button></div>'
+    '<div id="rk-o"><div class="kx-status">순위를 불러오는 중…</div></div>'
+    '<p class="kx-note"><span id="rk-m"></span> 도구박스 집계(네이버 쇼핑인사이트 분야 내 클릭 추이) · 네이버 공식 순위 아님 · <a href="/keyword/rank/" id="rk-more" style="color:var(--c);font-weight:700">30위까지 보기 →</a></p><nav class="kx-rnav" aria-label="키워드 메뉴"><a href="/keyword/blog-rank/">블로그 키워드</a><a href="/keyword/rank/">쇼핑 키워드</a><a href="/realtime/youtube/">유튜브 키워드</a><a href="/keyword/compare/">선택 비교</a></nav></section>'
+'<section class="kx-panel kx-cmpbox" aria-labelledby="cm-h"><h2 id="cm-h">키워드 비교 <small><b id="hc-n">0</b>/10 · 이 기기에 저장</small></h2>'
+    '<p class="kx-meta">분석 화면에서 ＋ 비교 담기를 누르면 여기에 모입니다. 최대 10개를 표로, 5개까지 추세 그래프로 비교합니다.</p>'
+    '<div class="chips" id="hc-l"><span class="kx-empty">아직 담은 키워드가 없습니다.</span></div>'
+    '<div class="kx-row"><a class="kx-btn sm" href="/keyword/compare/">비교하기</a><a class="kx-btn2" href="/keyword/saved/">☆ 관심 목록</a></div></section>'
+    '</div>'
+    '<section id="yh-rc" hidden><h2 class="yh-cat">최근 사용한 도구 <button type="button" class="yh-sec-btn" id="yh-rc-clear">기록 지우기</button></h2><div class="yh-cards" id="yh-rc-list"></div></section>'
+    f'<h2 class="yh-cat">바로 쓰는 무료 도구 <small>설치·가입·업로드 없음</small> <a href="#all" style="font-size:14px;font-weight:600;color:var(--c);margin-left:8px">전체 {len(tools)}개 보기 ↓</a></h2><div class="yh-cards">{"".join(card(o) for o in POP)}</div>'
+    '<h2 class="yh-cat">한 번에 끝내기 <small>자주 이어서 쓰는 도구</small></h2><div class="kx-flow">'
+    + ''.join(f'<div class="f"><b>{html.escape(n)}</b><ol>{"".join(_tl(x) for x in sl)}</ol></div>' for n, sl in FLOWS) + '</div>'
+    '<!--BLOG_LATEST-->'
+    f'<div id="all">{sections}</div>'
+    + (f'<h2 class="yh-cat"><a href="/guide/">사용 가이드</a> <small>{len(GUIDES)}개</small></h2><div class="yh-cards">' + ''.join(gcard_home(g) for g in GUIDES) + '</div>' if GUIDES else '') +
+    '<p class="lead" style="margin-top:18px;font-size:14px">새 도구가 계속 추가됩니다.</p>')
+home_body = kxsub(home_body)
+HOME_KX_JS = ('<script src="__KXJS__"></script><script>(function(){'
+  'var mk=document.getElementById("hm-k"),mt=document.getElementById("hm-t"),pk=document.getElementById("hp-k"),pt=document.getElementById("hp-t");'
+  'function sw(t){mk.setAttribute("aria-selected",!t);mt.setAttribute("aria-selected",!!t);pk.hidden=!!t;pt.hidden=!t;}'
+  'mk.onclick=function(){sw(false);pk.querySelector("input").focus();};mt.onclick=function(){sw(true);document.getElementById("yh-q").focus();};'
+  'try{if(new URLSearchParams(location.search).get("q"))sw(true);}catch(e){}'
+  'var K0=window.KX,RC={},rp="d",rs=document.getElementById("rk-c"),ro=document.getElementById("rk-o");'
+  'function rdraw(){var j=RC[rs.value];if(!j)return;var rows=(j[K0.PER[rp][0]]||[]).slice(0,10);ro.innerHTML=rows.length?K0.rankTable(rows):"<p class=kx-empty>집계된 키워드가 없습니다.</p>";document.getElementById("rk-m").textContent=j.name+" · "+K0.PER[rp][2]+" · 기준일 "+j.asOf+" ·";document.getElementById("rk-more").href="/keyword/rank/?cid="+rs.value+"&p="+rp;}'
+  'function rload(){if(RC[rs.value])return rdraw();ro.innerHTML="<div class=kx-status>순위를 집계하는 중…</div>";fetch("/api/rank?cid="+rs.value).then(function(r){return r.json()}).then(function(j){if(j.state!=="OK"){ro.innerHTML="<div class=kx-status>순위를 가져오지 못했습니다. 잠시 후 다시 시도하세요.</div>";return;}RC[j.cid]=j;rdraw();}).catch(function(){ro.innerHTML="<div class=kx-status>순위를 가져오지 못했습니다.</div>";});}'
+  'if(K0&&K0.liveChips)K0.liveChips(document.getElementById("hk-chips"),"shop");'
+  'if(K0){rs.onchange=rload;[].forEach.call(document.querySelectorAll("[data-r]"),function(b){b.onclick=function(){rp=b.getAttribute("data-r");[].forEach.call(document.querySelectorAll("[data-r]"),function(x){x.setAttribute("aria-selected",x===b)});rdraw();};});rload();}'
+  'var K=window.KX;if(K){var a=K.cmp();document.getElementById("hc-n").textContent=a.length;if(a.length)document.getElementById("hc-l").innerHTML=a.map(function(k){return \'<span class="kx-chip"><a style="text-decoration:none;color:inherit" href="/keyword/?q=\'+encodeURIComponent(k)+\'">\'+K.esc(k)+"</a></span>"}).join("");}'
+  '})();</script>')
+HOME_KX_JS = kxsub(HOME_KX_JS)
+pages['/'] = page(H['title'], H['desc'], home_body, '/', kind='home', tail=HOME_JS + HOME_KX_JS)
+
+for t in tools:
+    frag = (ROOT / 'tools' / f'{t["slug"]}.html').read_text(encoding='utf-8')
+    frag = re.sub(r'\{\{asset:([\w.-]+)\}\}', lambda m: '/assets/' + m.group(1) + '?v=' + ASSET_VER[m.group(1)], frag)
+    after_p = ROOT / 'tools' / f'{t["slug"]}.after.html'
+    after = after_p.read_text(encoding='utf-8') if after_p.exists() else ''
+    _rel = [BYSLUG0[x] for x in SEO['tools'].get(t['slug'], {}).get('rel', []) if x in BYSLUG0]
+    _seen = {t['slug']} | {o['slug'] for o in _rel}
+    others = (_rel + [o for o in tools if o['slug'] not in _seen and o['category'] == t['category']] +
+              [o for o in tools if o['slug'] not in _seen and o['category'] != t['category']])[:8]
+    more = (f'<div class="yh-more"><h2>함께 쓰면 좋은 도구</h2><div class="yh-cards">{"".join(card(o) for o in others)}</div></div>') if others else ''
+    S = SEO['tools'].get(t['slug'], {})
+    hub = HUB_OF.get(t['category'])
+    bc_html, bc_ld = crumbs([('홈', '/')] + ([(hub['name'], f'/{hub["slug"]}/')] if hub else []) + [(t['short'], f'/{t["slug"]}/')])
+    uses = ''.join(f'<li>{html.escape(u)}</li>' for u in S.get('uses', []))
+    uses = f'<h2>이럴 때 쓰세요</h2><ul>{uses}</ul>' if uses else ''
+    gl = [g for g in GUIDES if g['tool'] == t['slug'] or t['slug'] in g.get('related', [])]
+    if gl: uses = '<div class="g-rel"><b>자세한 방법</b>' + ' · '.join(f'<a href="/guide/{g["slug"]}/">{html.escape(g["h1"])}</a>' for g in gl) + '</div>' + uses
+    body = (f'<div class="yh-head">{bc_html}<h1>{html.escape(t["title"])}</h1><p class="lead">{html.escape(t["lead"])}</p></div>'
+            f'{frag}<div class="yh-after">{uses}{after}</div>{more}')
+    extra = [bc_ld] + ([faq_ld(after)] if faq_ld(after) else [])
+    pages[f'/{t["slug"]}/'] = page(f'{S.get("title") or t["title"]} | {site["name"]}', t['desc'], body, f'/{t["slug"]}/', extra_ld=extra, tail=RECENT_JS % json.dumps(t['slug']))
+
+# 카테고리 허브
+BYSLUG = {t['slug']: t for t in tools}
+for h in SEO['hubs']:
+    bc_html, bc_ld = crumbs([('홈', '/'), (h['name'], f'/{h["slug"]}/')])
+    tips = ''.join(f'<li><a href="/{s}/">{html.escape(n)}</a></li>' for n, s in h.get('tips', []))
+    items = [BYSLUG[s] for s in h['tools'] if s in BYSLUG]
+    body = (f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>{html.escape(h["h1"])}</h1><p class="lead">{html.escape(h["intro"])}</p>'
+            f'{"<h2 class=yh-cat>자주 찾는 작업</h2><ul class=yh-tips>" + tips + "</ul>" if tips else ""}</div>'
+            f'<h2 class="yh-cat">{html.escape(h["name"])} {len(items)}개</h2><div class="yh-cards">{"".join(card(o) for o in items)}</div>')
+    il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "url": ORIGIN + f'/{o["slug"]}/', "name": o['title']} for i, o in enumerate(items)]}
+    pages[f'/{h["slug"]}/'] = page(f'{h["title"]} | {site["name"]}', h['desc'], body, f'/{h["slug"]}/', kind='doc', extra_ld=[bc_ld, il])
+
+# 가이드
+BYSLUG = {t['slug']: t for t in tools}
+def gcard(g):
+    return (f'<a class="yh-card" href="/guide/{g["slug"]}/"><i>i</i><div><b>{html.escape(g["h1"])}</b>'
+            f'<span>{html.escape(g.get("card") or g["desc"])}</span></div></a>')
+for g in GUIDES:
+    art = (ROOT / 'guides' / f'{g["slug"]}.html').read_text(encoding='utf-8')
+    path = f'/guide/{g["slug"]}/'
+    bc_html, bc_ld = crumbs([('홈', '/'), ('가이드', '/guide/'), (g['h1'], path)])
+    tool = BYSLUG.get(g['tool'])
+    rel = [BYSLUG[s] for s in [g['tool']] + g.get('related', []) if s in BYSLUG]
+    more = f'<div class="yh-more"><h2>함께 쓰면 좋은 도구</h2><div class="yh-cards">{"".join(card(o) for o in rel)}</div></div>'
+    meta = f'<p class="g-meta"><span>도구박스 가이드</span><span>{g["updated"]} 업데이트</span><span>{g.get("minutes", 5)}분 읽기</span></p>'
+    body = (f'<article class="g-art">{bc_html}<h1>{html.escape(g["h1"])}</h1><p class="lead">{html.escape(g["sub"])}</p>{meta}'
+            f'{art}</article>{more}')
+    art_ld = {"@context": "https://schema.org", "@type": "Article", "headline": g['h1'], "description": g['desc'],
+              "image": [ORIGIN + g['image']] if g.get('image') else [OG], "datePublished": g['published'], "dateModified": g['updated'],
+              "inLanguage": "ko", "mainEntityOfPage": ORIGIN + path,
+              "author": {"@type": "Organization", "name": site['name'], "url": ORIGIN + '/'},
+              "publisher": {"@type": "Organization", "name": site.get('operator') or site['name']}}
+    extra = [bc_ld] + ([faq_ld(art)] if faq_ld(art) else [])
+    pages[path] = page(f'{g["title"]} | {site["name"]}', g['desc'], body, path, kind='guide', extra_ld=[art_ld] + extra)
+if GUIDES:
+    bc_html, bc_ld = crumbs([('홈', '/'), ('가이드', '/guide/')])
+    body = (f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>도구박스 사용 가이드</h1>'
+            f'<p class="lead">문서·PDF·사진 작업을 무료 도구로 끝내는 방법을 실제 결과 이미지와 함께 단계별로 설명합니다.</p></div>'
+            f'<div class="yh-cards">{"".join(gcard(g) for g in GUIDES)}</div>')
+    il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "url": ORIGIN + f'/guide/{g["slug"]}/', "name": g['h1']} for i, g in enumerate(GUIDES)]}
+    pages['/guide/'] = page(f'도구박스 사용 가이드 — 문서·PDF·사진 작업 방법 모음 | {site["name"]}', '도장 배경 지우기, PDF 용량 줄이기, 한글 파일 변환 등 자주 하는 문서·사진 작업을 무료 도구로 끝내는 방법을 단계별로 정리했습니다.', body, '/guide/', kind='doc', extra_ld=[bc_ld, il])
+
+for slug, title, desc in LEGAL:
+    frag = (ROOT / 'legal' / f'{slug}.html').read_text(encoding='utf-8')
+    body = f'<div class="yh-head"><h1>{html.escape(title)}</h1></div><div class="yh-after">{frag}</div>'
+    pages[f'/{slug}/'] = page(f'{title} | {site["name"]}', desc, body, f'/{slug}/', kind='doc')
+
+# 실시간 분석 (/realtime/) — 허브 + 블로그 키워드 분석. 데이터는 /api/kw (NAVER API HUB + 네이버 검색광고 API)에서 받음
+RT_FOOT = '무료 도구는 브라우저 안에서 동작하며 파일·글을 서버로 보내지 않습니다. 실시간 분석은 입력한 키워드만 네이버 API 조회에 사용합니다.'
+RT_CATS = [('블로그 키워드 분석·랭킹', '주제 10개 키워드 순위 + 키워드 하나 자세히(검색수·경쟁률·연관 100)', '/keyword/blog-rank/', '블'),
+           ('쇼핑 키워드 분석·랭킹', '분야 11개 클릭 순위 + 상품 키워드 분석(광고 클릭·입찰가·성별·연령)', '/keyword/rank/', '쇼'),
+           ('유튜브 키워드 분석·랭킹', '분야 14개 급상승 키워드 순위 + 키워드 분석(쇼츠/롱폼·구독자 대비 성과)', '/realtime/youtube/', '유'),
+           ('선택 비교', '랭킹에서 고른 키워드 최대 20개를 블로그·쇼핑·유튜브 지표로 순위 비교', '/keyword/compare/', '⚖'),
+           ('뉴스 트렌드', '주요 이슈와 급상승 키워드', None, '뉴'),
+           ('스포츠 분석', '경기 기록·승패 확률·예측 성과 공개', None, '스')]
+def _rtcard(t, d, href, ic):
+    if href:
+        return f'<a class="yh-card" href="{href}"><i>{ic}</i><div><b>{html.escape(t)}</b><span>{html.escape(d)}</span></div></a>'
+    return f'<div class="yh-card" style="opacity:.6;cursor:default"><i>{ic}</i><div><b>{html.escape(t)} <small style="font-weight:400;color:var(--muted)">준비 중</small></b><span>{html.escape(d)}</span></div></div>'
+bc_html, bc_ld = crumbs([('홈', '/'), ('실시간 분석', '/realtime/')])
+pages['/realtime/'] = page(f'실시간 분석 — 키워드·트렌드 데이터 | {site["name"]}', '키워드 월 검색수(PC·모바일), 블로그 경쟁률, 기회 점수, 연관 키워드를 무료로 확인하세요. 유튜브·뉴스·스포츠 분석도 차례로 추가합니다.',
+    f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>실시간 분석</h1><p class="lead">글감·트렌드를 고를 때 쓰는 데이터 도구입니다. 지금은 블로그·쇼핑 키워드 분석을 쓸 수 있고, 나머지는 하나씩 열립니다.</p></div>'
+    f'<div class="yh-cards">{"".join(_rtcard(*c) for c in RT_CATS)}</div>', '/realtime/', kind='doc', extra_ld=[bc_ld], foot=RT_FOOT)
+# 메인 화면 '많이 찾는 도구' 아래 실시간 분석 영역 (2026-10-12 영학님 요청). JS 없이 GET 폼으로 각 분석 페이지로 이동
+RT_HOME = ('<h2 class="yh-cat"><a href="/realtime/">실시간 분석</a> <small>네이버 데이터 · 무료</small></h2>'
+    '<form class="yh-rt" action="/keyword/blog-rank/" method="get" role="search">'
+    '<input name="q" maxlength="30" required placeholder="키워드 입력 (예: 캠핑의자)" aria-label="분석할 키워드">'
+    '<button type="submit" formaction="/keyword/blog-rank/">블로그 키워드 분석</button>'
+    '<button type="submit" formaction="/keyword/rank/" class="b2">쇼핑 키워드 분석</button></form>'
+    f'<div class="yh-cards">{"".join(_rtcard(*c) for c in RT_CATS if c[2])}</div>')
+RT_HOME_CSS = ('<style>.yh-rt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.yh-rt input{flex:1 1 220px;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;outline:none}'
+    '.yh-rt input:focus{border-color:var(--c)}.yh-rt button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:12px;background:var(--c);color:#fff;padding:12px 16px;cursor:pointer}'
+    '.yh-rt button.b2{background:#1d6fd6}@media(max-width:520px){.yh-rt button{flex:1 1 40%}}</style>')
+# 채널별 '키워드 분석·랭킹' 한 페이지 (2026-10-18): 블로그 = 블로그 랭킹 + 키워드 분석(블로그), 쇼핑 = 쇼핑 랭킹 + 키워드 분석(쇼핑)
+KW_NAV = [('b', '/keyword/blog-rank/', '블로그 키워드'), ('s', '/keyword/rank/', '쇼핑 키워드'), ('y', '/realtime/youtube/', '유튜브 키워드'), ('c', '/keyword/compare/', '선택 비교')]
+def kw_rnav(on):
+    return '<nav class="kx-rnav" aria-label="키워드 메뉴">' + ''.join(f'<a href="{h}"' + (' class="on" aria-current="page"' if k == on else '') + f'>{t}</a>' for k, h, t in KW_NAV) + '</nav>'
+def _split(part):
+    i = part.index('<script>')
+    return part[:i], part[i:]
+def detail_part(path, mode):
+    t = (ROOT / 'src/keyword/detail.body.html').read_text(encoding='utf-8')
+    t = t.replace('<link rel="stylesheet" href="__KXCSS__">\n', '', 1).replace('<script src="__KXJS__"></script>\n', '', 1)
+    t = re.sub(r'<p class="yh-bc"[^\n]*</p>\n<h1[^\n]*</h1>\n', '', t, count=1)
+    t = t.replace('<div class="kx-hero" style="padding:22px 24px 20px">', '<div class="kx-hero" style="padding:18px 20px 16px">', 1)
+    t = t.replace('action="/keyword/" method="get"', f'action="{path}" method="get"', 1)
+    t = t.replace('<input id="kq" name="q"', '<input type="hidden" name="view" value="kw"><input id="kq" name="q"', 1)
+    t = t.replace('<select id="km" name="m"', '<select id="km" name="m" hidden', 1)
+    t = t.replace("'/keyword/?q='", f"'{path}?view=kw&q='")
+    if mode == 'shop':
+        assert "m=P.get('m')==='shop'?'shop':'blog'" in t
+        t = t.replace("m=P.get('m')==='shop'?'shop':'blog'", "m=P.get('m')==='blog'?'blog':'shop'", 1)
+    return t
+VIEW_CSS = ('<style>@media(max-width:600px){.yh-head h1 small{display:block;margin-top:4px}}'
+    '.kx-vtabs{display:flex;gap:6px;margin:12px 0 0;flex-wrap:wrap}.kx-vtabs button{font:inherit;font-size:15px;font-weight:800;padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}'
+    '.kx-vtabs button[aria-selected="true"]{border-color:var(--ink);color:#fff;background:var(--ink)}.kx-view{margin-top:14px}</style>')
+VIEW_JS = ("<script>(function(){var P=new URLSearchParams(location.search),v=P.get('view')||(P.get('q')?'kw':'rank'),done={};"
+    "function show(x){v=x;document.getElementById('v-rank').hidden=x!=='rank';document.getElementById('v-kw').hidden=x!=='kw';"
+    "[].forEach.call(document.querySelectorAll('.kx-vtabs button'),function(b){b.setAttribute('aria-selected',b.getAttribute('data-v')===x)});"
+    "try{var u=new URL(location.href);u.searchParams.set('view',x);history.replaceState(null,'',u)}catch(e){}"
+    "if(x==='rank'&&!done.r){done.r=1;window.dispatchEvent(new Event('yh-rank'));}}"
+    "[].forEach.call(document.querySelectorAll('.kx-vtabs button'),function(b){b.onclick=function(){show(b.getAttribute('data-v'))}});"
+    "document.getElementById('v-rank').hidden=v!=='rank';document.getElementById('v-kw').hidden=v!=='kw';if(v==='rank')done.r=1;"
+    "[].forEach.call(document.querySelectorAll('.kx-vtabs button'),function(b){b.setAttribute('aria-selected',b.getAttribute('data-v')===v)});})();</script>")
+def kw_page(path, on, h1, small, lead, rank_part_file, mode):
+    rh, rs = _split((ROOT / rank_part_file).read_text(encoding='utf-8'))
+    dh, ds = _split(detail_part(path, mode))
+    body = ('<link rel="stylesheet" href="__KXCSS__">' + VIEW_CSS +
+        f'<div class="yh-head" style="max-width:none"><p class="yh-bc"><a href="/">홈</a><span>›</span>{html.escape(h1)}</p>'
+        f'<h1>{html.escape(h1)} <small style="font-size:16px;color:var(--muted);font-weight:500">{html.escape(small)}</small></h1>'
+        f'<p class="lead">{lead}</p>{kw_rnav(on)}'
+        '<div class="kx-vtabs" role="tablist" aria-label="화면"><button type="button" role="tab" data-v="rank">키워드 랭킹</button><button type="button" role="tab" data-v="kw">키워드 분석</button></div></div>'
+        f'<div id="v-rank" class="kx-view">{rh}</div><div id="v-kw" class="kx-view" hidden>{dh}</div>'
+        '<script src="__KXJS__"></script>' + VIEW_JS + rs + ds)
+    return kxsub(body)
+pages['/keyword/blog-rank/'] = page(f'블로그 키워드 분석·랭킹 — 주제별 키워드 순위와 검색수·경쟁률 분석 무료 | {site["name"]}',
+    '생활·맛집·여행·건강·육아·뷰티·IT·재테크·자동차·반려동물 10개 주제에서 검색은 많고 블로그 글은 적은 키워드 순위와, 키워드 하나의 월 검색수·블로그 경쟁률·1년 추세·연관 키워드 100개를 한 페이지에서 봅니다.',
+    kw_page('/keyword/blog-rank/', 'b', '블로그 키워드 분석·랭킹', '주제 10개 · 검색은 많고 글은 적은 순',
+        '위에서 <b>키워드 랭킹</b>(주제별 30위)과 <b>키워드 분석</b>(키워드 하나 자세히)을 바꿔 봅니다. 랭킹에서 체크한 키워드는 <a href="/keyword/compare/">선택 비교</a>에 모입니다.',
+        'src/keyword/blog-rank.part.html', 'blog'), '/keyword/blog-rank/', kind='tool', foot=RT_FOOT, wide=True)
+pages['/keyword/rank/'] = page(f'쇼핑 키워드 분석·랭킹 — 분야별 클릭 순위와 상품 키워드 분석 무료 | {site["name"]}',
+    '네이버 쇼핑 11개 분야의 일간·주간·월별 클릭 순위와, 상품 키워드 하나의 검색수·광고 클릭·예상 입찰가·성별·연령 클릭 비율·상품 소싱을 한 페이지에서 봅니다.',
+    kw_page('/keyword/rank/', 's', '쇼핑 키워드 분석·랭킹', '분야 11개 · 일간·주간·월별 클릭 순위',
+        '위에서 <b>키워드 랭킹</b>(분야별 30위)과 <b>키워드 분석</b>(상품 키워드 하나 자세히)을 바꿔 봅니다. 랭킹에서 체크한 키워드는 <a href="/keyword/compare/">선택 비교</a>에 모입니다.',
+        'src/keyword/shop-rank.part.html', 'shop'), '/keyword/rank/', kind='tool', foot=RT_FOOT, wide=True)
+pages['/keyword/compare/'] = page(f'선택 키워드 비교·랭킹 — 최대 20개 블로그·쇼핑·유튜브 지표 비교 | {site["name"]}',
+    '블로그·쇼핑·유튜브 랭킹에서 고른 키워드를 최대 20개까지 모아 월 검색수, 블로그 기회 지수, 광고 클릭, 유튜브 하루 조회수로 순위를 매기고 표와 추세 그래프로 비교합니다.',
+    kxsub((ROOT / 'src/keyword/compare.body.html').read_text(encoding='utf-8').replace('__RNAV__', kw_rnav('c'))), '/keyword/compare/', kind='tool', foot=RT_FOOT, wide=True)
+pages['/keyword/saved/'] = page(f'관심 키워드 목록 | {site["name"]}', '저장한 관심 키워드와 메모를 이 기기 브라우저에서 확인하고 비교·분석으로 이어갑니다.',
+    kxsub((ROOT / 'src/keyword/saved.body.html').read_text(encoding='utf-8')), '/keyword/saved/', kind='doc', foot=RT_FOOT, wide=True)
+pages['/realtime/youtube/'] = page(f'유튜브 키워드 분석·랭킹 — 급상승 키워드·쇼츠·구독자 대비 성과 무료 | {site["name"]}', '한국 유튜브 인기 급상승 영상에서 뽑은 키워드 순위(분야별·일간·주간·쇼츠/롱폼)와, 키워드별 상위 영상 조회수·하루 조회수·구독자 대비 성과·경쟁도·기회 점수, 네이버 월 검색수를 무료로 확인합니다.',
+    kxsub((ROOT / 'src/realtime/youtube.body.html').read_text(encoding='utf-8').replace('__RNAV__', kw_rnav('y'))), '/realtime/youtube/', kind='tool', foot='유튜브 데이터는 YouTube Data API로 조회하며 영상 정보는 30일 안에만 보관합니다. 입력한 키워드는 저장하지 않습니다.', wide=True)
+
+exec((ROOT / 'i18n' / 'pages_build.py').read_text(encoding='utf-8'))
+
+# dist 미리보기
+dist = ROOT / 'dist'
+for p, h in pages.items():
+    out = dist / p.strip('/') / 'index.html' if p != '/' else dist / 'index.html'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(h, encoding='utf-8')
+(dist / 'favicon.svg').write_text(FAV, encoding='utf-8')
+for k, (_, txt) in ASSETS.items():
+    (dist / k.lstrip('/')).parent.mkdir(parents=True, exist_ok=True)
+    (dist / k.lstrip('/')).write_text(txt, encoding='utf-8')
+
+# 바이너리 (og 이미지)
+import base64
+BIN = {}
+BMIME = {'.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg'}
+for f in sorted((ROOT / 'bin').rglob('*')) if (ROOT / 'bin').exists() else []:
+    if f.suffix not in BMIME: continue
+    rel = f.relative_to(ROOT / 'bin').as_posix()
+    BIN['/' + rel] = [BMIME[f.suffix], base64.b64encode(f.read_bytes()).decode()]
+    (dist / rel).parent.mkdir(parents=True, exist_ok=True); (dist / rel).write_bytes(f.read_bytes())
+LASTMOD = site.get('lastmod', '')
+
+# worker.js
+worker = """// %s — 정적 페이지 Worker. 공개 페이지는 저장·로그 없음. 외부 호출은 /api/kw·cmp·img·rank(NAVER API HUB·검색광고 API, 캐시), /admin/(운영자 로그인 후 Cloudflare 통계), 블로그(cron·운영자 요청 때 Gemini·IndexNow, 글은 KV BLOG)뿐. build.py로 생성됨. 직접 수정하지 말 것.
+const PAGES = %s;
+const FAV = %s;
+const PRIMARY = %s;
+const ALIAS = %s;
+const VERIFY = %s;
+const ASSETS = %s;
+const BIN = %s;
+const LASTMOD = %s;
+const REDIR = %s;
+const H = {'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin'};
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (ALIAS.includes(url.hostname)) return Response.redirect('https://' + PRIMARY + url.pathname + url.search, 301);
+    const o = url.origin, p = url.pathname;
+    if (p === '/admin' || p.startsWith('/admin/')) return handleAdmin(request, env || {}, url);
+    if (p === '/api/kw') return handleKw(request, env || {}, url);
+    if (p === '/api/shop') return handleShop(request, env || {}, url);
+    if (p === '/api/cmp') return handleCmp(request, env || {}, url);
+    if (p === '/api/img') return handleImg(request, env || {}, url);
+    if (p === '/api/rank') return handleRank(request, env || {}, url);
+    if (p === '/api/blog-rank') return handleBlogRank(request, env || {}, url);
+    if (p === '/api/yt-rank') return handleYtRank(request, env || {}, url);
+    if (p === '/api/yt-kw') return handleYtKw(request, env || {}, url);
+    if (p === '/keyword-channels/' || p === '/keyword-channels') return Response.redirect('https://dogubox.kr/keyword/compare/', 301);
+    if (p === '/keyword/' || p === '/keyword' || p === '/realtime/keyword/' || p === '/realtime/shopping/') {
+      const q = url.searchParams.get('q'), shop = p === '/realtime/shopping/' || url.searchParams.get('m') === 'shop';
+      return Response.redirect('https://dogubox.kr' + (shop ? '/keyword/rank/' : '/keyword/blog-rank/') + '?view=kw' + (q ? '&q=' + encodeURIComponent(q) : '') + (url.searchParams.get('tab') ? '&tab=' + encodeURIComponent(url.searchParams.get('tab')) : ''), 301);
+    }
+    if (p === '/blog' || p.startsWith('/blog/')) return handleBlog(request, env || {}, url);
+    if (p === '/' + BLOG_IDXN_KEY + '.txt') return new Response(BLOG_IDXN_KEY, {headers: {'content-type': 'text/plain; charset=utf-8'}});
+    if (ASSETS[p]) return new Response(ASSETS[p][1], {headers: {'content-type': ASSETS[p][0], 'cache-control': 'public, max-age=604800', 'x-content-type-options': 'nosniff'}});
+    if (REDIR[p]) return Response.redirect(o + REDIR[p][0], REDIR[p][1]);
+    if (BIN[p]) return new Response(Uint8Array.from(atob(BIN[p][1]), c => c.charCodeAt(0)), {headers: {'content-type': BIN[p][0], 'cache-control': 'public, max-age=86400'}});
+    if (VERIFY[p]) return new Response(VERIFY[p], {headers: {'content-type': 'text/html; charset=utf-8'}});
+    if (p === '/robots.txt') return new Response('User-agent: *\\nAllow: /\\nDisallow: /admin/\\nDisallow: /blog/draft/\\nDisallow: /blog/_review/\\nSitemap: ' + o + '/sitemap.xml\\n\\n#DaumWebMasterTool:da7d966be04ad9ef85cc54b327536e12e63670ef762ba3b03a69c77a66e83285:rxMAIPpDJGq/yeiwYrtIMA==\\n', {headers: {'content-type': 'text/plain; charset=utf-8'}});
+    if (p === '/sitemap.xml') { const bp = await blogPublicIndex(env || {}); return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(PAGES).map(k => '<url><loc>' + o + k + '</loc><lastmod>' + LASTMOD + '</lastmod></url>').join('') + blogSitemapXml(o, bp) + '</urlset>', {headers: {'content-type': 'application/xml; charset=utf-8'}}); }
+    if (p === '/favicon.svg' || p === '/favicon.ico') return new Response(FAV, {headers: {'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400'}});
+    if (p === '/') { let hb = ''; try { hb = await blogHomeSection(env || {}); } catch (e) {} return new Response(PAGES['/'].replace('<!--BLOG_LATEST-->', () => hb).replace('</title>', '</title>\\n<link rel="canonical" href="' + o + '/"><meta property="og:url" content="' + o + '/">'), {headers: H}); }
+    if (PAGES[p]) return new Response(PAGES[p].replace('</title>', '</title>\\n<link rel="canonical" href="' + o + p + '"><meta property="og:url" content="' + o + p + '">'), {headers: H});
+    if (PAGES[p + '/']) return Response.redirect(o + p + '/', 301);
+    return new Response(PAGES['/'].replace(/<main[^>]*>/, '$&<p style="max-width:960px;margin:0 auto 12px;color:#b42318">찾는 페이지가 없어 전체 도구 목록을 보여드립니다.</p>'), {status: 404, headers: {...H, 'cache-control': 'no-store'}});
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil((async () => { const r = await blogRun(env || {}, {}); try { await bIndexNowSite(env || {}, false); } catch (e) {} try { await ytCron(env || {}); } catch (e) {} return r; })());
+  }
+};
+""" % (site['name'], json.dumps(pages, ensure_ascii=False), json.dumps(FAV, ensure_ascii=False), json.dumps(site.get('primaryHost', '')), json.dumps(site.get('aliasHosts', [])), json.dumps(site.get('verifyFiles', {}), ensure_ascii=False), json.dumps(ASSETS, ensure_ascii=False), json.dumps(BIN), json.dumps(LASTMOD), json.dumps(site.get('redirects', {})))
+# 블로그(/blog/) 런타임 템플릿·도구 목록 (글은 Worker KV BLOG, 화면은 blog.js가 채움)
+BLOG_SHELL = page('@@T@@', '@@D@@', '@@B@@', '/blog/', kind='guide')
+BLOG_TOOLS = [{k: t.get(k, '') for k in ('slug', 'short', 'desc', 'icon', 'card')} for t in tools]
+BLOG_EXIST = sorted({re.sub(r'\s*\|.*$', '', m) for m in re.findall(r'<title>([^<]+)</title>', '\n'.join(pages.values()))})
+BLOG_IDXN_KEY = '60de6820f1dc308838f2d3179741607e'
+# 운영자 전용 방문 통계(/admin/) 번들: Codex 통계 모듈 2개 + 관리 라우트 + 화면
+def _mod(path):
+    t = (ROOT / path).read_text(encoding='utf-8')
+    t = re.sub(r'^import [^\n]*\n', '', t, flags=re.M)
+    return re.sub(r'^export (?=(?:async )?(?:const|function) )', '', t, flags=re.M)
+ADMIN_BUNDLE = '\n'.join([
+    '// ---- admin: src/admin/dogubox-funnel.js ----', _mod('src/admin/dogubox-funnel.js'),
+    '// ---- admin: src/admin/dogubox-analytics.js ----', _mod('src/admin/dogubox-analytics.js'),
+    'const ADMIN_CSS = ' + json.dumps((ROOT / 'src/admin/ui.css').read_text(encoding='utf-8'), ensure_ascii=False) + ';',
+    'const ADMIN_UI_FUNNEL = ' + json.dumps((ROOT / 'src/admin/ui-funnel.js').read_text(encoding='utf-8'), ensure_ascii=False).replace('</', '<\\/') + ';',
+    'const ADMIN_UI_ANALYTICS = ' + json.dumps((ROOT / 'src/admin/ui-analytics.js').read_text(encoding='utf-8'), ensure_ascii=False).replace('</', '<\\/') + ';',
+    '// ---- admin: src/admin/admin.js ----', (ROOT / 'src/admin/admin.js').read_text(encoding='utf-8'),
+    (ROOT / 'src/realtime/kw-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/shop-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/rank-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/yt-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/brank-api.js').read_text(encoding='utf-8'),
+    'const BLOG_SHELL = ' + json.dumps(BLOG_SHELL, ensure_ascii=False).replace('</', '<\\/') + ';',
+    'const BLOG_TOOLS = ' + json.dumps(BLOG_TOOLS, ensure_ascii=False) + ';',
+    'const BLOG_EXIST = ' + json.dumps(BLOG_EXIST, ensure_ascii=False) + ';',
+    'const BLOG_IDXN_KEY = ' + json.dumps(BLOG_IDXN_KEY) + ';',
+    (ROOT / 'src/blog/blog.js').read_text(encoding='utf-8'), ''])
+assert worker.count('export default {') == 1
+worker = worker.replace('export default {', ADMIN_BUNDLE + 'export default {', 1)
+I18N_RT = ('const I18N_JS = ' + json.dumps(I18N_JS, ensure_ascii=False) + ';\nconst I18N_CACHE = {};\n'
+    'function i18nAsset(p) { let t = I18N_CACHE[p]; if (!t) { const [base, ed] = I18N_JS[p], src = ASSETS[base][1]; const out = []; let i = 0;'
+    ' for (const [a, b, lit] of ed) { out.push(src.slice(i, a), lit); i = b; } out.push(src.slice(i)); t = I18N_CACHE[p] = out.join("").replace(/toLocaleString\\(\'ko-KR\'\\)/g, "toLocaleString()"); }'
+    ' return new Response(t, {headers: {"content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff"}}); }\n')
+worker = worker.replace('export default {', I18N_RT + 'export default {', 1)
+worker = worker.replace("    if (ASSETS[p]) return", "    if (I18N_JS[p]) return i18nAsset(p);\n    if (ASSETS[p]) return", 1)
+(ROOT / 'deploy').mkdir(exist_ok=True); (ROOT / 'deploy' / 'worker.js').write_text(worker, encoding='utf-8')
+print('pages:', list(pages.keys()), 'worker bytes:', len(worker.encode('utf-8')))

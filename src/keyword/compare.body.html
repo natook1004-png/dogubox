@@ -1,0 +1,65 @@
+<link rel="stylesheet" href="__KXCSS__">
+<style>@media(max-width:600px){.yh-head h1 small{display:block;margin-top:4px}}.kx-sortsel{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff}</style>
+<div class="yh-head" style="max-width:none">
+<p class="yh-bc"><a href="/">홈</a><span>›</span>선택 비교</p>
+<h1>선택 키워드 비교·랭킹 <small style="font-size:16px;color:var(--muted);font-weight:500">최대 20개 · 블로그·쇼핑·유튜브 지표</small></h1>
+<p class="lead">블로그·쇼핑·유튜브 랭킹에서 체크한 키워드가 여기에 모입니다. 고른 기준으로 순위를 매기고, 검색수·블로그 경쟁률·광고 클릭·유튜브 성과를 한 표로 비교합니다.</p>
+__RNAV__
+</div>
+<section class="kx-panel kx-cmpbox" style="margin-top:14px">
+<h2>선택한 키워드 <small><b id="cn">0</b>/20 · 이 기기에 저장됨</small></h2>
+<div class="chips" id="cl"></div>
+<form class="kx-row" id="cf" autocomplete="off"><input id="ci" maxlength="30" placeholder="키워드 직접 추가 (예: 캠핑의자)" aria-label="비교할 키워드 추가" style="flex:1 1 220px;min-width:0;font:inherit;font-size:16px;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px"><button class="kx-btn2" type="submit">추가</button><button class="kx-btn sm" type="button" id="run">비교하기</button><button class="kx-btn2" type="button" id="clr">모두 비우기</button></form>
+</section>
+<div id="co"></div>
+<script src="__KXJS__"></script>
+<script>
+(function(){
+var K=window.KX,$=function(i){return document.getElementById(i)},esc=K.esc,D=null,TS=null,YT={},SORT='bidx';
+var SORTS={bidx:['블로그 기회 지수 높은 순',function(r){return r.bidx}],total:['월 검색수 많은 순',function(r){return r.total}],clk:['월 광고 클릭 많은 순',function(r){return r.clk}],ratio:['블로그 경쟁률 낮은 순',function(r){return r.ratio==null?null:-r.ratio}],yt:['유튜브 하루 조회 많은 순',function(r){var y=YT[r.kw];return y&&y.ok?y.a.medVpd:null}]};
+function n(x){if(x==null)return '-';x=+x;return x>=1e8?(Math.round(x/1e7)/10)+'억':x>=1e4?(Math.round(x/1e3)/10)+'만':Math.round(x).toLocaleString('ko-KR')}
+function chips(){var a=K.cmp();$('cn').textContent=a.length;
+ $('cl').innerHTML=a.length?a.map(function(k,i){return '<span class="kx-chip"><i style="width:10px;height:10px;border-radius:50%;background:'+K.COL[i%10]+';display:inline-block"></i>'+esc(k)+'<button type="button" aria-label="'+esc(k)+' 빼기" data-d="'+esc(k)+'">×</button></span>'}).join(''):'<span class="kx-empty">아직 고른 키워드가 없습니다. <a href="/keyword/blog-rank/">블로그</a>·<a href="/keyword/rank/">쇼핑</a>·<a href="/realtime/youtube/">유튜브</a> 랭킹에서 체크하거나 위에 직접 입력하세요.</span>';
+ [].forEach.call($('cl').querySelectorAll('[data-d]'),function(b){b.onclick=function(){K.cmpDel(b.getAttribute('data-d'));chips();};});}
+chips();
+$('cf').onsubmit=function(e){e.preventDefault();var r=K.cmpAdd($('ci').value);K.toast(K.cmpMsg(r));if(r==='OK'){$('ci').value='';chips();}};
+$('clr').onclick=function(){K.cmpSet([]);chips();$('co').innerHTML='';D=null;};
+$('run').onclick=function(){TS=null;run();};
+function run(){var a=K.cmp();if(!a.length){K.toast('비교할 키워드를 먼저 고르세요');return;}
+ $('co').innerHTML='<div class="kx-status" style="margin-top:14px">'+a.length+'개 키워드를 조회하는 중…</div>';
+ fetch('/api/cmp?k='+encodeURIComponent(a.join(','))+(TS?'&t='+encodeURIComponent(TS.join(',')):'')).then(function(r){return r.json()}).then(function(j){if(j.state!=='OK'){$('co').innerHTML='<div class="kx-status" style="margin-top:14px">'+esc(j.state==='RATE_LIMITED'?'요청이 많습니다. 1분 뒤 다시 시도하세요.':j.state==='NOT_CONFIGURED'?'데이터 연결 준비 중입니다.':(j.message||'네이버 데이터를 가져오지 못했습니다.'))+'</div>';return;}D=j;render();})
+ .catch(function(){$('co').innerHTML='<div class="kx-status" style="margin-top:14px">네이버 데이터를 가져오지 못했습니다. 잠시 후 다시 시도하세요.</div>';});}
+function dir(k){if(!D.trend||D.trend.state!=='MEASURED')return null;var s=D.trend.series.filter(function(x){return x.keyword===k})[0];return s?s.summary:null;}
+function rowsOf(){return D.rows.map(function(r){var m=r.vol==='MEASURED';return {kw:r.kw,m:m,total:m?r.total:null,lt10:r.lt10,mo:m&&r.total?Math.round((r.mobile||0)/r.total*100):null,docs:r.docsState==='MEASURED'?r.docs:null,
+ ratio:m&&r.docs!=null&&r.total?Math.round(r.docs/r.total*100)/100:null,bidx:m?K.bidx(r.total,r.docsState==='MEASURED'?r.docs:null):null,clk:m?Math.round((r.clkPc||0)+(r.clkMo||0)):null,ctr:r.ctrMo,comp:r.comp}});}
+function render(){var rows=rowsOf(),f=SORTS[SORT][1],tk=D.trendKeywords,hasYT=Object.keys(YT).length>0;
+ rows.sort(function(a,b){var x=f(a),y=f(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return y-x;});
+ var opts=Object.keys(SORTS).filter(function(k){return k!=='yt'||hasYT}).map(function(k){return '<option value="'+k+'"'+(k===SORT?' selected':'')+'>'+SORTS[k][0]+'</option>'}).join('');
+ var h='<section class="kx-panel kx-sec"><h2>선택 키워드 랭킹 <small>'+rows.length+'개 · '+esc(SORTS[SORT][0])+'</small></h2>'
+ +'<div class="kx-filter"><select class="kx-sortsel" id="srt" aria-label="랭킹 기준">'+opts+'</select><button class="kx-btn2" id="ytb" style="height:36px">'+(hasYT?'유튜브 지표 다시 불러오기':'유튜브 지표 불러오기')+'</button><button class="kx-btn2" id="csv" style="height:36px">CSV 저장</button><button class="kx-btn2" id="redraw" style="height:36px">체크한 키워드로 그래프</button></div>'
+ +'<div class="kx-tw"><table class="kx-tbl kx-rank"><thead><tr><th>순위</th><th>그래프</th><th class="l kcol">키워드</th><th class="l" style="min-width:110px">블로그 기회 지수</th><th>월 검색수</th><th>모바일</th><th>블로그 글 수</th><th title="글 수 ÷ 월 검색수">경쟁률</th><th>월 광고 클릭</th><th>광고 클릭률</th><th>광고 경쟁</th><th>검색 추세</th>'
+ +(hasYT?'<th>유튜브 하루 조회</th><th>유튜브 구독자 중앙값</th><th>쇼츠 기회</th><th>롱폼 기회</th>':'')+'<th>관심</th></tr></thead><tbody>'
+ +rows.map(function(r,i){var on=tk.indexOf(r.kw)>=0,fv=K.favHas(r.kw),y=YT[r.kw],ci=K.cmp().indexOf(r.kw);
+  var yc=!hasYT?'':(!y?'<td colspan="4" class="l"><span class="kx-note">불러오기 전</span></td>':!y.ok?'<td colspan="4" class="l"><span class="kx-note">'+esc(y.msg||'측정 안 됨')+'</span></td>':'<td>'+n(y.a.medVpd)+'</td><td>'+n(y.a.medSubs)+'</td><td>'+(y.sh.n>=5?'<b>'+y.sh.score+'</b>':'-')+'</td><td>'+(y.lo.n>=5?'<b>'+y.lo.score+'</b>':'-')+'</td>');
+  return '<tr'+(i<3?' class="top"':'')+'><td><b class="rk">'+(i+1)+'</b></td><td><input type="checkbox" data-t="'+esc(r.kw)+'"'+(on?' checked':'')+' aria-label="'+esc(r.kw)+' 그래프에 표시"></td><td class="l kcol"><i style="width:10px;height:10px;border-radius:50%;background:'+K.COL[Math.max(0,ci)%10]+';display:inline-block;margin-right:6px"></i><a href="/keyword/blog-rank/?view=kw&q='+encodeURIComponent(r.kw)+'">'+esc(r.kw)+'</a></td>'
+  +'<td class="l">'+(r.bidx==null?'-':'<span class="kx-ib"><i style="width:'+Math.max(2,r.bidx)+'%"></i></span><em>'+r.bidx+'</em>')+'</td><td>'+(r.m?esc(K.vol(r)):'측정 안 됨')+'</td><td>'+(r.mo==null?'-':r.mo+'%')+'</td><td>'+K.num(r.docs)+'</td><td>'+(r.ratio==null?'-':r.ratio)+'</td><td>'+n(r.clk)+'</td><td>'+esc(K.pct(r.ctr))+'</td><td>'+esc(K.comp(r.comp))+'</td><td>'+(on?K.dir(dir(r.kw)):'<span class="kx-note">-</span>')+'</td>'+yc
+  +'<td><button class="kx-mini'+(fv?' on':'')+'" data-f="'+esc(r.kw)+'">'+(fv?'★':'☆')+'</button></td></tr>'}).join('')+'</tbody></table></div>'
+ +'<p class="kx-note">블로그 기회 지수(0~100) = 검색수 점수 40% + 글 1개당 검색수 점수 60%. 월 검색수·광고 클릭·클릭률·경쟁: 네이버 검색광고 키워드도구 최근 한 달 값. 블로그 글 수: NAVER API HUB 블로그 검색. 유튜브: 검색 상위 영상 20개 기준(하루 새 키워드 80개 한도 공유, 24시간 저장). 조회 '+esc(new Date(D.fetchedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}))+(D.cache==='HIT'?' (저장분)':'')+'</p></section>';
+ h+='<section class="kx-panel kx-sec"><h2>검색 관심 추세 <small>최근 1년 · 주 단위 · 체크한 '+tk.length+'개(최대 5개) 같은 기준 상대값</small></h2>'+K.trendChart(D)+'</section>';
+ $('co').innerHTML=h;
+ $('srt').onchange=function(){SORT=this.value;render();};
+ $('ytb').onclick=loadYT;
+ $('redraw').onclick=function(){var s=[].map.call($('co').querySelectorAll('[data-t]:checked'),function(x){return x.getAttribute('data-t')});if(!s.length){K.toast('그래프에 넣을 키워드를 1개 이상 체크하세요');return;}if(s.length>5){K.toast('그래프는 최대 5개까지입니다');return;}TS=s;run();};
+ [].forEach.call($('co').querySelectorAll('[data-t]'),function(c){c.onchange=function(){if($('co').querySelectorAll('[data-t]:checked').length>5){c.checked=false;K.toast('그래프는 최대 5개까지입니다');}};});
+ [].forEach.call($('co').querySelectorAll('[data-f]'),function(b){b.onclick=function(){var on=K.favToggle(b.getAttribute('data-f'));b.className='kx-mini'+(on?' on':'');b.textContent=on?'★':'☆';K.toast(on?'관심 목록에 저장했습니다':'관심 목록에서 뺐습니다');};});
+ $('csv').onclick=function(){var R=[['순위','키워드','블로그 기회 지수','월 검색수','모바일 비중(%)','블로그 글 수','경쟁률','월 광고 클릭','모바일 광고 클릭률(%)','광고 경쟁','유튜브 하루 조회','유튜브 구독자 중앙값','쇼츠 기회','롱폼 기회','조회 시각']];
+  rows.forEach(function(r,i){var y=YT[r.kw],ok=y&&y.ok;R.push([i+1,r.kw,r.bidx,r.total,r.mo,r.docs,r.ratio,r.clk,r.ctr,K.comp(r.comp),ok?y.a.medVpd:'',ok?y.a.medSubs:'',ok&&y.sh.n>=5?y.sh.score:'',ok&&y.lo.n>=5?y.lo.score:'',D.fetchedAt]);});
+  K.download('선택비교_'+new Date().toISOString().slice(0,10)+'.csv',R);};}
+function loadYT(){var ks=K.cmp().filter(function(k){return D.keywords.indexOf(k)>=0}),i=0,btn=$('ytb');
+ function step(){if(i>=ks.length){render();return;}btn.disabled=true;btn.textContent='유튜브 불러오는 중… '+(i+1)+'/'+ks.length;var k=ks[i++];
+  fetch('/api/yt-kw?q='+encodeURIComponent(k)).then(function(r){return r.json()}).catch(function(){return {state:'ERR'}}).then(function(j){var s=j.summary||{},a=s.all||{};
+   YT[k]={ok:j.state==='OK'&&!!a.n,msg:j.state==='QUOTA'?'오늘 유튜브 한도 소진':j.message||'',a:a,sh:s.shorts||{},lo:s.long||{}};if(j.state==='QUOTA'){while(i<ks.length)YT[ks[i++]]={ok:false,msg:'오늘 유튜브 한도 소진'};}step();});}
+ step();}
+if(K.cmp().length)run();
+})();
+</script>

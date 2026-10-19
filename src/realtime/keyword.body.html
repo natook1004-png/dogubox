@@ -1,0 +1,148 @@
+<style>
+.kw-form{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.kw-form input{flex:1 1 220px;font:inherit;font-size:17px;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;outline:none;min-width:0}
+.kw-form input:focus{border-color:var(--c)}
+.kw-form input.kw-c{flex:1 1 120px;font-size:15px;padding:10px 12px}
+.kw-form button{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;background:var(--c);color:#fff;padding:12px 22px;cursor:pointer}
+.kw-cmp{font-size:13px;color:var(--muted);margin:2px 2px 0}
+.kw-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.kw-chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--muted)}
+.kw-state{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:14px;margin-top:14px}
+.kw-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.kw-tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.kw-tile small{display:block;color:var(--muted);font-size:12px}.kw-tile b{display:block;font-size:22px;margin-top:2px}.kw-tile span{font-size:12px;color:var(--muted)}
+.kw-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.kw-box h2{font-size:17px;margin:0 0 8px}
+.kw-box ol{margin:0;padding-left:20px}.kw-box li{margin:5px 0;font-size:14px}.kw-box li a{color:var(--ink)}.kw-box li span{color:var(--muted);font-size:12px;margin-left:6px}
+.kw-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin:6px 0 0}.kw-legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.kw-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+.kw-up{color:#137333}.kw-down{color:#b42318}
+.kw-svg{width:100%;height:auto;display:block}
+.kw-tbl-wrap{overflow-x:auto}.kw-tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:460px}.kw-tbl th,.kw-tbl td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.kw-tbl th:nth-child(2),.kw-tbl td:nth-child(2){text-align:left}.kw-tbl th:first-child,.kw-tbl td:first-child{text-align:center;color:var(--muted)}.kw-tbl th{font-size:12px;color:var(--muted);font-weight:600}.kw-tbl a{color:var(--ink)}
+.kw-rel-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;font-size:13px}.kw-rel-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--muted)}.kw-rel-bar button.on{border-color:var(--c);color:var(--c);font-weight:700}.kw-rel-bar label{display:flex;gap:4px;align-items:center;margin-left:4px;color:var(--muted)}
+.kw-tabs{display:flex;gap:6px;margin:6px 0 0}.kw-tabs a{font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none}.kw-tabs a.on{border-color:var(--c);color:var(--c);font-weight:700}
+</style>
+<div class="yh-head" style="max-width:960px">
+<p class="yh-bc"><a href="/">홈</a><span>›</span><a href="/realtime/">실시간 분석</a><span>›</span>블로그 키워드</p>
+<h1>블로그 키워드 분석</h1>
+<p class="lead">키워드 하나로 네이버 월 검색수(PC·모바일), 블로그 문서 수와 경쟁률, 기회 점수, 1년 검색 추세, 연관 키워드 최대 100개를 한 번에 확인합니다. 블로그·영상·상품 글감을 고를 때 쓰세요.</p>
+<div class="kw-tabs"><a class="on" href="/realtime/keyword/">블로그 키워드</a><a href="/realtime/shopping/" id="tabshop">쇼핑 키워드</a></div>
+<form class="kw-form" id="kwf" autocomplete="off">
+<input id="kwq" maxlength="30" placeholder="키워드 입력 (예: 캠핑의자)" aria-label="키워드" required>
+<button type="submit">분석</button>
+<input class="kw-c" id="kwc1" maxlength="30" placeholder="비교 키워드 1 (선택)" aria-label="비교 키워드 1">
+<input class="kw-c" id="kwc2" maxlength="30" placeholder="비교 2 (선택)" aria-label="비교 키워드 2">
+<input class="kw-c" id="kwc3" maxlength="30" placeholder="비교 3 (선택)" aria-label="비교 키워드 3">
+</form>
+<p class="kw-cmp">비교 키워드를 넣으면 검색 관심 추세를 한 그래프에서 비교합니다.</p>
+<div class="kw-chips" id="kwchips"></div>
+<div id="kwout"></div>
+</div>
+<script>
+(function(){
+var COL=['#d0281c','#1d6fd6','#0f8a5f','#8a5cf6'];
+var ex=['캠핑의자','PDF 합치기','전기요금','가습기','다이어트 도시락'];
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var num=function(n){return n==null?'측정 안 됨':Number(n).toLocaleString('ko-KR')};
+var won=function(n){return n==null?'측정 안 됨':Number(n).toLocaleString('ko-KR')+'원'};
+$('kwchips').innerHTML=ex.map(function(k){return '<button type="button">'+esc(k)+'</button>'}).join('');
+$('kwchips').onclick=function(e){if(e.target.tagName==='BUTTON'){$('kwq').value=e.target.textContent;go()}};
+$('kwf').onsubmit=function(e){e.preventDefault();go()};
+function state(msg){$('kwout').innerHTML='<div class="kw-state">'+msg+'</div>'}
+function go(){
+  var q=$('kwq').value.trim(); if(!q) return;
+  var c=['kwc1','kwc2','kwc3'].map(function(i){return $(i).value.trim()}).filter(Boolean);
+  state('네이버 데이터를 불러오는 중…');
+  var u='/api/kw?q='+encodeURIComponent(q)+(c.length?'&c='+encodeURIComponent(c.join(',')):'');
+  $('tabshop').href='/realtime/shopping/?q='+encodeURIComponent(q);
+  try{history.replaceState(null,'','?q='+encodeURIComponent(q)+(c.length?'&c='+encodeURIComponent(c.join(',')):''))}catch(e){}
+  fetch(u).then(function(r){return r.json().then(function(j){return [r.status,j]})}).then(function(a){render(a[1])}).catch(function(){state('연결에 실패했습니다. 잠시 후 다시 시도하세요.')});
+}
+function trendWord(s){if(!s||s.direction==='UNMEASURED')return '측정 안 됨';var m={UP:'<span class="kw-up">상승</span>',DOWN:'<span class="kw-down">하락</span>',FLAT:'유지'}[s.direction];return m+(s.changePct!=null?' ('+(s.changePct>0?'+':'')+s.changePct+'%)':'')}
+function stars(x){var f=Math.round(x),o='';for(var i=1;i<=5;i++)o+=i<=f?'★':'☆';return '<span style="color:#e8a100">'+o+'</span>'}
+function ratioWord(r){return r<0.3?'<span class="kw-up">매우 낮음</span>':r<1?'<span class="kw-up">낮음</span>':r<3?'보통':r<10?'<span class="kw-down">높음</span>':'<span class="kw-down">매우 높음</span>'}
+function compWord(c){return c==='낮음'?'<span class="kw-up">낮음</span>':c==='높음'?'<span class="kw-down">높음</span>':esc(c)}
+var REL=[],relSort='total',relLow=false;
+function relTable(){
+  var rows=REL.filter(function(r){return !relLow||r.comp==='낮음'}).slice().sort(function(a,b){return relSort==='total'?b.total-a.total:relSort==='low'?((a.comp==='낮음'?0:a.comp==='중간'?1:2)-(b.comp==='낮음'?0:b.comp==='중간'?1:2))||b.total-a.total:a.kw.localeCompare(b.kw,'ko')});
+  return '<table class="kw-tbl"><thead><tr><th>#</th><th>연관 키워드</th><th>PC</th><th>모바일</th><th>합계</th><th>광고 경쟁</th></tr></thead><tbody>'
+   +rows.map(function(r,i){var f=function(x){return r.lt10&&x<10?'&lt;10':Number(x||0).toLocaleString('ko-KR')};return '<tr><td>'+(i+1)+'</td><td><a href="?q='+encodeURIComponent(r.kw)+'" data-kw="'+esc(r.kw)+'">'+esc(r.kw)+'</a></td><td>'+f(r.pc)+'</td><td>'+f(r.mobile)+'</td><td><b>'+f(r.total)+'</b></td><td>'+compWord(r.comp||'-')+'</td></tr>'}).join('')
+   +'</tbody></table>'+(rows.length?'':'<p class="kw-note">조건에 맞는 키워드가 없습니다.</p>');
+}
+function mchart(pts){
+  var W=640,H=200,P=34,v=pts.map(function(p){return p[1]||0}),mx=Math.max.apply(null,v)||1,n=pts.length;
+  var x=function(i){return P+(W-P*2)*i/Math.max(1,n-1)},y=function(a){return H-26-(H-46)*a/mx};
+  var line='<polyline fill="none" stroke="#1d6fd6" stroke-width="2.4" points="'+v.map(function(a,i){return x(i).toFixed(1)+','+y(a).toFixed(1)}).join(' ')+'"/>';
+  var dots=v.map(function(a,i){return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(a).toFixed(1)+'" r="3" fill="#1d6fd6"/>'}).join('');
+  var lab=pts.map(function(p,i){return (i%2&&n>8)?'':'<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" font-size="11" fill="#5d6570" text-anchor="middle">'+esc(p[0].slice(2).replace('-','.'))+'</text>'}).join('');
+  var g=[0,.5,1].map(function(f){return '<line x1="'+P+'" x2="'+(W-P)+'" y1="'+y(mx*f)+'" y2="'+y(mx*f)+'" stroke="#e3e6ea"/><text x="2" y="'+(y(mx*f)+4)+'" font-size="10" fill="#5d6570">'+(mx*f>=10000?Math.round(mx*f/1000)+'천':Math.round(mx*f))+'</text>'}).join('');
+  return '<svg class="kw-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="월별 검색수 추정 그래프">'+g+line+dots+lab+'</svg>';
+}
+function chart(series){
+  var W=640,H=220,P=28;
+  var n=Math.max.apply(null,series.map(function(s){return s.data.length}));
+  if(!n) return '';
+  var x=function(i){return P+(W-P*2)*i/Math.max(1,n-1)},y=function(v){return H-P-(H-P*2)*v/100};
+  var grid=[0,50,100].map(function(v){return '<line x1="'+P+'" x2="'+(W-P)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e3e6ea"/><text x="2" y="'+(y(v)+4)+'" font-size="11" fill="#5d6570">'+v+'</text>'}).join('');
+  var lines=series.map(function(s,k){return '<polyline fill="none" stroke="'+COL[k]+'" stroke-width="2.4" stroke-linejoin="round" points="'+s.data.map(function(d,i){return x(i).toFixed(1)+','+y(d[1]).toFixed(1)}).join(' ')+'"/>'}).join('');
+  var f=series[0].data, lab='<text x="'+P+'" y="'+(H-6)+'" font-size="11" fill="#5d6570">'+esc(f[0][0])+'</text><text x="'+(W-P)+'" y="'+(H-6)+'" font-size="11" fill="#5d6570" text-anchor="end">'+esc(f[f.length-1][0])+'</text>';
+  return '<svg class="kw-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="검색 관심 추세 그래프">'+grid+lines+lab+'</svg>';
+}
+function render(j){
+  if(!j||j.state==='NOT_CONFIGURED'){state('데이터 연결 준비 중입니다. 곧 열립니다.');return}
+  if(j.state==='BAD_REQUEST'||j.state==='RATE_LIMITED'){state(esc(j.message||'요청을 확인하세요.'));return}
+  if(j.state!=='OK'){state('네이버 데이터를 가져오지 못했습니다(측정 안 됨). 잠시 후 다시 시도하세요.');return}
+  var b=j.blog,t=j.trend,v=j.vol||{state:'UNMEASURED'},rel=j.related||{state:'UNMEASURED'}, main=t.state==='MEASURED'&&t.series[0]?t.series[0].summary:null;
+  var vn=function(x){return v.state==='MEASURED'?(v.lt10&&x<10?'10 미만':num(x)):'측정 안 됨'};
+  var h='<div class="kw-tiles">'
+   +'<div class="kw-tile"><small>월 검색수 (PC + 모바일)</small><b>'+vn(v.total)+'</b><span>'+(v.state==='MEASURED'?'PC '+vn(v.pc)+' · 모바일 '+vn(v.mobile):'검색광고 데이터 연결 전')+'</span></div>'
+   +'<div class="kw-tile"><small>블로그 문서 수</small><b>'+(b.state==='MEASURED'?num(b.total):'측정 안 됨')+'</b><span>많을수록 경쟁이 셉니다</span></div>'
+   +'<div class="kw-tile"><small>경쟁률 (문서 ÷ 월 검색수)</small><b>'+(v.ratio!=null?ratioWord(v.ratio):'측정 안 됨')+'</b><span>'+(v.ratio!=null?'1건 검색당 문서 '+v.ratio+'개':'낮을수록 들어갈 틈이 큼')+'</span></div>'
+   +'<div class="kw-tile"><small>기회 점수</small><b>'+(v.score!=null?stars(v.score):'측정 안 됨')+'</b><span>'+(v.score!=null?v.score+' / 5 · 아래 계산식':'검색수·문서 수 필요')+'</span></div>'
+   +'<div class="kw-tile"><small>검색 관심 (최근 4주 vs 이전 12주)</small><b>'+trendWord(main)+'</b><span>네이버 데이터랩 상대값</span></div>'
+   +'<div class="kw-tile"><small>광고 경쟁 정도</small><b>'+(v.comp?compWord(v.comp):'측정 안 됨')+'</b><span>네이버 검색광고 기준</span></div>'
+   +'</div>';
+  if(t.state==='MEASURED'&&t.series.length){
+    h+='<div class="kw-box"><h2>검색 관심 추세 (최근 1년, 주 단위)</h2>'+chart(t.series)
+     +'<div class="kw-legend">'+t.series.map(function(x,k){return '<span><i style="background:'+COL[k]+'"></i>'+esc(x.keyword)+' · '+trendWord(x.summary)+'</span>'}).join('')+'</div>'
+     +'<p class="kw-note">기간 안의 가장 높은 값을 100으로 둔 상대값입니다. 실제 검색 횟수가 아닙니다.</p></div>';
+  } else h+='<div class="kw-state">검색 관심 추세: 측정 안 됨</div>';
+  var mo=j.monthly; if(mo&&mo.state==='MEASURED'&&mo.points&&mo.points.length){
+    h+='<div class="kw-box"><h2>월별 검색수 (추정, 최근 1년)</h2>'+mchart(mo.points)+'<p class="kw-note">검색어 트렌드(상대값)를 최근 한 달 검색수에 맞춰 환산한 <b>추정치</b>입니다. 기준 월: '+esc(mo.basis||'-')+'</p></div>';
+  }
+  if(b.state==='MEASURED'){
+    h+='<div class="kw-box"><h2>블로그 상위 글 (관련도순 5개)</h2><ol>'+b.items.map(function(i){var d=i.date?i.date.replace(/(\d{4})(\d{2})(\d{2})/,'$1.$2.$3'):'';return '<li><a href="'+esc(i.link)+'" target="_blank" rel="noopener nofollow">'+esc(i.title)+'</a><span>'+esc(i.blogger)+' · '+esc(d)+'</span></li>'}).join('')+'</ol>'
+     +'<p class="kw-note">상위 글이 최근 날짜에 몰려 있으면 새 글이 들어갈 여지가 있고, 오래된 글이 버티고 있으면 경쟁이 굳어 있는 편입니다.</p></div>';
+  }
+  if(rel.state==='MEASURED'&&rel.items.length){
+    REL=rel.items;
+    h+='<div class="kw-box"><h2>연관 키워드 ('+REL.length+'개, 월 검색수)</h2><div class="kw-rel-bar"><button type="button" data-s="total" class="on">검색수 많은 순</button><button type="button" data-s="low">광고 경쟁 낮은 순</button><label><input type="checkbox" id="kwlow"> 경쟁 낮음만</label></div><div id="kwrel" class="kw-tbl-wrap">'+relTable()+'</div><p class="kw-note">키워드를 누르면 그 키워드로 다시 분석합니다. 블로그 문서 수·기회 점수는 선택한 키워드만 계산합니다.</p></div>';
+  } else if(rel.state!=='MEASURED') h+='<div class="kw-state">연관 키워드·월 검색수: '+(rel.reason==='NOT_CONFIGURED'?'검색광고 데이터 연결 준비 중':'측정 안 됨')+'</div>';
+  h+='<p class="kw-note">출처: '+esc(j.source)+' · 조회 시각 '+esc(new Date(j.fetchedAt).toLocaleString('ko-KR'))+(j.cache==='HIT'?' (12시간 안의 저장된 결과)':'')+'</p>';
+  $('kwout').innerHTML=h;
+  var bar=document.querySelector('.kw-rel-bar');
+  if(bar){bar.onclick=function(e){var bt=e.target.closest('button');if(!bt)return;relSort=bt.getAttribute('data-s');bar.querySelectorAll('button').forEach(function(x){x.className=x===bt?'on':''});$('kwrel').innerHTML=relTable()};
+    $('kwlow').onchange=function(){relLow=this.checked;$('kwrel').innerHTML=relTable()};}
+  var rw=$('kwrel'); if(rw) rw.onclick=function(e){var a=e.target.closest('a[data-kw]');if(!a)return;e.preventDefault();$('kwq').value=a.getAttribute('data-kw');['kwc1','kwc2','kwc3'].forEach(function(i){$(i).value=''});go();window.scrollTo({top:0,behavior:'smooth'})};
+}
+var sp=new URLSearchParams(location.search);
+if(sp.get('q')){$('kwq').value=sp.get('q');(sp.get('c')||'').split(',').slice(0,3).forEach(function(v,i){$('kwc'+(i+1)).value=v});go()}
+})();
+</script>
+<div class="yh-after">
+<h2>이렇게 보세요</h2>
+<ul>
+<li><b>기회 점수 ★4 이상</b>(검색수는 있는데 문서가 적은 키워드)이 지금 쓰기 좋은 글감입니다.</li>
+<li>연관 키워드에서 <b>검색수가 있고 광고 경쟁이 낮은</b> 것을 골라 다시 분석해 보세요.</li>
+<li>비교 키워드를 넣어 같은 주제의 다른 표현(예: 캠핑의자 / 접이식의자) 중 관심이 더 큰 쪽을 고르세요.</li>
+</ul>
+<h2>입력한 키워드는 어떻게 처리되나요</h2>
+<p class="warn">이 페이지는 다른 도구와 달리, 입력한 키워드를 네이버 API(NAVER API HUB)로 보내 결과를 받아옵니다. 같은 키워드 결과는 빠른 응답을 위해 Cloudflare 캐시에 최대 12시간 보관되며, 도구박스는 검색어를 따로 기록하지 않습니다. <b>이름·전화번호 같은 개인정보는 입력하지 마세요.</b></p>
+<h2>데이터 출처와 한계</h2>
+<ul>
+<li>검색 관심 추세: 네이버 데이터랩 검색어 트렌드 (기간 내 최댓값=100인 상대값, NAVER API HUB)</li>
+<li>블로그 글 수·상위 글: 네이버 검색 API (블로그, NAVER API HUB)</li>
+<li>월 검색수(PC·모바일)·연관 키워드·광고 경쟁 정도: 네이버 검색광고 키워드도구 (최근 30일 기준, 10 미만은 "10 미만")</li>
+<li>기회 점수(1~5) = 검색수 점수×0.4 + 경쟁률 점수×0.6, 관심 상승 +0.5 / 하락 −0.5. 검색수 점수: 100 미만 1 · 1천 미만 2 · 1만 미만 3 · 5만 미만 4 · 그 이상 5. 경쟁률(문서÷검색수) 점수: 0.3 미만 5 · 1 미만 4 · 3 미만 3 · 10 미만 2 · 그 이상 1. 도구박스가 정한 참고용 계산입니다.</li>
+<li>쇼핑 상품 수·가격대는 네이버 쇼핑 검색 API가 2026년 7월 31일 종료되어 제공하지 않습니다.</li>
+<li>네이버가 제공하는 값이므로 실제 검색량과 다를 수 있습니다. 가져오지 못한 값은 0이 아니라 "측정 안 됨"으로 표시합니다.</li>
+</ul>
+</div>

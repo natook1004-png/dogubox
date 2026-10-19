@@ -1,0 +1,196 @@
+// ---- realtime: 블로그 키워드 분석 API (/api/kw) ----
+// NAVER API HUB(검색 블로그, 데이터랩 검색어 트렌드)와 네이버 검색광고 API(키워드도구)만 사용. 화면 수집(스크래핑) 없음. 쇼핑 검색 API는 2026-07-31 종료되어 쓰지 않음.
+// 저장: D1·KV 없음. Cloudflare 캐시(caches.default)에 12시간만 보관. 검색어를 로그로 남기지 않음.
+// 키: env.NAVER_CLIENT_ID / env.NAVER_CLIENT_SECRET (Worker 비밀값, 운영자가 직접 등록). 값은 응답·로그에 넣지 않음.
+const KW_TTL = 43200;            // 12시간 캐시
+const KW_MAX_LEN = 30;
+const KW_MAX_COMPARE = 3;        // 비교 키워드 최대 3개 (+기준 1개 = 데이터랩 5그룹 한도 안)
+const KW_RL = new Map();         // 인스턴스별 간이 제한: IP당 1분 20회
+function kwJson(obj, status, extra) {
+  return new Response(JSON.stringify(obj), {status: status || 200, headers: Object.assign({
+    'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff',
+    'cache-control': 'no-store', 'referrer-policy': 'strict-origin-when-cross-origin'}, extra || {})});
+}
+function kwClean(s) {
+  s = String(s || '').replace(/[\u0000-\u001f\u007f<>"`\\]/g, ' ').replace(/\s+/g, ' ').trim();
+  return s.length > KW_MAX_LEN ? '' : s;
+}
+function kwStrip(s) { return String(s || '').replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'"); }
+function kwDate(d) { return d.toISOString().slice(0, 10); }
+function kwLimited(ip) {
+  const now = Date.now(), w = KW_RL.get(ip) || [];
+  const r = w.filter(t => now - t < 60000); r.push(now); KW_RL.set(ip, r);
+  if (KW_RL.size > 5000) KW_RL.clear();
+  return r.length > 20;
+}
+async function kwNaver(env, path, init) {
+  // 2026-07-31부터 네이버 개발자센터 신규 키 발급 중단 → NAVER API HUB(네이버클라우드) 호스트·헤더 사용
+  const res = await fetch('https://naverapihub.apigw.ntruss.com' + path, Object.assign({}, init, {headers: Object.assign({
+    'X-NCP-APIGW-API-KEY-ID': env.NAVER_CLIENT_ID, 'X-NCP-APIGW-API-KEY': env.NAVER_CLIENT_SECRET}, (init && init.headers) || {})}));
+  if (!res.ok) { const e = new Error('HTTP_' + res.status); e.status = res.status; throw e; }
+  return res.json();
+}
+function kwPart(p) { return p.status === 'fulfilled' ? {state: 'MEASURED', ...p.value} : {state: 'UNMEASURED', reason: (p.reason && p.reason.message) || 'ERROR'}; }
+function kwTrendSummary(data) {
+  // 데이터랩 값은 기간 내 최댓값=100 기준 상대값. 최근 4주 평균 vs 그 전 12주 평균.
+  const v = data.map(d => Number(d.ratio) || 0);
+  if (v.length < 8) return {direction: 'UNMEASURED'};
+  const avg = a => a.reduce((s, x) => s + x, 0) / (a.length || 1);
+  const recent = avg(v.slice(-4)), prev = avg(v.slice(-16, -4));
+  if (prev === 0) return {direction: recent > 0 ? 'UP' : 'FLAT', recent: +recent.toFixed(1), prev: 0};
+  const ch = (recent - prev) / prev;
+  return {direction: ch > 0.15 ? 'UP' : ch < -0.15 ? 'DOWN' : 'FLAT', recent: +recent.toFixed(1), prev: +prev.toFixed(1), changePct: Math.round(ch * 100)};
+}
+// 네이버 검색광고 키워드도구(월간 PC·모바일 검색수, 연관 키워드, 광고 경쟁 정도). 키: NAVER_AD_CUSTOMER_ID / NAVER_AD_API_KEY / NAVER_AD_SECRET (Worker 비밀값)
+function kwAdNum(v) { if (typeof v === 'number') return {n: v, lt10: false}; if (String(v).indexOf('<') >= 0) return {n: 5, lt10: true}; const n = Number(v); return {n: isFinite(n) ? n : null, lt10: false}; }
+async function kwAdTool(env, hints) {
+  const ts = String(Date.now()), uri = '/keywordstool';
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.NAVER_AD_SECRET), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
+  const sig = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(ts + '.GET.' + uri)))));
+  const res = await fetch('https://api.searchad.naver.com' + uri + '?showDetail=1&hintKeywords=' + encodeURIComponent(hints.join(',')),
+    {headers: {'X-Timestamp': ts, 'X-API-KEY': env.NAVER_AD_API_KEY, 'X-Customer': String(env.NAVER_AD_CUSTOMER_ID), 'X-Signature': sig}});
+  if (!res.ok) { const e = new Error('HTTP_' + res.status); e.status = res.status; throw e; }
+  const j = await res.json();
+  return (j.keywordList || []).map(r => { const pc = kwAdNum(r.monthlyPcQcCnt), mo = kwAdNum(r.monthlyMobileQcCnt);
+    const n = v => { const x = Number(v); return isFinite(x) ? x : null; };
+    return {kw: String(r.relKeyword || ''), pc: pc.n, mobile: mo.n, lt10: pc.lt10 || mo.lt10, total: (pc.n || 0) + (mo.n || 0), comp: r.compIdx || null,
+      clkPc: n(r.monthlyAvePcClkCnt), clkMo: n(r.monthlyAveMobileClkCnt), ctrPc: n(r.monthlyAvePcCtr), ctrMo: n(r.monthlyAveMobileCtr), depth: n(r.plAvgDepth)}; });
+}
+// 기회 점수(1~5): 검색량이 크고(로그), 블로그 문서 수 ÷ 월 검색수가 낮을수록, 관심이 오를수록 높음. 공식은 화면에 공개.
+function kwScore(total, docs, dir) {
+  if (total == null || docs == null) return null;
+  const vol = total < 100 ? 1 : total < 1000 ? 2 : total < 10000 ? 3 : total < 50000 ? 4 : 5;
+  const ratio = docs / Math.max(1, total);
+  const rs = ratio < 0.3 ? 5 : ratio < 1 ? 4 : ratio < 3 ? 3 : ratio < 10 ? 2 : 1;
+  let sc = 0.4 * vol + 0.6 * rs + (dir === 'UP' ? 0.5 : dir === 'DOWN' ? -0.5 : 0);
+  return {score: Math.round(Math.max(1, Math.min(5, sc)) * 10) / 10, ratio: Math.round(ratio * 100) / 100};
+}
+// 월별 검색수 추정: 데이터랩 월간 상대값을 검색광고 '최근 한 달 검색수'에 맞춰 환산(추정치, 화면에 '추정' 표시)
+async function kwMonthly(env, q, total) {
+  const end = new Date(Date.now() - 86400000), start = new Date(Date.UTC(end.getUTCFullYear() - 1, end.getUTCMonth(), 1));
+  const j = await kwNaver(env, '/search-trend/v1/search', {method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({startDate: kwDate(start), endDate: kwDate(end), timeUnit: 'month', keywordGroups: [{groupName: q, keywords: [q]}]})});
+  const d = ((j.results || [])[0] || {}).data || [];
+  const cur = kwDate(end).slice(0, 7), full = d.filter(x => String(x.period).slice(0, 7) !== cur);
+  const last = full[full.length - 1];
+  if (!last || !Number(last.ratio) || total == null) return {points: d.map(x => [String(x.period).slice(0, 7), null]), basis: null};
+  const k = total / Number(last.ratio);
+  return {points: full.map(x => [String(x.period).slice(0, 7), Math.round(Number(x.ratio) * k)]), basis: String(last.period).slice(0, 7)};
+}
+async function handleKw(request, env, url) {
+  if (request.method !== 'GET') return kwJson({state: 'BAD_REQUEST'}, 405);
+  const q = kwClean(url.searchParams.get('q'));
+  if (!q) return kwJson({state: 'BAD_REQUEST', message: '검색어는 1~30자로 입력하세요.'}, 400);
+  const cmp = [...new Set((url.searchParams.get('c') || '').split(',').map(kwClean).filter(x => x && x !== q))].slice(0, KW_MAX_COMPARE);
+  if (!env.NAVER_CLIENT_ID || !env.NAVER_CLIENT_SECRET) return kwJson({state: 'NOT_CONFIGURED', message: '데이터 연결 준비 중입니다.'}, 503);
+  const key = new Request('https://dogubox.kr/__kwcache4?q=' + encodeURIComponent(q) + '&c=' + encodeURIComponent(cmp.join(',')));
+  const cache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
+  if (cache) { const hit = await cache.match(key); if (hit) { const b = await hit.json(); b.cache = 'HIT'; return kwJson(b); } }
+  const ip = request.headers.get('cf-connecting-ip') || 'x';
+  if (kwLimited(ip)) return kwJson({state: 'RATE_LIMITED', message: '잠시 후 다시 시도하세요 (1분 20회).'}, 429);
+  const end = new Date(Date.now() - 86400000), start = new Date(end.getTime() - 364 * 86400000);
+  const groups = [q, ...cmp].map(k => ({groupName: k, keywords: [k]}));
+  const adOn = !!(env.NAVER_AD_CUSTOMER_ID && env.NAVER_AD_API_KEY && env.NAVER_AD_SECRET);
+  const [blog, trend, ad] = await Promise.allSettled([
+    kwNaver(env, '/search/v1/blog?display=5&sort=sim&query=' + encodeURIComponent(q)).then(j => ({
+      total: j.total, items: (j.items || []).slice(0, 5).map(i => ({title: kwStrip(i.title), link: i.link, blogger: kwStrip(i.bloggername), date: i.postdate}))})),
+    kwNaver(env, '/search-trend/v1/search', {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({startDate: kwDate(start), endDate: kwDate(end), timeUnit: 'week', keywordGroups: groups})}).then(j => ({
+      unit: 'week', note: '기간 내 최댓값=100 기준 상대값 (실제 검색 횟수 아님)',
+      series: (j.results || []).map(r => ({keyword: r.title, data: (r.data || []).map(d => [d.period, d.ratio]), summary: kwTrendSummary(r.data || [])}))})),
+    adOn ? kwAdTool(env, [q, ...cmp].map(k => k.replace(/\s+/g, '')).slice(0, 5)) : Promise.reject(new Error('NOT_CONFIGURED'))
+  ]);
+  let vol = {state: 'UNMEASURED', reason: ad.status === 'rejected' ? ((ad.reason && ad.reason.message) || 'ERROR') : 'NO_MATCH'}, related = {state: vol.state, reason: vol.reason};
+  if (ad.status === 'fulfilled') {
+    const norm = x => x.replace(/\s+/g, '').toUpperCase(), list = ad.value;
+    const main = list.find(r => norm(r.kw) === norm(q));
+    if (main) vol = {state: 'MEASURED', pc: main.pc, mobile: main.mobile, total: main.total, lt10: main.lt10, comp: main.comp};
+    related = {state: 'MEASURED', items: list.filter(r => norm(r.kw) !== norm(q)).sort((a, b) => b.total - a.total).slice(0, 100)};
+  }
+  if (vol.state === 'MEASURED' && blog.status === 'fulfilled') {
+    const dir = trend.status === 'fulfilled' && trend.value.series[0] ? trend.value.series[0].summary.direction : null;
+    const sc = kwScore(vol.total, blog.value.total, dir);
+    if (sc) { vol.score = sc.score; vol.ratio = sc.ratio; }
+  }
+  let monthly = {state: 'UNMEASURED', reason: 'NO_VOLUME'};
+  if (vol.state === 'MEASURED') { try { monthly = {state: 'MEASURED', estimated: true, ...(await kwMonthly(env, q, vol.total))}; } catch (e) { monthly = {state: 'UNMEASURED', reason: e.message || 'ERROR'}; } }
+  const body = {state: 'OK', q, compare: cmp, fetchedAt: new Date().toISOString(), source: '네이버 API HUB (검색: 블로그, 데이터랩: 검색어 트렌드)',
+    blog: kwPart(blog), trend: kwPart(trend), vol, related, monthly, cache: 'MISS'};
+  if (vol.state === 'MEASURED') body.source += ' · 네이버 검색광고 키워드도구(월간 검색수)';
+  if (body.blog.state === 'UNMEASURED' && body.trend.state === 'UNMEASURED') {
+    body.state = 'PROVIDER_ERROR'; return kwJson(body, 502);
+  }
+  if (cache) {
+    const partial = [body.blog, body.trend].some(x => x.state !== 'MEASURED') || (adOn && related.state !== 'MEASURED');
+    const res = new Response(JSON.stringify(body), {headers: {'content-type': 'application/json', 'cache-control': 'public, max-age=' + (partial ? 600 : KW_TTL)}});
+    try { await cache.put(key, res); } catch (e) {}
+  }
+  return kwJson(body);
+}
+// ---- 키워드 비교 (/api/cmp, 최대 10개) · 이미지 검색 (/api/img) — 2026-10-12 개편 ----
+// 비교: 검색광고 키워드도구(5개씩 최대 2회) + 블로그 문서 수(키워드별 1회). 추세 그래프는 선택한 최대 5개를 '한 번의 요청'으로만 조회(같은 기준의 상대값).
+// 이미지: NAVER API HUB 이미지 검색 결과(썸네일·원본 주소)를 그대로 표시만 함. 저장·재호스팅 없음.
+const CMP_MAX = 20, CMP_TREND_MAX = 5;
+function kwCacheGet(key) { const c = (typeof caches !== 'undefined' && caches.default) ? caches.default : null; return c ? c.match(key) : Promise.resolve(null); }
+async function kwCachePut(key, body, ttl) { const c = (typeof caches !== 'undefined' && caches.default) ? caches.default : null; if (!c) return;
+  try { await c.put(key, new Response(JSON.stringify(body), {headers: {'content-type': 'application/json', 'cache-control': 'public, max-age=' + ttl}})); } catch (e) {} }
+async function handleCmp(request, env, url) {
+  if (request.method !== 'GET') return kwJson({state: 'BAD_REQUEST'}, 405);
+  const ks = [...new Set((url.searchParams.get('k') || '').split(',').map(kwClean).filter(Boolean))];
+  if (!ks.length) return kwJson({state: 'BAD_REQUEST', message: '비교할 키워드를 1~20개 넣으세요.'}, 400);
+  if (ks.length > CMP_MAX) return kwJson({state: 'BAD_REQUEST', message: '비교는 최대 20개까지입니다.'}, 400);
+  const ts = [...new Set((url.searchParams.get('t') || '').split(',').map(kwClean).filter(x => ks.includes(x)))].slice(0, CMP_TREND_MAX);
+  const tk = ts.length ? ts : ks.slice(0, CMP_TREND_MAX);
+  if (!env.NAVER_CLIENT_ID || !env.NAVER_CLIENT_SECRET) return kwJson({state: 'NOT_CONFIGURED', message: '데이터 연결 준비 중입니다.'}, 503);
+  const key = new Request('https://dogubox.kr/__cmpcache1?k=' + encodeURIComponent(ks.join(',')) + '&t=' + encodeURIComponent(tk.join(',')));
+  const hit = await kwCacheGet(key); if (hit) { const b = await hit.json(); b.cache = 'HIT'; return kwJson(b); }
+  const ip = request.headers.get('cf-connecting-ip') || 'x';
+  if (kwLimited(ip)) return kwJson({state: 'RATE_LIMITED', message: '잠시 후 다시 시도하세요 (1분 20회).'}, 429);
+  const adOn = !!(env.NAVER_AD_CUSTOMER_ID && env.NAVER_AD_API_KEY && env.NAVER_AD_SECRET);
+  const norm = x => String(x).replace(/\s+/g, '').toUpperCase();
+  const chunks = []; for (let i = 0; i < ks.length; i += 5) chunks.push(ks.slice(i, i + 5).map(k => k.replace(/\s+/g, '')));
+  const end = new Date(Date.now() - 86400000), start = new Date(end.getTime() - 364 * 86400000);
+  const [adR, trendR, ...blogR] = await Promise.allSettled([
+    adOn ? Promise.all(chunks.map(c => kwAdTool(env, c))).then(a => a.flat()) : Promise.reject(new Error('NOT_CONFIGURED')),
+    kwNaver(env, '/search-trend/v1/search', {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({startDate: kwDate(start), endDate: kwDate(end), timeUnit: 'week', keywordGroups: tk.map(k => ({groupName: k, keywords: [k]}))})}),
+    ...ks.map(k => kwNaver(env, '/search/v1/blog?display=1&sort=sim&query=' + encodeURIComponent(k)).then(j => j.total))
+  ]);
+  const trend = trendR.status === 'fulfilled'
+    ? {state: 'MEASURED', unit: 'week', note: '선택한 키워드끼리 같은 기준(기간 내 최댓값=100)으로 잰 상대값. 실제 검색 횟수 아님',
+       series: (trendR.value.results || []).map(r => ({keyword: r.title, data: (r.data || []).map(d => [d.period, d.ratio]), summary: kwTrendSummary(r.data || [])}))}
+    : {state: 'UNMEASURED', reason: (trendR.reason && trendR.reason.message) || 'ERROR'};
+  const dirOf = {}; if (trend.state === 'MEASURED') trend.series.forEach(s => { dirOf[s.keyword] = s.summary.direction; });
+  const rows = ks.map((k, i) => {
+    const r = {kw: k};
+    if (adR.status === 'fulfilled') { const m = adR.value.find(x => norm(x.kw) === norm(k));
+      if (m) Object.assign(r, {vol: 'MEASURED', pc: m.pc, mobile: m.mobile, total: m.total, lt10: m.lt10, comp: m.comp, clkPc: m.clkPc, clkMo: m.clkMo, ctrPc: m.ctrPc, ctrMo: m.ctrMo, depth: m.depth});
+      else r.vol = 'NO_MATCH'; } else r.vol = 'UNMEASURED';
+    const b = blogR[i]; r.docs = b.status === 'fulfilled' ? b.value : null; r.docsState = b.status === 'fulfilled' ? 'MEASURED' : 'UNMEASURED';
+    if (r.vol === 'MEASURED' && r.docs != null) { const sc = kwScore(r.total, r.docs, dirOf[k] || null); if (sc) { r.score = sc.score; r.ratio = sc.ratio; r.scoreWithTrend = !!dirOf[k]; } }
+    return r; });
+  const body = {state: 'OK', keywords: ks, trendKeywords: tk, rows, trend, fetchedAt: new Date().toISOString(),
+    source: '네이버 검색광고 키워드도구(최근 한 달 검색수·광고 지표) · NAVER API HUB(블로그 문서 수, 데이터랩 검색어 트렌드)', cache: 'MISS'};
+  const partial = adR.status !== 'fulfilled' || trend.state !== 'MEASURED' || rows.some(r => r.docsState !== 'MEASURED');
+  await kwCachePut(key, body, partial ? 600 : KW_TTL);
+  return kwJson(body);
+}
+async function handleImg(request, env, url) {
+  if (request.method !== 'GET') return kwJson({state: 'BAD_REQUEST'}, 405);
+  const q = kwClean(url.searchParams.get('q'));
+  if (!q) return kwJson({state: 'BAD_REQUEST', message: '검색어는 1~30자로 입력하세요.'}, 400);
+  if (!env.NAVER_CLIENT_ID || !env.NAVER_CLIENT_SECRET) return kwJson({state: 'NOT_CONFIGURED', message: '데이터 연결 준비 중입니다.'}, 503);
+  const key = new Request('https://dogubox.kr/__imgcache1?q=' + encodeURIComponent(q));
+  const hit = await kwCacheGet(key); if (hit) { const b = await hit.json(); b.cache = 'HIT'; return kwJson(b); }
+  const ip = request.headers.get('cf-connecting-ip') || 'x';
+  if (kwLimited(ip)) return kwJson({state: 'RATE_LIMITED', message: '잠시 후 다시 시도하세요 (1분 20회).'}, 429);
+  let body;
+  try {
+    const j = await kwNaver(env, '/search/v1/image?display=12&sort=sim&filter=all&query=' + encodeURIComponent(q));
+    const https = u => /^https:\/\//.test(String(u || ''));
+    body = {state: 'OK', q, total: j.total, fetchedAt: new Date().toISOString(), source: 'NAVER API HUB 이미지 검색',
+      items: (j.items || []).filter(i => https(i.thumbnail)).slice(0, 12).map(i => ({title: kwStrip(i.title).slice(0, 80), thumb: i.thumbnail, link: https(i.link) ? i.link : i.thumbnail, w: Number(i.sizewidth) || null, h: Number(i.sizeheight) || null})), cache: 'MISS'};
+  } catch (e) { return kwJson({state: 'PROVIDER_ERROR', reason: e.message || 'ERROR'}, 502); }
+  await kwCachePut(key, body, KW_TTL);
+  return kwJson(body);
+}

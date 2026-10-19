@@ -1,0 +1,156 @@
+<link rel="stylesheet" href="__KXCSS__">
+<div class="kx-hero" style="padding:22px 24px 20px">
+<p class="yh-bc" style="color:#94a3b8;margin:0 0 10px"><a href="/" style="color:#94a3b8">홈</a><span>›</span>키워드 분석</p>
+<h1 style="font-size:30px;margin:0 0 12px">키워드 분석</h1>
+<form class="kx-sf" id="kf" action="/keyword/" method="get" role="search" autocomplete="off">
+<input id="kq" name="q" maxlength="30" required placeholder="키워드 입력 (예: 캠핑의자)" aria-label="분석할 키워드">
+<select id="km" name="m" aria-label="분석 목적"><option value="blog">블로그·글감</option><option value="shop">쇼핑·상품</option></select>
+<button type="submit">분석하기</button>
+</form>
+<div class="kx-chips" id="kchips"><span>예시</span></div>
+</div>
+<div id="kx-out"></div>
+<div id="kx-intro">
+<div class="kx-grid">
+<section class="kx-panel"><h2>이렇게 씁니다</h2>
+<ol style="margin:8px 0 0;padding-left:20px;line-height:1.9">
+<li>키워드를 넣으면 <b>최근 한 달 검색수(PC·모바일)</b>, 블로그 문서 수, 1년 검색 추세, 연관 키워드 100개가 나옵니다.</li>
+<li>마음에 드는 키워드는 <b>☆ 관심 저장</b>, 다른 키워드와 견줘 보려면 <b>＋ 비교 담기</b> (최대 20개). 위 키워드 칩을 오른쪽 <b>내 목록</b>으로 끌어 놓아도 담깁니다.</li>
+<li><b>상품·소싱</b> 탭에서 쇼핑 광고 클릭·예상 입찰가, 네이버 이미지 검색 결과, 네이버쇼핑·1688 바로가기를 봅니다.</li>
+</ol>
+<p class="kx-note">키워드만 네이버 API 조회에 쓰고 저장하지 않습니다. 개인정보(이름·전화번호 등)는 입력하지 마세요.</p></section>
+<section class="kx-panel kx-cmpbox" id="kbox"><h2>내 목록 <small>이 기기에 저장됨</small></h2>
+<p class="kx-meta">선택 비교 <b id="kcn">0</b>/20 · 관심 키워드 <b id="kfn">0</b>개</p>
+<div class="chips" id="kcl"></div>
+<form class="kx-add" id="kadd" autocomplete="off"><input id="kai" maxlength="30" placeholder="키워드 직접 추가" aria-label="선택 비교에 추가할 키워드"><button class="kx-btn2" type="submit">＋ 추가하기</button></form>
+<p class="kx-dz-tip">위 ‘지금 많이 찾는’ 키워드를 이 칸으로 끌어 놓으면 바로 담깁니다.</p>
+<div class="kx-row"><a class="kx-btn sm" href="/keyword/compare/">비교하기</a><a class="kx-btn2" href="/keyword/saved/">☆ 관심 목록</a></div></section>
+</div></div>
+<script src="__KXJS__"></script>
+<script>
+(function(){
+var K=window.KX,$=function(i){return document.getElementById(i)},esc=K.esc;
+var EX=['캠핑의자','가습기','다이어트 도시락','전기요금','텀블러','PDF 합치기'];
+$('kchips').innerHTML+=EX.map(function(k){return '<a draggable="true" data-kw="'+esc(k)+'" href="/keyword/?q='+encodeURIComponent(k)+'">'+esc(k)+'</a>'}).join('');
+var P=new URLSearchParams(location.search),q=K.clean(P.get('q')||''),m=P.get('m')==='shop'?'shop':'blog',tab=P.get('tab')||'';
+$('km').value=m;
+K.liveChips($('kchips'),m);
+function lists(){var c=K.cmp(),f=K.fav();$('kcn').textContent=c.length;$('kfn').textContent=f.length;
+ $('kcl').innerHTML=c.length?c.map(function(k){return '<span class="kx-chip"><a href="/keyword/?q='+encodeURIComponent(k)+'" style="text-decoration:none">'+esc(k)+'</a><button type="button" aria-label="'+esc(k)+' 빼기" data-d="'+esc(k)+'">×</button></span>'}).join(''):'<span class="kx-empty">아직 담은 키워드가 없습니다. 위 키워드를 끌어 놓거나 아래에 입력하세요.</span>';
+ [].forEach.call($('kcl').querySelectorAll('[data-d]'),function(b){b.onclick=function(){K.cmpDel(b.getAttribute('data-d'));};});}
+lists();window.addEventListener('kx-cmp',lists);
+$('kadd').onsubmit=function(e){e.preventDefault();var r=K.cmpAdd($('kai').value);K.toast(K.cmpMsg(r));if(r==='OK')$('kai').value='';};
+K.dragKw($('kchips'));K.dropZone($('kbox'));
+if(!q){$('kq').focus();return;}
+$('kq').value=q;$('kx-intro').hidden=true;
+document.title=q+' 키워드 분석 — 검색수·추세·연관 키워드 | 도구박스';
+var out=$('kx-out'),D=null,SH=null,IMG=null;
+out.innerHTML='<div class="kx-status" style="margin-top:16px">네이버 데이터를 불러오는 중…</div>';
+function msg(j,st){var s=j&&j.state;return s==='NOT_CONFIGURED'?'데이터 연결 준비 중입니다.':s==='RATE_LIMITED'?'요청이 많습니다. 1분 뒤 다시 시도하세요.':s==='BAD_REQUEST'?(j.message||'키워드를 확인하세요.'):'네이버 데이터를 가져오지 못했습니다(일시 오류). 잠시 후 다시 시도하세요.';}
+fetch('/api/kw?q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){if(j.state!=='OK'){out.innerHTML='<div class="kx-status" style="margin-top:16px">'+esc(msg(j))+'</div>';return;}D=j;render();}).catch(function(){out.innerHTML='<div class="kx-status" style="margin-top:16px">'+esc(msg(null))+'</div>';});
+function fmtT(iso){try{var d=new Date(iso);return d.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function dirTxt(s){if(!s||!s.direction||s.direction==='UNMEASURED')return '측정 안 됨';return s.direction==='UP'?'<span class="kx-up">▲ 상승</span>':s.direction==='DOWN'?'<span class="kx-down">▼ 하락</span>':'— 보합';}
+function render(){
+ var v=D.vol||{},b=D.blog||{},t=D.trend||{},s0=t.series&&t.series[0]?t.series[0].summary:null;
+ var mob=v.state==='MEASURED'&&v.total?Math.round((v.mobile||0)/v.total*1000)/10:null;
+ var favOn=K.favHas(q),cmpOn=K.cmpHas(q);
+ var h='<div class="kx-dhead"><div><p class="kx-meta" style="margin:0">'+(m==='shop'?'쇼핑·상품':'블로그·글감')+' 분석 · 조회 '+esc(fmtT(D.fetchedAt))+(D.cache==='HIT'?' (최대 12시간 저장분)':'')+'</p><h2>'+esc(q)+'</h2></div>'
+  +'<div class="acts"><button class="kx-btn2'+(favOn?' on':'')+'" id="bfav" aria-pressed="'+favOn+'">'+(favOn?'★ 관심 저장됨':'☆ 관심 저장')+'</button><button class="kx-btn2'+(cmpOn?' on':'')+'" id="bcmp">'+(cmpOn?'✓ 비교에 담김':'＋ 비교 담기')+'</button><a class="kx-btn sm" href="/keyword/compare/">비교하기</a></div></div>';
+ h+='<div class="kx-kpis">'
+  +'<div class="kx-kpi"><small>월 검색수 (최근 한 달)</small><b>'+esc(v.state==='MEASURED'?K.vol(v):'측정 안 됨')+'</b><span>'+(v.state==='MEASURED'?'PC '+esc(K.num(v.pc))+' · 모바일 '+esc(K.num(v.mobile)):'검색광고 API에서 값을 받지 못함')+'</span></div>'
+  +'<div class="kx-kpi"><small>모바일 비중</small><b>'+(mob==null?'측정 안 됨':mob+'%')+'</b><span>같은 한 달 PC·모바일 검색수로 계산</span></div>'
+  +'<div class="kx-kpi"><small>블로그 문서 수</small><b>'+esc(b.state==='MEASURED'?K.num(b.total):'측정 안 됨')+'</b><span>'+(v.ratio!=null?'문서 수 ÷ 월 검색수 = '+v.ratio:'경쟁률 계산 불가')+'</span></div>'
+  +'<div class="kx-kpi"><small>기회 점수 (참고값)</small><b>'+(v.score!=null?v.score+'<span style="font-size:16px"> / 5</span>':'측정 안 됨')+'</b><span>최근 추세 '+dirTxt(s0)+' · <a href="#score" style="color:inherit">계산식</a></span></div>'
+  +'</div>';
+ var T=[['ov','개요'],['tr','검색 추이'],['rel','연관 키워드'],['shop','상품·소싱']];
+ if(!tab)tab=m==='shop'?'shop':'ov';
+ h+='<div class="kx-tabs" role="tablist">'+T.map(function(x){return '<button role="tab" data-t="'+x[0]+'" aria-selected="'+(tab===x[0])+'">'+x[1]+'</button>'}).join('')+'</div><div id="kpane"></div>';
+ h+='<p class="kx-note" id="score">출처: '+esc(D.source)+'. 월 검색수는 네이버 검색광고 키워드도구의 최근 한 달 값이며, 10 미만은 "10 미만"으로 표시합니다. 추세는 기간 내 최댓값=100 기준 상대값(검색 횟수 아님). 기회 점수 = 0.4×검색량 점수 + 0.6×경쟁률 점수 ± 0.5(추세)로 후보 비교용 참고값이며 상위 노출·수익을 보장하지 않습니다. 측정하지 못한 값은 0이 아니라 "측정 안 됨"으로 표시합니다.</p>';
+ out.innerHTML=h;
+ $('bfav').onclick=function(){var on=K.favToggle(q);this.className='kx-btn2'+(on?' on':'');this.textContent=on?'★ 관심 저장됨':'☆ 관심 저장';this.setAttribute('aria-pressed',on);K.toast(on?'관심 목록에 저장했습니다 (이 기기)':'관심 목록에서 뺐습니다');};
+ $('bcmp').onclick=function(){if(K.cmpHas(q)){K.cmpDel(q);this.className='kx-btn2';this.textContent='＋ 비교 담기';K.toast('비교 목록에서 뺐습니다');return;}var r=K.cmpAdd(q);K.toast(K.cmpMsg(r));if(r==='OK'){this.className='kx-btn2 on';this.textContent='✓ 비교에 담김';}};
+ [].forEach.call(out.querySelectorAll('[role=tab]'),function(btn){btn.onclick=function(){tab=btn.getAttribute('data-t');[].forEach.call(out.querySelectorAll('[role=tab]'),function(x){x.setAttribute('aria-selected',x===btn)});try{var u=new URL(location.href);u.searchParams.set('tab',tab);history.replaceState(null,'',u)}catch(e){}pane();};});
+ pane();
+}
+function pane(){var p=$('kpane');if(tab==='tr')return paneTrend(p);if(tab==='rel')return paneRel(p);if(tab==='shop')return paneShop(p);return paneOv(p);}
+function monthlyChart(mo){if(!mo||mo.state!=='MEASURED'||!mo.points||!mo.points.length||mo.basis==null)return '<p class="kx-empty">월별 검색수를 계산할 수 없습니다(측정 안 됨).</p>';
+ return K.line([{name:q,color:K.COL[0],points:mo.points}],{h:220,label:'월별 검색수 추정',xfmt:function(x){return x.slice(2).replace('-','.')}})+'<p class="kx-note">추정치: 데이터랩 월간 상대값을 '+esc(mo.basis)+' 한 달 검색수에 맞춰 환산했습니다. 실제 집계값이 아닙니다.</p>';}
+function paneOv(p){
+ var b=D.blog||{},t=D.trend||{};
+ var h='<div class="kx-two"><section class="kx-panel"><h2>월별 검색수 <small>추정 · 최근 1년</small></h2>'+monthlyChart(D.monthly)+'</section>';
+ h+='<section class="kx-panel"><h2>블로그 상위 글 <small>네이버 블로그 검색 · 정확도순</small></h2>'+(b.state==='MEASURED'&&b.items&&b.items.length?'<ol style="margin:6px 0 0;padding-left:20px">'+b.items.map(function(i){return '<li style="margin:6px 0"><a href="'+esc(i.link)+'" target="_blank" rel="noopener nofollow" style="color:var(--ink)">'+esc(i.title)+'</a><br><span class="kx-note" style="margin:0">'+esc(i.blogger)+' · '+esc(String(i.date||'').replace(/(\d{4})(\d{2})(\d{2})/,'$1.$2.$3'))+'</span></li>'}).join('')+'</ol>':'<p class="kx-empty">측정 안 됨</p>')+'</section></div>';
+ h+='<section class="kx-panel kx-sec"><h2>관련 사진 TOP 10 <small>네이버 이미지 검색 결과 · 가격 정보 없음</small></h2><div id="kimg"><p class="kx-empty">불러오는 중…</p></div></section>';
+ var rel=D.related&&D.related.state==='MEASURED'?D.related.items.slice(0,10):[];
+ h+='<section class="kx-panel kx-sec"><h2>검색수 많은 연관 키워드 TOP 10 <small>최근 한 달</small></h2>'+(rel.length?relTable(rel,true):'<p class="kx-empty">측정 안 됨</p>')+'<p style="margin:10px 0 0"><button class="kx-btn2" data-go="rel">연관 키워드 100개 전체 보기</button></p></section>';
+ p.innerHTML=h;bindRel(p);
+ var g=p.querySelector('[data-go]');if(g)g.onclick=function(){out.querySelector('[data-t=rel]').click();};
+ loadImg($('kimg'),10);
+}
+function paneTrend(p){
+ var t=D.trend||{};
+ var h='<section class="kx-panel"><h2>검색 관심 추세 <small>최근 1년 · 주 단위 · 상대값</small></h2>';
+ if(t.state==='MEASURED'&&t.series.length){h+=K.line(t.series.map(function(s,i){return {name:s.keyword,color:K.COL[i],points:s.data}}),{h:260,label:'검색 관심 추세',xfmt:function(x){return String(x).slice(2,7).replace('-','.')},legend:true});
+  var s=t.series[0].summary;h+='<p class="kx-note">최근 4주 평균 '+(s.recent!=null?s.recent:'-')+' / 그 전 12주 평균 '+(s.prev!=null?s.prev:'-')+(s.changePct!=null?' ('+(s.changePct>0?'+':'')+s.changePct+'%)':'')+' → '+dirTxt(s)+'. '+esc(t.note||'')+'</p>';}
+ else h+='<p class="kx-empty">측정 안 됨</p>';
+ h+='<form id="ktc" class="kx-filter" style="margin-top:14px"><span>같은 그래프에 비교(최대 3개):</span><input id="ktc1" maxlength="30" placeholder="비교 1"><input id="ktc2" maxlength="30" placeholder="비교 2"><input id="ktc3" maxlength="30" placeholder="비교 3"><button class="kx-btn2" style="height:36px">같이 보기</button></form><p class="kx-note">한 번의 조회 안에서만 같은 기준(최댓값=100)으로 비교됩니다. 4개 이상은 <a href="/keyword/compare/">비교 화면</a>에서 표로 비교하세요.</p></section>';
+ h+='<section class="kx-panel kx-sec"><h2>월별 검색수 <small>추정</small></h2>'+monthlyChart(D.monthly)+'</section>';
+ p.innerHTML=h;
+ $('ktc').onsubmit=function(e){e.preventDefault();var c=['ktc1','ktc2','ktc3'].map(function(i){return K.clean($(i).value)}).filter(Boolean);if(!c.length)return;
+  p.querySelector('.kx-panel').insertAdjacentHTML('afterbegin','<p class="kx-note">불러오는 중…</p>');
+  fetch('/api/kw?q='+encodeURIComponent(q)+'&c='+encodeURIComponent(c.join(','))).then(function(r){return r.json()}).then(function(j){if(j.state==='OK'&&j.trend&&j.trend.state==='MEASURED'){D.trend=j.trend;paneTrend(p);}else K.toast(msg(j));}).catch(function(){K.toast(msg(null))});};
+}
+var RS={k:'total',d:-1},RF={min:'',max:'',inc:'',exc:''};
+function relTable(items,mini){
+ var cols=[['kw','키워드',1],['total','월 검색수'],['pc','PC'],['mobile','모바일'],['comp','광고 경쟁']];
+ return '<div class="kx-tw"><table class="kx-tbl"><thead><tr><th>#</th>'+cols.map(function(c){return '<th class="'+(c[2]?'l':'')+'"'+(mini?'':' data-s="'+c[0]+'"')+'>'+c[1]+(!mini&&RS.k===c[0]?(RS.d>0?' ▲':' ▼'):'')+'</th>'}).join('')+'<th>담기</th></tr></thead><tbody>'
+ +items.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td class="l"><a href="/keyword/?q='+encodeURIComponent(r.kw)+'&m='+m+'">'+esc(r.kw)+'</a></td><td>'+esc(K.vol(r))+'</td><td>'+esc(K.num(r.pc))+'</td><td>'+esc(K.num(r.mobile))+'</td><td>'+esc(K.comp(r.comp))+'</td><td><button class="kx-mini'+(K.cmpHas(r.kw)?' on':'')+'" data-c="'+esc(r.kw)+'">'+(K.cmpHas(r.kw)?'✓ 비교':'＋ 비교')+'</button></td></tr>'}).join('')+'</tbody></table></div>';}
+function bindRel(p){[].forEach.call(p.querySelectorAll('[data-c]'),function(b){b.onclick=function(){var k=b.getAttribute('data-c');if(K.cmpHas(k)){K.cmpDel(k);b.className='kx-mini';b.textContent='＋ 비교';K.toast('비교 목록에서 뺐습니다');return;}var r=K.cmpAdd(k);K.toast(K.cmpMsg(r));if(r==='OK'){b.className='kx-mini on';b.textContent='✓ 비교';}};});}
+function paneRel(p){
+ var R=D.related||{};if(R.state!=='MEASURED'){p.innerHTML='<section class="kx-panel"><p class="kx-empty">연관 키워드: 측정 안 됨</p></section>';return;}
+ var it=R.items.filter(function(r){var t=r.total||0;if(RF.min!==''&&t<+RF.min)return false;if(RF.max!==''&&t>+RF.max)return false;if(RF.inc&&r.kw.indexOf(RF.inc)<0)return false;if(RF.exc&&r.kw.indexOf(RF.exc)>=0)return false;return true;});
+ var ord={'낮음':1,'중간':2,'높음':3};
+ it.sort(function(a,b){var x=a[RS.k],y=b[RS.k];if(RS.k==='comp'){x=ord[x]||0;y=ord[y]||0;}if(RS.k==='kw')return RS.d*String(x).localeCompare(String(y),'ko');return RS.d*((x==null?-1:x)-(y==null?-1:y));});
+ p.innerHTML='<section class="kx-panel"><h2>연관 키워드 <small>'+it.length+' / '+R.items.length+'개 · 최근 한 달 · 네이버 검색광고</small></h2>'
+ +'<form class="kx-filter" id="krf"><label>검색수 <input type="number" id="fmin" placeholder="최소" value="'+esc(RF.min)+'" style="width:90px"> ~ <input type="number" id="fmax" placeholder="최대" value="'+esc(RF.max)+'" style="width:90px"></label><label>포함 <input id="finc" value="'+esc(RF.inc)+'" placeholder="단어"></label><label>제외 <input id="fexc" value="'+esc(RF.exc)+'" placeholder="단어"></label><button class="kx-btn2" style="height:36px">적용</button><button type="button" class="kx-btn2" style="height:36px" id="fcsv">CSV 저장</button></form>'
+ +relTable(it,false)+'<p class="kx-note">머리글을 누르면 정렬됩니다. 키워드를 누르면 그 키워드를 분석합니다.</p></section>';
+ bindRel(p);
+ [].forEach.call(p.querySelectorAll('th[data-s]'),function(th){th.onclick=function(){var k=th.getAttribute('data-s');RS={k:k,d:RS.k===k?-RS.d:(k==='kw'?1:-1)};paneRel(p);};});
+ $('krf').onsubmit=function(e){e.preventDefault();RF={min:$('fmin').value,max:$('fmax').value,inc:K.clean($('finc').value),exc:K.clean($('fexc').value)};paneRel(p);};
+ $('fcsv').onclick=function(){var rows=[['키워드','월 검색수(최근 한 달)','PC','모바일','광고 경쟁','기준','출처','조회 시각']];it.forEach(function(r){rows.push([r.kw,r.lt10&&r.total<20?'10 미만':r.total,r.pc,r.mobile,K.comp(r.comp),'최근 한 달','네이버 검색광고 키워드도구',D.fetchedAt]);});K.download('연관키워드_'+q+'.csv',rows);};
+}
+function loadImg(el,n){
+ if(!el)return;
+ (IMG||(IMG=fetch('/api/img?q='+encodeURIComponent(q)).then(function(r){return r.json()}).catch(function(){return {state:'ERR'}}))).then(function(j){
+  var more='<p class="kx-note">네이버 이미지 검색 결과를 그대로 보여 줍니다(도구박스가 저장하지 않음). 사진의 권리는 원저작자에게 있으며 상품 정보·판매처와 무관할 수 있습니다. <a href="https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(q)+'" target="_blank" rel="noopener">네이버에서 더 보기 ↗</a></p>';
+  if(j.state!=='OK'||!j.items||!j.items.length){el.innerHTML='<p class="kx-empty">'+(j.state==='OK'?'이미지 검색 결과가 없습니다.':'이미지를 불러오지 못했습니다(측정 안 됨).')+'</p>'+more;return;}
+  el.innerHTML='<div class="kx-imgs">'+j.items.slice(0,n).map(function(i){return '<a href="https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(q)+'" target="_blank" rel="noopener nofollow" title="'+esc(i.title)+'"><img src="'+esc(i.thumb)+'" alt="'+esc(i.title||q)+'" loading="lazy" referrerpolicy="no-referrer"></a>'}).join('')+'</div>'+more;});
+}
+function bars(arr,lab){if(!arr)return '<p class="kx-empty">측정 안 됨</p>';return '<div class="kx-bars">'+arr.map(function(x){return '<div><span>'+esc(lab[x[0]]||x[0])+'</span><span class="tr"><i style="width:'+Math.max(2,x[1])+'%"></i></span><em>'+x[1]+'%</em></div>'}).join('')+'</div>';}
+function paneShop(p){
+ var nq=encodeURIComponent(q);
+ var h='<div id="kshop"><div class="kx-status">쇼핑 데이터를 불러오는 중…</div></div>';
+ h+='<section class="kx-panel kx-sec"><h2>소싱·가격 확인 바로가기 <small>외부 사이트로 이동</small></h2><div class="kx-src">'
+  +'<a href="https://search.shopping.naver.com/search/all?query='+nq+'" target="_blank" rel="noopener nofollow"><b>네이버쇼핑 검색 ↗</b><span>판매 상품·가격대 직접 확인</span></a>'
+  +'<a href="https://www.coupang.com/np/search?q='+nq+'" target="_blank" rel="noopener nofollow"><b>쿠팡 검색 ↗</b><span>로켓배송 상품·리뷰 확인</span></a>'
+  +'<a href="https://www.1688.com/" target="_blank" rel="noopener nofollow"><b>1688 (중국 도매) ↗</b><span>1688 검색창의 카메라 아이콘으로 내 상품 사진을 올려 비슷한 상품을 찾습니다</span></a>'
+  +'</div><p class="kx-note">도구박스는 사진을 1688 등 외부로 전송하지 않습니다. 이미지 검색은 1688 사이트에서 직접 하세요. 남의 상품 사진을 허락 없이 판매에 쓰면 저작권 문제가 생길 수 있습니다.</p></section>';
+ h+='<section class="kx-panel kx-sec"><h2>관련 사진 TOP 10 <small>네이버 이미지 검색 결과 · 가격 정보 없음</small></h2><div id="kimg2"><p class="kx-empty">불러오는 중…</p></div></section>';
+ p.innerHTML=h;loadImg($('kimg2'),10);
+ (SH||(SH=fetch('/api/shop?q='+nq).then(function(r){return r.json()}).catch(function(){return {state:'ERR'}}))).then(function(j){
+  var el=$('kshop');if(!el)return;
+  if(j.state!=='OK'){el.innerHTML='<div class="kx-status">'+esc(msg(j))+'</div>';return;}
+  var v=j.vol||{},bd=j.bid||{},sh=j.shares||{},c=j.category||{};
+  var b1=function(arr){if(!arr)return null;var r=arr.filter(function(x){return x[0]===1})[0];return r?r[1]:null};
+  var clk=v.state==='MEASURED'?Math.round(v.clicks||0):null;
+  var x='<div class="kx-kpis">'
+   +'<div class="kx-kpi"><small>광고 클릭수 (월 평균)</small><b>'+(clk==null?'측정 안 됨':K.num(clk))+'</b><span>PC '+esc(K.num(v.clkPc))+' · 모바일 '+esc(K.num(v.clkMo))+'</span></div>'
+   +'<div class="kx-kpi"><small>광고 클릭률</small><b>'+(v.ctrMo!=null?K.pct(v.ctrMo):'측정 안 됨')+'</b><span>모바일 기준 · PC '+esc(K.pct(v.ctrPc))+'</span></div>'
+   +'<div class="kx-kpi"><small>1위 예상 입찰가</small><b>'+(bd.state==='MEASURED'&&b1(bd.mobile)!=null?K.num(b1(bd.mobile))+'원':'측정 안 됨')+'</b><span>모바일 · PC '+(bd.state==='MEASURED'&&b1(bd.pc)!=null?K.num(b1(bd.pc))+'원':'측정 안 됨')+'</span></div>'
+   +'<div class="kx-kpi"><small>쇼핑 분야</small><b style="font-size:20px">'+esc(c.state==='MEASURED'?c.name:'측정 안 됨')+'</b><span>광고 경쟁 '+esc(K.comp(v.comp))+' · 평균 노출 광고 '+esc(K.num(v.depth))+'</span></div></div>';
+  if(sh.state==='MEASURED')x+='<div class="kx-two"><section class="kx-panel"><h2>성별·기기 <small>'+esc(c.name)+' 분야 클릭 비율</small></h2>'+bars(sh.gender,{f:'여성',m:'남성'})+bars(sh.device,{mo:'모바일',pc:'PC'})+'</section><section class="kx-panel"><h2>연령 <small>'+esc(c.name)+' 분야 클릭 비율</small></h2>'+bars(sh.age,{'10':'10대','20':'20대','30':'30대','40':'40대','50':'50대','60':'60대+'})+'</section></div><p class="kx-note">쇼핑인사이트 '+esc(sh.period||'')+' 기준, 선택 분야 안에서 이 키워드를 클릭한 비율입니다. 구매자 통계가 아닙니다.</p>';
+  x+='<p class="kx-note">제공하지 않는 정보: '+esc((j.notProvided||[]).join(', '))+' — 공식 데이터 출처가 없어 추정값을 넣지 않습니다. <a href="/realtime/shopping/?q='+nq+'">쇼핑 키워드 상세(입찰가 1~5위·요일·연관 키워드) →</a></p>';
+  el.innerHTML='<section class="kx-panel"><h2>쇼핑 지표 <small>네이버 검색광고·쇼핑인사이트</small></h2>'+x+'</section>';
+ });
+}
+})();
+</script>
