@@ -400,6 +400,7 @@ RT_HOME_CSS = ('<style>.yh-rt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12p
 # 채널별 '키워드 분석·랭킹' 한 페이지 (2026-10-18): 블로그 = 블로그 랭킹 + 키워드 분석(블로그), 쇼핑 = 쇼핑 랭킹 + 키워드 분석(쇼핑)
 KW_NAV = [('b', '/keyword/blog-rank/', '블로그 키워드'), ('s', '/keyword/rank/', '쇼핑 키워드'), ('y', '/realtime/youtube/', '유튜브 키워드'), ('c', '/keyword/compare/', '선택 비교')]
 def kw_rnav(on):
+    return ''   # 2026-10-22: 상단 메뉴와 같은 링크가 두 번 나와 화면만 복잡 → 제거 (점검2)
     return '<nav class="kx-rnav" aria-label="키워드 메뉴">' + ''.join(f'<a href="{h}"' + (' class="on" aria-current="page"' if k == on else '') + f'>{t}</a>' for k, h, t in KW_NAV) + '</nav>'
 def _split(part):
     i = part.index('<script>')
@@ -417,10 +418,11 @@ def detail_part(path, mode):
         assert "m=P.get('m')==='shop'?'shop':'blog'" in t
         t = t.replace("m=P.get('m')==='shop'?'shop':'blog'", "m=P.get('m')==='blog'?'blog':'shop'", 1)
     return t
-VIEW_CSS = ('<style>@media(max-width:600px){.yh-head h1 small{display:block;margin-top:4px}}'
+VIEW_CSS = ('<style>@media(max-width:600px){.yh-head .yh-bc,.yh-head h1 small{display:none}.yh-head h1{font-size:22px;margin:4px 0 0}'
+    '.kx-vtabs button{padding:8px 14px;font-size:14px}.kx-hasq #kchips,.kx-hasq .kx-dz-tip{display:none}.kx-hero{padding:14px!important}}'
     '.kx-vtabs{display:flex;gap:6px;margin:12px 0 0;flex-wrap:wrap}.kx-vtabs button{font:inherit;font-size:15px;font-weight:800;padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}'
     '.kx-vtabs button[aria-selected="true"]{border-color:var(--ink);color:#fff;background:var(--ink)}.kx-view{margin-top:14px}</style>')
-VIEW_JS = ("<script>(function(){var P=new URLSearchParams(location.search),v=P.get('view')||(P.get('q')?'kw':'rank'),done={};"
+VIEW_JS = ("<script>(function(){var P=new URLSearchParams(location.search),v=P.get('view')||(P.get('q')?'kw':'rank'),done={};if(P.get('q'))document.body.classList.add('kx-hasq');"
     "function show(x){v=x;document.getElementById('v-rank').hidden=x!=='rank';document.getElementById('v-kw').hidden=x!=='kw';"
     "[].forEach.call(document.querySelectorAll('.kx-vtabs button'),function(b){b.setAttribute('aria-selected',b.getAttribute('data-v')===x)});"
     "try{var u=new URL(location.href);u.searchParams.set('view',x);history.replaceState(null,'',u)}catch(e){}"
@@ -434,7 +436,6 @@ def kw_page(path, on, h1, small, lead, rank_part_file, mode):
     body = ('<link rel="stylesheet" href="__KXCSS__">' + VIEW_CSS +
         f'<div class="yh-head" style="max-width:none"><p class="yh-bc"><a href="/">홈</a><span>›</span>{html.escape(h1)}</p>'
         f'<h1>{html.escape(h1)} <small style="font-size:16px;color:var(--muted);font-weight:500">{html.escape(small)}</small></h1>'
-        f'<p class="lead">{lead}</p>{kw_rnav(on)}'
         '<div class="kx-vtabs" role="tablist" aria-label="화면"><button type="button" role="tab" data-v="rank">키워드 랭킹</button><button type="button" role="tab" data-v="kw">키워드 분석</button></div></div>'
         f'<div id="v-rank" class="kx-view">{rh}</div><div id="v-kw" class="kx-view" hidden>{dh}</div>'
         '<script src="__KXJS__"></script>' + VIEW_JS + rs + ds)

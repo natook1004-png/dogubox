@@ -1078,20 +1078,22 @@
   // PDF 글자를 줄 단위로 (위치·크기·굵기 포함)
   function pdfLines(pg) {
     return pg.getTextContent().then(function (tc) {
-      var vp = pg.getViewport({ scale: 1 }), items = [];
+      var vp = pg.getViewport({ scale: 1 }), items = [], sp = false;
       tc.items.forEach(function (it) {
-        if (!it.str || !it.transform || !it.str.trim()) return;   // pdf.js가 넣는 칸 사이 공백 조각은 건너뜀
+        if (it.str && !it.str.trim()) { sp = true; return; }   // 공백만 있는 조각은 건너뛰되 '다음 글자 앞 띄어쓰기'로 기억 (2026-10-22: 띄어쓰기 사라짐 수정)
+        if (!it.str || !it.transform) return;
+        var hadSp = sp; sp = !!it.hasEOL;
         var t = window.pdfjsLib.Util.transform(vp.transform, it.transform);
         var size = Math.hypot(t[2], t[3]) || Math.abs(it.transform[3]) || 10;
         var st = tc.styles && tc.styles[it.fontName];
-        items.push({ s: it.str, x: t[4], y: t[5], w: it.width * (size / (Math.hypot(it.transform[2], it.transform[3]) || size)), size: size, bold: /bold|black|heavy/i.test(it.fontName + ' ' + (st && st.fontFamily || '')) });
+        items.push({ sp: hadSp || /^\s/.test(it.str), s: it.str.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''), x: t[4], y: t[5], w: it.width * (size / (Math.hypot(it.transform[2], it.transform[3]) || size)), size: size, bold: /bold|black|heavy/i.test(it.fontName + ' ' + (st && st.fontFamily || '')) });
       });
       items.sort(function (a, b) { return Math.abs(a.y - b.y) > Math.min(a.size, b.size) * 0.45 ? a.y - b.y : a.x - b.x; });
       var lines = [];
       items.forEach(function (it) {
         var l = lines[lines.length - 1];
         if (l && Math.abs(l.y - it.y) <= Math.min(l.size, it.size) * 0.45) {
-          var gap = it.x - l.end; if (gap > it.size * 0.25 && !/\s$/.test(l.text) && !/^\s/.test(it.s)) l.text += gap > it.size * 2 ? '\t' : ' ';
+          var gap = it.x - l.end; if (!/\s$/.test(l.text) && !/^\s/.test(it.s)) { if (gap > it.size * 2) l.text += '\t'; else if (it.sp || gap > it.size * 0.18) l.text += ' '; }
           l.text += it.s; l.end = Math.max(l.end, it.x + it.w); l.items.push(it); l.size = Math.max(l.size, it.size); l.bold = l.bold && it.bold;
         } else lines.push({ y: it.y, x: it.x, end: it.x + it.w, text: it.s, size: it.size, bold: it.bold, items: [it] });
       });
@@ -1222,7 +1224,7 @@
                     var s = pptx.addSlide(), r = c.width / c.height, sw = W, sh = W / r;
                     if (sh > Hh) { sh = Hh; sw = Hh * r; }
                     s.addImage({ data: c.toDataURL('image/jpeg', 0.9), x: (W - sw) / 2, y: (Hh - sh) / 2, w: sw, h: sh });
-                    if (tc) { var t = tc.items.map(function (it) { return (it.str || '') + (it.hasEOL ? '\n' : ''); }).join('').trim(); if (t) s.addNotes(t); }
+                    if (tc) { var t = tc.items.map(function (it) { return (it.str || '') + (it.hasEOL ? '\n' : ''); }).join('').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').trim(); if (t) s.addNotes(t); }   // 깨진 글꼴 PDF의 제어문자 → PPT 파일 깨짐 방지
                     c.width = c.height = 1; pg.cleanup(); U.prog(no / cur.n); return tick().then(next);
                   });
                 });

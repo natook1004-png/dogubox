@@ -100,7 +100,7 @@ async function handleKw(request, env, url) {
   if (!q) return kwJson({state: 'BAD_REQUEST', message: '검색어는 1~30자로 입력하세요.'}, 400);
   const cmp = [...new Set((url.searchParams.get('c') || '').split(',').map(kwClean).filter(x => x && x !== q))].slice(0, KW_MAX_COMPARE);
   if (!env.NAVER_CLIENT_ID || !env.NAVER_CLIENT_SECRET) return kwJson({state: 'NOT_CONFIGURED', message: '데이터 연결 준비 중입니다.'}, 503);
-  const key = new Request('https://dogubox.kr/__kwcache4?q=' + encodeURIComponent(q) + '&c=' + encodeURIComponent(cmp.join(',')));
+  const key = new Request('https://dogubox.kr/__kwcache5?q=' + encodeURIComponent(q) + '&c=' + encodeURIComponent(cmp.join(',')));
   const cache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
   if (cache) { const hit = await cache.match(key); if (hit) { const b = await hit.json(); b.cache = 'HIT'; return kwJson(b); } }
   const ip = request.headers.get('cf-connecting-ip') || 'x';
@@ -122,7 +122,15 @@ async function handleKw(request, env, url) {
     const norm = x => x.replace(/\s+/g, '').toUpperCase(), list = ad.value;
     const main = list.find(r => norm(r.kw) === norm(q));
     if (main) vol = {state: 'MEASURED', pc: main.pc, mobile: main.mobile, total: main.total, lt10: main.lt10, comp: main.comp};
-    related = {state: 'MEASURED', items: list.filter(r => norm(r.kw) !== norm(q)).sort((a, b) => b.total - a.total).slice(0, 100)};
+    // 2026-10-22: 검색수순만 쓰면 '캠핑의자'에 의자·캠핑카·담요가 위로 옴 → 관련도(0 검색어 포함, 1 비슷함, 2 넓은 주제) 먼저, 같은 관련도 안에서 검색수순
+    const qn = norm(q), grams = []; for (let i = 0; i < qn.length - 1; i++) grams.push(qn.slice(i, i + 2));
+    const toks = q.split(/\s+/).map(norm).filter(t => t.length >= 2);
+    const relOf = kw => { const k = norm(kw); if (k.includes(qn)) return 0;
+      if (toks.length > 1 && toks.every(t => k.includes(t))) return 0;
+      const hit = grams.length ? grams.filter(g => k.includes(g)).length / grams.length : 0;
+      return hit >= 0.5 && k.length >= Math.min(qn.length, 3) ? 1 : 2; };
+    related = {state: 'MEASURED', sort: 'relevance', items: list.filter(r => norm(r.kw) !== qn).map(r => Object.assign({}, r, {rel: relOf(r.kw)}))
+      .sort((a, b) => a.rel - b.rel || b.total - a.total).slice(0, 100)};
   }
   if (vol.state === 'MEASURED' && blog.status === 'fulfilled') {
     const dir = trend.status === 'fulfilled' && trend.value.series[0] ? trend.value.series[0].summary.direction : null;
