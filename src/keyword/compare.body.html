@@ -25,9 +25,9 @@ chips();
 $('cf').onsubmit=function(e){e.preventDefault();var r=K.cmpAdd($('ci').value);K.toast(K.cmpMsg(r));if(r==='OK'){$('ci').value='';chips();}};
 $('clr').onclick=function(){K.cmpSet([]);chips();$('co').innerHTML='';D=null;};
 $('run').onclick=function(){TS=null;run();};
-function run(){var a=K.cmp();if(!a.length){K.toast('비교할 키워드를 먼저 고르세요');return;}
- $('co').innerHTML='<div class="kx-status" style="margin-top:14px">'+a.length+'개 키워드를 조회하는 중…</div>';
- fetch('/api/cmp?k='+encodeURIComponent(a.join(','))+(TS?'&t='+encodeURIComponent(TS.join(',')):'')).then(function(r){return r.json()}).then(function(j){if(j.state!=='OK'){$('co').innerHTML='<div class="kx-status" style="margin-top:14px">'+esc(j.state==='RATE_LIMITED'?'요청이 많습니다. 1분 뒤 다시 시도하세요.':j.state==='NOT_CONFIGURED'?'데이터 연결 준비 중입니다.':(j.message||'네이버 데이터를 가져오지 못했습니다.'))+'</div>';return;}D=j;render();})
+function run(rt){var a=K.cmp();if(!a.length){K.toast('비교할 키워드를 먼저 고르세요');return;}
+ if(!rt)$('co').innerHTML='<div class="kx-status" style="margin-top:14px">'+a.length+'개 키워드를 조회하는 중…</div>';
+ fetch('/api/cmp?k='+encodeURIComponent(a.join(','))+(TS?'&t='+encodeURIComponent(TS.join(',')):'')).then(function(r){return r.json()}).then(function(j){if(j.state!=='OK'){$('co').innerHTML='<div class="kx-status" style="margin-top:14px">'+esc(j.state==='RATE_LIMITED'?'요청이 많습니다. 1분 뒤 다시 시도하세요.':j.state==='NOT_CONFIGURED'?'데이터 연결 준비 중입니다.':(j.message||'네이버 데이터를 가져오지 못했습니다.'))+'</div>';return;}D=j;render();if(!rt&&j.rows.some(function(r){return r.vol==='UNMEASURED'})){K.toast('일부 검색수를 다시 불러오는 중…');setTimeout(function(){run(1)},2500);}})
  .catch(function(){$('co').innerHTML='<div class="kx-status" style="margin-top:14px">네이버 데이터를 가져오지 못했습니다. 잠시 후 다시 시도하세요.</div>';});}
 function dir(k){if(!D.trend||D.trend.state!=='MEASURED')return null;var s=D.trend.series.filter(function(x){return x.keyword===k})[0];return s?s.summary:null;}
 function rowsOf(){return D.rows.map(function(r){var m=r.vol==='MEASURED';return {kw:r.kw,m:m,total:m?r.total:null,lt10:r.lt10,mo:m&&r.total?Math.round((r.mobile||0)/r.total*100):null,docs:r.docsState==='MEASURED'?r.docs:null,

@@ -43,7 +43,24 @@ function kwTrendSummary(data) {
 }
 // 네이버 검색광고 키워드도구(월간 PC·모바일 검색수, 연관 키워드, 광고 경쟁 정도). 키: NAVER_AD_CUSTOMER_ID / NAVER_AD_API_KEY / NAVER_AD_SECRET (Worker 비밀값)
 function kwAdNum(v) { if (typeof v === 'number') return {n: v, lt10: false}; if (String(v).indexOf('<') >= 0) return {n: 5, lt10: true}; const n = Number(v); return {n: isFinite(n) ? n : null, lt10: false}; }
+// 2026-10-19: 네이버 검색광고 API는 같은 순간 여러 요청을 보내면 거절(429)함 → 호출은 항상 하나씩, 거절·일시 오류는 최대 2번 다시 시도
+const kwSleep = ms => new Promise(r => setTimeout(r, ms));
 async function kwAdTool(env, hints) {
+  for (let a = 0; ; a++) {
+    try { return await kwAdOnce(env, hints); }
+    catch (e) { if (a >= 2 || !(e.status === 429 || e.status >= 500)) throw e; await kwSleep(700 * (a + 1)); }
+  }
+}
+// 여러 묶음을 차례로 조회. 실패한 묶음만 표시하고 나머지는 살림
+async function kwAdSeq(env, chunks) {
+  const rows = [], failed = []; let reason = null;
+  for (const c of chunks) {
+    try { rows.push(...await (reason ? kwAdOnce(env, c) : kwAdTool(env, c))); }   // 한 번 실패하면 남은 묶음은 재시도 없이 1회만
+    catch (e) { failed.push(...c); reason = (e && e.message) || 'ERROR'; }
+  }
+  return {rows, failed, reason};
+}
+async function kwAdOnce(env, hints) {
   const ts = String(Date.now()), uri = '/keywordstool';
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.NAVER_AD_SECRET), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
   const sig = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(ts + '.GET.' + uri)))));
@@ -151,7 +168,7 @@ async function handleCmp(request, env, url) {
   const chunks = []; for (let i = 0; i < ks.length; i += 5) chunks.push(ks.slice(i, i + 5).map(k => k.replace(/\s+/g, '')));
   const end = new Date(Date.now() - 86400000), start = new Date(end.getTime() - 364 * 86400000);
   const [adR, trendR, ...blogR] = await Promise.allSettled([
-    adOn ? Promise.all(chunks.map(c => kwAdTool(env, c))).then(a => a.flat()) : Promise.reject(new Error('NOT_CONFIGURED')),
+    adOn ? kwAdSeq(env, chunks) : Promise.reject(new Error('NOT_CONFIGURED')),
     kwNaver(env, '/search-trend/v1/search', {method: 'POST', headers: {'content-type': 'application/json'},
       body: JSON.stringify({startDate: kwDate(start), endDate: kwDate(end), timeUnit: 'week', keywordGroups: tk.map(k => ({groupName: k, keywords: [k]}))})}),
     ...ks.map(k => kwNaver(env, '/search/v1/blog?display=1&sort=sim&query=' + encodeURIComponent(k)).then(j => j.total))
@@ -163,16 +180,18 @@ async function handleCmp(request, env, url) {
   const dirOf = {}; if (trend.state === 'MEASURED') trend.series.forEach(s => { dirOf[s.keyword] = s.summary.direction; });
   const rows = ks.map((k, i) => {
     const r = {kw: k};
-    if (adR.status === 'fulfilled') { const m = adR.value.find(x => norm(x.kw) === norm(k));
+    if (adR.status === 'fulfilled') { const m = adR.value.rows.find(x => norm(x.kw) === norm(k));
       if (m) Object.assign(r, {vol: 'MEASURED', pc: m.pc, mobile: m.mobile, total: m.total, lt10: m.lt10, comp: m.comp, clkPc: m.clkPc, clkMo: m.clkMo, ctrPc: m.ctrPc, ctrMo: m.ctrMo, depth: m.depth});
-      else r.vol = 'NO_MATCH'; } else r.vol = 'UNMEASURED';
+      else if (adR.value.failed.includes(k.replace(/\s+/g, ''))) { r.vol = 'UNMEASURED'; r.volReason = adR.value.reason; }
+      else r.vol = 'NO_MATCH'; } else { r.vol = 'UNMEASURED'; r.volReason = (adR.reason && adR.reason.message) || 'ERROR'; }
     const b = blogR[i]; r.docs = b.status === 'fulfilled' ? b.value : null; r.docsState = b.status === 'fulfilled' ? 'MEASURED' : 'UNMEASURED';
     if (r.vol === 'MEASURED' && r.docs != null) { const sc = kwScore(r.total, r.docs, dirOf[k] || null); if (sc) { r.score = sc.score; r.ratio = sc.ratio; r.scoreWithTrend = !!dirOf[k]; } }
     return r; });
   const body = {state: 'OK', keywords: ks, trendKeywords: tk, rows, trend, fetchedAt: new Date().toISOString(),
     source: '네이버 검색광고 키워드도구(최근 한 달 검색수·광고 지표) · NAVER API HUB(블로그 문서 수, 데이터랩 검색어 트렌드)', cache: 'MISS'};
-  const partial = adR.status !== 'fulfilled' || trend.state !== 'MEASURED' || rows.some(r => r.docsState !== 'MEASURED');
-  await kwCachePut(key, body, partial ? 600 : KW_TTL);
+  const adMiss = adOn && rows.some(r => r.vol === 'UNMEASURED');
+  const partial = adMiss || trend.state !== 'MEASURED' || rows.some(r => r.docsState !== 'MEASURED');
+  if (!adMiss) await kwCachePut(key, body, partial ? 600 : KW_TTL);   // 검색수 일부 실패 결과는 저장하지 않음(바로 다시 조회 가능)
   return kwJson(body);
 }
 async function handleImg(request, env, url) {

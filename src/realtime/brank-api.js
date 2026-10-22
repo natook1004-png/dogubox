@@ -44,7 +44,8 @@ async function brSnap(env, cat, date) { if (!env.BLOG) return null; try { return
 async function brBuild(env, cat) {
   const c = BR_CATS.find(x => x[0] === cat), norm = s => String(s).replace(/\s+/g, '').toUpperCase();
   // 대표 키워드마다 따로 조회해 '몇 개 대표 키워드에 함께 나오는지'와 '관련도 순서'를 기록 (광고 API 5회)
-  const lists = await Promise.allSettled(c[2].map(h => kwAdTool(env, [h])));
+  const lists = [];   // 동시에 보내면 검색광고 API가 거절 → 하나씩 차례로
+  for (const h of c[2]) { try { lists.push({status: 'fulfilled', value: await kwAdTool(env, [h])}); } catch (e) { lists.push({status: 'rejected', reason: e}); } }
   if (!lists.some(l => l.status === 'fulfilled')) throw lists[0].reason || new Error('AD_FAILED');
   const info = new Map();
   lists.forEach(l => { if (l.status !== 'fulfilled') return; l.value.forEach((r, i) => { const k = norm(r.kw); const o = info.get(k);
