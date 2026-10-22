@@ -81,8 +81,8 @@ function paneOv(p){
  h+='<section class="kx-panel"><h2>블로그 상위 글 <small>네이버 블로그 검색 · 정확도순</small></h2>'+(b.state==='MEASURED'&&b.items&&b.items.length?'<ol style="margin:6px 0 0;padding-left:20px">'+b.items.map(function(i){return '<li style="margin:6px 0"><a href="'+esc(i.link)+'" target="_blank" rel="noopener nofollow" style="color:var(--ink)">'+esc(i.title)+'</a><br><span class="kx-note" style="margin:0">'+esc(i.blogger)+' · '+esc(String(i.date||'').replace(/(\d{4})(\d{2})(\d{2})/,'$1.$2.$3'))+'</span></li>'}).join('')+'</ol>':'<p class="kx-empty">측정 안 됨</p>')+'</section></div>';
  h+='<section class="kx-panel kx-sec"><h2>관련 사진 TOP 10 <small>네이버 이미지 검색 결과 · 가격 정보 없음</small></h2><div id="kimg"><p class="kx-empty">불러오는 중…</p></div></section>';
  var rel=D.related&&D.related.state==='MEASURED'?D.related.items.slice(0,10):[];
- h+='<section class="kx-panel kx-sec"><h2>검색수 많은 연관 키워드 TOP 10 <small>최근 한 달</small></h2>'+(rel.length?relTable(rel,true):'<p class="kx-empty">측정 안 됨</p>')+'<p style="margin:10px 0 0"><button class="kx-btn2" data-go="rel">연관 키워드 100개 전체 보기</button></p></section>';
- p.innerHTML=h;bindRel(p);
+ h+='<section class="kx-panel kx-sec"><h2>연관 키워드 TOP 10 <small>관련도 높은 순 · 최근 한 달</small></h2>'+(rel.length?relTable(rel,true):'<p class="kx-empty">측정 안 됨</p>')+'<p style="margin:10px 0 0"><button class="kx-btn2" data-go="rel">연관 키워드 100개 전체 보기</button> <button class="kx-btn2" id="ktag" type="button">#태그 복사</button></p></section>';
+ p.innerHTML=h;bindRel(p);if($('ktag'))$('ktag').onclick=function(){tagCopy(D.related.items)};
  var g=p.querySelector('[data-go]');if(g)g.onclick=function(){out.querySelector('[data-t=rel]').click();};
  loadImg($('kimg'),10);
 }
@@ -99,11 +99,13 @@ function paneTrend(p){
   p.querySelector('.kx-panel').insertAdjacentHTML('afterbegin','<p class="kx-note">불러오는 중…</p>');
   fetch('/api/kw?q='+encodeURIComponent(q)+'&c='+encodeURIComponent(c.join(','))).then(function(r){return r.json()}).then(function(j){if(j.state==='OK'&&j.trend&&j.trend.state==='MEASURED'){D.trend=j.trend;paneTrend(p);}else K.toast(msg(j));}).catch(function(){K.toast(msg(null))});};
 }
-var RS={k:'total',d:-1},RF={min:'',max:'',inc:'',exc:''};
+var RS={k:'rel',d:1},RF={min:'',max:'',inc:'',exc:''};
+function relWord(v){return v===0?'<span class="kx-up">검색어 포함</span>':v===1?'비슷함':v===2?'<span style="color:var(--muted)">넓은 주제</span>':'-';}
+function tagCopy(items){var t=items.filter(function(r){return r.rel!==2}).slice(0,15);if(t.length<5)t=items.slice(0,10);var s=[q].concat(t.map(function(r){return r.kw})).map(function(k){return '#'+String(k).replace(/\s+/g,'')}).join(' ');try{navigator.clipboard.writeText(s).then(function(){K.toast('태그 '+(t.length+1)+'개를 복사했습니다')},function(){prompt('태그를 복사하세요',s)})}catch(e){prompt('태그를 복사하세요',s)}}
 function relTable(items,mini){
- var cols=[['kw','키워드',1],['total','월 검색수'],['pc','PC'],['mobile','모바일'],['comp','광고 경쟁']];
+ var cols=[['kw','키워드',1],['rel','관련도'],['total','월 검색수'],['pc','PC'],['mobile','모바일'],['comp','광고 경쟁']];
  return '<div class="kx-tw"><table class="kx-tbl"><thead><tr><th>#</th>'+cols.map(function(c){return '<th class="'+(c[2]?'l':'')+'"'+(mini?'':' data-s="'+c[0]+'"')+'>'+c[1]+(!mini&&RS.k===c[0]?(RS.d>0?' ▲':' ▼'):'')+'</th>'}).join('')+'<th>담기</th></tr></thead><tbody>'
- +items.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td class="l"><a href="/keyword/?q='+encodeURIComponent(r.kw)+'&m='+m+'">'+esc(r.kw)+'</a></td><td>'+esc(K.vol(r))+'</td><td>'+esc(K.num(r.pc))+'</td><td>'+esc(K.num(r.mobile))+'</td><td>'+esc(K.comp(r.comp))+'</td><td><button class="kx-mini'+(K.cmpHas(r.kw)?' on':'')+'" data-c="'+esc(r.kw)+'">'+(K.cmpHas(r.kw)?'✓ 비교':'＋ 비교')+'</button></td></tr>'}).join('')+'</tbody></table></div>';}
+ +items.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td class="l"><a href="/keyword/?q='+encodeURIComponent(r.kw)+'&m='+m+'">'+esc(r.kw)+'</a></td><td>'+relWord(r.rel)+'</td><td>'+esc(K.vol(r))+'</td><td>'+esc(K.num(r.pc))+'</td><td>'+esc(K.num(r.mobile))+'</td><td>'+esc(K.comp(r.comp))+'</td><td><button class="kx-mini'+(K.cmpHas(r.kw)?' on':'')+'" data-c="'+esc(r.kw)+'">'+(K.cmpHas(r.kw)?'✓ 비교':'＋ 비교')+'</button></td></tr>'}).join('')+'</tbody></table></div>';}
 function bindRel(p){[].forEach.call(p.querySelectorAll('[data-c]'),function(b){b.onclick=function(){var k=b.getAttribute('data-c');if(K.cmpHas(k)){K.cmpDel(k);b.className='kx-mini';b.textContent='＋ 비교';K.toast('비교 목록에서 뺐습니다');return;}var r=K.cmpAdd(k);K.toast(K.cmpMsg(r));if(r==='OK'){b.className='kx-mini on';b.textContent='✓ 비교';}};});}
 function paneRel(p){
  var R=D.related||{};if(R.state!=='MEASURED'){p.innerHTML='<section class="kx-panel"><p class="kx-empty">연관 키워드: 측정 안 됨</p></section>';return;}
@@ -111,12 +113,13 @@ function paneRel(p){
  var ord={'낮음':1,'중간':2,'높음':3};
  it.sort(function(a,b){var x=a[RS.k],y=b[RS.k];if(RS.k==='comp'){x=ord[x]||0;y=ord[y]||0;}if(RS.k==='kw')return RS.d*String(x).localeCompare(String(y),'ko');return RS.d*((x==null?-1:x)-(y==null?-1:y));});
  p.innerHTML='<section class="kx-panel"><h2>연관 키워드 <small>'+it.length+' / '+R.items.length+'개 · 최근 한 달 · 네이버 검색광고</small></h2>'
- +'<form class="kx-filter" id="krf"><label>검색수 <input type="number" id="fmin" placeholder="최소" value="'+esc(RF.min)+'" style="width:90px"> ~ <input type="number" id="fmax" placeholder="최대" value="'+esc(RF.max)+'" style="width:90px"></label><label>포함 <input id="finc" value="'+esc(RF.inc)+'" placeholder="단어"></label><label>제외 <input id="fexc" value="'+esc(RF.exc)+'" placeholder="단어"></label><button class="kx-btn2" style="height:36px">적용</button><button type="button" class="kx-btn2" style="height:36px" id="fcsv">CSV 저장</button></form>'
- +relTable(it,false)+'<p class="kx-note">머리글을 누르면 정렬됩니다. 키워드를 누르면 그 키워드를 분석합니다.</p></section>';
+ +'<form class="kx-filter" id="krf"><label>검색수 <input type="number" id="fmin" placeholder="최소" value="'+esc(RF.min)+'" style="width:90px"> ~ <input type="number" id="fmax" placeholder="최대" value="'+esc(RF.max)+'" style="width:90px"></label><label>포함 <input id="finc" value="'+esc(RF.inc)+'" placeholder="단어"></label><label>제외 <input id="fexc" value="'+esc(RF.exc)+'" placeholder="단어"></label><button class="kx-btn2" style="height:36px">적용</button><button type="button" class="kx-btn2" style="height:36px" id="fcsv">CSV 저장</button><button type="button" class="kx-btn2" style="height:36px" id="ftag">#태그 복사</button></form>'
+ +relTable(it,false)+'<p class="kx-note">기본 정렬은 관련도(검색어 포함 → 비슷함 → 넓은 주제) 다음 검색수 순입니다. 머리글을 누르면 정렬됩니다. 키워드를 누르면 그 키워드를 분석합니다.</p></section>';
  bindRel(p);
  [].forEach.call(p.querySelectorAll('th[data-s]'),function(th){th.onclick=function(){var k=th.getAttribute('data-s');RS={k:k,d:RS.k===k?-RS.d:(k==='kw'?1:-1)};paneRel(p);};});
  $('krf').onsubmit=function(e){e.preventDefault();RF={min:$('fmin').value,max:$('fmax').value,inc:K.clean($('finc').value),exc:K.clean($('fexc').value)};paneRel(p);};
- $('fcsv').onclick=function(){var rows=[['키워드','월 검색수(최근 한 달)','PC','모바일','광고 경쟁','기준','출처','조회 시각']];it.forEach(function(r){rows.push([r.kw,r.lt10&&r.total<20?'10 미만':r.total,r.pc,r.mobile,K.comp(r.comp),'최근 한 달','네이버 검색광고 키워드도구',D.fetchedAt]);});K.download('연관키워드_'+q+'.csv',rows);};
+ $('ftag').onclick=function(){tagCopy(it)};
+ $('fcsv').onclick=function(){var rows=[['키워드','관련도','월 검색수(최근 한 달)','PC','모바일','광고 경쟁','기준','출처','조회 시각']];it.forEach(function(r){rows.push([r.kw,['검색어 포함','비슷함','넓은 주제'][r.rel]||'',r.lt10&&r.total<20?'10 미만':r.total,r.pc,r.mobile,K.comp(r.comp),'최근 한 달','네이버 검색광고 키워드도구',D.fetchedAt]);});K.download('연관키워드_'+q+'.csv',rows);};
 }
 function loadImg(el,n){
  if(!el)return;
