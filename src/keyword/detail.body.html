@@ -59,7 +59,7 @@ function render(){
   +'<div class="acts"><button class="kx-btn2'+(favOn?' on':'')+'" id="bfav" aria-pressed="'+favOn+'">'+(favOn?'★ 관심 저장됨':'☆ 관심 저장')+'</button><button class="kx-btn2'+(cmpOn?' on':'')+'" id="bcmp">'+(cmpOn?'✓ 비교에 담김':'＋ 비교 담기')+'</button><a class="kx-btn sm" href="/keyword/compare/">비교하기</a></div></div>';
  h+='<div class="kx-kpis">'
   +'<div class="kx-kpi"><small>월 검색수 (최근 한 달)</small><b>'+esc(v.state==='MEASURED'?K.vol(v):'측정 안 됨')+'</b><span>'+(v.state==='MEASURED'?'PC '+esc(K.num(v.pc))+' · 모바일 '+esc(K.num(v.mobile))+(mob!=null?' ('+mob+'%)':''):'검색광고 API에서 값을 받지 못함')+'</span></div>'
-  +'<div class="kx-kpi"><small>30일 발행량 (블로그)</small><b>'+(rc.state==='MEASURED'?(rc.estimated?'약 ':'')+esc(K.num(rc.count30))+(rc.lowerBound?'+':''):'측정 안 됨')+'</b><span>'+(rc.state==='MEASURED'?(rc.estimated?'추정 · ':rc.lowerBound?'최소치 · ':'')+'누적 '+esc(b.state==='MEASURED'?K.num(b.total):'측정 안 됨'):'블로그 검색에서 값을 받지 못함')+'</span></div>'
+  +'<div class="kx-kpi"><small>30일 발행량 (블로그)</small><b>'+(rc.state==='MEASURED'?(rc.estimated?'약 ':'')+esc(K.num(rc.count30))+(rc.lowerBound?'+':''):'측정 안 됨')+'</b><span>'+(rc.state==='MEASURED'?(rc.lowerBound?'거친 추정(글이 매우 많음) · ':rc.estimated?'추정 · ':'')+'누적 '+esc(b.state==='MEASURED'?K.num(b.total):'측정 안 됨'):'블로그 검색에서 값을 받지 못함')+'</span></div>'
   +'<div class="kx-kpi"><small>콘텐츠 포화지수</small><b>'+(sat?'<span class="kx-sat kx-sat'+sat.level+'">'+esc(sat.grade)+'</span>':'측정 안 됨')+'</b><span>'+(sat?'발행량 ÷ 검색수 '+sat.pct+'% · 낮을수록 틈':'발행량·검색수가 모두 있어야 계산')+'</span></div>'
   +'<div class="kx-kpi"><small>기회 점수 (참고값)</small><b>'+(v.score!=null?v.score+'<span style="font-size:16px"> / 5</span>':'측정 안 됨')+'</b><span>최근 추세 '+dirTxt(s0)+' · <a href="#score" style="color:inherit">계산식</a></span></div>'
   +'</div>';
