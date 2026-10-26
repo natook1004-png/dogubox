@@ -110,3 +110,4 @@ body:has(.kx-pbar:not([hidden])){padding-bottom:96px}
 .kx-drop-on{outline:3px dashed var(--c)!important;outline-offset:2px;background:#fff5f4!important}.kx-dragging .kx-pbar[hidden]{display:flex!important}.kx-dragging .kx-pbar[hidden] .t::before{content:"여기에 놓으면 선택 비교에 담겨요"}
 .kx-dz-tip{font-size:13px;color:var(--muted);margin:8px 0 0}.kx-add{display:flex;gap:6px;margin-top:10px}.kx-add input{flex:1 1 160px;min-width:0;font:inherit;font-size:15px;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px}
 body:has(.kx-pbar:not([hidden])) #kx-toast{bottom:96px;z-index:60}
+.kx-kpi b .kx-sat,.kx-sat{font-size:inherit;display:inline;margin:0;font-weight:800}.kx-kpi b .kx-sat1,.kx-kpi b .kx-sat2,.kx-sat1,.kx-sat2{color:#0a7d3c}.kx-kpi b .kx-sat3,.kx-sat3{color:var(--ink)}.kx-kpi b .kx-sat4,.kx-kpi b .kx-sat5,.kx-sat4,.kx-sat5{color:#c62828}

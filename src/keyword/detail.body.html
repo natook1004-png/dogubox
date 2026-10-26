@@ -52,20 +52,21 @@ function fmtT(iso){try{var d=new Date(iso);return d.toLocaleString('ko-KR',{time
 function dirTxt(s){if(!s||!s.direction||s.direction==='UNMEASURED')return '측정 안 됨';return s.direction==='UP'?'<span class="kx-up">▲ 상승</span>':s.direction==='DOWN'?'<span class="kx-down">▼ 하락</span>':'— 보합';}
 function render(){
  var v=D.vol||{},b=D.blog||{},t=D.trend||{},s0=t.series&&t.series[0]?t.series[0].summary:null;
+ var rc=D.recent||{},sat=rc.sat||null;
  var mob=v.state==='MEASURED'&&v.total?Math.round((v.mobile||0)/v.total*1000)/10:null;
  var favOn=K.favHas(q),cmpOn=K.cmpHas(q);
  var h='<div class="kx-dhead"><div><p class="kx-meta" style="margin:0">'+(m==='shop'?'쇼핑·상품':'블로그·글감')+' 분석 · 조회 '+esc(fmtT(D.fetchedAt))+(D.cache==='HIT'?' (최대 12시간 저장분)':'')+'</p><h2>'+esc(q)+'</h2></div>'
   +'<div class="acts"><button class="kx-btn2'+(favOn?' on':'')+'" id="bfav" aria-pressed="'+favOn+'">'+(favOn?'★ 관심 저장됨':'☆ 관심 저장')+'</button><button class="kx-btn2'+(cmpOn?' on':'')+'" id="bcmp">'+(cmpOn?'✓ 비교에 담김':'＋ 비교 담기')+'</button><a class="kx-btn sm" href="/keyword/compare/">비교하기</a></div></div>';
  h+='<div class="kx-kpis">'
-  +'<div class="kx-kpi"><small>월 검색수 (최근 한 달)</small><b>'+esc(v.state==='MEASURED'?K.vol(v):'측정 안 됨')+'</b><span>'+(v.state==='MEASURED'?'PC '+esc(K.num(v.pc))+' · 모바일 '+esc(K.num(v.mobile)):'검색광고 API에서 값을 받지 못함')+'</span></div>'
-  +'<div class="kx-kpi"><small>모바일 비중</small><b>'+(mob==null?'측정 안 됨':mob+'%')+'</b><span>같은 한 달 PC·모바일 검색수로 계산</span></div>'
-  +'<div class="kx-kpi"><small>블로그 문서 수</small><b>'+esc(b.state==='MEASURED'?K.num(b.total):'측정 안 됨')+'</b><span>'+(v.ratio!=null?'문서 수 ÷ 월 검색수 = '+v.ratio:'경쟁률 계산 불가')+'</span></div>'
+  +'<div class="kx-kpi"><small>월 검색수 (최근 한 달)</small><b>'+esc(v.state==='MEASURED'?K.vol(v):'측정 안 됨')+'</b><span>'+(v.state==='MEASURED'?'PC '+esc(K.num(v.pc))+' · 모바일 '+esc(K.num(v.mobile))+(mob!=null?' ('+mob+'%)':''):'검색광고 API에서 값을 받지 못함')+'</span></div>'
+  +'<div class="kx-kpi"><small>30일 발행량 (블로그)</small><b>'+(rc.state==='MEASURED'?(rc.estimated?'약 ':'')+esc(K.num(rc.count30)):'측정 안 됨')+'</b><span>'+(rc.state==='MEASURED'?(rc.estimated?'추정 · ':'')+'누적 '+esc(b.state==='MEASURED'?K.num(b.total):'측정 안 됨'):'블로그 검색에서 값을 받지 못함')+'</span></div>'
+  +'<div class="kx-kpi"><small>콘텐츠 포화지수</small><b>'+(sat?'<span class="kx-sat kx-sat'+sat.level+'">'+esc(sat.grade)+'</span>':'측정 안 됨')+'</b><span>'+(sat?'발행량 ÷ 검색수 '+sat.pct+'% · 낮을수록 틈':'발행량·검색수가 모두 있어야 계산')+'</span></div>'
   +'<div class="kx-kpi"><small>기회 점수 (참고값)</small><b>'+(v.score!=null?v.score+'<span style="font-size:16px"> / 5</span>':'측정 안 됨')+'</b><span>최근 추세 '+dirTxt(s0)+' · <a href="#score" style="color:inherit">계산식</a></span></div>'
   +'</div>';
  var T=[['ov','개요'],['tr','검색 추이'],['rel','연관 키워드'],['shop','상품·소싱']];
  if(!tab)tab=m==='shop'?'shop':'ov';
  h+='<div class="kx-tabs" role="tablist">'+T.map(function(x){return '<button role="tab" data-t="'+x[0]+'" aria-selected="'+(tab===x[0])+'">'+x[1]+'</button>'}).join('')+'</div><div id="kpane"></div>';
- h+='<p class="kx-note" id="score">출처: '+esc(D.source)+'. 월 검색수는 네이버 검색광고 키워드도구의 최근 한 달 값이며, 10 미만은 "10 미만"으로 표시합니다. 추세는 기간 내 최댓값=100 기준 상대값(검색 횟수 아님). 기회 점수 = 0.4×검색량 점수 + 0.6×경쟁률 점수 ± 0.5(추세)로 후보 비교용 참고값이며 상위 노출·수익을 보장하지 않습니다. 측정하지 못한 값은 0이 아니라 "측정 안 됨"으로 표시합니다.</p>';
+ h+='<p class="kx-note" id="score">출처: '+esc(D.source)+'. 월 검색수는 네이버 검색광고 키워드도구의 최근 한 달 값이며, 10 미만은 "10 미만"으로 표시합니다. 추세는 기간 내 최댓값=100 기준 상대값(검색 횟수 아님). 최근 30일 발행량은 네이버 블로그 검색(최신순) 결과에서 작성일이 30일 안인 글 수이며, 최신 글 500개가 모두 30일 안이면 그 기간으로 30일치를 환산합니다(추정). 포화지수 = 30일 발행량 ÷ 월 검색수 × 100: 5% 미만 매우 낮음 · 15% 미만 낮음 · 40% 미만 보통 · 100% 미만 높음 · 100% 이상 매우 높음. 기회 점수 = 0.4×검색량 점수 + 0.6×경쟁률 점수 ± 0.5(추세)로 후보 비교용 참고값이며 상위 노출·수익을 보장하지 않습니다. 측정하지 못한 값은 0이 아니라 "측정 안 됨"으로 표시합니다.</p>';
  out.innerHTML=h;
  $('bfav').onclick=function(){var on=K.favToggle(q);this.className='kx-btn2'+(on?' on':'');this.textContent=on?'★ 관심 저장됨':'☆ 관심 저장';this.setAttribute('aria-pressed',on);K.toast(on?'관심 목록에 저장했습니다 (이 기기)':'관심 목록에서 뺐습니다');};
  $('bcmp').onclick=function(){if(K.cmpHas(q)){K.cmpDel(q);this.className='kx-btn2';this.textContent='＋ 비교 담기';K.toast('비교 목록에서 뺐습니다');return;}var r=K.cmpAdd(q);K.toast(K.cmpMsg(r));if(r==='OK'){this.className='kx-btn2 on';this.textContent='✓ 비교에 담김';}};
