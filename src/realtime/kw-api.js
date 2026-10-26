@@ -73,6 +73,35 @@ async function kwAdOnce(env, hints) {
     return {kw: String(r.relKeyword || ''), pc: pc.n, mobile: mo.n, lt10: pc.lt10 || mo.lt10, total: (pc.n || 0) + (mo.n || 0), comp: r.compIdx || null,
       clkPc: n(r.monthlyAvePcClkCnt), clkMo: n(r.monthlyAveMobileClkCnt), ctrPc: n(r.monthlyAvePcCtr), ctrMo: n(r.monthlyAveMobileCtr), depth: n(r.plAvgDepth)}; });
 }
+// 2026-10-26: 최근 30일 발행량 — 블로그 검색(최신순, 100개씩 최대 5쪽)에서 postdate가 30일 안인 글 수.
+// 500개가 모두 30일 안이면 표본 기간으로 30일치를 환산(estimated=true). 포화지수 = 30일 발행량 ÷ 월 검색수 × 100.
+async function kwRecent(env, q) {
+  const now = Date.now(), cut = new Date(now - 29 * 86400000), cutS = kwDate(cut).replace(/-/g, '');
+  let count = 0, scanned = 0, oldest = null, newest = null, done = false;
+  for (let start = 1; start <= 401 && !done; start += 100) {
+    const j = await kwNaver(env, '/search/v1/blog?display=100&sort=date&start=' + start + '&query=' + encodeURIComponent(q));
+    const items = j.items || [];
+    for (const it of items) {
+      const d = String(it.postdate || ''); if (!/^\d{8}$/.test(d)) continue; scanned++;
+      if (!newest || d > newest) newest = d;
+      if (d >= cutS) { count++; oldest = d; } else { done = true; break; }
+    }
+    if (items.length < 100) done = true;
+  }
+  let estimated = false, est = count;
+  if (!done && count > 0 && oldest && newest) {   // 500개가 전부 30일 안 → 표본 기간으로 환산
+    const day = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
+    const span = Math.max(1, (day(newest) - day(oldest)) / 86400000 + 1);
+    est = Math.round(count * 30 / span); estimated = true;
+  }
+  return {count30: est, sampled: count, scanned, estimated, since: kwDate(cut)};
+}
+function kwSat(recent, total) {
+  if (!recent || recent.count30 == null || !total) return null;
+  const pct = Math.round(recent.count30 / total * 1000) / 10;
+  const grade = pct < 5 ? '매우 낮음' : pct < 15 ? '낮음' : pct < 40 ? '보통' : pct < 100 ? '높음' : '매우 높음';
+  return {pct, grade, level: pct < 5 ? 1 : pct < 15 ? 2 : pct < 40 ? 3 : pct < 100 ? 4 : 5};
+}
 // 기회 점수(1~5): 검색량이 크고(로그), 블로그 문서 수 ÷ 월 검색수가 낮을수록, 관심이 오를수록 높음. 공식은 화면에 공개.
 function kwScore(total, docs, dir) {
   if (total == null || docs == null) return null;
@@ -100,7 +129,7 @@ async function handleKw(request, env, url) {
   if (!q) return kwJson({state: 'BAD_REQUEST', message: '검색어는 1~30자로 입력하세요.'}, 400);
   const cmp = [...new Set((url.searchParams.get('c') || '').split(',').map(kwClean).filter(x => x && x !== q))].slice(0, KW_MAX_COMPARE);
   if (!env.NAVER_CLIENT_ID || !env.NAVER_CLIENT_SECRET) return kwJson({state: 'NOT_CONFIGURED', message: '데이터 연결 준비 중입니다.'}, 503);
-  const key = new Request('https://dogubox.kr/__kwcache5?q=' + encodeURIComponent(q) + '&c=' + encodeURIComponent(cmp.join(',')));
+  const key = new Request('https://dogubox.kr/__kwcache6?q=' + encodeURIComponent(q) + '&c=' + encodeURIComponent(cmp.join(',')));
   const cache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
   if (cache) { const hit = await cache.match(key); if (hit) { const b = await hit.json(); b.cache = 'HIT'; return kwJson(b); } }
   const ip = request.headers.get('cf-connecting-ip') || 'x';
@@ -108,14 +137,15 @@ async function handleKw(request, env, url) {
   const end = new Date(Date.now() - 86400000), start = new Date(end.getTime() - 364 * 86400000);
   const groups = [q, ...cmp].map(k => ({groupName: k, keywords: [k]}));
   const adOn = !!(env.NAVER_AD_CUSTOMER_ID && env.NAVER_AD_API_KEY && env.NAVER_AD_SECRET);
-  const [blog, trend, ad] = await Promise.allSettled([
+  const [blog, trend, ad, recentR] = await Promise.allSettled([
     kwNaver(env, '/search/v1/blog?display=5&sort=sim&query=' + encodeURIComponent(q)).then(j => ({
       total: j.total, items: (j.items || []).slice(0, 5).map(i => ({title: kwStrip(i.title), link: i.link, blogger: kwStrip(i.bloggername), date: i.postdate}))})),
     kwNaver(env, '/search-trend/v1/search', {method: 'POST', headers: {'content-type': 'application/json'},
       body: JSON.stringify({startDate: kwDate(start), endDate: kwDate(end), timeUnit: 'week', keywordGroups: groups})}).then(j => ({
       unit: 'week', note: '기간 내 최댓값=100 기준 상대값 (실제 검색 횟수 아님)',
       series: (j.results || []).map(r => ({keyword: r.title, data: (r.data || []).map(d => [d.period, d.ratio]), summary: kwTrendSummary(r.data || [])}))})),
-    adOn ? kwAdTool(env, [q, ...cmp].map(k => k.replace(/\s+/g, '')).slice(0, 5)) : Promise.reject(new Error('NOT_CONFIGURED'))
+    adOn ? kwAdTool(env, [q, ...cmp].map(k => k.replace(/\s+/g, '')).slice(0, 5)) : Promise.reject(new Error('NOT_CONFIGURED')),
+    kwRecent(env, q)
   ]);
   let vol = {state: 'UNMEASURED', reason: ad.status === 'rejected' ? ((ad.reason && ad.reason.message) || 'ERROR') : 'NO_MATCH'}, related = {state: vol.state, reason: vol.reason};
   if (ad.status === 'fulfilled') {
@@ -140,13 +170,14 @@ async function handleKw(request, env, url) {
   let monthly = {state: 'UNMEASURED', reason: 'NO_VOLUME'};
   if (vol.state === 'MEASURED') { try { monthly = {state: 'MEASURED', estimated: true, ...(await kwMonthly(env, q, vol.total))}; } catch (e) { monthly = {state: 'UNMEASURED', reason: e.message || 'ERROR'}; } }
   const body = {state: 'OK', q, compare: cmp, fetchedAt: new Date().toISOString(), source: '네이버 API HUB (검색: 블로그, 데이터랩: 검색어 트렌드)',
-    blog: kwPart(blog), trend: kwPart(trend), vol, related, monthly, cache: 'MISS'};
+    blog: kwPart(blog), trend: kwPart(trend), vol, related, monthly, recent: kwPart(recentR), cache: 'MISS'};
+  if (body.recent.state === 'MEASURED' && vol.state === 'MEASURED') body.recent.sat = kwSat(body.recent, vol.total);
   if (vol.state === 'MEASURED') body.source += ' · 네이버 검색광고 키워드도구(월간 검색수)';
   if (body.blog.state === 'UNMEASURED' && body.trend.state === 'UNMEASURED') {
     body.state = 'PROVIDER_ERROR'; return kwJson(body, 502);
   }
   if (cache) {
-    const partial = [body.blog, body.trend].some(x => x.state !== 'MEASURED') || (adOn && related.state !== 'MEASURED');
+    const partial = [body.blog, body.trend, body.recent].some(x => x.state !== 'MEASURED') || (adOn && related.state !== 'MEASURED');
     const res = new Response(JSON.stringify(body), {headers: {'content-type': 'application/json', 'cache-control': 'public, max-age=' + (partial ? 600 : KW_TTL)}});
     try { await cache.put(key, res); } catch (e) {}
   }
