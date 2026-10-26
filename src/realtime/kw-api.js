@@ -73,28 +73,33 @@ async function kwAdOnce(env, hints) {
     return {kw: String(r.relKeyword || ''), pc: pc.n, mobile: mo.n, lt10: pc.lt10 || mo.lt10, total: (pc.n || 0) + (mo.n || 0), comp: r.compIdx || null,
       clkPc: n(r.monthlyAvePcClkCnt), clkMo: n(r.monthlyAveMobileClkCnt), ctrPc: n(r.monthlyAvePcCtr), ctrMo: n(r.monthlyAveMobileCtr), depth: n(r.plAvgDepth)}; });
 }
-// 2026-10-26: 최근 30일 발행량 — 블로그 검색(최신순, 100개씩 최대 5쪽)에서 postdate가 30일 안인 글 수.
-// 500개가 모두 30일 안이면 표본 기간으로 30일치를 환산(estimated=true). 포화지수 = 30일 발행량 ÷ 월 검색수 × 100.
+// 2026-10-26: 최근 30일 발행량 — 블로그 검색(최신순, 100개씩 최대 10쪽)에서 작성일이 30일 안이고 제목·요약에 검색어가 실제로 들어간 글 수.
+// (최신순 검색은 '캠핑의자'를 '캠핑'·'의자'로 나눠 느슨하게 찾으므로 검색어 포함 여부를 다시 확인)
+// 1,000개를 봐도 30일을 다 못 덮으면, 처음·마지막 날(일부만 잡힌 날)을 뺀 '온전한 날'의 하루 평균으로 30일치를 환산(estimated=true).
+// 온전한 날이 없으면 본 만큼만 세고 lowerBound=true(그 이상). 포화지수 = 30일 발행량 ÷ 월 검색수 × 100.
 async function kwRecent(env, q) {
   const now = Date.now(), cut = new Date(now - 29 * 86400000), cutS = kwDate(cut).replace(/-/g, '');
-  let count = 0, scanned = 0, oldest = null, newest = null, done = false;
-  for (let start = 1; start <= 401 && !done; start += 100) {
+  const nz = x => kwStrip(x).replace(/\s+/g, '').toUpperCase(), qn = nz(q), toks = q.split(/\s+/).map(nz).filter(Boolean);
+  const hit = it => { const t = nz((it.title || '') + ' ' + (it.description || '')); return t.includes(qn) || (toks.length > 1 && toks.every(x => t.includes(x))); };
+  let count = 0, scanned = 0, done = false; const perDay = {}, seenDays = {};
+  for (let start = 1; start <= 901 && !done; start += 100) {
     const j = await kwNaver(env, '/search/v1/blog?display=100&sort=date&start=' + start + '&query=' + encodeURIComponent(q));
     const items = j.items || [];
     for (const it of items) {
-      const d = String(it.postdate || ''); if (!/^\d{8}$/.test(d)) continue; scanned++;
-      if (!newest || d > newest) newest = d;
-      if (d >= cutS) { count++; oldest = d; } else { done = true; break; }
+      const d = String(it.postdate || ''); if (!/^\d{8}$/.test(d)) continue;
+      if (d < cutS) { done = true; break; }
+      scanned++; seenDays[d] = 1;
+      if (hit(it)) { count++; perDay[d] = (perDay[d] || 0) + 1; }
     }
     if (items.length < 100) done = true;
   }
-  let estimated = false, est = count;
-  if (!done && count > 0 && oldest && newest) {   // 500개가 전부 30일 안 → 표본 기간으로 환산
-    const day = s => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
-    const span = Math.max(1, (day(newest) - day(oldest)) / 86400000 + 1);
-    est = Math.round(count * 30 / span); estimated = true;
+  let estimated = false, lowerBound = false, est = count;
+  if (!done) {
+    const days = Object.keys(seenDays).sort().reverse(), full = days.slice(1, -1);
+    if (full.length) { const n = full.reduce((a, d) => a + (perDay[d] || 0), 0); est = Math.max(count, Math.round(n / full.length * 30)); estimated = true; }
+    else lowerBound = true;
   }
-  return {count30: est, sampled: count, scanned, estimated, since: kwDate(cut)};
+  return {count30: est, matched: count, scanned, estimated, lowerBound, since: kwDate(cut)};
 }
 function kwSat(recent, total) {
   if (!recent || recent.count30 == null || !total) return null;
@@ -129,7 +134,7 @@ async function handleKw(request, env, url) {
   if (!q) return kwJson({state: 'BAD_REQUEST', message: '검색어는 1~30자로 입력하세요.'}, 400);
   const cmp = [...new Set((url.searchParams.get('c') || '').split(',').map(kwClean).filter(x => x && x !== q))].slice(0, KW_MAX_COMPARE);
   if (!env.NAVER_CLIENT_ID || !env.NAVER_CLIENT_SECRET) return kwJson({state: 'NOT_CONFIGURED', message: '데이터 연결 준비 중입니다.'}, 503);
-  const key = new Request('https://dogubox.kr/__kwcache6?q=' + encodeURIComponent(q) + '&c=' + encodeURIComponent(cmp.join(',')));
+  const key = new Request('https://dogubox.kr/__kwcache7?q=' + encodeURIComponent(q) + '&c=' + encodeURIComponent(cmp.join(',')));
   const cache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
   if (cache) { const hit = await cache.match(key); if (hit) { const b = await hit.json(); b.cache = 'HIT'; return kwJson(b); } }
   const ip = request.headers.get('cf-connecting-ip') || 'x';
