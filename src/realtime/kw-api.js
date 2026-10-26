@@ -97,7 +97,7 @@ async function kwRecent(env, q) {
   if (!done) {
     const days = Object.keys(seenDays).sort().reverse(), full = days.slice(1, -1);
     if (full.length) { const n = full.reduce((a, d) => a + (perDay[d] || 0), 0); est = Math.max(count, Math.round(n / full.length * 30)); estimated = true; }
-    else lowerBound = true;
+    else { est = Math.round(count / Math.max(1, days.length) * 30); estimated = true; lowerBound = true; }   // 표본이 1~2일뿐 → 본 날 수로 나눈 거친 추정(실제보다 작게 나오는 쪽)
   }
   return {count30: est, matched: count, scanned, estimated, lowerBound, since: kwDate(cut)};
 }
@@ -134,7 +134,7 @@ async function handleKw(request, env, url) {
   if (!q) return kwJson({state: 'BAD_REQUEST', message: '검색어는 1~30자로 입력하세요.'}, 400);
   const cmp = [...new Set((url.searchParams.get('c') || '').split(',').map(kwClean).filter(x => x && x !== q))].slice(0, KW_MAX_COMPARE);
   if (!env.NAVER_CLIENT_ID || !env.NAVER_CLIENT_SECRET) return kwJson({state: 'NOT_CONFIGURED', message: '데이터 연결 준비 중입니다.'}, 503);
-  const key = new Request('https://dogubox.kr/__kwcache7?q=' + encodeURIComponent(q) + '&c=' + encodeURIComponent(cmp.join(',')));
+  const key = new Request('https://dogubox.kr/__kwcache8?q=' + encodeURIComponent(q) + '&c=' + encodeURIComponent(cmp.join(',')));
   const cache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
   if (cache) { const hit = await cache.match(key); if (hit) { const b = await hit.json(); b.cache = 'HIT'; return kwJson(b); } }
   const ip = request.headers.get('cf-connecting-ip') || 'x';
