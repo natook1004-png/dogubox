@@ -82,16 +82,21 @@ async function kwRecent(env, q) {
   const nz = x => kwStrip(x).replace(/\s+/g, '').toUpperCase(), qn = nz(q), toks = q.split(/\s+/).map(nz).filter(Boolean);
   const hit = it => { const t = nz((it.title || '') + ' ' + (it.description || '')); return t.includes(qn) || (toks.length > 1 && toks.every(x => t.includes(x))); };
   let count = 0, scanned = 0, done = false; const perDay = {}, seenDays = {};
-  for (let start = 1; start <= 901 && !done; start += 100) {
-    const j = await kwNaver(env, '/search/v1/blog?display=100&sort=date&start=' + start + '&query=' + encodeURIComponent(q));
-    const items = j.items || [];
-    for (const it of items) {
-      const d = String(it.postdate || ''); if (!/^\d{8}$/.test(d)) continue;
-      if (d < cutS) { done = true; break; }
-      scanned++; seenDays[d] = 1;
-      if (hit(it)) { count++; perDay[d] = (perDay[d] || 0) + 1; }
+  // 2026-10-26: 10쪽을 차례로 부르면 15초 걸림 → 1쪽 먼저, 모자라면 2~5쪽·6~10쪽을 묶어 동시에 부르고 순서대로 센다
+  for (const batch of [[1], [2, 3, 4, 5], [6, 7, 8, 9, 10]]) {
+    if (done) break;
+    const pages = await Promise.all(batch.map(k => kwNaver(env, '/search/v1/blog?display=100&sort=date&start=' + ((k - 1) * 100 + 1) + '&query=' + encodeURIComponent(q))));
+    for (const j of pages) {
+      if (done) break;
+      const items = j.items || [];
+      for (const it of items) {
+        const d = String(it.postdate || ''); if (!/^\d{8}$/.test(d)) continue;
+        if (d < cutS) { done = true; break; }
+        scanned++; seenDays[d] = 1;
+        if (hit(it)) { count++; perDay[d] = (perDay[d] || 0) + 1; }
+      }
+      if (items.length < 100) done = true;
     }
-    if (items.length < 100) done = true;
   }
   let estimated = false, lowerBound = false, est = count;
   if (!done) {
