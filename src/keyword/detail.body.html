@@ -47,20 +47,23 @@ document.title=q+' 키워드 분석 — 검색수·추세·연관 키워드 | �
 var out=$('kx-out'),D=null,SH=null,IMG=null;
 out.innerHTML='<div class="kx-status" style="margin-top:16px">네이버 데이터를 불러오는 중…</div>';
 function msg(j,st){var s=j&&j.state;return s==='NOT_CONFIGURED'?'데이터 연결 준비 중입니다.':s==='RATE_LIMITED'?'요청이 많습니다. 1분 뒤 다시 시도하세요.':s==='BAD_REQUEST'?(j.message||'키워드를 확인하세요.'):'네이버 데이터를 가져오지 못했습니다(일시 오류). 잠시 후 다시 시도하세요.';}
-fetch('/api/kw?q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){if(j.state!=='OK'){out.innerHTML='<div class="kx-status" style="margin-top:16px">'+esc(msg(j))+'</div>';return;}D=j;render();}).catch(function(){out.innerHTML='<div class="kx-status" style="margin-top:16px">'+esc(msg(null))+'</div>';});
+fetch('/api/kw?q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){if(j.state!=='OK'){out.innerHTML='<div class="kx-status" style="margin-top:16px">'+esc(msg(j))+'</div>';return;}D=j;render();loadRecent();}).catch(function(){out.innerHTML='<div class="kx-status" style="margin-top:16px">'+esc(msg(null))+'</div>';});
 function fmtT(iso){try{var d=new Date(iso);return d.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function dirTxt(s){if(!s||!s.direction||s.direction==='UNMEASURED')return '측정 안 됨';return s.direction==='UP'?'<span class="kx-up">▲ 상승</span>':s.direction==='DOWN'?'<span class="kx-down">▼ 하락</span>':'— 보합';}
+function satOf(rc){var v=D.vol||{};if(!rc||rc.state!=='OK'||rc.count30==null||v.state!=='MEASURED'||!v.total)return null;var pct=Math.round(rc.count30/v.total*1000)/10;var lv=pct<5?1:pct<15?2:pct<40?3:pct<100?4:5;return {pct:pct,level:lv,grade:['','매우 낮음','낮음','보통','높음','매우 높음'][lv]};}
+function rcTiles(){var b=D.blog||{},rc=D.recent||{state:'PENDING'},sat=satOf(rc),wait=rc.state==='PENDING';
+ return '<div class="kx-kpi" id="k-rc"><small>30일 발행량 (블로그)</small><b>'+(wait?'<span style="font-size:16px;color:var(--muted)">집계 중…</span>':rc.state==='OK'?(rc.estimated?'약 ':'')+esc(K.num(rc.count30))+(rc.lowerBound?'+':''):'측정 안 됨')+'</b><span>'+(wait?'최신 글 최대 1,000개 확인 · 10초 안팎':rc.state==='OK'?(rc.lowerBound?'거친 추정(글이 매우 많음) · ':rc.estimated?'추정 · ':'')+'누적 '+esc(b.state==='MEASURED'?K.num(b.total):'측정 안 됨'):'블로그 검색에서 값을 받지 못함')+'</span></div>'
+  +'<div class="kx-kpi" id="k-sat"><small>콘텐츠 포화지수</small><b>'+(sat?'<span class="kx-sat kx-sat'+sat.level+'">'+esc(sat.grade)+'</span>':wait?'<span style="font-size:16px;color:var(--muted)">집계 중…</span>':'측정 안 됨')+'</b><span>'+(sat?'발행량 ÷ 검색수 '+sat.pct+'% · 낮을수록 틈':'발행량·검색수가 모두 있어야 계산')+'</span></div>';}
+function loadRecent(){fetch('/api/kw-recent?q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){D.recent=j.state==='OK'?j:{state:'UNMEASURED'};}).catch(function(){D.recent={state:'UNMEASURED'};}).then(function(){var a=document.getElementById('k-rc'),c=document.getElementById('k-sat');if(!a||!c)return;var t=document.createElement('div');t.innerHTML=rcTiles();a.replaceWith(t.children[0]);c.replaceWith(t.children[0]);});}
 function render(){
  var v=D.vol||{},b=D.blog||{},t=D.trend||{},s0=t.series&&t.series[0]?t.series[0].summary:null;
- var rc=D.recent||{},sat=rc.sat||null;
  var mob=v.state==='MEASURED'&&v.total?Math.round((v.mobile||0)/v.total*1000)/10:null;
  var favOn=K.favHas(q),cmpOn=K.cmpHas(q);
  var h='<div class="kx-dhead"><div><p class="kx-meta" style="margin:0">'+(m==='shop'?'쇼핑·상품':'블로그·글감')+' 분석 · 조회 '+esc(fmtT(D.fetchedAt))+(D.cache==='HIT'?' (최대 12시간 저장분)':'')+'</p><h2>'+esc(q)+'</h2></div>'
   +'<div class="acts"><button class="kx-btn2'+(favOn?' on':'')+'" id="bfav" aria-pressed="'+favOn+'">'+(favOn?'★ 관심 저장됨':'☆ 관심 저장')+'</button><button class="kx-btn2'+(cmpOn?' on':'')+'" id="bcmp">'+(cmpOn?'✓ 비교에 담김':'＋ 비교 담기')+'</button><a class="kx-btn sm" href="/keyword/compare/">비교하기</a></div></div>';
  h+='<div class="kx-kpis">'
   +'<div class="kx-kpi"><small>월 검색수 (최근 한 달)</small><b>'+esc(v.state==='MEASURED'?K.vol(v):'측정 안 됨')+'</b><span>'+(v.state==='MEASURED'?'PC '+esc(K.num(v.pc))+' · 모바일 '+esc(K.num(v.mobile))+(mob!=null?' ('+mob+'%)':''):'검색광고 API에서 값을 받지 못함')+'</span></div>'
-  +'<div class="kx-kpi"><small>30일 발행량 (블로그)</small><b>'+(rc.state==='MEASURED'?(rc.estimated?'약 ':'')+esc(K.num(rc.count30))+(rc.lowerBound?'+':''):'측정 안 됨')+'</b><span>'+(rc.state==='MEASURED'?(rc.lowerBound?'거친 추정(글이 매우 많음) · ':rc.estimated?'추정 · ':'')+'누적 '+esc(b.state==='MEASURED'?K.num(b.total):'측정 안 됨'):'블로그 검색에서 값을 받지 못함')+'</span></div>'
-  +'<div class="kx-kpi"><small>콘텐츠 포화지수</small><b>'+(sat?'<span class="kx-sat kx-sat'+sat.level+'">'+esc(sat.grade)+'</span>':'측정 안 됨')+'</b><span>'+(sat?'발행량 ÷ 검색수 '+sat.pct+'% · 낮을수록 틈':'발행량·검색수가 모두 있어야 계산')+'</span></div>'
+  +rcTiles()
   +'<div class="kx-kpi"><small>기회 점수 (참고값)</small><b>'+(v.score!=null?v.score+'<span style="font-size:16px"> / 5</span>':'측정 안 됨')+'</b><span>최근 추세 '+dirTxt(s0)+' · <a href="#score" style="color:inherit">계산식</a></span></div>'
   +'</div>';
  var T=[['ov','개요'],['tr','검색 추이'],['rel','연관 키워드'],['shop','상품·소싱']];
