@@ -527,7 +527,7 @@ export default {
     if (BIN[p]) return new Response(Uint8Array.from(atob(BIN[p][1]), c => c.charCodeAt(0)), {headers: {'content-type': BIN[p][0], 'cache-control': 'public, max-age=86400'}});
     if (VERIFY[p]) return new Response(VERIFY[p], {headers: {'content-type': 'text/html; charset=utf-8'}});
     if (p === '/robots.txt') return new Response('User-agent: *\\nAllow: /\\nDisallow: /admin/\\nDisallow: /blog/draft/\\nDisallow: /blog/_review/\\nSitemap: ' + o + '/sitemap.xml\\n\\n#DaumWebMasterTool:da7d966be04ad9ef85cc54b327536e12e63670ef762ba3b03a69c77a66e83285:rxMAIPpDJGq/yeiwYrtIMA==\\n', {headers: {'content-type': 'text/plain; charset=utf-8'}});
-    if (p === '/sitemap.xml') { const bp = await blogPublicIndex(env || {}); return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(PAGES).map(k => '<url><loc>' + o + k + '</loc><lastmod>' + LASTMOD + '</lastmod></url>').join('') + blogSitemapXml(o, bp) + '</urlset>', {headers: {'content-type': 'application/xml; charset=utf-8'}}); }
+    if (p === '/sitemap.xml') { const bp = await blogPublicIndex(env || {}); let lm = {}; try { lm = await seoLastmod(env || {}); } catch (e) {} return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(PAGES).filter(k => !k.startsWith('/admin')).map(k => '<url><loc>' + o + k + '</loc><lastmod>' + ((lm[k] || [])[1] || LASTMOD) + '</lastmod></url>').join('') + blogSitemapXml(o, bp) + '</urlset>', {headers: {'content-type': 'application/xml; charset=utf-8'}}); }
     if (p === '/favicon.svg' || p === '/favicon.ico') return new Response(FAV, {headers: {'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400'}});
     if (p === '/') { let hb = ''; try { hb = await blogHomeSection(env || {}); } catch (e) {} return new Response(PAGES['/'].replace('<!--BLOG_LATEST-->', () => hb).replace('</title>', '</title>\\n<link rel="canonical" href="' + o + '/"><meta property="og:url" content="' + o + '/">'), {headers: H}); }
     if (PAGES[p]) return new Response(PAGES[p].replace('</title>', '</title>\\n<link rel="canonical" href="' + o + p + '"><meta property="og:url" content="' + o + p + '">'), {headers: H});
@@ -535,7 +535,7 @@ export default {
     return new Response(PAGES['/'].replace(/<main[^>]*>/, '$&<p style="max-width:960px;margin:0 auto 12px;color:#b42318">찾는 페이지가 없어 전체 도구 목록을 보여드립니다.</p>'), {status: 404, headers: {...H, 'cache-control': 'no-store'}});
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil((async () => { const r = await blogRun(env || {}, {}); try { await bIndexNowSite(env || {}, false); } catch (e) {} try { await ytCron(env || {}); } catch (e) {} return r; })());
+    ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { await bIndexNowSite(env || {}, false); } catch (e) {} try { await ytCron(env || {}); } catch (e) {} return r; })());
   }
 };
 """ % (site['name'], json.dumps(pages, ensure_ascii=False), json.dumps(FAV, ensure_ascii=False), json.dumps(site.get('primaryHost', '')), json.dumps(site.get('aliasHosts', [])), json.dumps(site.get('verifyFiles', {}), ensure_ascii=False), json.dumps(ASSETS, ensure_ascii=False), json.dumps(BIN), json.dumps(LASTMOD), json.dumps(site.get('redirects', {})))
@@ -561,7 +561,9 @@ ADMIN_BUNDLE = '\n'.join([
     'const BLOG_TOOLS = ' + json.dumps(BLOG_TOOLS, ensure_ascii=False) + ';',
     'const BLOG_EXIST = ' + json.dumps(BLOG_EXIST, ensure_ascii=False) + ';',
     'const BLOG_IDXN_KEY = ' + json.dumps(BLOG_IDXN_KEY) + ';',
-    (ROOT / 'src/blog/blog.js').read_text(encoding='utf-8'), ''])
+    (ROOT / 'src/blog/blog.js').read_text(encoding='utf-8'),
+    'const PAGE_HASH = ' + json.dumps({k: hashlib.sha1(v.encode('utf-8')).hexdigest()[:12] for k, v in pages.items() if not k.startswith('/admin')}, ensure_ascii=False) + ';',
+    (ROOT / 'src/seo/seo.js').read_text(encoding='utf-8'), ''])
 assert worker.count('export default {') == 1
 worker = worker.replace('export default {', ADMIN_BUNDLE + 'export default {', 1)
 I18N_RT = ('const I18N_JS = ' + json.dumps(I18N_JS, ensure_ascii=False) + ';\nconst I18N_CACHE = {};\n'
