@@ -249,8 +249,14 @@ FLOWS = [('서류 제출 한 번에', ['dojang', 'pdf-sign', 'pdf-compress']),
          ('한글·워드 문서 보내기', ['hwp-to-pdf', 'pdf-merge', 'pdf-protect'])]
 RANK_CATS = [('50000003', '디지털/가전'), ('50000000', '패션의류'), ('50000001', '패션잡화'), ('50000002', '화장품/미용'), ('50000004', '가구/인테리어'), ('50000005', '출산/육아'), ('50000006', '식품'), ('50000007', '스포츠/레저'), ('50000008', '생활/건강'), ('50000009', '여가/생활편의'), ('50005542', '도서')]
 EXKW = ['캠핑의자', '가습기', '텀블러', '다이어트 도시락', '전기요금']
+# 2026-10-26 ui-craft-check: 모바일 홈 6,434px → 도구 목록 2칸 압축·설명 숨김, 추천 칩 6개·랭킹 5위까지, 빈 비교 상자 숨김, 중복 메뉴 제거
+HOME_CSS = ('<style>@media(max-width:600px){#all .yh-cards{grid-template-columns:1fr 1fr;gap:8px}'
+    '#all .yh-card{padding:10px;gap:8px;align-items:center}#all .yh-card span{display:none}#all .yh-card b{font-size:14px;line-height:1.3}'
+    '#all .yh-card i{flex:0 0 32px;height:32px;font-size:15px;border-radius:8px}#all .yh-cat{margin-top:22px}'
+    '#hk-chips a:nth-of-type(n+7){display:none}#rk-o tbody tr:nth-child(n+6){display:none}'
+    '.kx-flow{gap:8px}.kx-flow .f{padding:12px 14px}.kx-flow .f b{font-size:15px;margin-bottom:6px}}</style>')
 home_body = (
-    '<link rel="stylesheet" href="__KXCSS__">'
+    '<link rel="stylesheet" href="__KXCSS__">' + HOME_CSS +
     '<section class="kx-hero"><h1>검색은 쉽게.<br><em>분석은 깊이 있게.</em></h1>'
     '<p class="sub">키워드 분석부터 PDF·이미지·도장 무료 도구까지. 가입 없이 바로 씁니다.</p>'
     '<div class="kx-mode" role="tablist" aria-label="검색 종류"><button type="button" role="tab" id="hm-k" aria-selected="true" aria-controls="hp-k">키워드 분석</button><button type="button" role="tab" id="hm-t" aria-selected="false" aria-controls="hp-t">무료 도구 찾기</button></div>'
@@ -270,8 +276,8 @@ home_body = (
     '<select id="rk-c" aria-label="쇼핑 분야">' + ''.join(f'<option value="{c}">{n}</option>' for c, n in RANK_CATS) + '</select></div>'
     '<div class="kx-tabs" role="tablist" aria-label="랭킹 기간"><button type="button" role="tab" aria-selected="true" data-r="d">일간</button><button type="button" role="tab" aria-selected="false" data-r="w">주간</button><button type="button" role="tab" aria-selected="false" data-r="m">월별</button></div>'
     '<div id="rk-o"><div class="kx-status">순위를 불러오는 중…</div></div>'
-    '<p class="kx-note"><span id="rk-m"></span> 도구박스 집계(네이버 쇼핑인사이트 분야 내 클릭 추이) · 네이버 공식 순위 아님 · <a href="/keyword/rank/" id="rk-more" style="color:var(--c);font-weight:700">30위까지 보기 →</a></p><nav class="kx-rnav" aria-label="키워드 메뉴"><a href="/keyword/blog-rank/">블로그 키워드</a><a href="/keyword/rank/">쇼핑 키워드</a><a href="/realtime/youtube/">유튜브 키워드</a><a href="/keyword/compare/">선택 비교</a></nav></section>'
-'<section class="kx-panel kx-cmpbox" aria-labelledby="cm-h"><h2 id="cm-h">키워드 비교 <small><b id="hc-n">0</b>/10 · 이 기기에 저장</small></h2>'
+    '<p class="kx-note"><span id="rk-m"></span> 도구박스 집계(네이버 쇼핑인사이트 분야 내 클릭 추이) · 네이버 공식 순위 아님 · <a href="/keyword/rank/" id="rk-more" style="color:var(--c);font-weight:700">30위까지 보기 →</a></p></section>'
+'<section class="kx-panel kx-cmpbox" aria-labelledby="cm-h" id="hc-box" hidden><h2 id="cm-h">키워드 비교 <small><b id="hc-n">0</b>/10 · 이 기기에 저장</small></h2>'
     '<p class="kx-meta">분석 화면에서 ＋ 비교 담기를 누르면 여기에 모입니다. 최대 10개를 표로, 5개까지 추세 그래프로 비교합니다.</p>'
     '<div class="chips" id="hc-l"><span class="kx-empty">아직 담은 키워드가 없습니다.</span></div>'
     '<div class="kx-row"><a class="kx-btn sm" href="/keyword/compare/">비교하기</a><a class="kx-btn2" href="/keyword/saved/">☆ 관심 목록</a></div></section>'
@@ -295,7 +301,7 @@ HOME_KX_JS = ('<script src="__KXJS__"></script><script>(function(){'
   'function rload(){if(RC[rs.value])return rdraw();ro.innerHTML="<div class=kx-status>순위를 집계하는 중…</div>";fetch("/api/rank?cid="+rs.value).then(function(r){return r.json()}).then(function(j){if(j.state!=="OK"){ro.innerHTML="<div class=kx-status>순위를 가져오지 못했습니다. 잠시 후 다시 시도하세요.</div>";return;}RC[j.cid]=j;rdraw();}).catch(function(){ro.innerHTML="<div class=kx-status>순위를 가져오지 못했습니다.</div>";});}'
   'if(K0&&K0.liveChips)K0.liveChips(document.getElementById("hk-chips"),"shop");'
   'if(K0){rs.onchange=rload;[].forEach.call(document.querySelectorAll("[data-r]"),function(b){b.onclick=function(){rp=b.getAttribute("data-r");[].forEach.call(document.querySelectorAll("[data-r]"),function(x){x.setAttribute("aria-selected",x===b)});rdraw();};});rload();}'
-  'var K=window.KX;if(K){var a=K.cmp();document.getElementById("hc-n").textContent=a.length;if(a.length)document.getElementById("hc-l").innerHTML=a.map(function(k){return \'<span class="kx-chip"><a style="text-decoration:none;color:inherit" href="/keyword/?q=\'+encodeURIComponent(k)+\'">\'+K.esc(k)+"</a></span>"}).join("");}'
+  'var K=window.KX;if(K){var a=K.cmp();document.getElementById("hc-n").textContent=a.length;if(a.length)document.getElementById("hc-box").hidden=false;if(a.length)document.getElementById("hc-l").innerHTML=a.map(function(k){return \'<span class="kx-chip"><a style="text-decoration:none;color:inherit" href="/keyword/?q=\'+encodeURIComponent(k)+\'">\'+K.esc(k)+"</a></span>"}).join("");}'
   '})();</script>')
 HOME_KX_JS = kxsub(HOME_KX_JS)
 pages['/'] = page(H['title'], H['desc'], home_body, '/', kind='home', tail=HOME_JS + HOME_KX_JS)
