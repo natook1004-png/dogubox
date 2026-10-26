@@ -590,6 +590,7 @@ async function handleBlogAdmin(request, env, url, authed) {
       else msg = '글을 찾지 못했습니다';
     }
     else if (a === 'idxn_all' || a === 'idxn_new') { msg = await bIndexNowSite(env, a === 'idxn_all'); }
+    else if (a === 'seo_run') { msg = await seoDaily(env); try { msg += ' · ' + await bIndexNowSite(env, false); } catch (e) {} }
     else if (a === 'topics_clear') { await bPut(env, 'topics', []); msg = '주제 대기열 비움 (다음 실행 때 새로 받음)'; }
     else if (/^[a-f0-9]{16}$/.test(id) && ['pub', 'draft', 'hold', 'trash'].includes(a)) {
       const idx = await bJSON(env, 'idx', []), m = idx.find(x => x.id === id), d = await bJSON(env, 'post:' + id, null);
@@ -639,6 +640,7 @@ async function handleBlogAdmin(request, env, url, authed) {
   }
   if (p !== '/admin/blog/') return Response.redirect(url.origin + '/admin/blog/', 303);
   const [idx, cfg, log, topics, ixs] = await Promise.all([bJSON(env, 'idx', []), bJSON(env, 'cfg', {auto: false}), bJSON(env, 'log', []), bJSON(env, 'topics', []), bJSON(env, 'idxn_site', {})]);
+  let seoSec = ''; try { seoSec = await seoAdminSection(env); } catch (e) { seoSec = ''; }
   const btn = (a, id, label, extra) => '<form method="post" action="/admin/blog/act" style="display:inline"><input type="hidden" name="a" value="' + a + '">' + (id ? '<input type="hidden" name="id" value="' + id + '">' : '') + '<button type="submit"' + (extra || '') + '>' + label + '</button></form>';
   const st = {pub: '공개', draft: '승인 대기', hold: '기준 미달', trash: '숨김'};
   const rows = idx.filter(x => x.status !== 'trash').slice(0, 60).map(x => '<tr><td>' + bEsc(st[x.status] || x.status) + '</td><td><a href="' + (x.status === 'pub' ? '/blog/' + x.slug + '/' : '/blog/draft/' + x.id + '/') + '" target="_blank" rel="noopener">' + bEsc(x.title) + '</a><br><small>' + bEsc(x.created) + ' · ' + bEsc(x.cat) + ' · ' + (x.chars || 0) + '자 · ' + bEsc(x.model || '') + (x.issues.length ? ' · <b style="color:#b42318">미달: ' + bEsc(x.issues.join(', ')) + '</b>' : '') + (x.flags.length ? ' · <b style="color:#b45309">확인: ' + bEsc(x.flags.join(', ')) + '</b>' : '') + '</small></td><td style="white-space:nowrap">' +
@@ -649,6 +651,7 @@ async function handleBlogAdmin(request, env, url, authed) {
     (m ? '<p class="dogubox-note" style="background:#eef8f1;padding:10px 12px;border-radius:10px">' + bEsc(m) + '</p>' : '') +
     '<section style="margin:12px 0">' + btn('gen', '', '지금 초안 만들기 (1~3분)') + ' ' + (cfg.auto ? btn('auto_off', '', '자동 공개 끄기') + ' <b>자동 공개 켜짐</b> (숫자 포함·미달 글은 승인 대기)' : btn('auto_on', '', '자동 공개 켜기') + ' 자동 공개 꺼짐 — 초안은 승인 후 공개') + '</section>' +
     '<section style="margin:12px 0;padding:10px 12px;background:#f6f8fc;border-radius:10px"><b>검색엔진 알림 (IndexNow · Bing·네이버)</b> 사이트 페이지 ' + Object.keys(PAGES).filter(k => !k.startsWith('/admin')).length + '개 · 보낸 주소 ' + B_IDXN_ENDS.map(e => e[0] + ' ' + ((ixs.eng || {})[e[0]] || []).length).join(' · ') + (ixs.last ? '<br><small>마지막: ' + bEsc(ixs.at || '') + ' · ' + bEsc(ixs.last) + '</small>' : '') + '<br>' + btn('idxn_new', '', '새 주소만 보내기') + ' ' + btn('idxn_all', '', '전체 다시 보내기') + ' <small>cron(하루 4번)이 엔진별로 안 보낸 주소를 자동으로 보냅니다 · Bing은 한 번에 50개씩</small></section>' +
+    seoSec +
     '<table style="width:100%;border-collapse:collapse;font-size:14px" border="1" cellpadding="6"><thead><tr><th>상태</th><th>글</th><th>동작</th></tr></thead><tbody>' + (rows || '<tr><td colspan="3">아직 글이 없습니다.</td></tr>') + '</tbody></table>' +
     '<h2 style="font-size:17px;margin-top:22px">주제 대기열 ' + topics.length + '개 ' + btn('topics_clear', '', '비우기') + '</h2><ol>' + topics.map(t => '<li>' + bEsc(t.t) + ' <small>(' + bEsc(t.cat) + ' · ' + bEsc(t.tools.join(',')) + ')</small></li>').join('') + '</ol>' +
     '<h2 style="font-size:17px;margin-top:22px">최근 실행</h2><ol>' + log.slice(0, 12).map(l => '<li><small>' + bEsc(l.at) + ' · ' + bEsc(l.kind) + ' · ' + bEsc(l.state) + ' ' + bEsc(l.status || '') + ' ' + bEsc(l.msg || '') + (l.log ? ' — ' + bEsc(l.log.join(' / ')) : '') + '</small></li>').join('') + '</ol></main>';
