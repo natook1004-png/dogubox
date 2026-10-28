@@ -87,6 +87,7 @@
     '.yp-tabs{display:flex;gap:6px;margin-bottom:10px}.yp-tabs button{flex:1;padding:8px;border:1px solid #cfd4da;border-radius:8px;background:#fff;font-weight:700;color:#5d6570;cursor:pointer}' +
     '.yp-tabs button.on{border-color:#d0281c;background:#fff4f3;color:#d0281c}' +
     '.yp-text{width:100%;min-height:260px;padding:12px;border:1px solid #cfd4da;border-radius:10px;font-size:14px;line-height:1.6;resize:vertical}' +
+    '.yp-mlist li{flex-wrap:wrap}.yp-mlist .nm{flex:1 1 120px}@media(max-width:560px){.yp-mlist li input{order:9;flex:1 1 60px;min-width:0;width:auto!important}.yp-mlist li .yp-btn{order:10}}' +
     '[hidden]{display:none!important}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -280,51 +281,106 @@
   // =====================================================================
   var T = {};
 
-  // ---------- PDF 합치기 ----------
+  // ---------- PDF 합치기 (PDF + 사진 섞어서, 파일별 쪽 선택, 첫 쪽 미리보기) ----------
   T.merge = function () {
-    var U = ui(), items = [];
-    var list = h('ul', { class: 'yp-list' });
+    var U = ui(), items = [], thq = Promise.resolve();
+    var list = h('ul', { class: 'yp-list yp-mlist' });
     var btn = h('button', { class: 'yp-btn pri', type: 'button', disabled: true, onclick: run }, ['PDF 합치기']);
-    var add = dropzone({ accept: 'application/pdf,.pdf', multiple: true, filter: isPdf, title: 'PDF 파일을 여기로 끌어오거나 눌러서 선택하세요 (여러 개 가능)', onBad: function () { U.say('PDF 파일만 올릴 수 있습니다.', 'err'); }, onFiles: addFiles });
-    root.appendChild(h('div', { class: 'yp-card' }, [add, list, h('div', { class: 'yp-row' }, [btn, h('span', { style: 'color:#5d6570;font-size:13px', text: '끌어서 또는 ↑↓ 버튼으로 순서를 바꿀 수 있습니다.' })]), U.bar, U.msg, U.res]));
+    var sortBtn = h('button', { class: 'yp-btn sm', type: 'button', hidden: true, onclick: function () { items.sort(function (a, b) { return a.f.name.localeCompare(b.f.name, 'ko', { numeric: true }); }); draw(); } }, ['이름순 정렬']);
+    var isz = h('select', null, [h('option', { value: 'a4', selected: true }, ['A4 크기에 맞춤']), h('option', { value: 'fit' }, ['사진 크기 그대로'])]);
+    var iopt = h('div', { class: 'yp-opt', hidden: true }, [h('div', null, [h('label', { text: '사진 페이지 크기' }), isz])]);
+    var add = dropzone({ accept: 'application/pdf,.pdf,image/*,.heic,.heif', multiple: true, filter: function (f) { return isPdf(f) || isImg(f) || /\.hei[cf]$/i.test(f.name); }, title: 'PDF·사진 파일을 여기로 끌어오거나 눌러서 선택하세요 (여러 개 가능)', sub: 'PDF와 JPG·PNG 사진을 섞어서 한 파일로 합칠 수 있습니다. 파일은 이 기기에서만 처리됩니다.', onBad: function () { U.say('PDF나 사진(JPG·PNG 등) 파일만 올릴 수 있습니다.', 'err'); }, onFiles: addFiles });
+    root.appendChild(h('div', { class: 'yp-card' }, [add, list, iopt, h('div', { class: 'yp-row' }, [btn, sortBtn, h('span', { style: 'color:#5d6570;font-size:13px', text: '끌어서 또는 ↑↓ 버튼으로 순서를 바꿀 수 있습니다. 쪽 칸에 "1-3, 5"처럼 쓰면 그 쪽만 넣습니다.' })]), U.bar, U.msg, U.res]));
     sortable(list, 'li', function (a, b) { move(items, a, b); draw(); });
+    function loadImg(url) { return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { rej(new Error('사진을 읽지 못했습니다.')); }; im.src = url; }); }
     function addFiles(fs) {
-      U.done('');
+      U.done(''); U.say('');
+      var heic = fs.filter(function (f) { return /\.hei[cf]$/i.test(f.name) || /hei[cf]/i.test(f.type); });
+      fs = fs.filter(function (f) { return heic.indexOf(f) < 0; });
       Promise.all(fs.map(function (f) {
-        return f.arrayBuffer().then(function (buf) { return openLib(buf).then(function (d) { return { f: f, buf: buf, n: d.getPageCount() }; }); })
+        if (!isPdf(f)) {
+          var url = URL.createObjectURL(f);
+          return loadImg(url).then(function () { return { f: f, img: true, url: url, th: url, n: 1, rng: '' }; })
+            .catch(function () { URL.revokeObjectURL(url); U.say(f.name + ': 읽을 수 없는 사진이라 건너뜁니다.', 'err'); return null; });
+        }
+        return f.arrayBuffer().then(function (buf) { return openLib(buf).then(function (d) { return { f: f, buf: buf, n: d.getPageCount(), rng: '' }; }); })
           .catch(function (e) { U.say(f.name + ': ' + (e.enc ? '암호가 걸린 PDF라 건너뜁니다.' : '읽을 수 없는 PDF라 건너뜁니다.'), 'err'); return null; });
-      })).then(function (r) { r.forEach(function (x) { if (x) items.push(x); }); draw(); });
+      })).then(function (r) {
+        r.forEach(function (x) { if (x) { items.push(x); if (!x.img) thumb(x); } });
+        draw();
+        if (heic.length) U.say('아이폰 HEIC 사진(' + heic.length + '개)은 먼저 JPG로 바꿔 주세요: dogubox.kr/heic-to-jpg/', 'err');
+      });
+    }
+    // PDF 첫 쪽 미리보기 (차례로 하나씩)
+    function thumb(it) {
+      thq = thq.then(function () {
+        return openJs(it.buf).then(function (doc) {
+          return renderPage(doc, 1, 88).then(function (c) { it.th = c.toDataURL('image/jpeg', 0.8); doc.destroy(); var im = list.querySelector('[data-k="' + items.indexOf(it) + '"]'); if (im) im.src = it.th; });
+        }).catch(function () {});
+      });
+    }
+    function sel(it) { if (it.img || !it.rng.trim()) return it.n; try { return parseRanges(it.rng, it.n).reduce(function (s, r) { return s + r.length; }, 0); } catch (e) { return -1; } }
+    function sum() {
+      var tot = 0, bad = false;
+      items.forEach(function (x) { var k = sel(x); if (k < 0) bad = true; else tot += k; });
+      btn.disabled = items.length < 2 || bad;
+      U.say(items.length ? items.length + '개 파일, 총 ' + tot + '쪽' + (bad ? ' · 쪽 칸을 확인하세요 (예: 1-3, 5)' : items.length < 2 ? ' · 파일을 하나 더 추가하세요.' : '') : '', bad ? 'err' : '');
     }
     function draw() {
       list.innerHTML = '';
       items.forEach(function (it, i) {
+        var rng = it.img || it.n < 2 ? null : h('input', { type: 'text', value: it.rng, placeholder: '전체 ' + it.n + '쪽', title: '넣을 쪽 (비우면 전체)', style: 'width:96px;padding:5px 7px;border:1px solid #cfd4da;border-radius:8px;font-size:13px', oninput: function () { it.rng = this.value; sum(); } });
         list.appendChild(h('li', { draggable: 'true' }, [
-          h('span', { class: 'no', text: String(i + 1) }), h('span', { class: 'nm', text: it.f.name }), h('span', { class: 'meta', text: it.n + '쪽 · ' + fmt(it.f.size) }),
+          h('span', { class: 'no', text: String(i + 1) }),
+          it.th ? h('img', { src: it.th, alt: '', 'data-k': String(i) }) : h('img', { alt: '', 'data-k': String(i), style: 'background:#f1f3f5' }),
+          h('span', { class: 'nm', text: it.f.name }), h('span', { class: 'meta', text: (it.img ? '사진' : it.n + '쪽') + ' · ' + fmt(it.f.size) }), rng,
           h('button', { class: 'yp-btn sm', type: 'button', title: '위로', onclick: function () { move(items, i, i - 1); draw(); } }, ['↑']),
           h('button', { class: 'yp-btn sm', type: 'button', title: '아래로', onclick: function () { move(items, i, i + 1); draw(); } }, ['↓']),
-          h('button', { class: 'yp-btn sm', type: 'button', title: '빼기', onclick: function () { items.splice(i, 1); draw(); } }, ['✕'])]));
+          h('button', { class: 'yp-btn sm', type: 'button', title: '빼기', onclick: function () { if (it.url) URL.revokeObjectURL(it.url); items.splice(i, 1); draw(); } }, ['✕'])]));
       });
-      btn.disabled = items.length < 2;
-      var tot = items.reduce(function (s, x) { return s + x.n; }, 0);
-      U.say(items.length ? items.length + '개 파일, 총 ' + tot + '쪽' + (items.length < 2 ? ' · 파일을 하나 더 추가하세요.' : '') : '');
+      sortBtn.hidden = items.length < 2;
+      iopt.hidden = !items.some(function (x) { return x.img; });
+      sum();
+    }
+    function addImage(L, out, it) {
+      return loadImg(it.url).then(function (im) {
+        var w = im.naturalWidth, hh = im.naturalHeight, k = Math.min(1, 4000 / Math.max(w, hh));
+        var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(hh * k);
+        var g = c.getContext('2d'), png = /png|gif|webp/i.test(it.f.type);
+        if (!png) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+        g.drawImage(im, 0, 0, c.width, c.height);
+        return canvasBlob(c, png ? 'image/png' : 'image/jpeg', 0.92).then(blobBytes).then(function (b) { return png ? out.embedPng(b) : out.embedJpg(b); }).then(function (img) {
+          var iw = w * 0.75, ih = hh * 0.75, pw, ph, m = 18;
+          if (isz.value === 'fit') { pw = iw; ph = ih; m = 0; } else { var land = w > hh; pw = land ? 841.89 : 595.28; ph = land ? 595.28 : 841.89; }
+          var r = Math.min((pw - m * 2) / iw, (ph - m * 2) / ih), dw = iw * r, dh = ih * r;
+          out.addPage([pw, ph]).drawImage(img, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+          c.width = c.height = 1;
+        });
+      });
     }
     function run() {
+      var plan;
+      try { plan = items.map(function (it) { return it.img || !it.rng.trim() ? null : [].concat.apply([], parseRanges(it.rng, it.n)).map(function (x) { return x - 1; }); }); }
+      catch (e) { U.say(e.message, 'err'); return; }
       btn.disabled = true; U.done(''); U.say('합치는 중…'); U.prog(0);
+      var pages = 0;
       PL().then(function (L) {
         return L.PDFDocument.create().then(function (out) {
           var i = 0;
           function next() {
             if (i >= items.length) return out.save();
-            var it = items[i++];
-            return L.PDFDocument.load(it.buf, { ignoreEncryption: true }).then(function (src) { return out.copyPages(src, src.getPageIndices()); })
-              .then(function (ps) { ps.forEach(function (p) { out.addPage(p); }); U.prog(i / items.length); return tick(); }).then(next);
+            var it = items[i], idx = plan[i]; i++;
+            var step = it.img ? addImage(L, out, it).then(function () { pages++; }) :
+              L.PDFDocument.load(it.buf, { ignoreEncryption: true }).then(function (src) { return out.copyPages(src, idx || src.getPageIndices()); })
+                .then(function (ps) { ps.forEach(function (p) { out.addPage(p); }); pages += ps.length; });
+            return step.then(function () { U.prog(i / items.length); return tick(); }).then(next);
           }
           return next();
         });
       }).then(function (bytes) {
         var name = base(items[0].f.name) + '_합침.pdf';
         save(bytes, name); U.prog(null); U.say('');
-        U.done('<b>완료!</b> ' + items.length + '개 파일을 하나로 합쳤습니다 (' + fmt(bytes.length) + '). 다운로드가 시작되지 않으면 ');
+        U.done('<b>완료!</b> ' + items.length + '개 파일을 ' + pages + '쪽 PDF 하나로 합쳤습니다 (' + fmt(bytes.length) + '). 다운로드가 시작되지 않으면 ');
         U.res.appendChild(h('button', { class: 'yp-btn sm', type: 'button', onclick: function () { save(bytes, name); } }, ['다시 저장']));
         btn.disabled = false;
       }).catch(function (e) { btn.disabled = false; U.fail(e); });

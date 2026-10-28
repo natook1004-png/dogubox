@@ -6,13 +6,18 @@ def _u16(t): return len(t.encode('utf-16-le')) // 2
 # 찾지 못한 문구(원문이 바뀐 곳)는 건너뜀 → 그 자리만 한국어로 남고 나머지 번역·문법은 유지.
 _ESRC = json.loads((ROOT / 'i18n' / 'edits_src.json').read_text(encoding='utf-8'))
 def _remap(raw, f, lst):
+    # 각 문구를 '예상 위치'(원래 위치 + 지금까지의 밀림) 가장 가까운 곳에서 찾음. 4000자 넘게 떨어져 있으면 바뀐 문구로 보고 건너뜀
     src = _ESRC.get(f)
     assert src and len(src) == len(lst), 'edits_src.json 과 edits 개수가 다름: ' + f
-    out, pos, u = [], 0, 0
+    out, pos, u, drift = [], 0, 0, 0
     for (a, b, lit), s in zip(lst, src):
-        k = raw.find(s, pos)
-        if k < 0: continue
-        u += _u16(raw[pos:k]); a2 = u; u += _u16(s); pos = k + len(s)
+        exp, best, k = a + drift, -1, raw.find(s, pos)
+        while k >= 0:
+            if best < 0 or abs(k - exp) < abs(best - exp): best = k
+            if k > exp: break
+            k = raw.find(s, k + 1)
+        if best < 0 or abs(best - exp) > 4000: continue
+        u += _u16(raw[pos:best]); a2 = u; u += _u16(s); pos = best + len(s); drift = best - a
         out.append([a2, u, lit])
     return out
 I18N_JS = {}
