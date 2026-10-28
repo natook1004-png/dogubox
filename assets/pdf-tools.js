@@ -551,52 +551,125 @@
     singlePdf({
       needLib: true,
       ready: function (cur, body, U) {
+        // 강도: [사진 최대 픽셀, JPEG 품질, (사진 방식) dpi, (사진 방식) 품질]
+        var LV = { low: [2400, 0.82, 150, 0.7], mid: [1700, 0.72, 110, 0.6], high: [1150, 0.55, 80, 0.45] };
         var lv = h('select', null, [
-          h('option', { value: '150|0.7' }, ['약하게 — 화질 우선 (150dpi)']),
-          h('option', { value: '110|0.6', selected: true }, ['보통 — 추천 (110dpi)']),
-          h('option', { value: '80|0.45' }, ['강하게 — 용량 우선 (80dpi)'])]);
+          h('option', { value: 'low' }, ['약하게 — 화질 우선']),
+          h('option', { value: 'mid', selected: true }, ['보통 — 추천']),
+          h('option', { value: 'high' }, ['강하게 — 용량 우선'])]);
+        var mode = h('select', null, [
+          h('option', { value: 'keep', selected: true }, ['글자 그대로 두고 사진만 압축 (추천)']),
+          h('option', { value: 'raster' }, ['모든 쪽을 사진으로 다시 저장 (스캔본·최대 압축)'])]);
         var gray = h('input', { type: 'checkbox' });
-        var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['용량 줄이기']);
-        body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '압축 강도' }), lv]),
+        var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: function () { run(mode.value); } }, ['용량 줄이기']);
+        var note = h('p', { style: 'color:#5d6570;font-size:13px;margin:10px 0 0' });
+        function sync() { note.textContent = mode.value === 'keep' ? '글자·표·선은 그대로 두고 문서 안의 사진만 다시 압축합니다. 글자 선택·검색·복사가 원본처럼 됩니다.' : '각 쪽을 사진처럼 다시 저장합니다. 용량은 가장 많이 줄지만 글자 선택·검색이 안 됩니다. 스캔한 서류에 알맞습니다.'; }
+        mode.addEventListener('change', sync); sync();
+        body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '압축 방식' }), mode]), h('div', null, [h('label', { text: '압축 강도' }), lv]),
           h('div', null, [h('label', { text: '옵션' }), h('label', { style: 'font-weight:400;color:#1f2328;display:flex;gap:6px;align-items:center' }, [gray, '흑백으로 (더 작아짐)'])])]));
-        body.appendChild(h('p', { style: 'color:#8a5a00;background:#fff7e6;border:1px solid #f3d9a4;border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 0 0', text: '각 페이지를 사진처럼 다시 저장하는 방식입니다. 용량은 크게 줄지만, 결과 파일에서는 글자 선택·검색이 되지 않습니다. 스캔본·사진이 많은 PDF에 효과가 큽니다.' }));
+        body.appendChild(note);
         body.appendChild(h('div', { class: 'yp-row' }, [btn]));
-        function run() {
-          var o = lv.value.split('|'), dpi = +o[0], q = +o[1];
-          btn.disabled = true; U.done(''); U.say('페이지를 다시 저장하는 중… (쪽수가 많으면 시간이 걸립니다)'); U.prog(0);
-          PL().then(function (L) {
-            return L.PDFDocument.create().then(function (out) {
-              var i = 0;
-              function next() {
-                if (i >= cur.n) return out.save();
-                var no = ++i;
-                return cur.js.getPage(no).then(function (pg) {
-                  var v1 = pg.getViewport({ scale: 1 }), sc = dpi / 72, lim = 4200 / Math.max(v1.width, v1.height);
-                  var vp = pg.getViewport({ scale: Math.min(sc, lim) });
-                  var c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
-                  var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-                  return pg.render({ canvasContext: g, viewport: vp }).promise.then(function () {
-                    if (gray.checked) { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; }
-                    pg.cleanup(); return canvasBlob(c, 'image/jpeg', q);
-                  }).then(blobBytes).then(function (jb) { return out.embedJpg(jb); }).then(function (img) {
-                    var p = out.addPage([v1.width, v1.height]); p.drawImage(img, { x: 0, y: 0, width: v1.width, height: v1.height });
-                    c.width = c.height = 1; U.prog(no / cur.n); return tick().then(next);
-                  });
+        var N = function (n) { return window.PDFLib.PDFName.of(n); };
+        function num(d, k) { var v = d.lookup(N(k)); return v && v.asNumber ? v.asNumber() : (v && typeof v.value === 'function' ? v.value() : NaN); }
+        function inflate(bytes) { return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
+        // 사진 객체 하나: 지원 형식이면 [채널 수, 'jpg'|'raw'] 아니면 null
+        function kind(L, d) {
+          var f = d.lookup(N('Filter')), fn = f instanceof L.PDFArray ? (f.size() === 1 ? f.lookup(0) : null) : f;
+          if (!fn || !(fn instanceof L.PDFName)) return null;
+          if (d.get(N('ImageMask')) || d.get(N('Decode')) || num(d, 'BitsPerComponent') !== 8) return null;
+          var cs = d.lookup(N('ColorSpace')), ch = 0;
+          if (cs === N('DeviceRGB')) ch = 3; else if (cs === N('DeviceGray')) ch = 1;
+          else if (cs instanceof L.PDFArray && cs.lookup(0) === N('ICCBased')) { var icc = cs.lookup(1); var n = icc && icc.dict ? num(icc.dict, 'N') : 0; ch = n === 3 ? 3 : n === 1 ? 1 : 0; }
+          if (!ch) return null;
+          if (fn === N('DCTDecode')) return [ch, 'jpg'];
+          if (fn === N('FlateDecode')) { var dp = d.lookup(N('DecodeParms')); if (dp && dp instanceof L.PDFDict && num(dp, 'Predictor') > 1) return null; return [ch, 'raw']; }
+          return null;
+        }
+        function toCanvas(k, d, bytes) {
+          var w = num(d, 'Width'), hh = num(d, 'Height');
+          if (k[1] === 'jpg') return createImageBitmap(new Blob([bytes], { type: 'image/jpeg' })).then(function (bm) { if (bm.width !== w || bm.height !== hh) { bm.close(); throw new Error('orient'); } return [bm, w, hh]; });
+          return inflate(bytes).then(function (px) {
+            if (px.length < w * hh * k[0]) throw new Error('size');
+            var c = document.createElement('canvas'); c.width = w; c.height = hh; var g = c.getContext('2d'), id = g.createImageData(w, hh), o = id.data;
+            for (var p = 0, q = 0; p < w * hh; p++) { if (k[0] === 3) { o[q] = px[p * 3]; o[q + 1] = px[p * 3 + 1]; o[q + 2] = px[p * 3 + 2]; } else { o[q] = o[q + 1] = o[q + 2] = px[p]; } o[q + 3] = 255; q += 4; }
+            g.putImageData(id, 0, 0); return [c, w, hh];
+          });
+        }
+        function keepText(L, cfg) {
+          return L.PDFDocument.load(cur.buf, { ignoreEncryption: true, updateMetadata: false }).then(function (doc) {
+            var ctx = doc.context, list = ctx.enumerateIndirectObjects().filter(function (e) { return e[1] instanceof L.PDFRawStream && e[1].dict.get(N('Subtype')) === N('Image'); });
+            // 다른 사진의 투명도 마스크(SMask/Mask)로 쓰이는 사진은 건드리지 않음
+            var masks = {};
+            list.forEach(function (e) { ['SMask', 'Mask'].forEach(function (k) { var r = e[1].dict.get(N(k)); if (r instanceof L.PDFRef) masks[r.toString()] = 1; }); });
+            list = list.filter(function (e) { return !masks[e[0].toString()]; });
+            var stat = { imgs: list.length, done: 0 }, i = 0;
+            function next() {
+              if (i >= list.length) return null;
+              var ref = list[i][0], st = list[i][1], d = st.dict, k = kind(L, d); i++;
+              U.prog(i / Math.max(1, list.length));
+              if (!k) return tick().then(next);
+              return toCanvas(k, d, st.contents).then(function (r) {
+                var src = r[0], w = r[1], hh = r[2], sc = Math.min(1, cfg[0] / Math.max(w, hh)), nw = Math.max(1, Math.round(w * sc)), nh = Math.max(1, Math.round(hh * sc));
+                var c = document.createElement('canvas'); c.width = nw; c.height = nh; var g = c.getContext('2d');
+                g.fillStyle = '#fff'; g.fillRect(0, 0, nw, nh); g.drawImage(src, 0, 0, nw, nh); if (src.close) src.close();
+                if (gray.checked || k[0] === 1) { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#000'; g.fillRect(0, 0, nw, nh); g.globalCompositeOperation = 'source-over'; }
+                return canvasBlob(c, 'image/jpeg', cfg[1]).then(blobBytes).then(function (jb) {
+                  c.width = c.height = 1;
+                  if (jb.length >= st.contents.length * 0.92) return;
+                  var nd = d.clone(ctx);
+                  nd.set(N('Filter'), N('DCTDecode')); nd.set(N('ColorSpace'), N('DeviceRGB')); nd.set(N('BitsPerComponent'), ctx.obj(8));
+                  nd.set(N('Width'), ctx.obj(nw)); nd.set(N('Height'), ctx.obj(nh)); nd.delete(N('DecodeParms')); nd.delete(N('Length'));
+                  ctx.assign(ref, L.PDFRawStream.of(nd, jb)); stat.done++;
                 });
-              }
-              return next();
+              }).catch(function () {}).then(tick).then(next);
+            }
+            return Promise.resolve(next()).then(function () {
+              try { doc.catalog.delete(N('Metadata')); doc.catalog.delete(N('PieceInfo')); doc.getPages().forEach(function (p) { p.node.delete(N('Thumb')); p.node.delete(N('PieceInfo')); }); } catch (e) {}
+              return doc.save({ useObjectStreams: true }).then(function (b) { return { bytes: b, stat: stat }; });
             });
-          }).then(function (bytes) {
+          });
+        }
+        function raster(L, cfg) {
+          var dpi = cfg[2], q = cfg[3];
+          return L.PDFDocument.create().then(function (out) {
+            var i = 0;
+            function next() {
+              if (i >= cur.n) return out.save();
+              var no = ++i;
+              return cur.js.getPage(no).then(function (pg) {
+                var v1 = pg.getViewport({ scale: 1 }), sc = dpi / 72, lim = 4200 / Math.max(v1.width, v1.height);
+                var vp = pg.getViewport({ scale: Math.min(sc, lim) });
+                var c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+                var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+                return pg.render({ canvasContext: g, viewport: vp }).promise.then(function () {
+                  if (gray.checked) { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; }
+                  pg.cleanup(); return canvasBlob(c, 'image/jpeg', q);
+                }).then(blobBytes).then(function (jb) { return out.embedJpg(jb); }).then(function (img) {
+                  var p = out.addPage([v1.width, v1.height]); p.drawImage(img, { x: 0, y: 0, width: v1.width, height: v1.height });
+                  c.width = c.height = 1; U.prog(no / cur.n); return tick().then(next);
+                });
+              });
+            }
+            return next();
+          }).then(function (b) { return { bytes: b, stat: null }; });
+        }
+        function run(m) {
+          var cfg = LV[lv.value];
+          btn.disabled = true; U.done(''); U.say(m === 'keep' ? '문서 안의 사진을 압축하는 중…' : '페이지를 다시 저장하는 중… (쪽수가 많으면 시간이 걸립니다)'); U.prog(0);
+          PL().then(function (L) { return m === 'keep' ? keepText(L, cfg) : raster(L, cfg); }).then(function (r) {
             U.prog(null); U.say(''); btn.disabled = false;
-            var before = cur.file.size, after = bytes.length, pct = Math.round((1 - after / before) * 100);
-            var name = cur.name + '_압축.pdf';
-            if (after >= before) {
-              U.done('<b>이 파일은 이미 충분히 작습니다.</b> 결과(' + fmt(after) + ')가 원본(' + fmt(before) + ')보다 작지 않아 저장하지 않았습니다. 더 강한 단계나 흑백을 시도해 보세요.');
+            var bytes = r.bytes, before = cur.file.size, after = bytes.length, pct = Math.min(99, Math.round((1 - after / before) * 100));
+            var name = cur.name + '_압축.pdf', info = !r.stat ? ' · 모든 쪽을 사진으로 저장' : r.stat.imgs ? ' · 사진 ' + r.stat.imgs + '개 중 ' + r.stat.done + '개 압축, 글자 그대로' : ' · 사진 없음, 문서 구조만 정리 (글자 그대로)';
+            var more = m === 'keep' ? h('button', { class: 'yp-btn sm', type: 'button', onclick: function () { mode.value = 'raster'; sync(); run('raster'); } }, ['사진 방식으로 더 줄여 보기']) : null;
+            if (after >= before * 0.98) {
+              U.done('<b>더 줄일 것이 거의 없습니다.</b> 결과(' + fmt(after) + ')가 원본(' + fmt(before) + ')과 비슷해 저장하지 않았습니다' + (r.stat ? ' (사진 ' + r.stat.imgs + '개 중 ' + r.stat.done + '개 압축)' : '') + '. ');
+              if (more) U.res.appendChild(more);
               return;
             }
             save(bytes, name);
-            U.done('<b>완료!</b> ' + fmt(before) + ' → <b>' + fmt(after) + '</b> (' + pct + '% 줄어듦) ');
+            U.done('<b>완료!</b> ' + fmt(before) + ' → <b>' + fmt(after) + '</b> (' + pct + '% 줄어듦)' + info + ' ');
             U.res.appendChild(h('button', { class: 'yp-btn sm', type: 'button', onclick: function () { save(bytes, name); } }, ['다시 저장']));
+            if (more && pct < 30) { U.res.appendChild(document.createTextNode(' ')); U.res.appendChild(more); }
           }).catch(function (e) { btn.disabled = false; U.fail(e); });
         }
       }
