@@ -2,11 +2,25 @@
 # /en/ /ja/ /zh-cn/ /zh-tw/ /es/ × (홈 + 도구 8개). 도구 화면 문구는 assets/<pdf|img>-tools.<언어>.js (i18n/apply.mjs 로 생성)
 # 도구 화면 문구: Worker가 원본 JS에 교체 목록(i18n/edits.<언어>.json)을 적용해 /assets/<pdf|img>-tools.<언어>.js 로 제공 (용량 절약)
 def _u16(t): return len(t.encode('utf-16-le')) // 2
+# 원본 JS가 바뀌어도 번역이 맞는 자리에 들어가도록: edits_src.json(교체 대상 문자열 원문, 순서 동일)을 현재 파일에서 순서대로 찾아 위치를 다시 계산.
+# 찾지 못한 문구(원문이 바뀐 곳)는 건너뜀 → 그 자리만 한국어로 남고 나머지 번역·문법은 유지.
+_ESRC = json.loads((ROOT / 'i18n' / 'edits_src.json').read_text(encoding='utf-8'))
+def _remap(raw, f, lst):
+    src = _ESRC.get(f)
+    assert src and len(src) == len(lst), 'edits_src.json 과 edits 개수가 다름: ' + f
+    out, pos, u = [], 0, 0
+    for (a, b, lit), s in zip(lst, src):
+        k = raw.find(s, pos)
+        if k < 0: continue
+        u += _u16(raw[pos:k]); a2 = u; u += _u16(s); pos = k + len(s)
+        out.append([a2, u, lit])
+    return out
 I18N_JS = {}
 for _code, *_r in LANGS:
     _ed = json.loads((ROOT / 'i18n' / f'edits.{_code}.json').read_text(encoding='utf-8'))
     for _f, _list in _ed.items():
         _raw = (ROOT / 'assets' / _f).read_text(encoding='utf-8')
+        _list = _remap(_raw, _f, _list)
         _subs = [(_u16(_raw[:m.start()]), _u16(_raw[:m.end()]), len('/assets/' + m.group(1) + '?v=' + ASSET_VER[m.group(1)]) - (m.end() - m.start())) for m in _pat.finditer(_raw)]
         _adj = []
         for a, b, lit in _list:
