@@ -222,15 +222,26 @@ async function blogRun(env, opt = {}) {
     const q = await bFillTopics(env, idx, log);
     if (!q.length) throw new Error('쓸 주제가 없습니다');
     const tp = q[0];
-    const r = await bGemini(env, bArticlePrompt(tp, today), log);
-    const v = bValidate(bParseJSON(r.text), tp);
+    let r = await bGemini(env, bArticlePrompt(tp, today), log);
+    let v = bValidate(bParseJSON(r.text), tp);
+    if (v.issues.length) {
+      // 기준 미달이면 1번만 다시 쓴다 (미달 항목을 알려 주고). 더 나아졌을 때만 바꾼다
+      log.push('1차 미달: ' + v.issues.join(', ') + ' → 다시 씀');
+      try {
+        const r2 = await bGemini(env, bArticlePrompt(tp, today) + '\n\n[이전 초안이 기준 미달이었다: ' + v.issues.join(', ') + '. 이 기준을 반드시 채워서 처음부터 다시 작성한다.]', log);
+        const v2 = bValidate(bParseJSON(r2.text), tp);
+        if (v2.issues.length < v.issues.length) { r = r2; v = v2; }
+      } catch (e) { log.push('재작성 실패: ' + String(e).slice(0, 80)); }
+    }
     const dupT = bDup(v.art.title, idx.filter(x => x.status !== 'trash').map(x => x.title), []);
     if (dupT) { await bPut(env, 'topics', q.slice(1)); throw new Error('기존 글과 제목 겹침 → 이 주제 건너뜀 (' + dupT + ')'); }
     const pr = await bPhotos(env, v.art); v.art.photos = pr.photos; log.push(pr.note);
     const id = bRid(), cfg = await bJSON(env, 'cfg', {auto: false});
     let slug = v.art.slug || ('post-' + today.replace(/-/g, '') + '-' + id.slice(0, 4));
     while (idx.some(x => x.slug === slug)) slug += '-' + id.slice(0, 3);
-    const status = v.issues.length ? 'hold' : (cfg.auto && !v.flags.length ? 'pub' : 'draft');
+    // '비공식 출처 N개 제외'는 이미 걸러낸 결과를 알려 주는 표시라 공개를 막지 않는다
+    const block = v.flags.filter(f => !/^비공식 출처/.test(f));
+    const status = v.issues.length ? 'hold' : (cfg.auto && !block.length ? 'pub' : 'draft');
     const meta = {id, slug, title: v.art.title, desc: v.art.desc, cat: v.art.cat, kw: v.art.kw, tools: v.art.tools, img: (v.art.photos[0] || {}).tiny || '', status, created: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '),
       published: status === 'pub' ? today : '', updated: today, issues: v.issues, flags: v.flags, chars: v.chars, model: r.model, topic: tp.t};
     await bPut(env, 'post:' + id, {meta, art: v.art});
