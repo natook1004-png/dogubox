@@ -164,8 +164,8 @@ async function handleKw(request, env, url) {
   const groups = [q, ...cmp].map(k => ({groupName: k, keywords: [k]}));
   const adOn = !!(env.NAVER_AD_CUSTOMER_ID && env.NAVER_AD_API_KEY && env.NAVER_AD_SECRET);
   const [blog, trend, ad] = await Promise.allSettled([
-    kwNaver(env, '/search/v1/blog?display=5&sort=sim&query=' + encodeURIComponent(q)).then(j => ({
-      total: j.total, items: (j.items || []).slice(0, 5).map(i => ({title: kwStrip(i.title), link: i.link, blogger: kwStrip(i.bloggername), date: i.postdate}))})),
+    kwNaver(env, '/search/v1/blog?display=10&sort=sim&query=' + encodeURIComponent(q)).then(j => ({
+      total: j.total, items: (j.items || []).slice(0, 10).map(i => ({title: kwStrip(i.title), link: i.link, blogger: kwStrip(i.bloggername), blink: i.bloggerlink, date: i.postdate}))})),
     kwNaver(env, '/search-trend/v1/search', {method: 'POST', headers: {'content-type': 'application/json'},
       body: JSON.stringify({startDate: kwDate(start), endDate: kwDate(end), timeUnit: 'week', keywordGroups: groups})}).then(j => ({
       unit: 'week', note: '기간 내 최댓값=100 기준 상대값 (실제 검색 횟수 아님)',
@@ -274,5 +274,34 @@ async function handleImg(request, env, url) {
       items: (j.items || []).filter(i => https(i.thumbnail)).slice(0, 12).map(i => ({title: kwStrip(i.title).slice(0, 80), thumb: i.thumbnail, link: https(i.link) ? i.link : i.thumbnail, w: Number(i.sizewidth) || null, h: Number(i.sizeheight) || null})), cache: 'MISS'};
   } catch (e) { return kwJson({state: 'PROVIDER_ERROR', reason: e.message || 'ERROR'}, 502); }
   await kwCachePut(key, body, KW_TTL);
+  return kwJson(body);
+}
+
+// 요일별 검색 비율: 데이터랩 일간 상대값(최근 52주, 한 요청 안에서 같은 기준)을 요일별로 합해 백분율로. 성별·연령은 검색 API로 비교 가능한 값이 나오지 않아 제공하지 않음
+async function handleKwWeek(request, env, url) {
+  if (request.method !== 'GET') return kwJson({state: 'BAD_REQUEST'}, 405);
+  const q = kwClean(url.searchParams.get('q'));
+  if (!q) return kwJson({state: 'BAD_REQUEST', message: '검색어는 1~30자로 입력하세요.'}, 400);
+  if (!env.NAVER_CLIENT_ID || !env.NAVER_CLIENT_SECRET) return kwJson({state: 'NOT_CONFIGURED'}, 503);
+  const key = new Request('https://dogubox.kr/__kwweek1?q=' + encodeURIComponent(q));
+  const hit = await kwCacheGet(key); if (hit) { const b = await hit.json(); b.cache = 'HIT'; return kwJson(b); }
+  if (kwLimited(request.headers.get('cf-connecting-ip') || 'x')) return kwJson({state: 'RATE_LIMITED', message: '잠시 후 다시 시도하세요 (1분 20회).'}, 429);
+  const end = new Date(Date.now() - 86400000), start = new Date(end.getTime() - 363 * 86400000);
+  let d;
+  try {
+    const j = await kwNaver(env, '/search-trend/v1/search', {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({startDate: kwDate(start), endDate: kwDate(end), timeUnit: 'date', keywordGroups: [{groupName: q, keywords: [q]}]})});
+    d = ((j.results || [])[0] || {}).data || [];
+  } catch (e) { return kwJson({state: 'UNMEASURED', reason: e.message || 'ERROR'}, 502); }
+  const W = ['일', '월', '화', '수', '목', '금', '토'], s = [0, 0, 0, 0, 0, 0, 0];
+  d.forEach(x => { s[new Date(String(x.period) + 'T00:00:00Z').getUTCDay()] += Number(x.ratio) || 0; });
+  const t = s.reduce((a, b) => a + b, 0);
+  let body;
+  if (d.length < 28 || !(t > 0)) body = {state: 'UNMEASURED', reason: 'TOO_FEW_DAYS', days: d.length};
+  else {
+    const wk = [1, 2, 3, 4, 5, 6, 0].map(i => [W[i], Math.round(s[i] / t * 1000) / 10]);
+    body = {state: 'MEASURED', q, from: kwDate(start), to: kwDate(end), days: d.length, weekday: wk, top: wk.reduce((a, b) => b[1] > a[1] ? b : a)[0] + '요일'};
+  }
+  await kwCachePut(key, body, 86400);
   return kwJson(body);
 }
