@@ -507,6 +507,7 @@ export default {
     const o = url.origin, p = url.pathname;
     if (p === '/admin' || p.startsWith('/admin/')) return handleAdmin(request, env || {}, url);
     if (p === '/api/kw') return handleKw(request, env || {}, url);
+    if (p === '/api/kw-week') return handleKwWeek(request, env || {}, url);
     if (p === '/api/kw-recent') return handleKwRecent(request, env || {}, url);
     if (p === '/api/shop') return handleShop(request, env || {}, url);
     if (p === '/api/cmp') return handleCmp(request, env || {}, url);
