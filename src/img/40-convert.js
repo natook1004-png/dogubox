@@ -104,12 +104,32 @@
     var sizeBox = h('div', null, [h('label', { text: PRESET === 'svg' ? '크기' : '크기 바꾸기' }), rsel, h('div', { style: 'display:flex;gap:6px;margin-top:6px' }, [v1, v2]), fitSel, PRESET === 'resize' || PRESET === 'convert' ? presets : null]);
     var qBox = q, bgBox = field('투명 부분 채울 색 (JPG)', bg), quantBox = h('div', null, [h('label', { text: 'PNG 용량 줄이기' }), h('label', { style: 'display:flex;gap:6px;align-items:center;font-size:14px;font-weight:400;color:#1f2328' }, [quant, '색상 수 줄이기 (TinyPNG 방식)']), colors]);
     var targetBox = field('목표 용량 KB (JPG·WebP, 선택)', target);
+    // 용량 줄이기 전용: 강도 3단계(품질·크기 한 번에) + 목표 용량 빠른 버튼 + 원본·결과 비교
+    var lvRow = null, tgRow = null, cmpBox = null;
+    if (PRESET === 'compress') {
+      var LV = [['약하게 (화질 우선)', 85, 0], ['보통 (추천)', 75, 0], ['강하게 (용량 우선)', 60, 1920]];
+      lvRow = h('div', { class: 'yi-row', style: 'margin-top:10px;gap:6px;flex-wrap:wrap' }, [h('span', { class: 'yi-lb', style: 'margin:0 4px 0 0', text: '압축 강도' })]);
+      LV.forEach(function (l, k) {
+        var b = h('button', { class: 'yi-btn sm' + (k === 1 ? ' on' : ''), type: 'button', onclick: function () {
+          [].forEach.call(lvRow.querySelectorAll('button'), function (x) { x.classList.remove('on'); }); b.classList.add('on');
+          q.value = l[1]; o.q = l[1];
+          if (l[2]) { rsel.value = 'long'; v1.value = l[2]; noUp.checked = true; } else if (rsel.value === 'long' && v1.value === '1920') { rsel.value = 'none'; v1.value = ''; }
+          sync();
+        } }, [l[0]]);
+        lvRow.appendChild(b);
+      });
+      tgRow = h('div', { class: 'yi-row', style: 'margin-top:6px;gap:6px;flex-wrap:wrap' }, [h('span', { class: 'yi-lb', style: 'margin:0 4px 0 0', text: '목표 용량' })]);
+      [['', '정하지 않음'], ['100', '100KB 이하'], ['200', '200KB 이하'], ['300', '300KB 이하'], ['500', '500KB 이하'], ['1024', '1MB 이하']].forEach(function (t) {
+        tgRow.appendChild(h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { target.value = t[0]; if (t[0] && o.fmt === 'png') { o.fmt = 'jpg'; fmtSeg.set && fmtSeg.set('jpg'); } sync(); U.say(t[0] ? '목표 ' + t[1] + ': JPG·WebP는 품질을 자동으로 찾아 맞춥니다.' : ''); } }, [t[1]]));
+      });
+      cmpBox = h('div', { hidden: true, style: 'margin-top:12px;border:1px solid #e3e6ea;border-radius:12px;padding:12px;background:#fbfbfc' });
+    }
     var opt = h('div', { class: 'yi-opt' }, [field('저장 형식', fmtSeg), qBox, sizeBox, bgBox, PRESET === 'compress' ? quantBox : null, PRESET === 'compress' ? targetBox : null, field('파일 이름 뒤에 붙일 말', suffix)]);
     var upRow = h('label', { style: 'display:flex;gap:6px;align-items:center;font-size:14px;margin-top:10px' }, [noUp, '원본보다 크게 키우지 않기']);
     var btn = h('button', { class: 'yi-btn pri', type: 'button', disabled: true, onclick: run }, [P.btn]);
     var zipB = h('button', { class: 'yi-btn', type: 'button', hidden: true }, ['모두 저장 (ZIP)']);
     var note = h('p', { class: 'yi-note', text: PRESET === 'heic' ? '아이폰에서 바로 JPG로 저장되게 하려면: 설정 → 카메라 → 포맷 → 높은 호환성.' : PRESET === 'compress' ? 'JPG·WebP는 품질을 낮추고, PNG는 색상 수를 줄여 용량을 줄입니다. 결과가 원본보다 크면 원본을 그대로 둡니다.' : PRESET === 'svg' ? 'SVG는 벡터라서 배율을 키워도 깨지지 않습니다. 투명 배경은 PNG·WebP에서 유지됩니다.' : '여러 장을 한 번에 바꿀 수 있습니다. 사진 속 촬영 정보(EXIF·위치)는 변환하면서 지워집니다.' });
-    root.appendChild(h('div', { class: 'yi-card' }, [dz, list, opt, upRow, note, h('div', { class: 'yi-row' }, [btn, zipB, h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { items = []; draw(); U.done(''); U.say(''); } }, ['목록 비우기'])]), U.bar, U.msg, U.res]));
+    root.appendChild(h('div', { class: 'yi-card' }, [dz, list, cmpBox, lvRow, tgRow, opt, upRow, note, h('div', { class: 'yi-row' }, [btn, zipB, h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { items = []; draw(); U.done(''); U.say(''); } }, ['목록 비우기'])]), U.bar, U.msg, U.res]));
     rsel.onchange = sync; v1.oninput = sync; v2.oninput = sync; fitSel.onchange = sync; noUp.onchange = sync; bg.oninput = sync; quant.onchange = sync; colors.onchange = sync; target.oninput = sync; suffix.oninput = sync;
     function sync() {
       o.rmode = rsel.value; o.val = v1.value; o.val2 = v2.value; o.fit = fitSel.value; o.noUp = noUp.checked; o.bg = bg.value; o.quant = quant.checked; o.colors = +colors.value; o.target = +target.value || 0; o.suffix = suffix.value;
@@ -136,11 +156,33 @@
         if (it.d && !it.out) { var t = targetSize(it.d.w, it.d.h, o), fk = outKind(o, it.kind); meta += ' → ' + (KNAME[fk] || fk.toUpperCase()) + (o.rmode !== 'none' ? ' ' + t[0] + '×' + t[1] : ''); }
         var res = it.err ? h('span', { class: 'meta bad', text: it.err.slice(0, 60) }) : it.out ? h('span', { class: 'meta ' + (it.out.miss ? 'bad' : it.out.kept ? '' : 'ok'), text: (it.out.kept ? '원본이 더 작아 그대로 둠' : '→ ' + fmt(it.out.blob.size) + (it.out.pct != null ? ' (' + (it.out.pct > 0 ? '-' : '+') + Math.abs(it.out.pct) + '%)' : '')) + (it.out.miss ? ' · 목표 ' + it.out.miss + 'KB에 못 맞춤(결과 ' + fmt(it.out.blob.size) + ')' : '') }) : null;
         var li = h('li', null, [it.th || h('canvas', { width: 44, height: 44 }), h('span', { class: 'nm', text: it.f.name, title: it.f.name }), h('span', { class: 'meta', text: meta }), res,
+          it.out && cmpBox && !it.out.kept && it.d ? h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { compare(it); } }, ['비교']) : null,
           it.out ? h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { save(it.out.blob, it.out.name); } }, ['저장']) : null,
           h('button', { class: 'yi-btn sm', type: 'button', title: '빼기', onclick: function () { items.splice(i, 1); draw(); } }, ['×'])]);
         list.appendChild(li);
       });
       if (items.filter(function (x) { return x.out; }).length > 1) zipB.hidden = false;
+    }
+    var cmpUrl = null;
+    function compare(it) {
+      if (cmpUrl) { URL.revokeObjectURL(cmpUrl); cmpUrl = null; }
+      cmpBox.innerHTML = ''; cmpBox.hidden = false;
+      var W = it.out.w, H = it.out.h, oc = document.createElement('canvas'); oc.width = W; oc.height = H;
+      try { oc.getContext('2d').drawImage(it.d.el, 0, 0, W, H); } catch (e) {}
+      cmpUrl = URL.createObjectURL(it.out.blob);
+      var img = h('img', { src: cmpUrl, alt: '결과', style: 'display:block;width:100%;height:auto' });
+      oc.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;clip-path:inset(0 50% 0 0)';
+      var line = h('div', { style: 'position:absolute;top:0;bottom:0;left:50%;width:2px;background:#d0281c;pointer-events:none' });
+      var stage = h('div', { style: 'position:relative;width:100%;line-height:0' }, [img, oc, line]);
+      var wrap = h('div', { style: 'max-height:70vh;overflow:auto;border-radius:8px;background:#eceef1' }, [stage]);
+      var rng = h('input', { type: 'range', min: 0, max: 100, value: 50, style: 'width:100%', 'aria-label': '원본·결과 나눔 위치' });
+      rng.oninput = function () { oc.style.clipPath = 'inset(0 ' + (100 - rng.value) + '% 0 0)'; line.style.left = rng.value + '%'; };
+      var z = false, zb = h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { z = !z; stage.style.width = z ? W + 'px' : '100%'; zb.textContent = z ? '화면에 맞추기' : '실제 크기로 보기 (100%)'; } }, ['실제 크기로 보기 (100%)']);
+      cmpBox.appendChild(h('div', { class: 'yi-row', style: 'justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:13px' }, [
+        h('b', { text: it.f.name }), h('span', { text: '왼쪽: 원본 ' + fmt(it.f.size) + ' · 오른쪽: 결과 ' + fmt(it.out.blob.size) })]));
+      cmpBox.appendChild(wrap); cmpBox.appendChild(rng);
+      cmpBox.appendChild(h('div', { class: 'yi-row', style: 'gap:6px;margin-top:6px' }, [zb, h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { cmpBox.hidden = true; cmpBox.innerHTML = ''; if (cmpUrl) { URL.revokeObjectURL(cmpUrl); cmpUrl = null; } } }, ['비교 닫기'])]));
+      cmpBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     zipB.onclick = function () { var outs = items.filter(function (x) { return x.out; }).map(function (x) { return x.out; }); zipAll(outs, (PRESET === 'compress' ? '압축' : PRESET === 'resize' ? '크기변경' : '변환') + '_사진_' + outs.length + '장.zip', U).then(function () { U.prog(null); }); };
     function run() {
