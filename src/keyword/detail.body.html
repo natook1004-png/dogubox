@@ -79,10 +79,35 @@ function render(){
 function pane(){var p=$('kpane');if(tab==='tr')return paneTrend(p);if(tab==='rel')return paneRel(p);if(tab==='shop')return paneShop(p);return paneOv(p);}
 function monthlyChart(mo){if(!mo||mo.state!=='MEASURED'||!mo.points||!mo.points.length||mo.basis==null)return '<p class="kx-empty">월별 검색수를 계산할 수 없습니다(측정 안 됨).</p>';
  return K.line([{name:q,color:K.COL[0],points:mo.points}],{h:220,label:'월별 검색수 추정',xfmt:function(x){return x.slice(2).replace('-','.')}})+'<p class="kx-note">추정치: 데이터랩 월간 상대값을 '+esc(mo.basis)+' 한 달 검색수에 맞춰 환산했습니다. 실제 집계값이 아닙니다.</p>';}
+function seasonTxt(mo){if(!mo||mo.state!=='MEASURED'||!mo.points)return '';
+ var pts=mo.points.filter(function(x){return x[1]!=null});if(pts.length<12)return '';
+ var L=pts.slice(-12),tot=0;L.forEach(function(x){tot+=x[1]});var avg=tot/12;if(!avg)return '';
+ var mx=L.reduce(function(a,b){return b[1]>a[1]?b:a}),mn=L.reduce(function(a,b){return b[1]<a[1]?b:a});
+ var M=function(x){return (+x[0].slice(5))+'월'},last=L[L.length-1],r=last[1]/avg;
+ var now=new Date().getMonth()+1,pk=+mx[0].slice(5),dist=(pk-now+12)%12;
+ var st=r>=1.2?'<b style="color:'+K.COL[0]+'">성수기</b>':r<=0.8?'<b>비수기</b>':'<b>평균 수준</b>';
+ var flat=mx[1]<mn[1]*1.5;
+ var s=flat?'1년 내내 검색이 비슷합니다(가장 많은 달과 적은 달 차이 '+Math.round((mx[1]/Math.max(1,mn[1])-1)*100)+'%). 계절과 관계없이 쓸 수 있는 키워드입니다.'
+  :'가장 많이 찾는 달 <b>'+M(mx)+'</b>(평균의 '+Math.round(mx[1]/avg*100)+'%), 가장 적은 달 '+M(mn)+(L.filter(function(x){return x[1]===mn[1]}).length>1?' 등 '+L.filter(function(x){return x[1]===mn[1]}).length+'개월':'')+'. '+esc(last[0].replace('-','.'))+'는 '+st+'('+Math.round(r*100)+'%)입니다. '
+   +(dist===0?'지금이 가장 많이 찾는 시기입니다.':'다음 성수기('+pk+'월)까지 약 '+dist+'개월 — 글은 1~2개월 전에 올려 두면 검색에 잡힐 시간이 생깁니다.');
+ return '<p class="kx-note" style="margin-top:8px"><b>계절성</b> · '+s+'</p><div id="kwk"></div>';}
+function topTxt(b){if(!b||b.state!=='MEASURED'||!b.items||!b.items.length)return '';
+ var it=b.items,now=Date.now(),ages=[],fresh=0,seen={},dup=0;
+ it.forEach(function(i){var s=String(i.date||'');if(/^\d{8}$/.test(s)){var a=Math.max(0,Math.floor((now-Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8)))/86400000));ages.push(a);if(a<=30)fresh++;}
+  var k=i.blink||i.blogger||'';if(k){if(seen[k])dup++;seen[k]=1;}});
+ if(!ages.length)return '';
+ ages.sort(function(a,c){return a-c});var n=it.length,med=ages[Math.floor(ages.length/2)];
+ var v=fresh>=Math.ceil(n*0.3)?['새 글 진입 쉬움','#0a7a3d','최근 글이 상위에 자주 올라옵니다.']:med<=180?['보통','#b45309','상위 글이 대체로 반년 안쪽입니다. 내용이 더 충실하면 바꿔 들어갈 여지가 있습니다.']:['어려움','#b42318','오래된 글이 상위를 지키고 있습니다. 더 구체적인 세부 키워드를 노려 보세요.'];
+ return '<div style="background:var(--soft,#f6f7f9);border-radius:10px;padding:10px 12px;margin:6px 0 4px;font-size:13px;line-height:1.6">상위 '+n+'개 중 <b>최근 30일 글 '+fresh+'개</b> · 글 나이 중앙값 <b>'+(med>=365?(Math.round(med/36.5)/10)+'년':med+'일')+'</b>'+(dup?' · 같은 블로그 중복 '+dup+'개':'')+'<br>진입 판단: <b style="color:'+v[1]+'">'+v[0]+'</b> — '+v[2]+'</div>';}
+function weekHtml(w){if(!w||w.state!=='MEASURED'||!w.weekday)return '<p class="kx-note">요일별 검색 비율: 측정 안 됨</p>';
+ var mx=Math.max.apply(null,w.weekday.map(function(x){return x[1]}));
+ return '<p style="font-size:14px;font-weight:700;margin:14px 0 6px">요일별 검색 비율 <small style="color:var(--muted);font-weight:400">최근 52주 · 데이터랩 일간 상대값 합산</small></p><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end">'+w.weekday.map(function(x){return '<div style="text-align:center;font-size:11px;color:var(--muted)"><div style="height:'+Math.max(4,Math.round(x[1]/mx*64))+'px;background:'+(x[1]===mx?K.COL[0]:'#cbd5e1')+';border-radius:4px 4px 0 0;margin-bottom:3px"></div>'+esc(x[0])+'<br>'+x[1]+'%</div>'}).join('')+'</div><p class="kx-note">가장 많이 찾는 요일: <b>'+esc(w.top)+'</b> — 그 전날이나 당일 오전에 글을 올려 두면 좋습니다.</p>';}
+function loadWeek(){var el=document.getElementById('kwk');if(!el)return;if(D.week){el.innerHTML=weekHtml(D.week);return;}if(D._wl)return;D._wl=1;
+ fetch('/api/kw-week?q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){D.week=j}).catch(function(){D.week={state:'UNMEASURED'}}).then(function(){D._wl=0;var e=document.getElementById('kwk');if(e)e.innerHTML=weekHtml(D.week);});}
 function paneOv(p){
  var b=D.blog||{},t=D.trend||{};
- var h='<div class="kx-two"><section class="kx-panel"><h2>월별 검색수 <small>추정 · 최근 1년</small></h2>'+monthlyChart(D.monthly)+'</section>';
- h+='<section class="kx-panel"><h2>블로그 상위 글 <small>네이버 블로그 검색 · 정확도순</small></h2>'+(b.state==='MEASURED'&&b.items&&b.items.length?'<ol style="margin:6px 0 0;padding-left:20px">'+b.items.map(function(i){return '<li style="margin:6px 0"><a href="'+esc(i.link)+'" target="_blank" rel="noopener nofollow" style="color:var(--ink)">'+esc(i.title)+'</a><br><span class="kx-note" style="margin:0">'+esc(i.blogger)+' · '+esc(String(i.date||'').replace(/(\d{4})(\d{2})(\d{2})/,'$1.$2.$3'))+'</span></li>'}).join('')+'</ol>':'<p class="kx-empty">측정 안 됨</p>')+'</section></div>';
+ var h='<div class="kx-two"><section class="kx-panel"><h2>월별 검색수 <small>추정 · 최근 1년</small></h2>'+monthlyChart(D.monthly)+seasonTxt(D.monthly)+'</section>';setTimeout(loadWeek,0);
+ h+='<section class="kx-panel"><h2>블로그 상위 글 <small>네이버 블로그 검색 · 정확도순</small></h2>'+topTxt(b)+(b.state==='MEASURED'&&b.items&&b.items.length?'<ol style="margin:6px 0 0;padding-left:20px">'+b.items.map(function(i){return '<li style="margin:6px 0"><a href="'+esc(i.link)+'" target="_blank" rel="noopener nofollow" style="color:var(--ink)">'+esc(i.title)+'</a><br><span class="kx-note" style="margin:0">'+esc(i.blogger)+' · '+esc(String(i.date||'').replace(/(\d{4})(\d{2})(\d{2})/,'$1.$2.$3'))+'</span></li>'}).join('')+'</ol>':'<p class="kx-empty">측정 안 됨</p>')+'</section></div>';
  h+='<section class="kx-panel kx-sec"><h2>관련 사진 TOP 10 <small>네이버 이미지 검색 결과 · 가격 정보 없음</small></h2><div id="kimg"><p class="kx-empty">불러오는 중…</p></div></section>';
  var rel=D.related&&D.related.state==='MEASURED'?D.related.items.slice(0,10):[];
  h+='<section class="kx-panel kx-sec"><h2>연관 키워드 TOP 10 <small>관련도 높은 순 · 최근 한 달</small></h2>'+(rel.length?relTable(rel,true):'<p class="kx-empty">측정 안 됨</p>')+'<p style="margin:10px 0 0"><button class="kx-btn2" data-go="rel">연관 키워드 100개 전체 보기</button> <button class="kx-btn2" id="ktag" type="button">#태그 복사</button></p></section>';
