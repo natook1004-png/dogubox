@@ -90,7 +90,7 @@ function seasonTxt(mo){if(!mo||mo.state!=='MEASURED'||!mo.points)return '';
  var s=flat?'1년 내내 검색이 비슷합니다(가장 많은 달과 적은 달 차이 '+Math.round((mx[1]/Math.max(1,mn[1])-1)*100)+'%). 계절과 관계없이 쓸 수 있는 키워드입니다.'
   :'가장 많이 찾는 달 <b>'+M(mx)+'</b>(평균의 '+Math.round(mx[1]/avg*100)+'%), 가장 적은 달 '+M(mn)+(L.filter(function(x){return x[1]===mn[1]}).length>1?' 등 '+L.filter(function(x){return x[1]===mn[1]}).length+'개월':'')+'. '+esc(last[0].replace('-','.'))+'는 '+st+'('+Math.round(r*100)+'%)입니다. '
    +(dist===0?'지금이 가장 많이 찾는 시기입니다.':'다음 성수기('+pk+'월)까지 약 '+dist+'개월 — 글은 1~2개월 전에 올려 두면 검색에 잡힐 시간이 생깁니다.');
- return '<p class="kx-note" style="margin-top:8px"><b>계절성</b> · '+s+'</p><div id="kwk"></div>';}
+ return '<p class="kx-note" style="margin-top:8px"><b>계절성</b> · '+s+'</p>';}
 function topTxt(b){if(!b||b.state!=='MEASURED'||!b.items||!b.items.length)return '';
  var it=b.items,now=Date.now(),ages=[],fresh=0,seen={},dup=0;
  it.forEach(function(i){var s=String(i.date||'');if(/^\d{8}$/.test(s)){var a=Math.max(0,Math.floor((now-Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8)))/86400000));ages.push(a);if(a<=30)fresh++;}
@@ -106,7 +106,7 @@ function loadWeek(){var el=document.getElementById('kwk');if(!el)return;if(D.wee
  fetch('/api/kw-week?q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){D.week=j}).catch(function(){D.week={state:'UNMEASURED'}}).then(function(){D._wl=0;var e=document.getElementById('kwk');if(e)e.innerHTML=weekHtml(D.week);});}
 function paneOv(p){
  var b=D.blog||{},t=D.trend||{};
- var h='<div class="kx-two"><section class="kx-panel"><h2>월별 검색수 <small>추정 · 최근 1년</small></h2>'+monthlyChart(D.monthly)+seasonTxt(D.monthly)+'</section>';setTimeout(loadWeek,0);
+ var h='<div class="kx-two"><section class="kx-panel"><h2>월별 검색수 <small>추정 · 최근 1년</small></h2>'+monthlyChart(D.monthly)+seasonTxt(D.monthly)+'<div id="kwk"></div></section>';setTimeout(loadWeek,0);
  h+='<section class="kx-panel"><h2>블로그 상위 글 <small>네이버 블로그 검색 · 정확도순</small></h2>'+topTxt(b)+(b.state==='MEASURED'&&b.items&&b.items.length?'<ol style="margin:6px 0 0;padding-left:20px">'+b.items.map(function(i){return '<li style="margin:6px 0"><a href="'+esc(i.link)+'" target="_blank" rel="noopener nofollow" style="color:var(--ink)">'+esc(i.title)+'</a><br><span class="kx-note" style="margin:0">'+esc(i.blogger)+' · '+esc(String(i.date||'').replace(/(\d{4})(\d{2})(\d{2})/,'$1.$2.$3'))+'</span></li>'}).join('')+'</ol>':'<p class="kx-empty">측정 안 됨</p>')+'</section></div>';
  h+='<section class="kx-panel kx-sec"><h2>관련 사진 TOP 10 <small>네이버 이미지 검색 결과 · 가격 정보 없음</small></h2><div id="kimg"><p class="kx-empty">불러오는 중…</p></div></section>';
  var rel=D.related&&D.related.state==='MEASURED'?D.related.items.slice(0,10):[];
