@@ -18,6 +18,11 @@ routes = [
 binding = "BLOG"
 id = "c881af7afe4740849bde0559e77e5b86"
 
+# 구글 계정 저장(관심 키워드). GOOGLE_CLIENT_SECRET 은 대시보드 비밀값
+[[kv_namespaces]]
+binding = "USERS"
+id = "5b38ed4d6f884726b37031e1dbb097a1"
+
 [[analytics_engine_datasets]]
 binding = "EV"
 dataset = "dogubox_events"

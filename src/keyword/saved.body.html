@@ -1,27 +1,72 @@
 <link rel="stylesheet" href="__KXCSS__">
 <div class="yh-head" style="max-width:none">
 <p class="yh-bc"><a href="/">홈</a><span>›</span><a href="/keyword/">키워드 분석</a><span>›</span>관심 목록</p>
-<h1>☆ 관심 키워드 <small style="font-size:16px;color:var(--muted);font-weight:500">이 기기에 저장됨</small></h1>
-<p class="lead">저장한 키워드와 메모만 이 브라우저에 보관합니다(서버 전송 없음). 다른 기기나 브라우저에서는 보이지 않으며, 브라우저 데이터를 지우면 함께 지워집니다. 수치는 열 때마다 네이버에서 새로 조회합니다.</p>
+<h1>☆ 관심 키워드 <small style="font-size:16px;color:var(--muted);font-weight:500" id="where">이 기기에 저장됨</small></h1>
+<p class="lead" id="lead">저장한 키워드와 메모를 이 브라우저에 보관합니다. 구글 계정으로 로그인하면 휴대폰·PC 어디서나 같은 목록을 보고, 키워드별 검색수 변화를 추적할 수 있습니다.</p>
 </div>
+<section class="kx-panel kx-acct" id="acct" hidden></section>
 <section class="kx-panel" style="margin-top:14px">
-<div class="kx-filter"><span id="fn">0개</span><button class="kx-btn2" id="tocmp" style="height:36px">체크한 키워드 비교하기</button><button class="kx-btn2" id="csv" style="height:36px">CSV 저장 (키워드·메모)</button></div>
+<div class="kx-filter"><span id="fn">0개</span><button class="kx-btn2" id="tocmp" style="height:36px">체크한 키워드 비교하기</button><button class="kx-btn2" id="csv" style="height:36px">CSV 저장</button><span id="tst" class="kx-note"></span></div>
 <div id="fl"></div>
+<p class="kx-note" id="tnote" hidden></p>
 </section>
+<style>
+.kx-acct{margin-top:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.kx-acct .t{flex:1 1 320px;min-width:0}.kx-acct .t>b{display:block;font-size:17px;margin:0 0 4px}.kx-acct .t p{margin:0;font-size:14px;color:var(--muted)}
+.kx-acct .a{display:flex;gap:8px;flex-wrap:wrap}.kx-acct form{margin:0}
+.kx-g{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#1f1f1f;font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
+.kx-g:hover{background:#f8fafc}.kx-g svg{width:18px;height:18px}
+.kx-spark{display:block}.kx-tbl td.ch{white-space:nowrap}
+.kx-lock{color:var(--muted);font-size:12px;white-space:nowrap}
+</style>
 <script src="__KXJS__"></script>
 <script>
 (function(){
-var K=window.KX,$=function(i){return document.getElementById(i)},esc=K.esc;
-function draw(){var a=K.fav();$('fn').textContent=a.length+'개';
- if(!a.length){$('fl').innerHTML='<p class="kx-empty">아직 저장한 키워드가 없습니다. <a href="/keyword/">키워드 분석</a>에서 ☆ 관심 저장을 누르세요.</p>';return;}
- $('fl').innerHTML='<div class="kx-tw"><table class="kx-tbl"><thead><tr><th>선택</th><th class="l">키워드</th><th class="l">메모</th><th>저장일</th><th>분석</th><th>삭제</th></tr></thead><tbody>'+a.map(function(x){
-  return '<tr><td><input type="checkbox" data-c="'+esc(x.k)+'" aria-label="'+esc(x.k)+' 선택"></td><td class="l"><a href="/keyword/?q='+encodeURIComponent(x.k)+'">'+esc(x.k)+'</a></td><td class="l"><input data-m="'+esc(x.k)+'" value="'+esc(x.memo||'')+'" maxlength="200" placeholder="메모 (이 기기에만 저장)" style="font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;width:100%;min-width:180px"></td><td>'+esc(x.at||'')+'</td>'
+var K=window.KX,$=function(i){return document.getElementById(i)},esc=K.esc,TR=null,ON=null;
+var G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+function hm(d){return d?('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2):'';}
+function acct(){var a=$('acct');
+ if(K.me){a.hidden=false;$('where').textContent='구글 계정에 저장됨';$('lead').textContent='관심 키워드·메모·선택 비교 목록이 구글 계정에 저장되어 휴대폰·PC에서 같이 보입니다. 키워드별 월 검색수와 추세는 열 때마다 새로 조회합니다.';
+  a.innerHTML='<div class="t"><b>☁ '+esc(K.me.email||'구글 계정')+' 에 저장 중</b><p>휴대폰·PC 어디서 로그인해도 같은 관심 목록과 선택 비교 목록이 보입니다. 마지막 동기화 '+esc(hm(K.syncAt))+'</p></div>'
+  +'<div class="a"><form method="post" action="/auth/logout"><button class="kx-btn2" type="submit" style="height:40px">로그아웃</button></form><button class="kx-btn2" id="del" style="height:40px">계정 데이터 삭제</button></div>';
+  $('del').onclick=function(){if(!confirm('서버에 저장된 관심 키워드·메모·선택 비교 목록을 모두 지우고 로그아웃합니다. 이 기기에 있는 목록은 남습니다. 계속할까요?'))return;
+   fetch('/api/user/delete',{method:'POST'}).then(function(r){return r.json()}).then(function(){try{localStorage.removeItem('dgb_sync_who');}catch(e){}location.reload();}).catch(function(){K.toast('삭제하지 못했습니다. 잠시 후 다시 시도하세요');});};
+  return;}
+ if(ON===false){a.hidden=true;return;}
+ a.hidden=false;$('where').textContent='이 기기에 저장됨';
+ a.innerHTML='<div class="t"><b>구글 계정으로 저장하고 검색수 추적하기</b><p>휴대폰·PC 어디서나 같은 관심 목록, 키워드별 <b>월 검색수 · 저장 뒤 변화 · 최근 4주 추세</b>를 매일 새로 보여 줍니다. 키워드 분석과 무료 도구는 지금처럼 로그인 없이 씁니다. 저장하는 정보: 구글 계정 이메일, 관심 키워드·메모·선택 비교 목록 (<a href="/privacy/">개인정보처리방침</a>)</p></div>'
+ +'<div class="a"><a class="kx-g" href="/auth/google?next=%2Fkeyword%2Fsaved%2F">'+G+'Google로 로그인</a></div>';}
+function pct(n){return n==null?'':(n>0?'<span class="kx-up">▲ '+n+'%</span>':n<0?'<span class="kx-down">▼ '+Math.abs(n)+'%</span>':'<span class="kx-flat">0%</span>');}
+function spark(a){if(!a||a.length<2)return '';var mx=Math.max.apply(null,a)||1,w=96,h=26,s=a.map(function(v,i){return (i*(w-4)/(a.length-1)+2).toFixed(1)+','+(h-3-(v/mx)*(h-6)).toFixed(1)}).join(' ');
+ return '<svg class="kx-spark" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="최근 12주 검색 관심 추이"><polyline points="'+s+'" fill="none" stroke="#d0281c" stroke-width="2" stroke-linejoin="round"/></svg>';}
+function cells(x){if(!K.me)return '<td colspan="4" class="kx-lock">로그인하면 보입니다</td>';
+ var t=TR&&TR[x.k];if(!TR)return '<td colspan="4" class="kx-lock">불러오는 중…</td>';if(!t)return '<td colspan="4" class="kx-lock">추적 대상 아님 (앞의 50개만)</td>';
+ var vol=t.vol==='MEASURED'?(t.lt10&&t.total<20?'10 미만':K.num(t.total)):'<span class="kx-note">'+(t.vol==='NO_MATCH'?'검색수 없음':'측정 안 됨')+'</span>';
+ var since='';if(t.vol==='MEASURED'&&x.v0!=null){if(x.v0>0&&x.v0at!==today())since=pct(Math.round((t.total-x.v0)/x.v0*100))+'<br><span class="kx-note">'+esc((x.v0at||'').slice(5).replace('-','.'))+' '+K.num(x.v0)+' 기준</span>';else since='<span class="kx-note">오늘부터 기록</span>';}
+ var tr=t.trend==='MEASURED'?(t.chg==null?(t.dir==='UP'?'<span class="kx-up">▲ 상승</span>':'<span class="kx-flat">보합</span>'):pct(t.chg)):'<span class="kx-note">측정 안 됨</span>';
+ return '<td>'+vol+'</td><td class="ch">'+since+'</td><td class="ch">'+tr+'</td><td>'+spark(t.spark)+'</td>';}
+function today(){return new Date(Date.now()+9*3600000).toISOString().slice(0,10);}
+function draw(){var a=K.fav();$('fn').textContent=a.length+'개';acct();
+ if(!a.length){$('fl').innerHTML='<p class="kx-empty">아직 저장한 키워드가 없습니다. <a href="/keyword/">키워드 분석</a>에서 ☆ 관심 저장을 누르세요.</p>';$('tnote').hidden=true;return;}
+ $('fl').innerHTML='<div class="kx-tw"><table class="kx-tbl"><thead><tr><th>선택</th><th class="l">키워드</th><th>월 검색수</th><th title="처음 추적을 시작한 날의 월 검색수와 비교">저장 뒤 변화</th><th title="최근 4주 평균 vs 그 전 12주 평균 (데이터랩 검색 관심)">최근 4주</th><th>12주 추이</th><th class="l">메모</th><th>저장일</th><th>분석</th><th>삭제</th></tr></thead><tbody>'+a.map(function(x){
+  return '<tr><td><input type="checkbox" data-c="'+esc(x.k)+'" aria-label="'+esc(x.k)+' 선택"></td><td class="l"><a href="/keyword/?q='+encodeURIComponent(x.k)+'">'+esc(x.k)+'</a></td>'+cells(x)
+  +'<td class="l"><input data-m="'+esc(x.k)+'" value="'+esc(x.memo||'')+'" maxlength="200" placeholder="메모" style="font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;width:100%;min-width:160px"></td><td>'+esc(x.at||'')+'</td>'
   +'<td><a class="kx-mini" href="/keyword/?q='+encodeURIComponent(x.k)+'" style="text-decoration:none">블로그</a> <a class="kx-mini" href="/keyword/?q='+encodeURIComponent(x.k)+'&m=shop" style="text-decoration:none">쇼핑</a></td><td><button class="kx-mini" data-d="'+esc(x.k)+'">삭제</button></td></tr>'}).join('')+'</tbody></table></div>';
- [].forEach.call($('fl').querySelectorAll('[data-m]'),function(i){i.onchange=function(){K.favMemo(i.getAttribute('data-m'),i.value);K.toast('메모를 저장했습니다 (이 기기)');};});
- [].forEach.call($('fl').querySelectorAll('[data-d]'),function(b){b.onclick=function(){K.favDel(b.getAttribute('data-d'));draw();};});}
+ [].forEach.call($('fl').querySelectorAll('[data-m]'),function(i){i.onchange=function(){K.favMemo(i.getAttribute('data-m'),i.value);K.toast(K.me?'메모를 저장했습니다 (계정)':'메모를 저장했습니다 (이 기기)');};});
+ [].forEach.call($('fl').querySelectorAll('[data-d]'),function(b){b.onclick=function(){K.favDel(b.getAttribute('data-d'));draw();};});
+ if(K.me&&TR){$('tnote').hidden=false;$('tnote').textContent='월 검색수: 네이버 검색광고 키워드도구(최근 한 달) · 4주 추세·12주 추이: 네이버 데이터랩 주간 검색 관심(키워드별 상대값, 실제 횟수 아님) · 하루 한 번 이상 열면 새로 조회 · 최대 50개';}}
+function track(){if(!K.me)return;$('tst').textContent='검색수 불러오는 중…';
+ fetch('/api/user/track',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  if(j.state!=='OK'){$('tst').textContent=j.state==='RATE_LIMITED'?'요청이 많습니다. 1분 뒤 다시 여세요.':'검색수를 가져오지 못했습니다.';return;}
+  TR={};j.rows.forEach(function(r){TR[r.k]=r;});$('tst').textContent='기준 '+esc(j.asOf);
+  var a=K.fav(),ch=false;a.forEach(function(x){var t=TR[x.k];if(x.v0==null&&t&&t.vol==='MEASURED'){x.v0=t.total;x.v0at=today();ch=true;}});
+  if(ch)K.favSave(a);draw();}).catch(function(){$('tst').textContent='검색수를 가져오지 못했습니다.';});}
 draw();
+K.onSync.push(function(){draw();});
+K.syncP.then(function(j){if(j){acct();track();draw();return;}
+ fetch('/api/user/kw',{cache:'no-store'}).then(function(r){ON=r.status!==503;draw();}).catch(function(){ON=false;draw();});});
 $('tocmp').onclick=function(){var s=[].map.call(document.querySelectorAll('[data-c]:checked'),function(x){return x.getAttribute('data-c')});if(!s.length){K.toast('비교할 키워드를 체크하세요');return;}
- var a=K.cmp(),added=0;s.forEach(function(k){if(a.indexOf(k)<0&&a.length<K.CMP_MAX){a.push(k);added++;}});K.cmpSet(a);location.href='/keyword/compare/';};
-$('csv').onclick=function(){var R=[['키워드','메모','저장일']];K.fav().forEach(function(x){R.push([x.k,x.memo||'',x.at||''])});K.download('관심키워드_'+new Date().toISOString().slice(0,10)+'.csv',R);};
+ var a=K.cmp();s.forEach(function(k){if(a.indexOf(k)<0&&a.length<K.CMP_MAX)a.push(k);});K.cmpSet(a);location.href='/keyword/compare/';};
+$('csv').onclick=function(){var R=[['키워드','월 검색수','저장 뒤 기준 검색수','기준일','최근 4주 변화(%)','메모','저장일']];K.fav().forEach(function(x){var t=TR&&TR[x.k]||{};R.push([x.k,t.vol==='MEASURED'?t.total:'',x.v0==null?'':x.v0,x.v0at||'',t.chg==null?'':t.chg,x.memo||'',x.at||''])});K.download('관심키워드_'+new Date().toISOString().slice(0,10)+'.csv',R);};
 })();
 </script>
