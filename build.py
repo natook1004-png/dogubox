@@ -86,6 +86,8 @@ body{background:var(--bg);font-family:Pretendard,-apple-system,BlinkMacSystemFon
 .yh-top nav a:hover,.yh-top nav a:focus-visible{color:#fff;background:rgba(255,255,255,.1)}
 .yh-top nav a.k{color:#fff;background:var(--c)}.yh-top nav a.k:hover{filter:brightness(1.08);background:var(--c)}
 @media(max-width:720px){.yh-top .in{flex-wrap:wrap;gap:6px}.yh-top nav{margin-left:0;width:100%%}.yh-top nav a{font-size:13px;padding:6px 9px}}
+.yh-logo{flex:0 0 auto;white-space:nowrap}
+@media(max-width:1040px){.yh-top .in{flex-wrap:wrap;gap:6px}.yh-top nav{margin-left:0;width:100%%;order:2}.yh-top .yh-lang{order:1;margin-left:auto}}
 main.wide{max-width:1200px}
 h1{font-size:30px;letter-spacing:-.02em}
 .yh-card{border-color:var(--line);box-shadow:0 1px 2px rgba(16,24,40,.04)}
@@ -249,6 +251,10 @@ FLOWS = [('서류 제출 한 번에', ['dojang', 'pdf-sign', 'pdf-compress']),
          ('한글·워드 문서 보내기', ['hwp-to-pdf', 'pdf-merge', 'pdf-protect'])]
 RANK_CATS = [('50000003', '디지털/가전'), ('50000000', '패션의류'), ('50000001', '패션잡화'), ('50000002', '화장품/미용'), ('50000004', '가구/인테리어'), ('50000005', '출산/육아'), ('50000006', '식품'), ('50000007', '스포츠/레저'), ('50000008', '생활/건강'), ('50000009', '여가/생활편의'), ('50005542', '도서')]
 EXKW = ['캠핑의자', '가습기', '텀블러', '다이어트 도시락', '전기요금']
+CAT_TILES = ''.join(f'<a class="yh-card" href="{u}"><i>{i}</i><div><b>{n}</b><span>{sum(1 for t in tools if t["category"] == c)}개<em> · {d}</em></span></div></a>'
+    for c, i, n, u, d in [('PDF', '合', 'PDF', '/pdf-tools/', '합치기·용량'), ('이미지', '▣', '이미지', '/image-tools/', '변환·용량·자르기'),
+                          ('변환', '⇄', '변환', '/convert-tools/', '워드·엑셀·한글'), ('문서', '印', '도장·서명', '/stamp-sign-tools/', '도장·전자서명'),
+                          ('글쓰기', '가', '글쓰기', '/char-count/', '글자수 세기')] if any(t['category'] == c for t in tools))
 # 2026-10-26 ui-craft-check: 모바일 홈 6,434px → 도구 목록 2칸 압축·설명 숨김, 추천 칩 6개·랭킹 5위까지, 빈 비교 상자 숨김, 중복 메뉴 제거
 HOME_CSS = ('<style>@media(max-width:600px){#all .yh-cards{grid-template-columns:1fr 1fr;gap:8px}'
     '#all .yh-card{padding:10px;gap:8px;align-items:center}#all .yh-card span{display:none}#all .yh-card b{font-size:14px;line-height:1.3}'
@@ -287,7 +293,7 @@ home_body = (
     '<h2 class="yh-cat">한 번에 끝내기 <small>자주 이어서 쓰는 도구</small></h2><div class="kx-flow">'
     + ''.join(f'<div class="f"><b>{html.escape(n)}</b><ol>{"".join(_tl(x) for x in sl)}</ol></div>' for n, sl in FLOWS) + '</div>'
     '<!--BLOG_LATEST-->'
-    f'<div id="all">{sections}</div>'
+    f'<div id="all"><h2 class="yh-cat">카테고리별 전체 도구 <small>{len(tools)}개</small></h2><div class="yh-cards kx-cattiles">{CAT_TILES}</div>{sections}</div>'
     + (f'<h2 class="yh-cat"><a href="/guide/">사용 가이드</a> <small>{len(GUIDES)}개</small></h2><div class="yh-cards">' + ''.join(gcard_home(g) for g in GUIDES) + '</div>' if GUIDES else '') +
     '<p class="lead" style="margin-top:18px;font-size:14px">새 도구가 계속 추가됩니다.</p>')
 home_body = kxsub(home_body)
