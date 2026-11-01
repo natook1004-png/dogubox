@@ -512,6 +512,7 @@ export default {
     if (ALIAS.includes(url.hostname)) return Response.redirect('https://' + PRIMARY + url.pathname + url.search, 301);
     const o = url.origin, p = url.pathname;
     if (p === '/admin' || p.startsWith('/admin/')) return handleAdmin(request, env || {}, url);
+    if (p.startsWith('/auth/') || p.startsWith('/api/user/')) return handleUser(request, env || {}, url);
     if (p === '/api/kw') return handleKw(request, env || {}, url);
     if (p === '/api/kw-week') return handleKwWeek(request, env || {}, url);
     if (p === '/api/kw-recent') return handleKwRecent(request, env || {}, url);
@@ -563,6 +564,7 @@ ADMIN_BUNDLE = '\n'.join([
     'const ADMIN_UI_FUNNEL = ' + json.dumps((ROOT / 'src/admin/ui-funnel.js').read_text(encoding='utf-8'), ensure_ascii=False).replace('</', '<\\/') + ';',
     'const ADMIN_UI_ANALYTICS = ' + json.dumps((ROOT / 'src/admin/ui-analytics.js').read_text(encoding='utf-8'), ensure_ascii=False).replace('</', '<\\/') + ';',
     '// ---- admin: src/admin/admin.js ----', (ROOT / 'src/admin/admin.js').read_text(encoding='utf-8'),
+    '// ---- user: src/user/user-api.js ----', (ROOT / 'src/user/user-api.js').read_text(encoding='utf-8'),
     (ROOT / 'src/realtime/kw-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/shop-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/rank-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/yt-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/brank-api.js').read_text(encoding='utf-8'),
     'const BLOG_SHELL = ' + json.dumps(BLOG_SHELL, ensure_ascii=False).replace('</', '<\\/') + ';',
     'const BLOG_TOOLS = ' + json.dumps(BLOG_TOOLS, ensure_ascii=False) + ';',
