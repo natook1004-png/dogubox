@@ -111,3 +111,5 @@ body:has(.kx-pbar:not([hidden])){padding-bottom:96px}
 .kx-dz-tip{font-size:13px;color:var(--muted);margin:8px 0 0}.kx-add{display:flex;gap:6px;margin-top:10px}.kx-add input{flex:1 1 160px;min-width:0;font:inherit;font-size:15px;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px}
 body:has(.kx-pbar:not([hidden])) #kx-toast{bottom:96px;z-index:60}
 .kx-kpi b .kx-sat,.kx-sat{font-size:inherit;display:inline;margin:0;font-weight:800}.kx-kpi b .kx-sat1,.kx-kpi b .kx-sat2,.kx-sat1,.kx-sat2{color:#0a7d3c}.kx-kpi b .kx-sat3,.kx-sat3{color:var(--ink)}.kx-kpi b .kx-sat4,.kx-kpi b .kx-sat5,.kx-sat4,.kx-sat5{color:#c62828}
+#hc-l .kx-empty{display:block;width:100%;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:20px 12px}#hc-l .kx-empty:before{content:"☆";display:block;font-size:22px;line-height:1.2;color:#94a3b8;margin-bottom:4px}
+.kx-cattiles em{font-style:normal}@media(max-width:520px){.yh-cards.kx-cattiles{grid-template-columns:1fr 1fr}.kx-cattiles em{display:none}}
