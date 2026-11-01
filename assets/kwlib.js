@@ -9,7 +9,7 @@
   K.comp = function (c) { return c === '높음' || c === 'HIGH' ? '높음' : c === '중간' || c === 'MID' ? '중간' : c === '낮음' || c === 'LOW' ? '낮음' : (c || '측정 안 됨'); };
   K.clean = function (s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 30); };
   function load(k) { try { var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function save(k, a) { try { localStorage.setItem(k, JSON.stringify(a)); return true; } catch (e) { return false; } }
+  function save(k, a) { try { localStorage.setItem(k, JSON.stringify(a)); if (K._dirty) K._dirty(k); return true; } catch (e) { return false; } }
   K.CMP_MAX = 20;
   K.cmp = function () { return load('dgb_cmp').filter(function (x) { return typeof x === 'string' && x; }).slice(0, K.CMP_MAX); };
   K.cmpHas = function (q) { return K.cmp().indexOf(q) >= 0; };
@@ -96,5 +96,33 @@
     el.addEventListener('drop', function (e) { e.preventDefault(); el.classList.remove('kx-drop-on'); document.body.classList.remove('kx-dragging'); var k = '';
       try { k = e.dataTransfer.getData('text/x-kw') || ''; if (!k) { var t = e.dataTransfer.getData('text/plain') || ''; k = /^https?:/.test(t) ? K.kwOf({getAttribute: function (n) { return n === 'href' ? t : null; }, textContent: ''}) : K.clean(t); } } catch (x) {}
       if (!k) return; var r = K.cmpAdd(k); K.toast(r === 'OK' ? '‘' + k + '’ 선택 비교에 담았습니다' : K.cmpMsg(r)); }); };
+  // 계정 저장(선택): 구글 로그인했을 때만 관심 목록·선택 비교를 서버(/api/user/kw)와 맞춤. 로그인 안 하면 지금처럼 이 기기에만.
+  K.favSave = function (a) { save('dgb_fav', a.slice(0, 200)); };
+  K.li = function () { return /(?:^|;\s*)dgb_li=1(?:;|$)/.test(document.cookie); };
+  var syncT = 0, syncing = false;
+  function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  K._dirty = function (k) { if (syncing || (k !== 'dgb_fav' && k !== 'dgb_cmp')) return; lset('dgb_upd', String(Date.now())); if (!K.li()) return; clearTimeout(syncT); syncT = setTimeout(K.push, 800); };
+  K._out = function () { document.cookie = 'dgb_li=; Path=/; Max-Age=0; Secure; SameSite=Lax'; };
+  K.push = function () { if (!K.li()) return Promise.resolve(false); var upd = +(lget('dgb_upd') || 0) || Date.now();
+    return fetch('/api/user/kw', {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify({fav: K.fav(), cmp: K.cmp(), upd: upd})})
+      .then(function (r) { if (r.status === 401) K._out(); if (r.ok) K.syncAt = new Date(); return r.ok; }).catch(function () { return false; }); };
+  K.me = null; K.onSync = [];
+  function fire(j) { K.cmpEv(); K.onSync.forEach(function (f) { try { f(j); } catch (e) {} }); }
+  K.sync = function () { if (!K.li()) return Promise.resolve(null);
+    return fetch('/api/user/kw', {cache: 'no-store'}).then(function (r) { if (r.status === 401) { K._out(); return null; } return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.login) return null; K.me = j; K.syncAt = new Date();
+      var lupd = +(lget('dgb_upd') || 0);
+      if (lget('dgb_sync_who') !== j.who) {   // 이 기기에서 이 계정과 처음 맞출 때: 서버 목록 + 이 기기 목록 합치기
+        var fav = (j.fav || []).slice(), by = {}; fav.forEach(function (x) { by[x.k] = x; });
+        K.fav().forEach(function (x) { var s = by[x.k]; if (!s) { fav.push(x); by[x.k] = x; } else { if (!s.memo && x.memo) s.memo = x.memo; if (s.v0 == null && x.v0 != null) { s.v0 = x.v0; s.v0at = x.v0at; } } });
+        var cmp = (j.cmp || []).slice(); K.cmp().forEach(function (k) { if (cmp.indexOf(k) < 0 && cmp.length < K.CMP_MAX) cmp.push(k); });
+        syncing = true; save('dgb_fav', fav.slice(0, 200)); save('dgb_cmp', cmp); syncing = false;
+        lset('dgb_upd', String(Date.now())); lset('dgb_sync_who', j.who); fire(j); return K.push().then(function () { return j; });
+      }
+      if (j.upd > lupd) { syncing = true; save('dgb_fav', j.fav || []); save('dgb_cmp', j.cmp || []); syncing = false; lset('dgb_upd', String(j.upd)); fire(j); }
+      else if (lupd > j.upd) K.push();
+      return j; }).catch(function () { syncing = false; return null; }); };
+  K.syncP = K.li() ? K.sync() : Promise.resolve(null);
   W.KX = K;
 })(window);
