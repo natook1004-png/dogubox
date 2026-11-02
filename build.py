@@ -87,7 +87,7 @@ body{background:var(--bg);font-family:Pretendard,-apple-system,BlinkMacSystemFon
 .yh-top nav a.k{color:#fff;background:var(--c)}.yh-top nav a.k:hover{filter:brightness(1.08);background:var(--c)}
 @media(max-width:720px){.yh-top .in{flex-wrap:wrap;gap:6px}.yh-top nav{margin-left:0;width:100%%}.yh-top nav a{font-size:13px;padding:6px 9px}}
 .yh-logo{flex:0 0 auto;white-space:nowrap}
-@media(max-width:1040px){.yh-top .in{flex-wrap:wrap;gap:6px}.yh-top nav{margin-left:0;width:100%%;order:2}.yh-top .yh-lang{order:1;margin-left:auto}}
+@media(max-width:1100px){.yh-top .in{flex-wrap:wrap;gap:6px}.yh-top nav{margin-left:0;width:100%%;order:2}.yh-top .yh-lang{order:1;margin-left:auto}}
 main.wide{max-width:1200px}
 h1{font-size:30px;letter-spacing:-.02em}
 .yh-card{border-color:var(--line);box-shadow:0 1px 2px rgba(16,24,40,.04)}
@@ -145,12 +145,12 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
 {ld_html}
 <style>{CSS}{LANG_CSS}</style>
 </head><body>
-<header class="yh-top"><div class="in"><a class="yh-logo" href="/"><i>도</i>{html.escape(site['name'])}</a><nav aria-label="주 메뉴"><a href="/keyword/blog-rank/">블로그 키워드</a><a href="/keyword/rank/">쇼핑 키워드</a><a href="/realtime/youtube/">유튜브 키워드</a><a class="k" href="/keyword/compare/">선택 비교</a><a href="/pdf-tools/">PDF</a><a href="/convert-tools/">변환</a><a href="/image-tools/">이미지</a><a href="/stamp-sign-tools/">도장·서명</a>{GUIDE_NAV}<a href="/blog/">블로그</a><a href="/keyword/saved/">☆ 관심</a></nav>{lang_menu(path)}</div></header>
+<header class="yh-top"><div class="in"><a class="yh-logo" href="/"><i>도</i>{html.escape(site['name'])}</a><nav aria-label="주 메뉴"><a href="/keyword/blog-rank/">블로그 키워드</a><a href="/keyword/rank/">쇼핑 키워드</a><a href="/realtime/youtube/">유튜브 키워드</a><a class="k" href="/keyword/compare/">선택 비교</a><a href="/pdf-tools/">PDF</a><a href="/convert-tools/">변환</a><a href="/image-tools/">이미지</a><a href="/stamp-sign-tools/">도장·서명</a>{GUIDE_NAV}<a href="/blog/">블로그</a><a href="/qna/">Q&amp;A</a><a href="/keyword/saved/">☆ 관심</a></nav>{lang_menu(path)}</div></header>
 <main{' class="wide"' if wide or kind == 'home' else ''}>
 {body}
 </main>
 <footer><div class="in">{foot or FOOT_DEFAULT} · {html.escape(site['name'])} · 운영 {html.escape(site.get('operator', ''))}
-<nav><a href="/about/">소개·문의</a><a href="/blog/">블로그</a><a href="/privacy/"><b>개인정보처리방침</b></a><a href="/terms/">이용약관</a><a href="/licenses/">오픈소스 고지</a></nav></div></footer>
+<nav><a href="/about/">소개·문의</a><a href="/blog/">블로그</a><a href="/qna/">Q&amp;A</a><a href="/privacy/"><b>개인정보처리방침</b></a><a href="/terms/">이용약관</a><a href="/licenses/">오픈소스 고지</a></nav></div></footer>
 {tail}{LANG_JS}</body></html>
 """
 
@@ -508,10 +508,12 @@ const LASTMOD = %s;
 const REDIR = %s;
 const H = {'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin'};
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (ALIAS.includes(url.hostname)) return Response.redirect('https://' + PRIMARY + url.pathname + url.search, 301);
     const o = url.origin, p = url.pathname;
+    if (p === '/admin/qna' || p.startsWith('/admin/qna/')) return handleQnaAdmin(request, env || {}, url);
+    if (p === '/qna' || p.startsWith('/qna/')) return handleQna(request, env || {}, url, ctx);
     if (p === '/admin' || p.startsWith('/admin/')) return handleAdmin(request, env || {}, url);
     if (p.startsWith('/auth/') || p.startsWith('/api/user/')) return handleUser(request, env || {}, url);
     if (p === '/api/kw') return handleKw(request, env || {}, url);
@@ -536,7 +538,7 @@ export default {
     if (BIN[p]) return new Response(Uint8Array.from(atob(BIN[p][1]), c => c.charCodeAt(0)), {headers: {'content-type': BIN[p][0], 'cache-control': 'public, max-age=86400'}});
     if (VERIFY[p]) return new Response(VERIFY[p], {headers: {'content-type': 'text/html; charset=utf-8'}});
     if (p === '/robots.txt') return new Response('User-agent: *\\nAllow: /\\nDisallow: /admin/\\nDisallow: /blog/draft/\\nDisallow: /blog/_review/\\nSitemap: ' + o + '/sitemap.xml\\n\\n#DaumWebMasterTool:da7d966be04ad9ef85cc54b327536e12e63670ef762ba3b03a69c77a66e83285:rxMAIPpDJGq/yeiwYrtIMA==\\n', {headers: {'content-type': 'text/plain; charset=utf-8'}});
-    if (p === '/sitemap.xml') { const bp = await blogPublicIndex(env || {}); let lm = {}; try { lm = await seoLastmod(env || {}); } catch (e) {} return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(PAGES).filter(k => !['en', 'ja', 'zh-cn', 'zh-tw', 'es', 'pt', 'id', 'hi'].includes(k.split('/')[1])).filter(k => !k.startsWith('/admin')).map(k => '<url><loc>' + o + k + '</loc><lastmod>' + ((lm[k] || [])[1] || LASTMOD) + '</lastmod></url>').join('') + blogSitemapXml(o, bp) + '</urlset>', {headers: {'content-type': 'application/xml; charset=utf-8'}}); }
+    if (p === '/sitemap.xml') { const bp = await blogPublicIndex(env || {}); let lm = {}; try { lm = await seoLastmod(env || {}); } catch (e) {} return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(PAGES).filter(k => !['en', 'ja', 'zh-cn', 'zh-tw', 'es', 'pt', 'id', 'hi'].includes(k.split('/')[1])).filter(k => !k.startsWith('/admin')).map(k => '<url><loc>' + o + k + '</loc><lastmod>' + ((lm[k] || [])[1] || LASTMOD) + '</lastmod></url>').join('') + blogSitemapXml(o, bp) + (await qnaSitemapXml(env || {}, o)) + '</urlset>', {headers: {'content-type': 'application/xml; charset=utf-8'}}); }
     if (p === '/favicon.svg' || p === '/favicon.ico') return new Response(FAV, {headers: {'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400'}});
     if (p === '/') { let hb = ''; try { hb = await blogHomeSection(env || {}); } catch (e) {} return new Response(PAGES['/'].replace('<!--BLOG_LATEST-->', () => hb).replace('</title>', '</title>\\n<link rel="canonical" href="' + o + '/"><meta property="og:url" content="' + o + '/">'), {headers: H}); }
     if (PAGES[p]) return new Response(PAGES[p].replace('</title>', '</title>\\n<link rel="canonical" href="' + o + p + '"><meta property="og:url" content="' + o + p + '">'), {headers: H});
@@ -544,12 +546,13 @@ export default {
     return new Response(PAGES['/'].replace(/<main[^>]*>/, '$&<p style="max-width:960px;margin:0 auto 12px;color:#b42318">찾는 페이지가 없어 전체 도구 목록을 보여드립니다.</p>'), {status: 404, headers: {...H, 'cache-control': 'no-store'}});
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { await bIndexNowSite(env || {}, false); } catch (e) {} try { await ytCron(env || {}); } catch (e) {} return r; })());
+    ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { await bIndexNowSite(env || {}, false); } catch (e) {} try { await ytCron(env || {}); } catch (e) {} try { await qnaCron(env || {}); } catch (e) {} return r; })());
   }
 };
 """ % (site['name'], json.dumps(pages, ensure_ascii=False), json.dumps(FAV, ensure_ascii=False), json.dumps(site.get('primaryHost', '')), json.dumps(site.get('aliasHosts', [])), json.dumps(site.get('verifyFiles', {}), ensure_ascii=False), json.dumps(ASSETS, ensure_ascii=False), json.dumps(BIN), json.dumps(LASTMOD), json.dumps(site.get('redirects', {})))
 # 블로그(/blog/) 런타임 템플릿·도구 목록 (글은 Worker KV BLOG, 화면은 blog.js가 채움)
 BLOG_SHELL = page('@@T@@', '@@D@@', '@@B@@', '/blog/', kind='guide')
+QNA_SHELL = page('@@T@@', '@@D@@', '<link rel="stylesheet" href="' + KXCSS + '">@@B@@', '/qna/', kind='doc')
 BLOG_TOOLS = [{k: t.get(k, '') for k in ('slug', 'short', 'desc', 'icon', 'card')} for t in tools]
 BLOG_EXIST = sorted({re.sub(r'\s*\|.*$', '', m) for m in re.findall(r'<title>([^<]+)</title>', '\n'.join(pages.values()))})
 BLOG_IDXN_KEY = '60de6820f1dc308838f2d3179741607e'
@@ -565,9 +568,11 @@ ADMIN_BUNDLE = '\n'.join([
     'const ADMIN_UI_FUNNEL = ' + json.dumps((ROOT / 'src/admin/ui-funnel.js').read_text(encoding='utf-8'), ensure_ascii=False).replace('</', '<\\/') + ';',
     'const ADMIN_UI_ANALYTICS = ' + json.dumps((ROOT / 'src/admin/ui-analytics.js').read_text(encoding='utf-8'), ensure_ascii=False).replace('</', '<\\/') + ';',
     '// ---- admin: src/admin/admin.js ----', (ROOT / 'src/admin/admin.js').read_text(encoding='utf-8'),
+    '// ---- qna: src/qna/qna.js ----', (ROOT / 'src/qna/qna.js').read_text(encoding='utf-8'),
     '// ---- user: src/user/user-api.js ----', (ROOT / 'src/user/user-api.js').read_text(encoding='utf-8'),
     (ROOT / 'src/realtime/kw-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/shop-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/rank-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/yt-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/brank-api.js').read_text(encoding='utf-8'),
     'const BLOG_SHELL = ' + json.dumps(BLOG_SHELL, ensure_ascii=False).replace('</', '<\\/') + ';',
+    'const QNA_SHELL = ' + json.dumps(QNA_SHELL, ensure_ascii=False).replace('</', '<\\/') + ';',
     'const BLOG_TOOLS = ' + json.dumps(BLOG_TOOLS, ensure_ascii=False) + ';',
     'const BLOG_EXIST = ' + json.dumps(BLOG_EXIST, ensure_ascii=False) + ';',
     'const BLOG_IDXN_KEY = ' + json.dumps(BLOG_IDXN_KEY) + ';',
