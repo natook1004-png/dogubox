@@ -1,0 +1,321 @@
+<!-- 사업자 명판 만들기 (브라우저 전용, 서버 전송 없음) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700&family=Nanum+Myeongjo:wght@700;800&family=Song+Myung&display=swap" rel="stylesheet">
+<style>
+#yh-np{--red:#d0281c;--ink:#1f2328;--muted:#5d6570;--line:#e3e6ea;--soft:#f6f7f9;
+  max-width:980px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);line-height:1.6;box-sizing:border-box}
+#yh-np *{box-sizing:border-box}
+#yh-np .np-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:18px;margin:14px 0}
+#yh-np .np-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:start}
+@media (max-width:760px){#yh-np .np-grid{grid-template-columns:1fr}#yh-np .np-side{order:-1}}
+#yh-np label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+#yh-np .np-f>label:first-child{margin-top:0}
+#yh-np input[type=text],#yh-np textarea{width:100%;font-size:16px;padding:9px 11px;border:1px solid #cfd4da;border-radius:10px;outline:none;font-family:inherit}
+#yh-np textarea{resize:vertical;min-height:62px}
+#yh-np input[type=text]:focus,#yh-np textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(208,40,28,.12)}
+#yh-np .np-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#yh-np .np-hint{font-size:12.5px;margin-top:4px;min-height:1.2em;color:var(--muted)}
+#yh-np .np-hint.ok{color:#0a7a3d}#yh-np .np-hint.bad{color:#b42318}
+#yh-np .yh-seg{display:flex;flex-wrap:wrap;gap:6px}
+#yh-np .yh-seg button{flex:1 1 auto;min-width:58px;padding:7px 9px;border:1px solid #cfd4da;background:#fff;border-radius:9px;font-size:14px;cursor:pointer;color:var(--ink)}
+#yh-np .yh-seg button[aria-pressed=true]{border-color:var(--red);background:#fff4f3;color:var(--red);font-weight:700}
+#yh-np .yh-seg .np-sw{flex:0 0 34px;min-width:0;width:34px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd4da;padding:0}
+#yh-np .yh-seg .np-sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+#yh-np .np-row{display:flex;align-items:center;gap:10px}
+#yh-np input[type=range]{flex:1;accent-color:var(--red)}
+#yh-np .np-row output{min-width:44px;text-align:right;font-size:13px;color:var(--muted)}
+#yh-np .np-check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin-top:10px;cursor:pointer}
+#yh-np details{border-top:1px solid var(--line);margin-top:14px;padding-top:8px}
+#yh-np summary{cursor:pointer;font-weight:700;font-size:14px;padding:4px 0}
+#yh-np .np-prev{background:repeating-conic-gradient(#f1f2f4 0 25%,#fff 0 50%) 0 0/20px 20px;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:200px}
+#yh-np .np-prev.white{background:#fff}
+#yh-np canvas{width:100%;height:auto;display:block}
+#yh-np .np-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#yh-np .yh-btn{flex:1 1 auto;padding:11px 14px;border-radius:10px;border:1px solid var(--red);background:var(--red);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+#yh-np .yh-btn.yh-ghost{background:#fff;color:var(--red)}
+#yh-np .np-note{font-size:13px;color:var(--muted);margin-top:8px}
+#yh-np .np-msg{font-size:13px;color:#0a7a3d;min-height:1.2em;margin-top:6px}
+#yh-np .np-up{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#yh-np .np-up input[type=file]{font-size:13px;max-width:100%}
+#yh-np [hidden]{display:none!important}
+</style>
+
+<div id="yh-np">
+  <div class="np-card np-grid">
+    <div class="np-f">
+      <label for="np-no">사업자등록번호</label>
+      <input id="np-no" type="text" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="000-00-00000" value="123-45-67891">
+      <div class="np-hint" id="np-no-hint"></div>
+
+      <label for="np-name">상호(법인명)</label>
+      <input id="np-name" type="text" maxlength="30" autocomplete="off" value="도구박스상사">
+
+      <label for="np-ceo">대표자</label>
+      <input id="np-ceo" type="text" maxlength="20" autocomplete="off" value="홍길동">
+
+      <label for="np-addr">사업장 주소</label>
+      <textarea id="np-addr" maxlength="90" rows="2" autocomplete="off">서울특별시 중구 세종대로 110, 3층</textarea>
+      <div class="np-hint">길면 자동으로 두 줄로 나눕니다. 직접 줄을 바꿔도 됩니다.</div>
+
+      <div class="np-two">
+        <div><label for="np-type">업태</label><input id="np-type" type="text" maxlength="24" autocomplete="off" value="서비스"></div>
+        <div><label for="np-item">종목</label><input id="np-item" type="text" maxlength="24" autocomplete="off" value="소프트웨어 개발"></div>
+      </div>
+
+      <label for="np-tel">전화번호 <span style="font-weight:400;color:var(--muted)">(선택)</span></label>
+      <input id="np-tel" type="text" maxlength="20" autocomplete="off" placeholder="비워 두면 넣지 않음">
+
+      <label>직인(도장)</label>
+      <div class="yh-seg" data-key="seal">
+        <button type="button" data-v="auto" aria-pressed="true">상호로 자동</button>
+        <button type="button" data-v="upload" aria-pressed="false">내 도장 올리기</button>
+        <button type="button" data-v="none" aria-pressed="false">넣지 않음</button>
+      </div>
+      <div class="np-up" id="np-upbox" hidden>
+        <input id="np-file" type="file" accept="image/*">
+        <label class="np-check" style="margin:0"><input id="np-white" type="checkbox" checked> 흰 배경 지우기</label>
+      </div>
+      <div class="np-hint" id="np-seal-hint">상호 글자로 사각 직인을 그려 대표자 이름 옆 (인) 자리에 찍습니다.</div>
+
+      <details>
+        <summary>모양 바꾸기 (글꼴·색·테두리·크기)</summary>
+        <label>글꼴</label>
+        <div class="yh-seg" data-key="font">
+          <button type="button" data-v="Noto Sans KR" aria-pressed="true">고딕</button>
+          <button type="button" data-v="Nanum Myeongjo" aria-pressed="false">명조</button>
+          <button type="button" data-v="Song Myung" aria-pressed="false">송명</button>
+        </div>
+        <label>글자 색</label>
+        <div class="yh-seg" data-key="color">
+          <button type="button" class="np-sw" data-v="#1d4ed8" aria-pressed="true" title="파랑" aria-label="파랑" style="background:#1d4ed8"></button>
+          <button type="button" class="np-sw" data-v="#1e2a5a" aria-pressed="false" title="남색" aria-label="남색" style="background:#1e2a5a"></button>
+          <button type="button" class="np-sw" data-v="#111111" aria-pressed="false" title="검정" aria-label="검정" style="background:#111"></button>
+          <button type="button" class="np-sw" data-v="#d0281c" aria-pressed="false" title="빨강" aria-label="빨강" style="background:#d0281c"></button>
+        </div>
+        <label>테두리</label>
+        <div class="yh-seg" data-key="frame">
+          <button type="button" data-v="none" aria-pressed="true">없음</button>
+          <button type="button" data-v="box" aria-pressed="false">사각</button>
+          <button type="button" data-v="round" aria-pressed="false">둥근 사각</button>
+        </div>
+        <label class="np-check"><input id="np-labels" type="checkbox" checked> 항목 이름 붙이기 (상호·성명·주소·업태·종목)</label>
+        <label for="np-scale">글자 크기</label>
+        <div class="np-row"><input id="np-scale" type="range" min="80" max="120" value="100"><output id="np-scale-o">100%</output></div>
+        <label for="np-ssize">직인 크기</label>
+        <div class="np-row"><input id="np-ssize" type="range" min="60" max="140" value="100"><output id="np-ssize-o">100%</output></div>
+      </details>
+    </div>
+
+    <div class="np-side">
+      <div class="np-prev" id="np-prev"><canvas id="np-cv" width="1500" height="760" aria-label="사업자 명판 미리보기" role="img"></canvas></div>
+      <label class="np-check"><input id="np-bg" type="checkbox"> 흰 배경으로 저장 (끄면 투명 PNG)</label>
+      <div class="np-actions">
+        <button type="button" class="yh-btn" id="np-dl">PNG 다운로드</button>
+        <button type="button" class="yh-btn yh-ghost" id="np-dl-s">작은 PNG (600px)</button>
+        <button type="button" class="yh-btn yh-ghost" id="np-copy">이미지 복사</button>
+      </div>
+      <div class="np-msg" id="np-msg" role="status"></div>
+      <p class="np-note">입력한 사업자 정보와 올린 도장 이미지는 이 브라우저 안에서만 쓰이고 서버로 전송되지 않습니다. 만든 명판은 등록된 인감이 아닌 이미지이며, 본인 또는 소속 사업자 정보로만 쓰세요.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('yh-np'); if(!root) return;
+  var cv=document.getElementById('np-cv'), ctx=cv.getContext('2d');
+  var W=1500, state={seal:'auto',font:'Noto Sans KR',color:'#1d4ed8',frame:'none'};
+  var SEAL_RED='#d0281c', upImg=null;
+  var $=function(id){return document.getElementById(id);};
+  var SANS='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif', SERIF='"Nanum Myeongjo","Noto Serif KR","Batang",serif';
+
+  function fam(){return '"'+state.font+'",'+(state.font==='Noto Sans KR'?SANS:SERIF);}
+  function wt(){return state.font==='Noto Sans KR'?'700':(state.font==='Nanum Myeongjo'?'800':'400');}
+  function f(px){return wt()+' '+Math.round(px)+'px '+fam();}
+
+  // 사업자등록번호: 숫자만 → 000-00-00000, 검증번호 확인
+  function brnDigits(){return ($('np-no').value||'').replace(/\D/g,'').slice(0,10);}
+  function brnFmt(d){return d.length>5?d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5):d.length>3?d.slice(0,3)+'-'+d.slice(3):d;}
+  function brnOk(d){
+    if(!/^\d{10}$/.test(d)) return null;
+    var w=[1,3,7,1,3,7,1,3,5], s=0;
+    for(var i=0;i<9;i++) s+=(+d[i])*w[i];
+    s+=Math.floor((+d[8])*5/10);
+    return (10-s%10)%10===+d[9];
+  }
+  function brnHint(){
+    var d=brnDigits(), h=$('np-no-hint'), ok=brnOk(d);
+    if(!d){h.className='np-hint';h.textContent='';return;}
+    if(ok===null){h.className='np-hint';h.textContent='숫자 10자리를 넣으세요 ('+d.length+'/10)';return;}
+    h.className='np-hint '+(ok?'ok':'bad');
+    h.textContent=ok?'번호 형식이 맞습니다 (검증번호 일치)':'검증번호가 맞지 않습니다. 오타가 없는지 확인하세요';
+  }
+
+  function cleanName(s){return (s||'').replace(/\(\s*주\s*\)|㈜|주식회사|\(\s*유\s*\)|유한회사|\(\s*합\s*\)|합자회사/g,'').replace(/\s+/g,'');}
+
+  // 글자를 주어진 폭 안에 맞추는 최대 크기
+  function fit(text,max,width){
+    var px=max; ctx.font=f(px); var w=ctx.measureText(text).width;
+    if(w>width) px=Math.max(10,px*width/w);
+    return px;
+  }
+  function splitAddr(t,maxW,px){
+    var lines=(t||'').split(/\n/).map(function(s){return s.trim();}).filter(Boolean);
+    if(lines.length>=2) return lines.slice(0,2);
+    var one=lines[0]||''; ctx.font=f(px);
+    if(ctx.measureText(one).width<=maxW) return one?[one]:[];
+    var words=one.split(' '), a='', b='';
+    for(var i=0;i<words.length;i++){var tryA=a?a+' '+words[i]:words[i]; ctx.font=f(px); if(!b && ctx.measureText(tryA).width<=maxW) a=tryA; else b=b?b+' '+words[i]:words[i];}
+    if(!a){a=one.slice(0,Math.ceil(one.length/2)); b=one.slice(Math.ceil(one.length/2));}
+    return [a,b];
+  }
+
+  // 사각 직인: 글자 수에 맞춰 칸을 나누고 오른쪽 열부터 세로로
+  function sealCanvas(size){
+    var c=document.createElement('canvas'); c.width=c.height=size; var x=c.getContext('2d');
+    var t=Array.from(cleanName($('np-name').value)).slice(0,8); t.push('인');
+    var n=t.length, cols=n<=2?1:(n<=4?2:(n<=6?3:3)), rows=Math.ceil(n/cols);
+    if(n===3){cols=2;rows=2;}
+    var bw=size*.055, pad=size*.1;
+    x.strokeStyle=SEAL_RED; x.fillStyle=SEAL_RED; x.lineWidth=bw;
+    x.strokeRect(bw/2+size*.02,bw/2+size*.02,size-bw-size*.04,size-bw-size*.04);
+    var iw=size-pad*2, cw=iw/cols, ch=iw/rows, k=0;
+    var cells=[];
+    for(var col=0;col<cols;col++){ for(var r=0;r<rows;r++){ if(k>=n) break; cells.push({c:t[k++],col:cols-1-col,r:r}); } }
+    // 마지막 열이 덜 찼으면 그 열 글자를 세로로 늘림
+    var lastCount={}; cells.forEach(function(e){lastCount[e.col]=(lastCount[e.col]||0)+1;});
+    cells.forEach(function(e){
+      var inCol=lastCount[e.col], hh=iw/inCol, ry=cells.filter(function(z){return z.col===e.col;}).indexOf(e);
+      var cx=pad+e.col*cw, cy=pad+ry*hh;
+      x.save(); x.font='900 400px "Song Myung","Noto Serif KR",serif';
+      var m=x.measureText(e.c), asc=m.actualBoundingBoxAscent||320, desc=m.actualBoundingBoxDescent||40, l=m.actualBoundingBoxLeft||0, rr=m.actualBoundingBoxRight||m.width;
+      var gw=l+rr, gh=asc+desc, sx=cw*.88/gw, sy=hh*.88/gh; if(sy/sx>2.2) sy=sx*2.2; if(sx/sy>1.8) sx=sy*1.8;
+      x.translate(cx+cw/2,cy+hh/2); x.scale(sx,sy); x.fillText(e.c,-(rr-l)/2,(asc-desc)/2); x.restore();
+    });
+    return c;
+  }
+  function uploadedSeal(){
+    if(!upImg) return null;
+    var s=Math.max(upImg.naturalWidth,upImg.naturalHeight), c=document.createElement('canvas'); c.width=c.height=Math.min(800,s);
+    var x=c.getContext('2d'), sc=c.width/s;
+    x.drawImage(upImg,(c.width-upImg.naturalWidth*sc)/2,(c.height-upImg.naturalHeight*sc)/2,upImg.naturalWidth*sc,upImg.naturalHeight*sc);
+    if($('np-white').checked){
+      var d=x.getImageData(0,0,c.width,c.height), p=d.data;
+      for(var i=0;i<p.length;i+=4){var mn=Math.min(p[i],p[i+1],p[i+2]); if(mn>200){p[i+3]=Math.round(p[i+3]*Math.max(0,(235-mn)/35));}}
+      x.putImageData(d,0,0);
+    }
+    return c;
+  }
+
+  function draw(){
+    var sc=(+$('np-scale').value)/100, labels=$('np-labels').checked, col=state.color;
+    var no=brnFmt(brnDigits()), name=($('np-name').value||'').trim(), ceo=($('np-ceo').value||'').trim();
+    var typ=($('np-type').value||'').trim(), item=($('np-item').value||'').trim(), tel=($('np-tel').value||'').trim();
+    var M=70, inner=W-M*2, gap=26, row=[];
+    var labelPx=34*sc;
+    // 높이 먼저 계산
+    var noPx=fit(no||' ',124*sc,inner*.92), bodyPx=56*sc, addrPx=50*sc;
+    var addr=splitAddr($('np-addr').value, inner-(labels?labelPx*3.2:0), addrPx);
+    var H=M+noPx*1.05+gap+bodyPx*1.25+(addr.length?gap*.6+addr.length*addrPx*1.3:0)+((typ||item)?gap*.6+bodyPx*1.25:0)+(tel?gap*.6+bodyPx*1.2:0)+M*.85;
+    H=Math.round(Math.max(H,420));
+    if(cv.height!==H) cv.height=H;
+    ctx.clearRect(0,0,W,H);
+    if($('np-bg').checked){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);}
+    ctx.fillStyle=col; ctx.strokeStyle=col; ctx.textBaseline='alphabetic';
+    if(state.frame!=='none'){
+      var lw=7, r=state.frame==='round'?36:0; ctx.lineWidth=lw;
+      ctx.beginPath(); var x0=lw/2+8,y0=lw/2+8,w0=W-lw-16,h0=H-lw-16;
+      ctx.moveTo(x0+r,y0); ctx.arcTo(x0+w0,y0,x0+w0,y0+h0,r); ctx.arcTo(x0+w0,y0+h0,x0,y0+h0,r); ctx.arcTo(x0,y0+h0,x0,y0,r); ctx.arcTo(x0,y0,x0+w0,y0,r); ctx.closePath(); ctx.stroke();
+    }
+    var y=M+noPx*.88;
+    // 1) 등록번호(가운데, 크게)
+    ctx.font=f(noPx); ctx.textAlign='center'; ctx.fillText(no,W/2,y);
+    y+=noPx*.2+gap+bodyPx;
+    // 2) 상호 | 성명 (인)
+    ctx.textAlign='left';
+    var half=(inner-40)/2, lab=function(t,x,yy){if(!labels) return 0; ctx.font=f(labelPx); ctx.fillText(t,x,yy); return ctx.measureText(t).width+22;};
+    var lx=M, off=lab('상호',lx,y); var npx=fit(name,bodyPx,half-off); ctx.font=f(npx); ctx.fillText(name,lx+off,y);
+    var rx=M+half+40, off2=lab('성명',rx,y), inW=0; ctx.font=f(bodyPx); inW=ctx.measureText(' (인)').width;
+    var cpx=fit(ceo,bodyPx,half-off2-inW); ctx.font=f(cpx); ctx.fillText(ceo,rx+off2,y);
+    var ceoEnd=rx+off2+ctx.measureText(ceo).width; ctx.font=f(bodyPx); ctx.fillText(' (인)',ceoEnd,y);
+    var sealCx=ceoEnd+ctx.measureText(' (').width+ctx.measureText('인').width/2, sealCy=y-bodyPx*.36;
+    // 3) 주소
+    if(addr.length){
+      y+=gap*.6;
+      addr.forEach(function(line,i){
+        y+=addrPx*1.3; var o=i===0?lab('주소',M,y):(labels?(ctx.font=f(labelPx),ctx.measureText('주소').width+22):0);
+        var px=fit(line,addrPx,inner-o); ctx.font=f(px); ctx.fillText(line,M+o,y);
+      });
+    }
+    // 4) 업태 | 종목
+    if(typ||item){
+      y+=gap*.6+bodyPx*1.25;
+      var o1=lab('업태',M,y); ctx.font=f(fit(typ,bodyPx*.92,half-o1)); ctx.fillText(typ,M+o1,y);
+      var o2=lab('종목',rx,y); ctx.font=f(fit(item,bodyPx*.92,half-o2)); ctx.fillText(item,rx+o2,y);
+    }
+    // 5) 전화
+    if(tel){ y+=gap*.6+bodyPx*1.2; var o3=lab('전화',M,y); ctx.font=f(fit(tel,bodyPx*.9,inner-o3)); ctx.fillText(tel,M+o3,y); }
+    // 직인
+    var sz=Math.round(bodyPx*2.5*(+$('np-ssize').value)/100), sc2=null;
+    if(state.seal==='auto' && cleanName(name)) sc2=sealCanvas(400);
+    else if(state.seal==='upload') sc2=uploadedSeal();
+    if(sc2){
+      var sx=Math.min(W-sz/2-12,Math.max(sz/2+12,sealCx)), sy=Math.min(H-sz/2-8,Math.max(sz/2+8,sealCy));
+      ctx.save(); ctx.globalAlpha=.92; ctx.drawImage(sc2,sx-sz/2,sy-sz/2,sz,sz); ctx.restore();
+    }
+  }
+
+  function redraw(){
+    var p=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load(wt()+' 40px "'+state.font+'"','가0'),document.fonts.load('400 40px "Song Myung"','인')]):Promise.resolve();
+    draw(); p.then(draw,draw);
+  }
+  function msg(t){var m=$('np-msg'); m.textContent=t; clearTimeout(msg._t); msg._t=setTimeout(function(){m.textContent='';},2600);}
+  function fname(){var n=cleanName($('np-name').value)||'명판'; return '사업자명판_'+n.replace(/[\\\/:*?"<>|]/g,'')+'.png';}
+  function out(width,cb){
+    if(width>=W){cv.toBlob(cb,'image/png');return;}
+    var c=document.createElement('canvas'); c.width=width; c.height=Math.round(cv.height*width/W);
+    var x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(cv,0,0,c.width,c.height); c.toBlob(cb,'image/png');
+  }
+  function save(width){
+    draw();
+    out(width,function(b){ if(!b){msg('저장에 실패했습니다. 다시 시도하세요.');return;}
+      var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=fname(); document.body.appendChild(a); a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500); msg('저장했습니다 ('+width+'px)');
+    });
+  }
+
+  root.querySelectorAll('.yh-seg').forEach(function(g){
+    g.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+      state[g.getAttribute('data-key')]=b.getAttribute('data-v');
+      if(g.getAttribute('data-key')==='seal'){
+        $('np-upbox').hidden=state.seal!=='upload';
+        $('np-seal-hint').textContent=state.seal==='auto'?'상호 글자로 사각 직인을 그려 대표자 이름 옆 (인) 자리에 찍습니다.':state.seal==='upload'?'도장 사진이나 PNG를 고르세요. 흰 배경은 자동으로 지웁니다.':'직인 없이 글자만 만듭니다.';
+      }
+      redraw();
+    });
+  });
+  $('np-no').addEventListener('input',function(){var d=brnDigits(),v=brnFmt(d); if(this.value!==v) this.value=v; brnHint(); redraw();});
+  ['np-name','np-ceo','np-addr','np-type','np-item','np-tel'].forEach(function(id){$(id).addEventListener('input',redraw);});
+  ['np-labels','np-white','np-bg'].forEach(function(id){$(id).addEventListener('change',function(){$('np-prev').classList.toggle('white',$('np-bg').checked); redraw();});});
+  [['np-scale','np-scale-o'],['np-ssize','np-ssize-o']].forEach(function(p){$(p[0]).addEventListener('input',function(){$(p[1]).textContent=this.value+'%'; redraw();});});
+  $('np-file').addEventListener('change',function(){
+    var fl=this.files&&this.files[0]; if(!fl) return;
+    if(!/^image\//.test(fl.type)){msg('이미지 파일만 올릴 수 있습니다.');return;}
+    var u=URL.createObjectURL(fl), im=new Image();
+    im.onload=function(){upImg=im; redraw(); msg('도장을 넣었습니다');};
+    im.onerror=function(){msg('이 이미지는 열 수 없습니다. PNG나 JPG로 올려 주세요.');};
+    im.src=u;
+  });
+  $('np-dl').addEventListener('click',function(){save(W);});
+  $('np-dl-s').addEventListener('click',function(){save(600);});
+  $('np-copy').addEventListener('click',function(){
+    draw();
+    if(!(navigator.clipboard&&window.ClipboardItem)){msg('이 브라우저는 이미지 복사를 지원하지 않습니다. 다운로드를 이용하세요.');return;}
+    out(W,function(b){navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(function(){msg('복사했습니다. 한글·워드·엑셀에 붙여 넣으세요.');},function(){msg('복사가 막혔습니다. 다운로드를 이용하세요.');});});
+  });
+  brnHint(); redraw();
+})();
+</script>
