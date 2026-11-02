@@ -146,6 +146,7 @@
    "tools": [
     "dojang",
     "business-nameplate",
+    "quotation",
     "sign",
     "stamp-transparent",
     "pdf-sign"
@@ -158,6 +159,10 @@
     [
      "견적서·거래명세서에 찍을 사업자 명판",
      "business-nameplate"
+    ],
+    [
+     "사업자등록증으로 견적서 바로 작성",
+     "quotation"
     ],
     [
      "종이에 찍은 도장을 파일로",
@@ -189,8 +194,31 @@
     "법인 명판"
    ],
    "rel": [
+    "quotation",
     "dojang",
-    "stamp-transparent",
+    "stamp-transparent"
+   ]
+  },
+  "quotation": {
+   "title": "견적서 양식 무료 — 사업자등록증 올리면 자동 작성, PDF·엑셀·구글 드라이브 저장",
+   "uses": [
+    "거래처에 보낼 견적서를 양식 없이 바로 만들 때",
+    "사업자등록증 PDF·사진으로 공급자·공급받는자 정보를 자동으로 채울 때",
+    "부가세·합계·한글 금액을 자동 계산하고 직인까지 넣어 PDF로 보낼 때"
+   ],
+   "kw": [
+    "견적서",
+    "견적서 양식",
+    "견적서 양식 무료",
+    "견적서 만들기",
+    "견적서 엑셀",
+    "견적서 작성",
+    "간이 견적서",
+    "견적서 PDF"
+   ],
+   "rel": [
+    "business-nameplate",
+    "dojang",
     "pdf-sign"
    ]
   },
