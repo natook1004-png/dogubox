@@ -14,8 +14,8 @@ cfg = json.loads((ROOT / 'tools.json').read_text(encoding='utf-8'))
 site, tools = cfg['site'], cfg['tools']
 C = site['color']
 
-FAV = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="14" fill="%s"/>'
-       '<text x="32" y="44" font-size="32" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700">도</text></svg>' % C)
+# 2026-11-03 파비콘: 글꼴 없이도 같은 모양이 나오도록 '도' 글자를 윤곽선(Noto Sans CJK KR Black, OFL)으로 변환
+FAV = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#d0281c"/><path fill="#fff" transform="translate(9.59 51.19) scale(0.04866 -0.04866)" d="M130 785V308H379V135H36V4H885V135H540V308H798V436H291V657H792V785Z"/></svg>'
 
 CSS = """
 :root{--c:%s;--ink:#1f2328;--muted:#5d6570;--line:#e3e6ea}
@@ -168,7 +168,7 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t}</title>
 <meta name="description" content="{d}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#111827">
 <meta property="og:type" content="{'article' if kind == 'guide' else 'website'}"><meta property="og:site_name" content="{html.escape(site['name'])}"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:locale" content="ko_KR">
 {hreflang_links(path)}
 <meta property="og:image" content="{OG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -287,7 +287,17 @@ CAT_TILES = ''.join(f'<a class="yh-card" href="{u}"><i>{i}</i><div><b>{n}</b><sp
                           ('변환', '⇄', '변환', '/convert-tools/', '워드·엑셀·한글'), ('문서', '印', '도장·서명', '/stamp-sign-tools/', '도장·전자서명'),
                           ('글쓰기', '가', '글쓰기', '/char-count/', '글자수 세기')] if any(t['category'] == c for t in tools))
 # 2026-10-26 ui-craft-check: 모바일 홈 6,434px → 도구 목록 2칸 압축·설명 숨김, 추천 칩 6개·랭킹 5위까지, 빈 비교 상자 숨김, 중복 메뉴 제거
-HOME_CSS = ('<style>@media(max-width:600px){#all .yh-cards{grid-template-columns:1fr 1fr;gap:8px}'
+HOME_CSS = ('<style>'
+    # 2026-11-03 홈 상단 축소 (사용자: 캡처가 너무 큼): 제목 한 줄·검색 탭을 제목 옆으로·입력칸 48px·추천어 한 줄
+    '.kx-hero{padding:20px 24px 16px;border-radius:16px;margin:0 0 14px}.kx-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;margin:0 0 12px}'
+    '.kx-hero h1{font-size:28px;line-height:1.25;margin:0 0 4px}.kx-hero .sub{font-size:15px;margin:0}.kx-hero .kx-mode{margin:0;flex:none}'
+    '.kx-hero .kx-mode button{font-size:14px;min-height:36px;padding:7px 14px}'
+    '.kx-hero .kx-sf input,.kx-hero .kx-sf select,.kx-hero .kx-sf button,.kx-hero #yh-q{height:48px;font-size:16px;border-radius:12px}.kx-hero .kx-sf button{padding:0 22px}'
+    '.kx-hero .kx-chips{margin:10px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.kx-hero .kx-chips::-webkit-scrollbar{display:none}.kx-hero .kx-chips>*{flex:none;white-space:nowrap}'
+    '@media(max-width:600px){.kx-hero{padding:14px 14px 12px;border-radius:14px}.kx-top{margin:0 0 10px;gap:8px}.kx-hero h1{font-size:21px}.kx-hero .sub{font-size:13.5px}'
+    '.kx-hero .kx-mode button{font-size:13px;min-height:34px;padding:6px 11px}.kx-hero .kx-sf{gap:6px}.kx-hero .kx-sf input{flex:1 1 100%;height:46px}'
+    '.kx-hero .kx-sf select,.kx-hero .kx-sf button{flex:1 1 0;height:44px}.kx-hero #yh-q{height:46px}}'
+    '@media(max-width:600px){#all .yh-cards{grid-template-columns:1fr 1fr;gap:8px}'
     '#all .yh-card{padding:10px;gap:8px;align-items:center}#all .yh-card span{display:none}#all .yh-card b{font-size:14px;line-height:1.3}'
     '#all .yh-card i{flex:0 0 32px;height:32px;font-size:15px;border-radius:8px}#all .yh-cat{margin-top:22px}'
     '#hk-chips a:nth-of-type(n+7){display:none}#rk-o tbody tr:nth-child(n+6){display:none}'
@@ -305,9 +315,9 @@ C4_HTML = ('<section class="c4" aria-labelledby="c4-h"><h2 class="c4-h" id="c4-h
               for u, i, n, d, ex, go, hl in C4) + '</div></section>')
 home_body = (
     '<link rel="stylesheet" href="__KXCSS__">' + HOME_CSS +
-    '<section class="kx-hero"><h1>검색은 쉽게.<br><em>분석은 깊이 있게.</em></h1>'
-    '<p class="sub">키워드 분석부터 PDF·이미지·도장 무료 도구까지. 가입 없이 바로 씁니다.</p>'
-    '<div class="kx-mode" role="tablist" aria-label="검색 종류"><button type="button" role="tab" id="hm-k" aria-selected="true" aria-controls="hp-k">키워드 분석</button><button type="button" role="tab" id="hm-t" aria-selected="false" aria-controls="hp-t">무료 도구 찾기</button></div>'
+    '<section class="kx-hero"><div class="kx-top"><div><h1>검색은 쉽게, <em>분석은 깊이 있게.</em></h1>'
+    '<p class="sub">키워드 분석부터 PDF·이미지 도구, 업무 서식까지. 가입 없이 바로 씁니다.</p></div>'
+    '<div class="kx-mode" role="tablist" aria-label="검색 종류"><button type="button" role="tab" id="hm-k" aria-selected="true" aria-controls="hp-k">키워드 분석</button><button type="button" role="tab" id="hm-t" aria-selected="false" aria-controls="hp-t">무료 도구 찾기</button></div></div>'
     '<div id="hp-k" role="tabpanel"><form class="kx-sf" action="/keyword/" method="get" role="search" autocomplete="off">'
     '<input name="q" maxlength="30" required placeholder="분석할 키워드 (예: 캠핑의자)" aria-label="분석할 키워드">'
     '<select name="m" aria-label="분석 목적"><option value="blog">블로그·글감</option><option value="shop">쇼핑·상품</option></select>'
@@ -617,7 +627,7 @@ for k, (_, txt) in ASSETS.items():
 # 바이너리 (og 이미지)
 import base64
 BIN = {}
-BMIME = {'.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg'}
+BMIME = {'.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json'}
 for f in sorted((ROOT / 'bin').rglob('*')) if (ROOT / 'bin').exists() else []:
     if f.suffix not in BMIME: continue
     rel = f.relative_to(ROOT / 'bin').as_posix()
