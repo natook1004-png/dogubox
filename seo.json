@@ -217,9 +217,10 @@
     "견적서 PDF"
    ],
    "rel": [
+    "transaction-statement",
+    "purchase-order",
     "business-nameplate",
-    "dojang",
-    "pdf-sign"
+    "dojang"
    ]
   },
   "dojang": {
@@ -896,6 +897,52 @@
    "rel": [
     "image-resize",
     "image-compress"
+   ]
+  },
+  "transaction-statement": {
+   "title": "거래명세서 양식 무료 — 사업자등록증 올리면 자동 작성, PDF·엑셀·구글 드라이브 저장",
+   "uses": [
+    "납품하면서 거래처에 보낼 거래명세서를 바로 만들 때",
+    "한 달 거래 내역을 모아 공급가액·세액·합계를 정리할 때",
+    "인수자 서명 칸이 있는 거래명세서를 PDF로 보낼 때"
+   ],
+   "kw": [
+    "거래명세서",
+    "거래명세서 양식",
+    "거래명세서 양식 무료",
+    "거래명세표",
+    "거래명세서 작성",
+    "거래명세서 엑셀",
+    "거래명세서 PDF",
+    "간이 거래명세서"
+   ],
+   "rel": [
+    "quotation",
+    "purchase-order",
+    "business-nameplate"
+   ]
+  },
+  "purchase-order": {
+   "title": "발주서 양식 무료 — 사업자등록증 올리면 자동 작성, PDF·엑셀·구글 드라이브 저장",
+   "uses": [
+    "공급업체에 보낼 발주서를 양식 없이 바로 만들 때",
+    "품목·수량·납기일·납품 장소를 한 장에 정리할 때",
+    "받은 견적서를 보고 주문을 확정할 때"
+   ],
+   "kw": [
+    "발주서",
+    "발주서 양식",
+    "발주서 양식 무료",
+    "발주서 작성",
+    "발주서 엑셀",
+    "구매 발주서",
+    "발주서 PDF",
+    "주문서 양식"
+   ],
+   "rel": [
+    "quotation",
+    "transaction-statement",
+    "business-nameplate"
    ]
   }
  },
