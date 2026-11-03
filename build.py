@@ -521,16 +521,14 @@ RT_FOOT = '무료 도구는 브라우저 안에서 동작하며 파일·글을 �
 RT_CATS = [('블로그 키워드 분석·랭킹', '주제 10개 키워드 순위 + 키워드 하나 자세히(검색수·경쟁률·연관 100)', '/keyword/blog-rank/', '블'),
            ('쇼핑 키워드 분석·랭킹', '분야 11개 클릭 순위 + 상품 키워드 분석(광고 클릭·입찰가·성별·연령)', '/keyword/rank/', '쇼'),
            ('유튜브 키워드 분석·랭킹', '분야 14개 급상승 키워드 순위 + 키워드 분석(쇼츠/롱폼·구독자 대비 성과)', '/realtime/youtube/', '유'),
-           ('선택 비교', '랭킹에서 고른 키워드 최대 20개를 블로그·쇼핑·유튜브 지표로 순위 비교', '/keyword/compare/', '⚖'),
-           ('뉴스 트렌드', '주요 이슈와 급상승 키워드', None, '뉴'),
-           ('스포츠 분석', '경기 기록·승패 확률·예측 성과 공개', None, '스')]
+           ('선택 비교', '랭킹에서 고른 키워드 최대 20개를 블로그·쇼핑·유튜브 지표로 순위 비교', '/keyword/compare/', '⚖')]
 def _rtcard(t, d, href, ic):
     if href:
         return f'<a class="yh-card" href="{href}"><i>{ic}</i><div><b>{html.escape(t)}</b><span>{html.escape(d)}</span></div></a>'
     return f'<div class="yh-card" style="opacity:.6;cursor:default"><i>{ic}</i><div><b>{html.escape(t)} <small style="font-weight:400;color:var(--muted)">준비 중</small></b><span>{html.escape(d)}</span></div></div>'
 bc_html, bc_ld = crumbs([('홈', '/'), ('실시간 분석', '/realtime/')])
-pages['/realtime/'] = page(f'실시간 분석 — 키워드·트렌드 데이터 | {site["name"]}', '키워드 월 검색수(PC·모바일), 블로그 경쟁률, 기회 점수, 연관 키워드를 무료로 확인하세요. 유튜브·뉴스·스포츠 분석도 차례로 추가합니다.',
-    f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>실시간 분석</h1><p class="lead">글감·트렌드를 고를 때 쓰는 데이터 도구입니다. 지금은 블로그·쇼핑 키워드 분석을 쓸 수 있고, 나머지는 하나씩 열립니다.</p></div>'
+pages['/realtime/'] = page(f'실시간 분석 — 키워드·트렌드 데이터 | {site["name"]}', '키워드 월 검색수(PC·모바일), 블로그 경쟁률, 기회 점수, 연관 키워드와 블로그·쇼핑·유튜브 키워드 랭킹을 무료로 확인하세요.',
+    f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>실시간 분석</h1><p class="lead">글감·상품·영상 주제를 고를 때 쓰는 키워드 데이터 도구입니다. 블로그·쇼핑·유튜브 키워드 분석과 랭킹, 선택 비교를 무료로 쓸 수 있습니다.</p></div>'
     f'<div class="yh-cards">{"".join(_rtcard(*c) for c in RT_CATS)}</div>', '/realtime/', kind='doc', extra_ld=[bc_ld], foot=RT_FOOT)
 # 메인 화면 '많이 찾는 도구' 아래 실시간 분석 영역 (2026-10-12 영학님 요청). JS 없이 GET 폼으로 각 분석 페이지로 이동
 RT_HOME = ('<h2 class="yh-cat"><a href="/realtime/">실시간 분석</a> <small>네이버 데이터 · 무료</small></h2>'
