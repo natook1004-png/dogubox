@@ -78,7 +78,7 @@ def lpage(code, title, desc, body, ko_path, kind='tool', extra_ld=None, tail='')
 {lds}
 <link rel="stylesheet" href="{L10N_CSS_URL}">
 </head><body>
-<header class="yh-top"><div class="in"><a class="yh-logo" href="/{code}/"><i>D</i>{html.escape(U['brand'])}</a><nav aria-label="Menu"><a href="/{code}/#pdf">{html.escape(U['navPdf'])}</a><a href="/{code}/#conv">{html.escape(U['navConvert'])}</a><a href="/{code}/#img">{html.escape(U['navImage'])}</a><a href="/{code}/#all">{html.escape(U['navTools'])}</a></nav>{lang_menu(ko_path, code)}</div></header>
+<header class="yh-top"><div class="in"><a class="yh-logo" href="/{code}/">{LOGO_SVG}{html.escape(U['brand'])}</a><nav aria-label="Menu"><a href="/{code}/#pdf">{html.escape(U['navPdf'])}</a><a href="/{code}/#conv">{html.escape(U['navConvert'])}</a><a href="/{code}/#img">{html.escape(U['navImage'])}</a><a href="/{code}/#all">{html.escape(U['navTools'])}</a></nav>{lang_menu(ko_path, code)}</div></header>
 <main{' class="wide"' if kind == 'home' else ''}>
 {body}
 </main>
