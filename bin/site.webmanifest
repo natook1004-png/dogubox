@@ -1,0 +1,26 @@
+{
+ "name": "도구박스",
+ "short_name": "도구박스",
+ "description": "무료 문서 도구·업무 서식·키워드 분석",
+ "start_url": "/",
+ "display": "browser",
+ "background_color": "#f6f8fc",
+ "theme_color": "#111827",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}
