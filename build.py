@@ -100,7 +100,7 @@ footer .in{max-width:1200px}
 
 
 # 2026-11-03 4대 메뉴 개편(분석7): 문서 도구 · 업무 서식 · 키워드 분석 · 가이드
-FORM_CORE = ['quotation', 'transaction-statement', 'purchase-order', 'business-nameplate']
+FORM_CORE = ['quotation', 'transaction-statement', 'purchase-order', 'business-nameplate', 'resignation-letter', 'leave-request', 'incident-report', 'employment-certificate', 'career-certificate', 'loan-agreement', 'power-of-attorney']
 NAV4 = [('t', '/tools/', '문서 도구'), ('f', '/forms/', '업무 서식'), ('k', '/realtime/', '키워드 분석'), ('g', '/blog/', '가이드')]
 def main_nav(path):
     seg = (path or '/').strip('/').split('/')[0]
@@ -296,7 +296,7 @@ def _c4x(x):
     if isinstance(x, tuple): return f'<a href="{x[1]}">{html.escape(x[0])}</a>'
     t = BYSLUG0.get(x); return f'<a href="/{x}/">{html.escape(t["short"])}</a>' if t else ''
 C4 = [('/tools/', '문', '문서 도구', 'PDF·사진·글자 작업을 설치 없이 브라우저에서 바로', ['pdf-merge', 'pdf-compress', 'image-compress', 'char-count'], '문서 도구 전체', False),
-      ('/forms/', '서', '업무 서식', '견적서·거래명세서·발주서를 작성해 PDF·엑셀로 저장', ['quotation', 'transaction-statement', 'purchase-order', 'business-nameplate', 'dojang'], '서식 센터', True),
+      ('/forms/', '서', '업무 서식', '견적서·사직서·재직증명서·차용증 등 서식을 바로 작성해 PDF·워드·엑셀로 저장', ['quotation', 'transaction-statement', 'resignation-letter', 'employment-certificate', 'loan-agreement', 'leave-request'], '서식 센터', True),
       ('/realtime/', '키', '키워드 분석', '검색량과 블로그·쇼핑·유튜브 랭킹 비교', [('검색량 조회', '/keyword/'), ('블로그 랭킹', '/keyword/blog-rank/'), ('쇼핑 랭킹', '/keyword/rank/'), ('유튜브 랭킹', '/realtime/youtube/')], '키워드 분석', False),
       ('/blog/', '가', '가이드', '도구 사용법·업무 팁 블로그와 Q&A 게시판', [('블로그 글', '/blog/'), ('Q&A 게시판', '/qna/')], '가이드 보기', False)]
 C4_HTML = ('<section class="c4" aria-labelledby="c4-h"><h2 class="c4-h" id="c4-h">필요한 작업을 선택하세요</h2><div class="c4-g">'
@@ -433,26 +433,47 @@ il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": 
 pages['/tools/'] = page(f'무료 문서 도구 모음 — PDF·사진·한글 변환·글자수 | {site["name"]}', f'PDF 합치기, PDF 용량 줄이기, 사진 용량 줄이기, HEIC 변환, 한글(HWP)·워드·엑셀 PDF 변환, 글자수 세기 등 무료 문서 도구 {len(_doc)}개. 설치·가입 없이 브라우저에서 바로 씁니다.', body, '/tools/', kind='doc', extra_ld=[bc_ld, il])
 
 FORM_GROUPS = [('fm-trade', '견적·거래', '사업자등록증 PDF·사진을 올리면 공급자·공급받는자 칸이 자동으로 채워집니다', ['quotation', 'transaction-statement', 'purchase-order', 'business-nameplate']),
+               ('fm-hr', '인사·근태', '사직서·휴가신청서·경위서, 재직·경력증명서를 바로 작성해 PDF·워드로 저장합니다', ['resignation-letter', 'leave-request', 'incident-report', 'employment-certificate', 'career-certificate']),
+               ('fm-life', '개인·계약', '돈을 빌리고 빌려줄 때 쓰는 차용증, 일을 맡길 때 쓰는 위임장', ['loan-agreement', 'power-of-attorney']),
                ('fm-seal', '도장·서명', '서식에 넣을 도장·서명 이미지를 만들고 PDF에 바로 넣습니다', ['dojang', 'sign', 'pdf-sign', 'stamp-transparent'])]
-FORM_OFFICIAL = [('고용노동부', '표준 근로계약서', '누리집 검색창에 "표준 근로계약서"를 입력하면 정규직·기간제·단시간 등 유형별 양식을 받을 수 있습니다', 'https://www.moel.go.kr'),
+FORM_OFFICIAL = [('고용노동부', '표준 근로계약서·표준 취업규칙', '2025년 3월 7일 게시된 개정본(한글 파일)을 받을 수 있습니다', 'https://www.moel.go.kr/info/etc/dataroom/view.do?bbs_seq=20250300356'),
+                 ('고용24', '실업급여·육아휴직·출산전후휴가 신청', '빈 양식을 받기보다 온라인으로 신청하는 서비스가 많습니다', 'https://www.work24.go.kr'),
+                 ('국세청', '사업자등록 신청 때 내는 서류', '개인·법인별 제출 서류와 주요 서식 작성 요령', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7778&mi=2334'),
                  ('정부24', '주민등록등본·초본 등 민원 서류', '각종 민원 서류를 온라인으로 신청·발급합니다', 'https://www.gov.kr'),
                  ('국세청 홈택스', '사업자등록증명 PDF', '자동 채우기에 가장 정확한 원본. 홈택스에서 PDF로 발급받아 올리세요', 'https://www.hometax.go.kr'),
                  ('국세청 홈택스', '전자세금계산서 발행', '견적·거래가 끝난 뒤 세금계산서는 홈택스에서 발행합니다', 'https://www.hometax.go.kr')]
-FORM_NEXT = [('이력서', '64,600'), ('차용증', '21,880'), ('사직서', '21,800'), ('위임장', '15,780'), ('재직증명서', '13,950'), ('근로계약서', '12,010'), ('품의서', '3,310'), ('지출결의서', '3,250')]
+FORM_NEXT = [('이력서', '64,600'), ('근로계약서', '12,010'), ('품의서', '3,310'), ('지출결의서', '3,250'), ('시말서', '2,940'), ('회의록', '2,080')]
 bc_html, bc_ld = crumbs([('홈', '/'), ('업무 서식', '/forms/')])
 _fg = [(a, n, d, [BYSLUG0[s] for s in sl if s in BYSLUG0]) for a, n, d, sl in FORM_GROUPS]
 body = (f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>무료 업무 서식</h1>'
-        '<p class="lead">견적서·거래명세서·발주서를 무료로 작성하고 PDF·엑셀·구글 드라이브로 저장하세요. 사업자등록증을 올리면 자동으로 채워지고, 입력한 내용과 파일은 서버로 보내지 않습니다.</p>'
+        '<p class="lead">견적서·거래명세서·발주서, 사직서·휴가신청서·경위서, 재직·경력증명서, 차용증·위임장을 무료로 작성하고 PDF·워드·엑셀로 저장하세요. 입력한 내용과 파일은 서버로 보내지 않습니다.</p>'
         '<p class="fm-jump">' + ''.join(f'<a href="#{a}">{n}</a>' for a, n, d, it in _fg if it) + '<a href="#fm-gov">정부·공공 서식</a><a href="#fm-next">준비 중인 서식</a></p></div>'
         + ''.join(f'<h2 class="yh-cat" id="{a}">{n} <small>{len(it)}개</small></h2><p class="lead" style="font-size:15px;margin:0 0 10px">{html.escape(d)}</p><div class="yh-cards">{"".join(card(o) for o in it)}</div>' for a, n, d, it in _fg if it)
-        + '<h2 class="yh-cat" id="fm-gov">정부·공공 공식 서식</h2><p class="lead" style="font-size:15px;margin:0">법정·공공 양식은 기관 공식 사이트의 원본을 쓰세요. 도구박스는 해당 기관과 관계없으며 바로가기만 안내합니다.</p><ul class="fm-off">'
+        + '<h2 class="yh-cat" id="fm-gov">정부·공공 공식 서식 <a href="/forms/gov/" style="font-size:14px;font-weight:600;color:var(--c);margin-left:8px">찾는 법 자세히 →</a></h2><p class="lead" style="font-size:15px;margin:0">법정·공공 양식은 기관 공식 사이트의 원본을 쓰세요. 도구박스는 해당 기관과 관계없으며 바로가기만 안내합니다.</p><ul class="fm-off">'
         + ''.join(f'<li><span class="o">{html.escape(o)}</span><div class="d"><b>{html.escape(t)}</b><span>{html.escape(d)}</span></div><a href="{u}" rel="noopener" target="_blank">공식 사이트 ↗</a></li>' for o, t, d, u in FORM_OFFICIAL)
         + '</ul><h2 class="yh-cat" id="fm-next">준비 중인 서식</h2><p class="lead" style="font-size:15px;margin:0">찾는 사람이 많은 순서(네이버 월간 검색수, 2026년 11월 도구박스 조회)대로 만들고 있습니다. 필요한 서식은 <a href="/qna/">Q&amp;A</a>에 남겨 주세요.</p><ul class="fm-next">'
         + ''.join(f'<li><b>{n}</b><span>월 {v}회 검색</span></li>' for n, v in FORM_NEXT) + '</ul>')
 _fl = [o for a, n, d, it in _fg for o in it]
 il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
     {"@type": "ListItem", "position": i + 1, "url": ORIGIN + f'/{o["slug"]}/', "name": o['title']} for i, o in enumerate(_fl)]}
-pages['/forms/'] = page(f'무료 업무 서식 — 견적서·거래명세서·발주서 작성, PDF·엑셀 저장 | {site["name"]}', '견적서·거래명세서·발주서 양식을 무료로 작성하고 PDF·엑셀·구글 드라이브로 저장하세요. 사업자등록증을 올리면 자동으로 채워집니다. 도장·서명 만들기와 정부 공식 서식 바로가기도 함께 안내합니다.', body, '/forms/', kind='doc', extra_ld=[bc_ld, il])
+pages['/forms/'] = page(f'무료 업무 서식 — 견적서·사직서·재직증명서·차용증 작성, PDF·워드 저장 | {site["name"]}', '견적서·거래명세서·발주서, 사직서·휴가신청서·경위서, 재직·경력증명서, 차용증·위임장 양식을 무료로 작성하고 PDF·워드·엑셀로 저장하세요. 정부 공식 서식 바로가기도 함께 안내합니다.', body, '/forms/', kind='doc', extra_ld=[bc_ld, il])
+
+# 2026-11-03 정부·공공 서식 찾는 법 (공식 출처 확인: 정부24 공지 2019-07-31, 고용노동부 2025-03-07 게시, 국세청 제출서류 안내, 고용24)
+GOV_SRC = [('정부24', 'https://www.gov.kr', '주민등록표 등본·초본 등 민원 신청·발급', '행정안전부가 2019년 7월 31일 "국민이 자주 찾는 민원서식 100종" 모음을 정부24 자료실(고객센터 › 자료실)에 올렸다고 공지했습니다. 오래된 자료이므로 제출 전에 지금도 같은 서식을 쓰는지 꼭 확인하세요.', 'https://www.gov.kr/portal/ntcItm/61000?Mcode=2300&srchPortalYn=Y'),
+           ('고용노동부', 'https://www.moel.go.kr', '표준 근로계약서·표준 취업규칙', '2025년 3월 7일 개정 표준 근로계약서와 표준 취업규칙을 게시했고, 한글(HWP) 파일로 받을 수 있습니다. 표준 양식이라도 실제 근로조건과 다른 내용은 고쳐 써야 합니다.', 'https://www.moel.go.kr/info/etc/dataroom/view.do?bbs_seq=20250300356'),
+           ('고용24', 'https://www.work24.go.kr', '실업급여·육아휴직·출산전후휴가', '신청 절차와 온라인 신청을 안내합니다. 모든 서비스가 빈 양식을 내려받는 방식은 아니고, 사업주가 내는 확인서와 본인이 내는 신청서가 나뉘는 경우가 많습니다.', 'https://www.work24.go.kr'),
+           ('국세청', 'https://www.nts.go.kr', '사업자등록·세금 신고 서식', '사업자등록 신청 때 내는 서류(사업자등록신청서, 임차한 경우 임대차계약서 사본, 인허가 사업은 허가·등록·신고증 사본, 공동사업자는 동업계약서 등)와 주요 서식 작성 요령을 안내합니다. 신청과 증명 발급은 홈택스에서 합니다.', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7778&mi=2334'),
+           ('국가법령정보센터', 'https://www.law.go.kr', '법령에 붙은 별지 서식', '법령·시행규칙에 첨부된 공식 서식(별지)을 원문으로 확인할 수 있습니다.', 'https://www.law.go.kr')]
+bc_html, bc_ld = crumbs([('홈', '/'), ('업무 서식', '/forms/'), ('정부 서식 찾는 법', '/forms/gov/')])
+body = (f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>정부 서식 찾는 법</h1><p class="lead">민원 서류, 근로계약서, 실업급여 신청서, 사업자등록 서류처럼 기관에 내는 공식 서식은 해당 기관 사이트의 최신 원본을 써야 합니다. 어디서 찾는지와 내기 전에 확인할 것을 정리했습니다.</p></div>'
+        '<div class="yh-after"><div class="g-art">'
+        + ''.join(f'<h2 id="g{i}">{i + 1}. {html.escape(o)} — {html.escape(t)}</h2><p>{html.escape(d)}</p><p class="fm-jump"><a href="{src}" rel="noopener" target="_blank">관련 공식 페이지 ↗</a><a href="{u}" rel="noopener" target="_blank">{html.escape(o)} 바로가기 ↗</a></p>' for i, (o, u, t, d, src) in enumerate(GOV_SRC))
+        + '<h2 id="check">내기 전에 꼭 확인할 것</h2><ol><li>지금도 쓰는 최신 서식인지 (예전에 받은 파일은 바뀌었을 수 있습니다)</li><li>제출 기관이 정한 서식인지</li><li>온라인 제출인지, 방문 제출인지</li><li>첨부 서류와 수수료가 있는지</li><li>서명·날인 칸을 빠뜨리지 않았는지</li></ol>'
+        '<h2 id="company">회사 안에서 쓰는 서식은 따로입니다</h2><p>사직서·휴가(연차·병가)신청서·경위서·재직증명서는 정부 공식 서식이 아니라 회사가 정한 내부 서식입니다. 회사 규정이나 결재 절차에 맞게 쓰면 됩니다. 도구박스에서 바로 작성할 수 있습니다: '
+        + ' · '.join(f'<a href="/{s2}/">{html.escape(BYSLUG0[s2]["short"])}</a>' for s2 in ['resignation-letter', 'leave-request', 'incident-report', 'employment-certificate', 'career-certificate', 'loan-agreement', 'power-of-attorney'] if s2 in BYSLUG0)
+        + '. 병가 신청에는 건강 정보를 회사가 요구하는 범위에서 최소한으로만 적으세요.</p>'
+        '<p class="g-meta" style="margin-top:18px"><span>확인일: 2026년 11월 3일 · 도구박스는 위 기관과 관계없으며 바로가기만 안내합니다.</span></p></div></div>')
+pages['/forms/gov/'] = page(f'정부 서식 찾는 법 — 정부24·고용노동부·고용24·국세청 공식 양식 | {site["name"]}', '민원 서류는 정부24, 표준 근로계약서는 고용노동부, 실업급여·육아휴직은 고용24, 사업자등록 서류는 국세청. 공식 서식을 어디서 받는지와 제출 전에 확인할 것을 정리했습니다.', body, '/forms/gov/', kind='doc', extra_ld=[bc_ld])
 
 for slug, title, desc in LEGAL:
     frag = (ROOT / 'legal' / f'{slug}.html').read_text(encoding='utf-8')
