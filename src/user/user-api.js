@@ -52,7 +52,7 @@ function usrClean(o) {
   return {fav, cmp};
 }
 function usrPage(title, msg, status) {
-  const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + title + ' · 도구박스</title>'
+  const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="robots" content="noindex"><title>' + title + ' · 도구박스</title>'
     + '<style>body{margin:0;background:#f6f8fc;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#172033}main{max-width:420px;margin:12vh auto;padding:28px;background:#fff;border:1px solid #dde3ec;border-radius:16px}h1{font-size:20px;margin:0 0 8px}p{color:#475569;line-height:1.6}a{color:#d0281c;font-weight:700}</style></head>'
     + '<body><main><h1>' + title + '</h1><p>' + msg + '</p><p><a href="/keyword/saved/">관심 키워드로 돌아가기</a></p></main></body></html>';
   return new Response(html, {status: status || 200, headers: {'content-type': 'text/html; charset=utf-8', ...USR_H}});
