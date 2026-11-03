@@ -99,6 +99,36 @@ footer .in{max-width:1200px}
 """ % C
 
 
+# 2026-11-03 4대 메뉴 개편(분석7): 문서 도구 · 업무 서식 · 키워드 분석 · 가이드
+FORM_CORE = ['quotation', 'transaction-statement', 'purchase-order', 'business-nameplate']
+NAV4 = [('t', '/tools/', '문서 도구'), ('f', '/forms/', '업무 서식'), ('k', '/realtime/', '키워드 분석'), ('g', '/blog/', '가이드')]
+def main_nav(path):
+    seg = (path or '/').strip('/').split('/')[0]
+    t = BYSLUG0.get(seg) if 'BYSLUG0' in globals() else None
+    on = ('f' if seg == 'forms' or (t and t['category'] == '문서') else 'k' if seg in ('keyword', 'realtime') else
+          'g' if seg in ('guide', 'blog', 'qna') else 't' if seg == 'tools' or seg.endswith('-tools') or t else '')
+    return (''.join(f'<a class="m{" on" if k == on else ""}" href="{h}"' + (' aria-current="page"' if h == path else '') + f'>{n}</a>' for k, h, n in NAV4)
+            + '<a class="s" href="/qna/">Q&amp;A</a><a class="s" href="/keyword/saved/">☆ 관심</a>')
+NAV_CSS = ('.yh-top nav a.m{color:#e2e8f0;font-size:15px;font-weight:700;padding:7px 12px}.yh-top nav a.m.on{color:#fff;background:var(--c)}'
+           '.yh-top nav a.s{color:#94a3b8;font-weight:500;font-size:13px}.yh-top nav a.m+a.s{margin-left:8px}'
+           '@media(max-width:720px){.yh-top nav a.m{font-size:14px;padding:6px 10px}}'
+           '.c4{margin:18px 0 8px}.c4-h{font-size:21px;margin:0 0 12px;letter-spacing:-.01em}.c4-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}'
+           '.c4-c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(16,24,40,.04)}'
+           '.c4-c.hl{border:2px solid var(--c);padding:17px}.c4-m{display:block;text-decoration:none;color:inherit}'
+           '.c4-m i{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#fdecea;color:var(--c);font-style:normal;font-weight:800;font-size:17px}'
+           '.c4-c.hl .c4-m i{background:var(--c);color:#fff}.c4-new{float:right;background:var(--c);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}'
+           '.c4-m b{display:block;font-size:18px;margin:10px 0 4px}.c4-m span{display:block;font-size:14px;color:var(--muted);line-height:1.45}'
+           '.c4-x{margin:0;display:flex;flex-wrap:wrap;gap:6px}.c4-x a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink);text-decoration:none;background:#f8fafc}'
+           '.c4-x a:hover{border-color:var(--c);color:var(--c)}.c4-go{margin-top:auto;font-size:14px;font-weight:700;color:var(--c);text-decoration:none}'
+           '@media(max-width:1000px){.c4-g{grid-template-columns:1fr 1fr}}'
+           '@media(max-width:600px){.c4-g{gap:10px}.c4-c{padding:14px;gap:6px}.c4-c.hl{padding:13px}.c4-x{display:none}.c4-m b{font-size:16px;margin:8px 0 2px}.c4-m span{font-size:13px}.c4-m i{width:34px;height:34px;font-size:15px}.c4-h{font-size:19px}.c4-go{font-size:13px}}'
+           '.fm-jump{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}.fm-jump a{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:#fff;color:var(--ink);text-decoration:none}.fm-jump a:hover{border-color:var(--c);color:var(--c)}'
+           '.fm-off{list-style:none;margin:12px 0 0;padding:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}'
+           '.fm-off li{display:flex;align-items:center;gap:16px;padding:14px 18px;border-top:1px solid var(--line)}.fm-off li:first-child{border-top:0}'
+           '.fm-off .o{flex:0 0 110px;font-size:13px;color:var(--muted);font-weight:600}.fm-off .d{flex:1;min-width:0}.fm-off .d b{display:block;font-size:16px}.fm-off .d span{display:block;font-size:14px;color:var(--muted);margin-top:2px}'
+           '.fm-off a{flex:0 0 auto;color:var(--c);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}'
+           '@media(max-width:600px){.fm-off li{flex-wrap:wrap;gap:4px 10px;padding:12px 14px}.fm-off .o{flex-basis:100%}.fm-off .d{flex-basis:calc(100% - 90px)}}'
+           '.fm-next{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:12px 0 0;padding:0}.fm-next li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.fm-next b{display:block;font-size:15px}.fm-next span{font-size:12px;color:var(--muted)}')
 FOOT_DEFAULT = '무료 도구(PDF·이미지·도장 등)는 브라우저 안에서 처리되어 파일과 입력한 글이 서버로 전송·저장되지 않습니다. 키워드 분석은 입력한 키워드만 네이버 API 조회에 사용합니다.'
 
 LEGAL = [('about', '도구박스 소개', '도구박스 운영자(바르고오르다)와 운영 원칙: 파일을 서버에 올리지 않는 무료 도구 33개, 키워드 분석 데이터 출처, 블로그 작성 방식, 문의 방법을 안내합니다.'),
@@ -143,9 +173,9 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
 {hreflang_links(path)}
 <meta property="og:image" content="{OG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 {ld_html}
-<style>{CSS}{LANG_CSS}</style>
+<style>{CSS}{NAV_CSS}{LANG_CSS}</style>
 </head><body>
-<header class="yh-top"><div class="in"><a class="yh-logo" href="/"><i>도</i>{html.escape(site['name'])}</a><nav aria-label="주 메뉴"><a href="/keyword/blog-rank/">블로그 키워드</a><a href="/keyword/rank/">쇼핑 키워드</a><a href="/realtime/youtube/">유튜브 키워드</a><a class="k" href="/keyword/compare/">선택 비교</a><a href="/pdf-tools/">PDF</a><a href="/convert-tools/">변환</a><a href="/image-tools/">이미지</a><a href="/stamp-sign-tools/">도장·서명</a>{GUIDE_NAV}<a href="/blog/">블로그</a><a href="/qna/">Q&amp;A</a><a href="/keyword/saved/">☆ 관심</a></nav>{lang_menu(path)}</div></header>
+<header class="yh-top"><div class="in"><a class="yh-logo" href="/"><i>도</i>{html.escape(site['name'])}</a><nav aria-label="주 메뉴">{main_nav(path)}</nav>{lang_menu(path)}</div></header>
 <main{' class="wide"' if wide or kind == 'home' else ''}>
 {body}
 </main>
@@ -262,6 +292,17 @@ HOME_CSS = ('<style>@media(max-width:600px){#all .yh-cards{grid-template-columns
     '#all .yh-card i{flex:0 0 32px;height:32px;font-size:15px;border-radius:8px}#all .yh-cat{margin-top:22px}'
     '#hk-chips a:nth-of-type(n+7){display:none}#rk-o tbody tr:nth-child(n+6){display:none}'
     '.kx-flow{gap:8px}.kx-flow .f{padding:12px 14px}.kx-flow .f b{font-size:15px;margin-bottom:6px}}</style>')
+def _c4x(x):
+    if isinstance(x, tuple): return f'<a href="{x[1]}">{html.escape(x[0])}</a>'
+    t = BYSLUG0.get(x); return f'<a href="/{x}/">{html.escape(t["short"])}</a>' if t else ''
+C4 = [('/tools/', '문', '문서 도구', 'PDF·사진·글자 작업을 설치 없이 브라우저에서 바로', ['pdf-merge', 'pdf-compress', 'image-compress', 'char-count'], '문서 도구 전체', False),
+      ('/forms/', '서', '업무 서식', '견적서·거래명세서·발주서를 작성해 PDF·엑셀로 저장', ['quotation', 'transaction-statement', 'purchase-order', 'business-nameplate', 'dojang'], '서식 센터', True),
+      ('/realtime/', '키', '키워드 분석', '검색량과 블로그·쇼핑·유튜브 랭킹 비교', [('검색량 조회', '/keyword/'), ('블로그 랭킹', '/keyword/blog-rank/'), ('쇼핑 랭킹', '/keyword/rank/'), ('유튜브 랭킹', '/realtime/youtube/')], '키워드 분석', False),
+      ('/blog/', '가', '가이드', '도구 사용법·업무 팁 블로그와 Q&A 게시판', [('블로그 글', '/blog/'), ('Q&A 게시판', '/qna/')], '가이드 보기', False)]
+C4_HTML = ('<section class="c4" aria-labelledby="c4-h"><h2 class="c4-h" id="c4-h">필요한 작업을 선택하세요</h2><div class="c4-g">'
+    + ''.join(f'<div class="c4-c{" hl" if hl else ""}"><a class="c4-m" href="{u}">' + ('<em class="c4-new">NEW</em>' if hl else '')
+              + f'<i aria-hidden="true">{i}</i><b>{n}</b><span>{html.escape(d)}</span></a><p class="c4-x">{"".join(_c4x(x) for x in ex)}</p><a class="c4-go" href="{u}">{go} →</a></div>'
+              for u, i, n, d, ex, go, hl in C4) + '</div></section>')
 home_body = (
     '<link rel="stylesheet" href="__KXCSS__">' + HOME_CSS +
     '<section class="kx-hero"><h1>검색은 쉽게.<br><em>분석은 깊이 있게.</em></h1>'
@@ -274,7 +315,7 @@ home_body = (
     '<div class="kx-chips" id="hk-chips"><span>예시</span>' + ''.join(f'<a href="/keyword/?q={k}">{html.escape(k)}</a>' for k in EXKW) + '</div></div>'
     '<div id="hp-t" role="tabpanel" hidden><div class="yh-search"><input id="yh-q" type="search" placeholder="어떤 작업을 하시나요?  예) PDF 합치기, 도장, 용량 줄이기, 한글" autocomplete="off" aria-label="도구 검색"></div>'
     '<div class="kx-chips"><span>자주 찾는</span><a href="?q=합치기" data-q="합치기">합치기</a><a href="?q=용량" data-q="용량">용량 줄이기</a><a href="?q=한글" data-q="한글">한글(HWP)</a><a href="?q=도장" data-q="도장">도장</a><a href="?q=엑셀" data-q="엑셀">엑셀</a><a href="?q=아이폰" data-q="아이폰">아이폰 사진</a></div></div>'
-    '</section>'
+    '</section>' + C4_HTML +
     '<section id="yh-sr" hidden><h2 class="yh-cat" style="margin-top:4px">검색 결과</h2><div class="yh-cards" id="yh-sr-list"></div>'
     '<p class="yh-none" id="yh-sr-none" hidden>찾는 도구가 없습니다. 다른 말로 검색해 보세요. 예) 합치기, 용량, 한글, 도장, 사진 크기</p>'
     '<h2 class="yh-cat" id="yh-sr-relh">함께 쓰면 좋은 도구</h2><div class="yh-cards" id="yh-sr-rel"></div></section>'
@@ -325,7 +366,7 @@ for t in tools:
     more = (f'<div class="yh-more"><h2>함께 쓰면 좋은 도구</h2><div class="yh-cards">{"".join(card(o) for o in others)}</div></div>') if others else ''
     S = SEO['tools'].get(t['slug'], {})
     hub = HUB_OF.get(t['category'])
-    bc_html, bc_ld = crumbs([('홈', '/')] + ([(hub['name'], f'/{hub["slug"]}/')] if hub else []) + [(t['short'], f'/{t["slug"]}/')])
+    bc_html, bc_ld = crumbs([('홈', '/')] + ([('업무 서식', '/forms/')] if t['slug'] in FORM_CORE else [(hub['name'], f'/{hub["slug"]}/')] if hub else []) + [(t['short'], f'/{t["slug"]}/')])
     uses = ''.join(f'<li>{html.escape(u)}</li>' for u in S.get('uses', []))
     uses = f'<h2>이럴 때 쓰세요</h2><ul>{uses}</ul>' if uses else ''
     gl = [g for g in GUIDES if g['tool'] == t['slug'] or t['slug'] in g.get('related', [])]
@@ -373,11 +414,45 @@ for g in GUIDES:
 if GUIDES:
     bc_html, bc_ld = crumbs([('홈', '/'), ('가이드', '/guide/')])
     body = (f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>도구박스 사용 가이드</h1>'
-            f'<p class="lead">문서·PDF·사진 작업을 무료 도구로 끝내는 방법을 실제 결과 이미지와 함께 단계별로 설명합니다.</p></div>'
+            f'<p class="lead">문서·PDF·사진 작업을 무료 도구로 끝내는 방법을 실제 결과 이미지와 함께 단계별로 설명합니다.</p><p class="fm-jump"><a href="/blog/">블로그 글 보기 →</a><a href="/qna/">Q&amp;A 게시판 →</a></p></div>'
             f'<div class="yh-cards">{"".join(gcard(g) for g in GUIDES)}</div>')
     il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "url": ORIGIN + f'/guide/{g["slug"]}/', "name": g['h1']} for i, g in enumerate(GUIDES)]}
     pages['/guide/'] = page(f'도구박스 사용 가이드 — 문서·PDF·사진 작업 방법 모음 | {site["name"]}', '도장 배경 지우기, PDF 용량 줄이기, 한글 파일 변환 등 자주 하는 문서·사진 작업을 무료 도구로 끝내는 방법을 단계별로 정리했습니다.', body, '/guide/', kind='doc', extra_ld=[bc_ld, il])
+
+# 2026-11-03 4대 메뉴: 문서 도구 전체(/tools/) · 업무 서식 센터(/forms/)
+bc_html, bc_ld = crumbs([('홈', '/'), ('문서 도구', '/tools/')])
+_doc = [t for t in tools if t['category'] != '문서']
+body = (f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>무료 문서 도구 <small>{len(_doc)}개</small></h1>'
+        '<p class="lead">PDF 합치기·용량 줄이기, 사진 변환·압축, 한글·워드·엑셀 변환, 글자수 세기까지. 설치·회원가입 없이 브라우저에서 바로 처리하고 파일은 서버로 보내지 않습니다.</p>'
+        '<p class="fm-jump"><a href="/pdf-tools/">PDF</a><a href="/image-tools/">이미지</a><a href="/convert-tools/">변환</a><a href="/char-count/">글자수 세기</a><a href="/forms/">업무 서식 →</a></p></div>'
+        + ''.join(f'<h2 class="yh-cat">{cat_head(c)} <small>{sum(1 for t in _doc if t["category"] == c)}개</small></h2><div class="yh-cards">{"".join(card(t) for t in _doc if t["category"] == c)}</div>'
+                  for c in cats if any(t['category'] == c for t in _doc)))
+il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
+    {"@type": "ListItem", "position": i + 1, "url": ORIGIN + f'/{o["slug"]}/', "name": o['title']} for i, o in enumerate(_doc)]}
+pages['/tools/'] = page(f'무료 문서 도구 모음 — PDF·사진·한글 변환·글자수 | {site["name"]}', f'PDF 합치기, PDF 용량 줄이기, 사진 용량 줄이기, HEIC 변환, 한글(HWP)·워드·엑셀 PDF 변환, 글자수 세기 등 무료 문서 도구 {len(_doc)}개. 설치·가입 없이 브라우저에서 바로 씁니다.', body, '/tools/', kind='doc', extra_ld=[bc_ld, il])
+
+FORM_GROUPS = [('fm-trade', '견적·거래', '사업자등록증 PDF·사진을 올리면 공급자·공급받는자 칸이 자동으로 채워집니다', ['quotation', 'transaction-statement', 'purchase-order', 'business-nameplate']),
+               ('fm-seal', '도장·서명', '서식에 넣을 도장·서명 이미지를 만들고 PDF에 바로 넣습니다', ['dojang', 'sign', 'pdf-sign', 'stamp-transparent'])]
+FORM_OFFICIAL = [('고용노동부', '표준 근로계약서', '누리집 검색창에 "표준 근로계약서"를 입력하면 정규직·기간제·단시간 등 유형별 양식을 받을 수 있습니다', 'https://www.moel.go.kr'),
+                 ('정부24', '주민등록등본·초본 등 민원 서류', '각종 민원 서류를 온라인으로 신청·발급합니다', 'https://www.gov.kr'),
+                 ('국세청 홈택스', '사업자등록증명 PDF', '자동 채우기에 가장 정확한 원본. 홈택스에서 PDF로 발급받아 올리세요', 'https://www.hometax.go.kr'),
+                 ('국세청 홈택스', '전자세금계산서 발행', '견적·거래가 끝난 뒤 세금계산서는 홈택스에서 발행합니다', 'https://www.hometax.go.kr')]
+FORM_NEXT = [('이력서', '64,600'), ('차용증', '21,880'), ('사직서', '21,800'), ('위임장', '15,780'), ('재직증명서', '13,950'), ('근로계약서', '12,010'), ('품의서', '3,310'), ('지출결의서', '3,250')]
+bc_html, bc_ld = crumbs([('홈', '/'), ('업무 서식', '/forms/')])
+_fg = [(a, n, d, [BYSLUG0[s] for s in sl if s in BYSLUG0]) for a, n, d, sl in FORM_GROUPS]
+body = (f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>무료 업무 서식</h1>'
+        '<p class="lead">견적서·거래명세서·발주서를 무료로 작성하고 PDF·엑셀·구글 드라이브로 저장하세요. 사업자등록증을 올리면 자동으로 채워지고, 입력한 내용과 파일은 서버로 보내지 않습니다.</p>'
+        '<p class="fm-jump">' + ''.join(f'<a href="#{a}">{n}</a>' for a, n, d, it in _fg if it) + '<a href="#fm-gov">정부·공공 서식</a><a href="#fm-next">준비 중인 서식</a></p></div>'
+        + ''.join(f'<h2 class="yh-cat" id="{a}">{n} <small>{len(it)}개</small></h2><p class="lead" style="font-size:15px;margin:0 0 10px">{html.escape(d)}</p><div class="yh-cards">{"".join(card(o) for o in it)}</div>' for a, n, d, it in _fg if it)
+        + '<h2 class="yh-cat" id="fm-gov">정부·공공 공식 서식</h2><p class="lead" style="font-size:15px;margin:0">법정·공공 양식은 기관 공식 사이트의 원본을 쓰세요. 도구박스는 해당 기관과 관계없으며 바로가기만 안내합니다.</p><ul class="fm-off">'
+        + ''.join(f'<li><span class="o">{html.escape(o)}</span><div class="d"><b>{html.escape(t)}</b><span>{html.escape(d)}</span></div><a href="{u}" rel="noopener" target="_blank">공식 사이트 ↗</a></li>' for o, t, d, u in FORM_OFFICIAL)
+        + '</ul><h2 class="yh-cat" id="fm-next">준비 중인 서식</h2><p class="lead" style="font-size:15px;margin:0">찾는 사람이 많은 순서(네이버 월간 검색수, 2026년 11월 도구박스 조회)대로 만들고 있습니다. 필요한 서식은 <a href="/qna/">Q&amp;A</a>에 남겨 주세요.</p><ul class="fm-next">'
+        + ''.join(f'<li><b>{n}</b><span>월 {v}회 검색</span></li>' for n, v in FORM_NEXT) + '</ul>')
+_fl = [o for a, n, d, it in _fg for o in it]
+il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
+    {"@type": "ListItem", "position": i + 1, "url": ORIGIN + f'/{o["slug"]}/', "name": o['title']} for i, o in enumerate(_fl)]}
+pages['/forms/'] = page(f'무료 업무 서식 — 견적서·거래명세서·발주서 작성, PDF·엑셀 저장 | {site["name"]}', '견적서·거래명세서·발주서 양식을 무료로 작성하고 PDF·엑셀·구글 드라이브로 저장하세요. 사업자등록증을 올리면 자동으로 채워집니다. 도장·서명 만들기와 정부 공식 서식 바로가기도 함께 안내합니다.', body, '/forms/', kind='doc', extra_ld=[bc_ld, il])
 
 for slug, title, desc in LEGAL:
     frag = (ROOT / 'legal' / f'{slug}.html').read_text(encoding='utf-8')

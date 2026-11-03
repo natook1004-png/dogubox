@@ -1,0 +1,162 @@
+<!-- 발주서 만들기 (브라우저 전용: 사업자등록증 글자 읽기·발주서 그리기·PDF/엑셀 저장 모두 기기 안에서. 구글 드라이브 저장은 사용자가 고른 경우에만 사용자 드라이브로 직접 업로드) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Song+Myung&display=swap" rel="stylesheet">
+<style>
+#yh-qt{--red:#d0281c;--ink:#1f2328;--muted:#5d6570;--line:#e3e6ea;--soft:#f6f7f9;
+  max-width:1040px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);line-height:1.55;box-sizing:border-box}
+#yh-qt *{box-sizing:border-box}
+#yh-qt .qt-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:18px;margin:14px 0}
+#yh-qt .qt-h{font-size:17px;font-weight:800;margin:0 0 10px}
+#yh-qt .qt-h small{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
+#yh-qt .qt-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){#yh-qt .qt-2{grid-template-columns:1fr}}
+#yh-qt .qt-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:104px;border:2px dashed #cfd4da;border-radius:12px;padding:12px;text-align:center;cursor:pointer;background:var(--soft);font-size:14px}
+#yh-qt .qt-drop b{font-size:15px}
+#yh-qt .qt-drop.over{border-color:var(--red);background:#fff4f3}
+#yh-qt .qt-drop input{position:absolute;width:1px;height:1px;opacity:0}
+#yh-qt .qt-st{font-size:13px;min-height:1.3em;margin-top:6px;color:var(--muted)}
+#yh-qt .qt-st.ok{color:#0a7a3d}#yh-qt .qt-st.bad{color:#b42318}
+#yh-qt .qt-bar{height:6px;border-radius:3px;background:#eceef1;overflow:hidden;margin-top:6px}
+#yh-qt .qt-bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+#yh-qt fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;margin:0}
+#yh-qt legend{font-weight:800;font-size:15px;padding:0 6px}
+#yh-qt label{display:block;font-size:13px;font-weight:600;margin:9px 0 4px}
+#yh-qt input[type=text],#yh-qt input[type=date],#yh-qt input[type=number],#yh-qt textarea,#yh-qt select{width:100%;font-size:15px;padding:8px 10px;border:1px solid #cfd4da;border-radius:9px;outline:none;font-family:inherit;background:#fff}
+#yh-qt textarea{resize:vertical;min-height:58px}
+#yh-qt input:focus,#yh-qt textarea:focus,#yh-qt select:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(208,40,28,.12)}
+#yh-qt input.qt-new,#yh-qt textarea.qt-new{background:#fffbe6;border-color:#e0b100}
+#yh-qt .qt-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#yh-qt .qt-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (max-width:520px){#yh-qt .qt-row3{grid-template-columns:1fr 1fr}}
+#yh-qt .yh-seg{display:flex;flex-wrap:wrap;gap:6px}
+#yh-qt .yh-seg button{flex:1 1 auto;min-width:58px;padding:7px 9px;border:1px solid #cfd4da;background:#fff;border-radius:9px;font-size:14px;cursor:pointer;color:var(--ink)}
+#yh-qt .yh-seg button[aria-pressed=true]{border-color:var(--red);background:#fff4f3;color:var(--red);font-weight:700}
+#yh-qt .qt-check{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;margin-top:10px;cursor:pointer}
+#yh-qt .qt-items{width:100%;border-collapse:collapse;font-size:14px}
+#yh-qt .qt-items th{font-size:12.5px;color:var(--muted);text-align:left;font-weight:700;padding:4px 4px 6px;border-bottom:1px solid var(--line)}
+#yh-qt .qt-items td{padding:4px;vertical-align:middle}
+#yh-qt .qt-items input{padding:7px 8px;font-size:14px}
+#yh-qt .qt-items .num{text-align:right}
+#yh-qt .qt-items .amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13.5px}
+#yh-qt .qt-del{border:0;background:none;color:#98a2b3;font-size:20px;cursor:pointer;line-height:1;padding:4px 6px}
+#yh-qt .qt-del:hover{color:var(--red)}
+@media (max-width:760px){
+  #yh-qt .qt-items thead{display:none}
+  #yh-qt .qt-items tr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}
+  #yh-qt .qt-items td{padding:0}
+  #yh-qt .qt-items td.c-name{grid-column:1/3}#yh-qt .qt-items td.c-x{grid-column:3;grid-row:1}
+  #yh-qt .qt-items td.c-amt{grid-column:1/4;text-align:right}
+  #yh-qt .qt-items td.c-note{grid-column:1/4}
+}
+#yh-qt .qt-sum{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:flex-end;font-size:14px;margin-top:10px;font-variant-numeric:tabular-nums}
+#yh-qt .qt-sum b{font-size:16px}
+#yh-qt .qt-words{text-align:right;font-size:13px;color:var(--muted);margin-top:2px}
+#yh-qt .yh-btn{flex:1 1 auto;padding:11px 14px;border-radius:10px;border:1px solid var(--red);background:var(--red);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+#yh-qt .yh-btn.yh-ghost{background:#fff;color:var(--red)}
+#yh-qt .yh-btn.sm{flex:0 0 auto;padding:7px 12px;font-size:14px}
+#yh-qt .yh-btn:disabled{opacity:.55;cursor:wait}
+#yh-qt .qt-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#yh-qt .qt-gd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+#yh-qt .qt-gd .yh-btn{background:#fff;color:#1a73e8;border-color:#1a73e8}
+#yh-qt .qt-prev{background:#eef0f3;border-radius:12px;padding:14px;display:flex;justify-content:center}
+#yh-qt canvas{width:100%;max-width:640px;height:auto;display:block;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#yh-qt .qt-msg{font-size:13.5px;min-height:1.3em;margin-top:8px;color:#0a7a3d}
+#yh-qt .qt-msg.bad{color:#b42318}
+#yh-qt .qt-msg a{color:#1a73e8;font-weight:700}
+#yh-qt .qt-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+#yh-qt [hidden]{display:none!important}
+</style>
+
+<div id="yh-qt" data-doc="order">
+  <div class="qt-card">
+    <h2 class="qt-h">1. 사업자등록증 올려서 자동으로 채우기 <small>선택 · 직접 입력해도 됩니다</small></h2>
+    <div class="qt-2">
+      <div>
+        <label class="qt-drop" id="qt-drop-me"><input type="file" accept="image/*,application/pdf" id="qt-file-me"><b>우리 회사(발주자) 사업자등록증</b><span>PDF·사진·스캔본을 끌어 놓거나 눌러서 고르기</span></label>
+        <div class="qt-bar" hidden id="qt-bar-me"><i></i></div><div class="qt-st" id="qt-st-me" role="status"></div>
+      </div>
+      <div>
+        <label class="qt-drop" id="qt-drop-to"><input type="file" accept="image/*,application/pdf" id="qt-file-to"><b>공급업체(받는 곳) 사업자등록증</b><span>PDF·사진·스캔본을 끌어 놓거나 눌러서 고르기</span></label>
+        <div class="qt-bar" hidden id="qt-bar-to"><i></i></div><div class="qt-st" id="qt-st-to" role="status"></div>
+      </div>
+    </div>
+    <p class="qt-note">글자 읽기(OCR)는 이 브라우저 안에서만 합니다. 사업자등록증은 서버로 보내지 않습니다. 사진은 처음 한 번 글자 인식 자료(약 6MB)를 내려받고, 홈택스에서 받은 PDF는 바로 읽습니다. 읽은 칸은 노란색으로 표시되니 꼭 확인하세요.</p>
+  </div>
+
+  <div class="qt-card qt-2">
+    <fieldset id="qt-me">
+      <legend>발주자 (우리 회사)</legend>
+      <label for="qt-me-no">사업자등록번호</label><input id="qt-me-no" data-k="no" type="text" inputmode="numeric" maxlength="12" placeholder="000-00-00000">
+      <label for="qt-me-name">상호</label><input id="qt-me-name" data-k="name" type="text" maxlength="40">
+      <div class="qt-row2"><div><label for="qt-me-ceo">대표자</label><input id="qt-me-ceo" data-k="ceo" type="text" maxlength="20"></div>
+      <div><label for="qt-me-tel">전화</label><input id="qt-me-tel" data-k="tel" type="text" maxlength="20"></div></div>
+      <label for="qt-me-addr">주소</label><input id="qt-me-addr" data-k="addr" type="text" maxlength="90">
+      <div class="qt-row2"><div><label for="qt-me-type">업태</label><input id="qt-me-type" data-k="type" type="text" maxlength="30"></div>
+      <div><label for="qt-me-item">종목</label><input id="qt-me-item" data-k="item" type="text" maxlength="30"></div></div>
+      <label>직인</label>
+      <div class="yh-seg" data-key="seal">
+        <button type="button" data-v="auto" aria-pressed="true">상호로 자동</button>
+        <button type="button" data-v="upload" aria-pressed="false">도장 올리기</button>
+        <button type="button" data-v="none" aria-pressed="false">없음</button>
+      </div>
+      <input id="qt-seal" type="file" accept="image/*" hidden style="margin-top:8px;font-size:13px">
+      <label class="qt-check"><input id="qt-remember" type="checkbox"> 이 기기에 우리 회사 정보 기억하기</label>
+    </fieldset>
+    <fieldset id="qt-to">
+      <legend>공급업체 (받는 곳)</legend>
+      <label for="qt-to-name">상호</label><input id="qt-to-name" data-k="name" type="text" maxlength="40" placeholder="귀하 앞에 들어갈 이름">
+      <label for="qt-to-no">사업자등록번호</label><input id="qt-to-no" data-k="no" type="text" inputmode="numeric" maxlength="12" placeholder="없으면 비워 두세요">
+      <div class="qt-row2"><div><label for="qt-to-ceo">대표자</label><input id="qt-to-ceo" data-k="ceo" type="text" maxlength="20"></div>
+      <div><label for="qt-to-tel">전화</label><input id="qt-to-tel" data-k="tel" type="text" maxlength="20"></div></div>
+      <label for="qt-to-addr">주소</label><input id="qt-to-addr" data-k="addr" type="text" maxlength="90">
+      <label for="qt-to-man">담당자 <span style="font-weight:400;color:var(--muted)">(선택)</span></label><input id="qt-to-man" data-k="man" type="text" maxlength="30">
+    </fieldset>
+  </div>
+
+  <div class="qt-card">
+    <h2 class="qt-h">2. 발주 내용</h2>
+    <div class="qt-row2">
+      <div><label for="qt-date">발주일</label><input id="qt-date" type="date"></div>
+      <div><label for="qt-no">발주번호</label><input id="qt-no" type="text" maxlength="30"></div>
+    </div>
+    <label for="qt-place">납품 장소</label><input id="qt-place" type="text" maxlength="60" placeholder="예: 서울시 중구 세종대로 110 3층 (물류 입고)">
+    <label>부가세</label>
+    <div class="yh-seg" data-key="vat">
+      <button type="button" data-v="ex" aria-pressed="true">별도 (단가에 부가세 없음)</button>
+      <button type="button" data-v="in" aria-pressed="false">포함 (단가에 부가세 있음)</button>
+      <button type="button" data-v="free" aria-pressed="false">면세</button>
+    </div>
+    <table class="qt-items" style="margin-top:12px">
+      <thead><tr><th style="width:30%">품명</th><th style="width:14%">규격</th><th style="width:9%">수량</th><th style="width:14%">단가</th><th style="width:15%;text-align:right">금액</th><th>비고</th><th></th></tr></thead>
+      <tbody id="qt-rows"></tbody>
+    </table>
+    <button type="button" class="yh-btn yh-ghost sm" id="qt-add">+ 품목 추가</button>
+    <div class="qt-sum"><span>공급가액 <b id="qt-s-sup">0</b>원</span><span>세액 <b id="qt-s-tax">0</b>원</span><span>합계 <b id="qt-s-tot" style="color:var(--red)">0</b>원</span></div>
+    <div class="qt-words" id="qt-s-words"></div>
+    <div class="qt-row2" style="margin-top:6px">
+      <div><label for="qt-due">납기일</label><input id="qt-due" type="text" maxlength="40" placeholder="예: 2026년 11월 20일까지"></div>
+      <div><label for="qt-pay">결제 조건</label><input id="qt-pay" type="text" maxlength="40" placeholder="예: 납품 후 30일 이내 현금"></div>
+    </div>
+    <label for="qt-memo">특이사항</label><textarea id="qt-memo" maxlength="400" rows="3" placeholder="예: 납품 시 거래명세서 동봉, 검수 후 대금 지급"></textarea>
+  </div>
+
+  <div class="qt-card">
+    <h2 class="qt-h">3. 확인하고 저장</h2>
+    <div class="qt-prev"><canvas id="qt-cv" width="1654" height="2339" role="img" aria-label="발주서 미리보기"></canvas></div>
+    <div class="qt-actions">
+      <button type="button" class="yh-btn" id="qt-pdf">PDF 다운로드</button>
+      <button type="button" class="yh-btn yh-ghost" id="qt-xlsx">엑셀 다운로드</button>
+      <button type="button" class="yh-btn yh-ghost" id="qt-png">이미지(PNG)</button>
+      <button type="button" class="yh-btn yh-ghost" id="qt-print">인쇄</button>
+    </div>
+    <div class="qt-gd">
+      <button type="button" class="yh-btn sm" id="qt-drive">구글 드라이브에 저장</button>
+      <label class="qt-check" style="margin:0"><input id="qt-drive-x" type="checkbox"> 엑셀도 함께</label>
+      <span class="qt-note" style="margin:0">내 구글 드라이브의 "도구박스 발주서" 폴더에 저장합니다. 도구박스 서버를 거치지 않습니다.</span>
+    </div>
+    <div class="qt-msg" id="qt-msg" role="status"></div>
+  </div>
+</div>
+
+<script src="{{asset:docform.js}}" defer></script>
