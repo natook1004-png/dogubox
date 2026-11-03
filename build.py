@@ -447,7 +447,7 @@ bc_html, bc_ld = crumbs([('홈', '/'), ('업무 서식', '/forms/')])
 _fg = [(a, n, d, [BYSLUG0[s] for s in sl if s in BYSLUG0]) for a, n, d, sl in FORM_GROUPS]
 body = (f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>무료 업무 서식</h1>'
         '<p class="lead">견적서·거래명세서·발주서, 사직서·휴가신청서·경위서, 재직·경력증명서, 차용증·위임장을 무료로 작성하고 PDF·워드·엑셀로 저장하세요. 입력한 내용과 파일은 서버로 보내지 않습니다.</p>'
-        '<p class="fm-jump">' + ''.join(f'<a href="#{a}">{n}</a>' for a, n, d, it in _fg if it) + '<a href="#fm-gov">정부·공공 서식</a><a href="#fm-next">준비 중인 서식</a></p></div>'
+        '<p class="fm-jump">' + ''.join(f'<a href="#{a}">{n}</a>' for a, n, d, it in _fg if it) + '<a href="#fm-gov">정부·공공 서식</a><a href="#fm-next">준비 중인 서식</a><a href="/forms/download/" style="border-color:var(--c);color:var(--c);font-weight:700">빈 양식 한 번에 받기 (한글·PDF·워드·엑셀) →</a></p></div>'
         + ''.join(f'<h2 class="yh-cat" id="{a}">{n} <small>{len(it)}개</small></h2><p class="lead" style="font-size:15px;margin:0 0 10px">{html.escape(d)}</p><div class="yh-cards">{"".join(card(o) for o in it)}</div>' for a, n, d, it in _fg if it)
         + '<h2 class="yh-cat" id="fm-gov">정부·공공 공식 서식 <a href="/forms/gov/" style="font-size:14px;font-weight:600;color:var(--c);margin-left:8px">찾는 법 자세히 →</a></h2><p class="lead" style="font-size:15px;margin:0">법정·공공 양식은 기관 공식 사이트의 원본을 쓰세요. 도구박스는 해당 기관과 관계없으며 바로가기만 안내합니다.</p><ul class="fm-off">'
         + ''.join(f'<li><span class="o">{html.escape(o)}</span><div class="d"><b>{html.escape(t)}</b><span>{html.escape(d)}</span></div><a href="{u}" rel="noopener" target="_blank">공식 사이트 ↗</a></li>' for o, t, d, u in FORM_OFFICIAL)
@@ -474,6 +474,37 @@ body = (f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>정부 서�
         + '. 병가 신청에는 건강 정보를 회사가 요구하는 범위에서 최소한으로만 적으세요.</p>'
         '<p class="g-meta" style="margin-top:18px"><span>확인일: 2026년 11월 3일 · 도구박스는 위 기관과 관계없으며 바로가기만 안내합니다.</span></p></div></div>')
 pages['/forms/gov/'] = page(f'정부 서식 찾는 법 — 정부24·고용노동부·고용24·국세청 공식 양식 | {site["name"]}', '민원 서류는 정부24, 표준 근로계약서는 고용노동부, 실업급여·육아휴직은 고용24, 사업자등록 서류는 국세청. 공식 서식을 어디서 받는지와 제출 전에 확인할 것을 정리했습니다.', body, '/forms/gov/', kind='doc', extra_ld=[bc_ld])
+
+# 2026-11-03 서식 자료실: 빈 양식을 한글(HWPX)·PDF·워드·엑셀로 바로 받기 (assets/docsimple.js 라이브러리 모드, 브라우저에서 파일 생성)
+DL_GROUPS = [('견적·거래', [('b_quote', '견적서', 'quotation'), ('b_statement', '거래명세서', 'transaction-statement'), ('b_order', '발주서', 'purchase-order'), ('b_receipt', '영수증', None)]),
+             ('회사·총무', [('b_approval', '품의서', None), ('b_expense', '지출결의서', None), ('b_minutes', '회의록', None)]),
+             ('인사·근태', [('resignation', '사직서', 'resignation-letter'), ('leave', '휴가신청서 (연차·반차·병가)', 'leave-request'), ('incident', '경위서', 'incident-report'), ('employment', '재직증명서', 'employment-certificate'), ('career', '경력증명서', 'career-certificate')]),
+             ('개인·계약', [('loan', '차용증', 'loan-agreement'), ('poa', '위임장', 'power-of-attorney')])]
+DL_FMT = [('hwpx', '한글', 'h'), ('pdf', 'PDF', ''), ('docx', '워드', 'w'), ('xlsx', '엑셀', 'x')]
+DL_CSS = ('<style>.dl-g{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:10px 0 0}.dl-r{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}.dl-r:first-child{border-top:0}'
+          '.dl-r b{flex:1;font-size:16px;min-width:0}.dl-r b a{font-size:13px;font-weight:600;color:var(--c);margin-left:8px;text-decoration:none;white-space:nowrap}.dl-f{display:flex;gap:6px;flex-wrap:wrap}'
+          '#df-lib-msg{position:sticky;bottom:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:14px;min-height:0}#df-lib-msg:empty{display:none}'
+          '@media(max-width:600px){.dl-r{flex-wrap:wrap;gap:8px}.dl-r b{flex-basis:100%}}</style>')
+bc_html, bc_ld = crumbs([('홈', '/'), ('업무 서식', '/forms/'), ('서식 자료실', '/forms/download/')])
+body = (DL_CSS + f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>서식 자료실 <small>빈 양식 무료 다운로드</small></h1>'
+        '<p class="lead">자주 쓰는 업무 서식을 한글(HWPX)·PDF·워드(DOCX)·엑셀(XLSX)로 바로 받으세요. 회원가입 없이 무료이고, 파일은 누르는 순간 내 브라우저에서 만들어집니다. 내용을 채워서 받으려면 "바로 작성"을 누르세요.</p>'
+        '<p class="fm-jump"><a href="#official">정부·공공 공식 서식 원본</a><a href="/forms/">업무 서식 센터</a></p></div>'
+        '<div id="yh-df" data-mode="library"></div><div data-msg="df-lib-msg">'
+        + ''.join(f'<h2 class="yh-cat">{html.escape(g)} <small>{len(items)}종</small></h2><div class="dl-g">'
+                  + ''.join(f'<div class="dl-r"><b>{html.escape(n)}' + (f'<a href="/{sl}/">바로 작성 →</a>' if sl and sl in BYSLUG0 else '') + '</b><span class="dl-f">'
+                            + ''.join(f'<button type="button" class="df-fb {c}" data-blank="{k}" data-fmt="{f}" aria-label="{html.escape(n)} 빈 양식 {t}로 받기">{t}</button>' for f, t, c in DL_FMT) + '</span></div>' for k, n, sl in items)
+                  + '</div>' for g, items in DL_GROUPS)
+        + '<p class="df-msg" id="df-lib-msg" role="status" aria-live="polite"></p></div>'
+        '<h2 class="yh-cat" id="official">정부·공공 공식 서식 원본</h2><p class="lead" style="font-size:15px;margin:0">기관에 내는 법정·공식 서식은 기관이 수시로 고치므로 도구박스에 복사해 두지 않고, 최신 원본을 받는 공식 페이지로 바로 연결합니다. <a href="/forms/gov/">찾는 법 자세히 →</a></p><ul class="fm-off">'
+        + ''.join(f'<li><span class="o">{html.escape(o)}</span><div class="d"><b>{html.escape(t)}</b><span>{html.escape(d)}</span></div><a href="{src}" rel="noopener" target="_blank">원본 받기 ↗</a></li>' for o, u, t, d, src in GOV_SRC)
+        + '</ul><div class="yh-after" style="margin-top:18px"><div class="g-art"><h2 id="faq">자주 묻는 질문</h2>'
+        '<p><b>한글 파일(HWPX)은 어떤 버전에서 열리나요?</b><br>HWPX는 한글 2014 이후 버전과 한컴오피스 웹·모바일에서 열립니다. 예전 한글이라면 워드(DOCX) 파일을 받아 여세요.</p>'
+        '<p><b>정말 무료인가요?</b><br>무료이고 회원가입도 없습니다. 받은 서식은 회사·개인 업무에 자유롭게 고쳐 써도 됩니다.</p>'
+        '<p><b>엑셀 파일은 계산이 되나요?</b><br>칸과 테두리를 맞춘 빈 양식입니다. 합계 칸에는 직접 SUM 수식을 넣어 쓰세요. 자동 계산이 필요하면 견적서·거래명세서·발주서는 바로 작성 화면을 쓰세요.</p>'
+        '<p><b>정부 공식 서식도 여기서 받을 수 있나요?</b><br>공식 서식은 위 "원본 받기"로 기관 사이트에서 최신본을 받으세요. 오래된 서식을 내면 반려될 수 있습니다.</p></div></div>'
+        f'<script src="/assets/docsimple.js?v={ASSET_VER["docsimple.js"]}" defer></script>')
+il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n} for i, (k, n, sl) in enumerate([x for g, it in DL_GROUPS for x in it])]}
+pages['/forms/download/'] = page(f'서식 자료실 — 빈 양식 무료 다운로드 (한글·PDF·워드·엑셀) | {site["name"]}', '견적서·거래명세서·발주서·영수증, 품의서·지출결의서·회의록, 사직서·휴가신청서·경위서·재직·경력증명서, 차용증·위임장 빈 양식을 한글(HWPX)·PDF·워드·엑셀로 무료 다운로드. 회원가입 없음.', body, '/forms/download/', kind='doc', extra_ld=[bc_ld, il, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "한글 파일(HWPX)은 어떤 버전에서 열리나요?", "acceptedAnswer": {"@type": "Answer", "text": "HWPX는 한글 2014 이후 버전과 한컴오피스 웹·모바일에서 열립니다. 예전 한글이라면 워드(DOCX) 파일을 받아 여세요."}}, {"@type": "Question", "name": "정부 공식 서식도 여기서 받을 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "공식 서식은 기관 사이트에서 최신본을 받으세요. 오래된 서식을 내면 반려될 수 있습니다."}}]}])
 
 for slug, title, desc in LEGAL:
     frag = (ROOT / 'legal' / f'{slug}.html').read_text(encoding='utf-8')
