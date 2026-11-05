@@ -102,7 +102,7 @@ footer .in{max-width:1200px}
 
 
 # 2026-11-03 4대 메뉴 개편(분석7): 문서 도구 · 업무 서식 · 키워드 분석 · 가이드
-FORM_CORE = ['quotation', 'transaction-statement', 'purchase-order', 'business-nameplate', 'resignation-letter', 'leave-request', 'incident-report', 'employment-certificate', 'career-certificate', 'loan-agreement', 'power-of-attorney', 'written-apology', 'certified-letter']
+FORM_CORE = ['ledger', 'quotation', 'transaction-statement', 'purchase-order', 'business-nameplate', 'resignation-letter', 'leave-request', 'incident-report', 'employment-certificate', 'career-certificate', 'loan-agreement', 'power-of-attorney', 'written-apology', 'certified-letter']
 NAV4 = [('t', '/tools/', '문서 도구'), ('f', '/forms/', '업무 서식'), ('k', '/realtime/', '키워드 분석'), ('g', '/blog/', '가이드')]
 def main_nav(path):
     seg = (path or '/').strip('/').split('/')[0]
@@ -444,7 +444,7 @@ il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": 
     {"@type": "ListItem", "position": i + 1, "url": ORIGIN + f'/{o["slug"]}/', "name": o['title']} for i, o in enumerate(_doc)]}
 pages['/tools/'] = page(f'무료 문서 도구 모음 — PDF·사진·한글 변환·글자수 | {site["name"]}', f'PDF 합치기, PDF 용량 줄이기, 사진 용량 줄이기, HEIC 변환, 한글(HWP)·워드·엑셀 PDF 변환, 글자수 세기 등 무료 문서 도구 {len(_doc)}개. 설치·가입 없이 브라우저에서 바로 씁니다.', body, '/tools/', kind='doc', extra_ld=[bc_ld, il])
 
-FORM_GROUPS = [('fm-trade', '견적·거래', '사업자등록증 PDF·사진을 올리면 공급자·공급받는자 칸이 자동으로 채워집니다', ['quotation', 'transaction-statement', 'purchase-order', 'business-nameplate']),
+FORM_GROUPS = [('fm-trade', '견적·거래', '사업자등록증 PDF·사진을 올리면 공급자·공급받는자 칸이 자동으로 채워집니다', ['ledger', 'quotation', 'transaction-statement', 'purchase-order', 'business-nameplate']),
                ('fm-hr', '인사·근태', '사직서·휴가신청서·경위서·시말서, 재직·경력증명서를 바로 작성해 PDF·한글·워드·엑셀로 저장합니다', ['resignation-letter', 'leave-request', 'incident-report', 'written-apology', 'employment-certificate', 'career-certificate']),
                ('fm-life', '개인·계약', '차용증·위임장, 상대에게 공식적으로 알릴 때 쓰는 내용증명', ['loan-agreement', 'power-of-attorney', 'certified-letter']),
                ('fm-seal', '도장·서명', '서식에 넣을 도장·서명 이미지를 만들고 PDF에 바로 넣습니다', ['dojang', 'sign', 'pdf-sign', 'stamp-transparent'])]
@@ -658,6 +658,7 @@ export default {
     if (p === '/qna' || p.startsWith('/qna/')) return handleQna(request, env || {}, url, ctx);
     if (p === '/admin' || p.startsWith('/admin/')) return handleAdmin(request, env || {}, url);
     if (p.startsWith('/auth/') || p.startsWith('/api/user/')) return handleUser(request, env || {}, url);
+    if (p === '/api/ev') return handleEv(request, env || {});
     if (p === '/api/kw') return handleKw(request, env || {}, url);
     if (p === '/api/kw-week') return handleKwWeek(request, env || {}, url);
     if (p === '/api/kw-recent') return handleKwRecent(request, env || {}, url);
@@ -712,6 +713,7 @@ ADMIN_BUNDLE = '\n'.join([
     '// ---- admin: src/admin/admin.js ----', (ROOT / 'src/admin/admin.js').read_text(encoding='utf-8'),
     '// ---- qna: src/qna/qna.js ----', (ROOT / 'src/qna/qna.js').read_text(encoding='utf-8'),
     '// ---- user: src/user/user-api.js ----', (ROOT / 'src/user/user-api.js').read_text(encoding='utf-8'),
+    '// ---- ev: src/ev.js ----', (ROOT / 'src/ev.js').read_text(encoding='utf-8'),
     (ROOT / 'src/realtime/kw-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/shop-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/rank-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/yt-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/brank-api.js').read_text(encoding='utf-8'),
     'const BLOG_SHELL = ' + json.dumps(BLOG_SHELL, ensure_ascii=False).replace('</', '<\\/') + ';',
     'const QNA_SHELL = ' + json.dumps(QNA_SHELL, ensure_ascii=False).replace('</', '<\\/') + ';',

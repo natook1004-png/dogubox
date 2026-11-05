@@ -1145,6 +1145,30 @@
     "power-of-attorney",
     "written-apology"
    ]
+  },
+  "ledger": {
+   "title": "무료 장부 프로그램 · 웹 ERP — 거래처·재고·미수금 관리, 구글 시트 저장",
+   "uses": [
+    "엑셀로 하던 거래처·매출·미수금 관리를 한 화면으로 옮길 때",
+    "견적서를 거래명세서로 바꾸고 받을 돈·연체를 자동으로 계산할 때",
+    "재고 수량과 안전재고 부족을 휴대폰에서도 확인할 때"
+   ],
+   "kw": [
+    "무료 장부 프로그램",
+    "무료 ERP",
+    "웹 ERP",
+    "소상공인 장부",
+    "거래처 관리 프로그램",
+    "미수금 관리",
+    "재고관리 프로그램 무료",
+    "매출 장부"
+   ],
+   "rel": [
+    "quotation",
+    "transaction-statement",
+    "purchase-order",
+    "business-nameplate"
+   ]
   }
  },
  "popular": [
