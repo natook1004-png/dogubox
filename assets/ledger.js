@@ -1007,4 +1007,6 @@
   // 시험용 훅 (화면 동작에는 영향 없음)
   window.__dgbLedger = {state: function () { return S; }, balances: balances, stockOf: stockOf, calcLine: calcLine, parsePaste: parsePaste, pending: pendingCount, mode: function () { return mode; }, save: function () { return saveState; }, flush: flush};
   startScreen();
+  // 홈의 "예시로 둘러보기": /ledger/?demo=1 → 체험 장부를 바로 열고, 비어 있으면 예시 데이터를 넣는다
+  if (/[?&]demo=1(&|$)/.test(location.search)) { openDemo(); if (!S.docs.length && !S.partners.length) sample(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
 })();
