@@ -103,11 +103,11 @@ footer .in{max-width:1200px}
 
 # 2026-11-03 4대 메뉴 개편(분석7): 문서 도구 · 업무 서식 · 키워드 분석 · 가이드
 FORM_CORE = ['ledger', 'quotation', 'transaction-statement', 'purchase-order', 'business-nameplate', 'resignation-letter', 'leave-request', 'incident-report', 'employment-certificate', 'career-certificate', 'loan-agreement', 'power-of-attorney', 'written-apology', 'certified-letter']
-NAV4 = [('t', '/tools/', '문서 도구'), ('f', '/forms/', '업무 서식'), ('k', '/realtime/', '키워드 분석'), ('g', '/blog/', '가이드')]
+NAV4 = [('e', '/ledger/', '장부 ERP'), ('f', '/forms/', '업무 서식'), ('t', '/tools/', '문서 도구'), ('k', '/realtime/', '키워드 분석'), ('g', '/blog/', '가이드')]
 def main_nav(path):
     seg = (path or '/').strip('/').split('/')[0]
     t = BYSLUG0.get(seg) if 'BYSLUG0' in globals() else None
-    on = ('f' if seg == 'forms' or (t and t['category'] == '문서') else 'k' if seg in ('keyword', 'realtime') else
+    on = ('e' if seg == 'ledger' else 'f' if seg == 'forms' or (t and t['category'] == '문서') else 'k' if seg in ('keyword', 'realtime') else
           'g' if seg in ('guide', 'blog', 'qna') else 't' if seg == 'tools' or seg.endswith('-tools') or t else '')
     return (''.join(f'<a class="m{" on" if k == on else ""}" href="{h}"' + (' aria-current="page"' if h == path else '') + f'>{n}</a>' for k, h, n in NAV4)
             + '<a class="s" href="/qna/">Q&amp;A</a><a class="s" href="/keyword/saved/">☆ 관심</a>')
@@ -131,6 +131,31 @@ NAV_CSS = ('.yh-top nav a.m{color:#e2e8f0;font-size:15px;font-weight:700;padding
            '.fm-off a{flex:0 0 auto;color:var(--c);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}'
            '@media(max-width:600px){.fm-off li{flex-wrap:wrap;gap:4px 10px;padding:12px 14px}.fm-off .o{flex-basis:100%}.fm-off .d{flex-basis:calc(100% - 90px)}}'
            '.fm-next{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:12px 0 0;padding:0}.fm-next li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.fm-next b{display:block;font-size:15px}.fm-next span{font-size:12px;color:var(--muted)}')
+SEARCH_CSS = ('.yh-sf{position:relative;display:flex;align-items:center;flex:0 1 460px;min-width:0;height:40px;margin:0 4px 0 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;transition:background .15s,border-color .15s}'
+    '.yh-sf:focus-within{background:#fff;border-color:#fff}'
+    '.yh-sf select{appearance:none;-webkit-appearance:none;font:inherit;font-size:13px;font-weight:600;color:#cbd5e1;background:transparent url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 10 6%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 fill=%27none%27 stroke=%27%2394a3b8%27 stroke-width=%271.6%27/%3E%3C/svg%3E") no-repeat right 9px center/10px 6px;border:0;border-right:1px solid rgba(255,255,255,.16);height:100%;padding:0 26px 0 12px;cursor:pointer;border-radius:12px 0 0 12px;outline-offset:-3px}'
+    '.yh-sf:focus-within select{color:#475569;border-right-color:#e2e8f0}.yh-sf select option{color:#172033}'
+    '.yh-sf input{flex:1;min-width:0;height:100%;border:0;background:none;color:#fff;font:inherit;font-size:14px;padding:0 10px;outline:none}.yh-sf input::placeholder{color:#94a3b8}.yh-sf:focus-within input{color:#172033}'
+    '.yh-sf input::-webkit-search-cancel-button{display:none}'
+    '.yh-sf>button{display:grid;place-items:center;width:40px;height:100%;border:0;background:none;color:#cbd5e1;cursor:pointer;border-radius:0 12px 12px 0}.yh-sf:focus-within>button{color:#172033}'
+    '.yh-sf svg,.yh-sbtn svg{width:18px;height:18px}'
+    '.yh-sl{position:absolute;top:calc(100% + 8px);left:0;width:max(100%,min(480px,calc(100vw - 24px)));background:#fff;border:1px solid #e3e6ea;border-radius:16px;box-shadow:0 22px 50px rgba(15,23,42,.22);padding:8px;max-height:min(70vh,560px);overflow:auto;z-index:60;color:#172033;text-align:left}'
+    '.yh-sl[hidden]{display:none}.yh-sl .gh{font-size:11.5px;font-weight:700;color:#8a93a3;margin:8px 10px 4px;letter-spacing:.04em}'
+    '.it{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:10px;text-decoration:none;color:#172033}.yh-sl .it.on,.yh-sl .it:hover,.srch-list .it:hover{background:#f3f4f6}'
+    '.it .ic{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;flex:0 0 auto}.it .ic svg{width:18px;height:18px}'
+    '.it .ic.erp{background:#e8edf9;color:#16213a}.it .ic.form{background:#fdeeeb;color:#c8321f}.it .ic.tool{background:#eaf0ff;color:#2f5bd3}.it .ic.kw{background:#e6f4ee;color:#13805c}.it .ic.guide{background:#fff3df;color:#b0600a}.it .ic.etc{background:#f1f2f4;color:#5d6570}'
+    '.it .tx{flex:1;min-width:0;display:flex;flex-direction:column}.it .tx b{font-size:14.5px;font-weight:700}.it .tx small{font-size:12.5px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    '.it .ct{font-size:11.5px;color:#6b7280;border:1px solid #e3e6ea;border-radius:999px;padding:1px 8px;white-space:nowrap}'
+    '.yh-sl .ft{display:flex;align-items:center;gap:8px;padding:10px;margin-top:4px;border-top:1px solid #eef0f3;font-size:13.5px;font-weight:600;color:#2f5bd3;text-decoration:none;border-radius:10px}.yh-sl .ft svg:last-child{margin-left:auto}'
+    '.yh-sl .ft.kw{color:#13805c;border-top:0;margin-top:0}.yh-sl .ft.on,.yh-sl .ft:hover{background:#f3f4f6}.yh-sl .none{font-size:13.5px;color:#6b7280;margin:10px}'
+    '.yh-sbtn{display:none;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:none;color:#e2e8f0;cursor:pointer;margin-left:auto}'
+    '@media(max-width:1100px){.yh-sf{order:1;flex:1 1 280px}}'
+    '@media(max-width:720px){.yh-sbtn{display:grid;order:1}.yh-top .yh-lang{margin-left:0!important}.yh-sf{display:none;order:3;flex:1 1 100%;margin:2px 0 0}.yh-top nav{order:4}.yh-top.yh-sopen .yh-sf{display:flex}.yh-sl{width:100%}.it .ct{display:none}}')
+SEARCH_FORM = ('<form class="yh-sf" id="yh-sf" action="/search/" method="get" role="search" autocomplete="off" data-idx="/assets/sindex.json?v=__SIDX__">'
+    '<select name="c" aria-label="검색 범위"><option value="">전체</option><option value="erp">장부</option><option value="form">업무 서식</option><option value="tool">문서 도구</option><option value="kw">키워드 분석</option><option value="guide">가이드</option></select>'
+    '<input name="q" type="search" maxlength="40" placeholder="도구·서식·메뉴 검색 (예: 견적서, PDF 합치기)" aria-label="사이트 전체 검색" role="combobox" aria-expanded="false" aria-controls="yh-sl" aria-autocomplete="list">'
+    '<button type="submit" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>'
+    '<div class="yh-sl" id="yh-sl" role="listbox" aria-label="검색 결과" hidden></div></form>')
 FOOT_DEFAULT = '무료 도구(PDF·이미지·도장 등)는 브라우저 안에서 처리되어 파일과 입력한 글이 서버로 전송·저장되지 않습니다. 키워드 분석은 입력한 키워드만 네이버 API 조회에 사용합니다.'
 
 LEGAL = [('about', '도구박스 소개', '도구박스 운영자(바르고오르다)와 운영 원칙: 파일을 서버에 올리지 않는 무료 도구 33개, 키워드 분석 데이터 출처, 블로그 작성 방식, 문의 방법을 안내합니다.'),
@@ -175,15 +200,15 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
 {hreflang_links(path)}
 <meta property="og:image" content="{OG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 {ld_html}
-<style>{CSS}{NAV_CSS}{LANG_CSS}</style>
-</head><body>
-<header class="yh-top"><div class="in"><a class="yh-logo" href="/">{LOGO_SVG}{html.escape(site['name'])}</a><nav aria-label="주 메뉴">{main_nav(path)}</nav>{lang_menu(path)}</div></header>
+<style>{CSS}{NAV_CSS}{SEARCH_CSS}{LANG_CSS}</style>
+</head><body{' class="pg-home"' if kind == 'home' else ''}>
+<header class="yh-top"><div class="in"><a class="yh-logo" href="/">{LOGO_SVG}{html.escape(site['name'])}</a>{SEARCH_FORM}<button type="button" class="yh-sbtn" aria-label="검색 열기" aria-controls="yh-sf" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button><nav aria-label="주 메뉴">{main_nav(path)}</nav>{lang_menu(path)}</div></header>
 <main{' class="wide"' if wide or kind == 'home' else ''}>
 {body}
 </main>
 <footer><div class="in">{foot or FOOT_DEFAULT} · {html.escape(site['name'])} · 운영 {html.escape(site.get('operator', ''))}
 <nav><a href="/about/">소개·문의</a><a href="/blog/">블로그</a><a href="/qna/">Q&amp;A</a><a href="/privacy/"><b>개인정보처리방침</b></a><a href="/terms/">이용약관</a><a href="/licenses/">오픈소스 고지</a></nav></div></footer>
-{tail}{LANG_JS}</body></html>
+<script src="/assets/search.js?v={ASSET_VER['search.js']}" defer></script>{tail}{LANG_JS}</body></html>
 """
 
 
@@ -237,41 +262,6 @@ def gcard_home(g):
     return (f'<a class="yh-card" href="/guide/{g["slug"]}/"><i>i</i><div><b>{html.escape(g["h1"])}</b><span>{html.escape(g.get("card") or g["desc"])}</span></div></a>')
 BYSLUG0 = {t['slug']: t for t in tools}
 RECENT_JS = "<script>try{var k='dgb_recent',s=%s,a=JSON.parse(localStorage.getItem(k)||'[]');a=[s].concat(a.filter(function(x){return x!==s})).slice(0,8);localStorage.setItem(k,JSON.stringify(a))}catch(e){}</script>"
-IDX = [{"s": t['slug'], "t": t['title'], "sh": t['short'], "i": t['icon'], "c": t.get('card') or t['desc'], "d": t['desc'], "cat": t['category'],
-        "kw": SEO['tools'].get(t['slug'], {}).get('kw', []), "rel": SEO['tools'].get(t['slug'], {}).get('rel', [])} for t in tools]
-HOME_JS = r"""<script>(function(){
-var T=__IDX__,by={};T.forEach(function(x){by[x.s]=x;});
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function card(x){return '<a class="yh-card" href="/'+x.s+'/"><i>'+esc(x.i)+'</i><div><b>'+esc(x.sh)+'</b><span>'+esc(x.c)+'</span></div></a>';}
-function norm(s){return String(s).toLowerCase().replace(/\s+/g,'');}
-function score(x,q,loose){var toks=q.toLowerCase().split(/\s+/).filter(Boolean),hay=[norm(x.sh),norm(x.t)],kws=x.kw.map(norm),desc=norm(x.c+' '+x.d),tot=0,ok=true;
- toks.forEach(function(tk){var t=norm(tk),s=0;
-  if(hay.some(function(h){return h.indexOf(t)>=0;}))s=10;
-  else if(kws.some(function(k){return k.indexOf(t)>=0||(k.length>=2&&t.indexOf(k)>=0);}))s=8;
-  else if(desc.indexOf(t)>=0)s=4;
-  if(!s)ok=false;tot+=s;});
- if(!ok&&!loose)return 0;var nq=norm(q);if(hay.some(function(h){return h.indexOf(nq)>=0;}))tot+=5;if(kws.indexOf(nq)>=0)tot+=6;return tot;}
-var q=document.getElementById('yh-q'),sr=document.getElementById('yh-sr'),list=document.getElementById('yh-sr-list'),relh=document.getElementById('yh-sr-relh'),rel=document.getElementById('yh-sr-rel'),none=document.getElementById('yh-sr-none'),first=null;
-function run(){var v=q.value.trim();first=null;
- try{history.replaceState(null,'',v?('?q='+encodeURIComponent(v)):location.pathname);}catch(e){}
- if(!v){sr.hidden=true;return;}
- function rank(loose){var r=T.map(function(x){return[x,score(x,v,loose)];}).filter(function(p){return p[1]>0;}).sort(function(a,b){return b[1]-a[1];});var top=r.length?r[0][1]:0;return r.filter(function(p){return p[1]>=top*0.5;}).map(function(p){return p[0];});}
- var r=rank(false);if(!r.length)r=rank(true);r=r.slice(0,8);
- sr.hidden=false;none.hidden=r.length>0;list.innerHTML=r.map(card).join('');first=r[0]||null;
- var seen={},out=[];r.forEach(function(x){seen[x.s]=1;});
- r.slice(0,3).forEach(function(x){x.rel.forEach(function(s){if(!seen[s]&&by[s]){seen[s]=1;out.push(by[s]);}});});
- if(r[0])T.forEach(function(x){if(out.length<6&&!seen[x.s]&&x.cat===r[0].cat){seen[x.s]=1;out.push(x);}});
- out=out.slice(0,6);relh.hidden=rel.hidden=!out.length;rel.innerHTML=out.map(card).join('');}
-q.addEventListener('input',run);
-q.addEventListener('keydown',function(e){if(e.key==='Enter'&&first){location.href='/'+first.s+'/';}});
-[].forEach.call(document.querySelectorAll('[data-q]'),function(a){a.addEventListener('click',function(e){e.preventDefault();q.value=a.getAttribute('data-q');run();q.focus();});});
-try{var v0=new URLSearchParams(location.search).get('q');if(v0){q.value=v0;run();}}catch(e){}
-try{var rc=JSON.parse(localStorage.getItem('dgb_recent')||'[]').filter(function(s){return by[s];});
- if(rc.length){document.getElementById('yh-rc-list').innerHTML=rc.map(function(s){return card(by[s]);}).join('');document.getElementById('yh-rc').hidden=false;}
- document.getElementById('yh-rc-clear').addEventListener('click',function(){try{localStorage.removeItem('dgb_recent');}catch(e){}document.getElementById('yh-rc').hidden=true;});
-}catch(e){}
-})();</script>"""
-HOME_JS = HOME_JS.replace('__IDX__', json.dumps(IDX, ensure_ascii=False).replace('</', '<\\/'))
 POP = [BYSLUG0[x] for x in SEO.get('popular', []) if x in BYSLUG0]
 H = SEO['home']
 KXCSS = '/assets/kx.css?v=' + ASSET_VER['kx.css']
@@ -284,84 +274,170 @@ FLOWS = [('서류 제출 한 번에', ['dojang', 'pdf-sign', 'pdf-compress']),
          ('한글·워드 문서 보내기', ['hwp-to-pdf', 'pdf-merge', 'pdf-protect'])]
 RANK_CATS = [('50000003', '디지털/가전'), ('50000000', '패션의류'), ('50000001', '패션잡화'), ('50000002', '화장품/미용'), ('50000004', '가구/인테리어'), ('50000005', '출산/육아'), ('50000006', '식품'), ('50000007', '스포츠/레저'), ('50000008', '생활/건강'), ('50000009', '여가/생활편의'), ('50005542', '도서')]
 EXKW = ['캠핑의자', '가습기', '텀블러', '다이어트 도시락', '전기요금']
-CAT_TILES = ''.join(f'<a class="yh-card" href="{u}"><i>{i}</i><div><b>{n}</b><span>{sum(1 for t in tools if t["category"] == c)}개<em> · {d}</em></span></div></a>'
-    for c, i, n, u, d in [('PDF', '合', 'PDF', '/pdf-tools/', '합치기·용량'), ('이미지', '▣', '이미지', '/image-tools/', '변환·용량·자르기'),
-                          ('변환', '⇄', '변환', '/convert-tools/', '워드·엑셀·한글'), ('문서', '印', '도장·서명', '/stamp-sign-tools/', '도장·전자서명'),
-                          ('글쓰기', '가', '글쓰기', '/char-count/', '글자수 세기')] if any(t['category'] == c for t in tools))
-# 2026-10-26 ui-craft-check: 모바일 홈 6,434px → 도구 목록 2칸 압축·설명 숨김, 추천 칩 6개·랭킹 5위까지, 빈 비교 상자 숨김, 중복 메뉴 제거
-HOME_CSS = ('<style>'
-    # 2026-11-03 홈 상단 축소 (사용자: 캡처가 너무 큼): 제목 한 줄·검색 탭을 제목 옆으로·입력칸 48px·추천어 한 줄
-    '.kx-hero{padding:20px 24px 16px;border-radius:16px;margin:0 0 14px}.kx-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;margin:0 0 12px}'
-    '.kx-hero h1{font-size:28px;line-height:1.25;margin:0 0 4px}.kx-hero .sub{font-size:15px;margin:0}.kx-hero .kx-mode{margin:0;flex:none}'
-    '.kx-hero .kx-mode button{font-size:14px;min-height:36px;padding:7px 14px}'
-    '.kx-hero .kx-sf input,.kx-hero .kx-sf select,.kx-hero .kx-sf button,.kx-hero #yh-q{height:48px;font-size:16px;border-radius:12px}.kx-hero .kx-sf button{padding:0 22px}'
-    '.kx-hero .kx-chips{margin:10px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.kx-hero .kx-chips::-webkit-scrollbar{display:none}.kx-hero .kx-chips>*{flex:none;white-space:nowrap}'
-    '@media(max-width:600px){.kx-hero{padding:14px 14px 12px;border-radius:14px}.kx-top{margin:0 0 10px;gap:8px}.kx-hero h1{font-size:21px}.kx-hero .sub{font-size:13.5px}'
-    '.kx-hero .kx-mode button{font-size:13px;min-height:34px;padding:6px 11px}.kx-hero .kx-sf{gap:6px}.kx-hero .kx-sf input{flex:1 1 100%;height:46px}'
-    '.kx-hero .kx-sf select,.kx-hero .kx-sf button{flex:1 1 0;height:44px}.kx-hero #yh-q{height:46px}}'
-    '@media(max-width:600px){#all .yh-cards{grid-template-columns:1fr 1fr;gap:8px}'
-    '#all .yh-card{padding:10px;gap:8px;align-items:center}#all .yh-card span{display:none}#all .yh-card b{font-size:14px;line-height:1.3}'
-    '#all .yh-card i{flex:0 0 32px;height:32px;font-size:15px;border-radius:8px}#all .yh-cat{margin-top:22px}'
-    '#hk-chips a:nth-of-type(n+7){display:none}#rk-o tbody tr:nth-child(n+6){display:none}'
-    '.kx-flow{gap:8px}.kx-flow .f{padding:12px 14px}.kx-flow .f b{font-size:15px;margin-bottom:6px}}</style>')
-def _c4x(x):
+# ---- 2026-11-05 홈 개편 (사용자: 상단 검색창·왼쪽 카테고리 바·장부 가로 카드·4대 분류·픽토그램·쇼핑 TOP5, Grok 느낌) ----
+PICTO = {
+    'home': '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    'erp': '<rect x="3.5" y="3" width="17" height="18" rx="2.5"/><path d="M8 3v18M11.5 8h5.5M11.5 12h5.5M11.5 16h3.5"/>',
+    'form': '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h4.5"/>',
+    'tool': '<path d="M3.5 9h17v10a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19z"/><path d="M8.5 9V6.5A1.5 1.5 0 0 1 10 5h4a1.5 1.5 0 0 1 1.5 1.5V9M3.5 13.5h17M10.5 13.5v2h3v-2"/>',
+    'kw': '<path d="M3.5 20.5h17"/><path d="M6.5 17v-4M11 17V8.5M15.5 17v-6M20 17V5"/>',
+    'pdf': '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8 13.5h8M8 17h5"/>',
+    'image': '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m21 15.5-5-5L5.5 19.5"/>',
+    'convert': '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
+    'stamp': '<path d="M9.5 3.5h5l-1 7h-3z"/><path d="M5 13.5h14a1 1 0 0 1 1 1V17H4v-2.5a1 1 0 0 1 1-1zM6 20.5h12"/>',
+    'text': '<path d="M5 19 10.5 5h3L19 19M7.5 13.5h9"/>',
+    'star': '<path d="m12 3.5 2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/>',
+    'qna': '<path d="M4 5.5h16v10H9l-4 3.5V5.5z"/><path d="M9.5 9a2.5 2.5 0 1 1 3 2.4c-.6.2-1 .7-1 1.3M11.5 14v.2"/>',
+    'search': '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    'menu': '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    'check': '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    'fire': '<path d="M12 21c4 0 6.5-2.7 6.5-6.2 0-3.6-2.6-5.6-3.8-8.8-1.6 2-2 3.3-2.3 5-1.2-1.2-2-2.6-2.2-4.5C7.4 8.4 5.5 11 5.5 14.8 5.5 18.3 8 21 12 21z"/>',
+}
+def picto(k, cls='pi'):
+    return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+            f'stroke-linejoin="round" aria-hidden="true" focusable="false">{PICTO.get(k, "")}</svg>')
+CAT_PICTO = {'PDF': 'pdf', '이미지': 'image', '변환': 'convert', '문서': 'stamp', '글쓰기': 'text'}
+CAT_TILES = ''.join(f'<a class="yh-card" href="{u}"><i>{picto(CAT_PICTO.get(c, "tool"))}</i><div><b>{n}</b><span>{sum(1 for t in tools if t["category"] == c)}개<em> · {d}</em></span></div></a>'
+    for c, n, u, d in [('PDF', 'PDF', '/pdf-tools/', '합치기·용량'), ('이미지', '이미지', '/image-tools/', '변환·용량·자르기'),
+                       ('변환', '변환', '/convert-tools/', '워드·엑셀·한글'), ('문서', '도장·서명', '/stamp-sign-tools/', '도장·전자서명'),
+                       ('글쓰기', '글쓰기', '/char-count/', '글자수 세기')] if any(t['category'] == c for t in tools))
+HOME_JS = ("<script>(function(){var T=" + json.dumps({t['slug']: [t['short'], t['icon'], t.get('card') or t['desc']] for t in tools}, ensure_ascii=False).replace('</', '<\\/') + ";"
+    "function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}"
+    "try{var rc=JSON.parse(localStorage.getItem('dgb_recent')||'[]').filter(function(s){return T[s];});"
+    "if(rc.length){document.getElementById('yh-rc-list').innerHTML=rc.map(function(s){var x=T[s];return '<a class=\"yh-card\" href=\"/'+s+'/\"><i>'+esc(x[1])+'</i><div><b>'+esc(x[0])+'</b><span>'+esc(x[2])+'</span></div></a>';}).join('');document.getElementById('yh-rc').hidden=false;}"
+    "document.getElementById('yh-rc-clear').addEventListener('click',function(){try{localStorage.removeItem('dgb_recent');}catch(e){}document.getElementById('yh-rc').hidden=true;});}catch(e){}"
+    "})();</script>")
+HOME_CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+    '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet"><style>'
+    'body.pg-home{background:#f5f4f0}body.pg-home main.wide{max-width:1280px;padding-top:18px}'
+    '.hm{--hb:#f5f4f0;--hc:#fff;--hi:#1b1f27;--hm:#6b7280;--hl:#e8e5dd;--hl2:#efede7;--hp:#16213a;--hs:#111a2e;--hs2:#1a2540;--hst:#a9b3c7;--hr:#c8321f;--hrb:#fdeeeb;--hg:#13805c;--hgb:#e6f4ee;--ha:#b0600a;--hab:#fff3df;--hbl:#2f5bd3;--hbb:#eaf0ff;'
+    '--sh:0 1px 2px rgba(17,24,39,.04),0 6px 20px rgba(17,24,39,.05);font-family:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--hi);'
+    'display:grid;grid-template-columns:232px minmax(0,1fr);gap:22px;align-items:start;letter-spacing:-.1px}'
+    '.hm .pi{width:19px;height:19px;flex:0 0 auto}'
+    # 왼쪽 카테고리 바
+    '.hm-side{position:sticky;top:76px;background:var(--hs);color:var(--hst);border-radius:18px;padding:14px 10px;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 92px);overflow:auto;box-shadow:var(--sh)}'
+    '.hm-side .lab{font-size:11.5px;letter-spacing:.06em;color:#7c879d;padding:6px 12px 4px}'
+    '.hm-side a{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:10px;color:var(--hst);text-decoration:none;font-size:14.5px;font-weight:500;min-height:40px}'
+    '.hm-side a:hover{background:var(--hs2);color:#fff}.hm-side a.on{background:#fff;color:var(--hp);font-weight:600}'
+    '.hm-side a em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:700;background:var(--hr);color:#fff;border-radius:999px;padding:1px 7px}'
+    '.hm-side .sub{display:flex;flex-direction:column;margin:0 0 4px 30px;border-left:1px solid #2a3655;padding-left:6px}'
+    '.hm-side .sub a{font-size:13.5px;padding:5px 10px;min-height:32px;color:#8e99b0}.hm-side .sub a:hover{color:#fff}'
+    '.hm-side .ft{margin-top:10px;padding-top:10px;border-top:1px solid #23304d}.hm-side .ft a{font-size:13.5px;min-height:36px}'
+    '.hm-main{min-width:0;display:flex;flex-direction:column;gap:18px}'
+    '.hm-hi h1{font-size:23px;margin:0;letter-spacing:-.6px;line-height:1.35}.hm-hi h1 em{font-style:normal;color:var(--hm);font-weight:500;font-size:17px;margin-left:6px}.hm-hi p{margin:2px 0 0;color:var(--hm);font-size:14.5px}'
+    # 장부 가로 카드
+    '.hm-erp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:center;background:linear-gradient(135deg,#16213a,#26375f);color:#fff;border-radius:22px;padding:26px 28px;box-shadow:0 16px 40px rgba(22,33,58,.22);overflow:hidden}'
+    '.hm-erp .eb{display:inline-block;font-size:12.5px;font-weight:600;color:#ffd3c9;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 11px}'
+    '.hm-erp h2{font-size:28px;line-height:1.28;margin:12px 0 8px;letter-spacing:-.8px}.hm-erp p{margin:0 0 16px;color:#c4cde0;font-size:15px}'
+    '.hm-erp .acts{display:flex;gap:8px;flex-wrap:wrap}.hm-b{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid rgba(255,255,255,.28);color:#fff}'
+    '.hm-b.pri{background:#fff;color:var(--hp);border-color:#fff}.hm-b:hover{filter:brightness(1.06)}.hm-b .pi{width:17px;height:17px}'
+    '.hm-erp ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 0;padding:0;font-size:13px;color:#c4cde0}.hm-erp ul li{display:flex;align-items:center;gap:5px}.hm-erp ul .pi{width:15px;height:15px;color:#7fe0b4}'
+    '.hm-mini{display:grid;grid-template-columns:38px minmax(0,1fr);background:var(--hb);border-radius:16px;overflow:hidden;color:var(--hi);text-decoration:none;box-shadow:0 20px 40px rgba(0,0,0,.25);transition:transform .2s}'
+    '.hm-mini:hover{transform:translateY(-2px)}.hm-mini .rail{background:var(--hs);display:flex;flex-direction:column;gap:10px;padding:14px 10px}.hm-mini .rail i{display:block;height:16px;border-radius:5px;background:#2a3655}.hm-mini .rail i.on{background:#e8eefc}'
+    '.hm-mini .bd{padding:12px 14px;display:flex;flex-direction:column;gap:9px;min-width:0}.hm-mini .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--hm)}.hm-mini .top b{color:var(--hi);font-size:13px}'
+    '.hm-mini .top span{background:var(--hab);color:var(--ha);border-radius:999px;padding:0 8px;font-weight:600}'
+    '.hm-mini .k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.hm-mini .k3>span{display:block;background:#fff;border:1px solid var(--hl);border-radius:10px;padding:7px 9px;min-width:0}'
+    '.hm-mini .k3 small{display:block;font-size:10.5px;color:var(--hm)}.hm-mini .k3 b{font-size:16px;letter-spacing:-.4px}.hm-mini .k3 b.r{color:var(--hr)}'
+    '.hm-mini .ch{display:flex;align-items:flex-end;gap:7px;height:70px;background:#fff;border:1px solid var(--hl);border-radius:10px;padding:8px 10px 6px}.hm-mini .ch span{flex:1;display:flex;align-items:flex-end;gap:2px;height:100%}'
+    '.hm-mini .ch i{flex:1;background:var(--hp);border-radius:3px 3px 0 0}.hm-mini .ch i.b{background:#e0a083}'
+    '.hm-mini .td{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--hl);border-radius:10px;padding:7px 9px;font-size:12px}.hm-mini .td i{width:8px;height:8px;border-radius:50%;background:var(--hr);flex:0 0 auto}.hm-mini .td b{margin-left:auto;color:var(--hr)}'
+    # 분류 카드
+    '.hm-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}'
+    '.hm-cat{background:var(--hc);border:1px solid var(--hl);border-radius:18px;padding:18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;min-width:0;transition:box-shadow .2s,transform .2s}.hm-cat:hover{box-shadow:0 14px 34px rgba(17,24,39,.1);transform:translateY(-1px)}'
+    '.hm-cat .m{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit}.hm-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;flex:0 0 auto}.hm-ic .pi{width:23px;height:23px}'
+    '.hm-ic.form{background:var(--hrb);color:var(--hr)}.hm-ic.tool{background:var(--hbb);color:var(--hbl)}.hm-ic.kw{background:var(--hgb);color:var(--hg)}'
+    '.hm-cat h3{font-size:17.5px;margin:2px 0 3px;letter-spacing:-.4px}.hm-cat h3 small{font-size:12.5px;color:var(--hm);font-weight:500;margin-left:5px}.hm-cat p{margin:0;color:var(--hm);font-size:13.5px;line-height:1.5}'
+    '.hm-cat .x{display:flex;flex-wrap:wrap;gap:6px;margin:0}.hm-cat .x a{font-size:13px;border:1px solid var(--hl);border-radius:999px;padding:4px 11px;color:var(--hi);text-decoration:none;background:#fbfaf7}.hm-cat .x a:hover{border-color:var(--hp)}'
+    '.hm-cat .go{margin-top:auto;display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--hp);text-decoration:none}.hm-cat .go .pi{width:16px;height:16px}'
+    # 쇼핑 TOP5
+    '.hm-rank{background:var(--hc);border:1px solid var(--hl);border-radius:18px;padding:18px 20px;box-shadow:var(--sh)}'
+    '.hm-rank .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}.hm-rank h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0;letter-spacing:-.4px}'
+    '.hm-rank h2 .pi{color:var(--hr)}.hm-rank h2 small{font-size:12.5px;color:var(--hm);font-weight:500}'
+    '.hm-rank .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hm-rank select{font:inherit;font-size:14px;height:38px;border:1px solid #d9d5cb;border-radius:10px;padding:0 10px;background:#fff}'
+    '.hm-seg{display:flex;background:#ebe8e0;border-radius:11px;padding:3px}.hm-seg button{font:inherit;font-size:13.5px;border:0;background:none;border-radius:8px;padding:6px 12px;cursor:pointer;color:#3d4452;min-height:32px}.hm-seg button[aria-selected=true]{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(17,24,39,.12)}'
+    '.hm-r5{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}'
+    '.hm-r5 a{display:flex;flex-direction:column;gap:6px;height:100%;border:1px solid var(--hl);border-radius:14px;padding:13px 14px;text-decoration:none;color:var(--hi);background:#fbfaf7;transition:border-color .15s,background .15s}'
+    '.hm-r5 a:hover{border-color:var(--hp);background:#fff}.hm-r5 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--hp);color:#fff;font-weight:700;font-size:13.5px}'
+    '.hm-r5 li:nth-child(n+4) .n{background:#e3e0d7;color:var(--hi)}.hm-r5 .kw{font-weight:700;font-size:15.5px;line-height:1.35;word-break:keep-all}.hm-r5 .mv{font-size:12.5px;color:var(--hm)}'
+    '.hm-r5 .bar{height:5px;border-radius:3px;background:#ebe8e0;overflow:hidden}.hm-r5 .bar i{display:block;height:100%;background:#e0a083}.hm-r5 .go{margin-top:auto;font-size:12.5px;font-weight:600;color:var(--hbl)}'
+    '.hm-r5 .sk{height:132px;border-radius:14px;background:linear-gradient(90deg,#efede7,#f7f6f2,#efede7);background-size:200% 100%;animation:hmsk 1.2s infinite}@keyframes hmsk{to{background-position:-200% 0}}'
+    '.hm-rank .note{font-size:12.5px;color:var(--hm);margin:12px 0 0}.hm-rank .note a{color:var(--hbl);font-weight:600;text-decoration:none}'
+    # 아래 영역 카드 톤 맞춤
+    'body.pg-home .yh-card{border-color:#e8e5dd;border-radius:14px}body.pg-home .yh-card i{background:#f3f1ea;color:#16213a}body.pg-home .yh-card i .pi{width:20px;height:20px}'
+    'body.pg-home .yh-cat{font-family:"IBM Plex Sans KR",sans-serif;letter-spacing:-.4px}body.pg-home .kx-panel{border-color:#e8e5dd;border-radius:18px}'
+    '@media(max-width:1100px){.hm-r5{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto;padding-bottom:4px}.hm-erp{grid-template-columns:1fr}.hm-mini{max-width:560px}}'
+    '@media(max-width:900px){.hm{grid-template-columns:1fr;gap:14px}.hm-side{position:static;max-height:none;flex-direction:row;overflow-x:auto;padding:8px;border-radius:14px;scrollbar-width:none}'
+    '.hm-side::-webkit-scrollbar{display:none}.hm-side .lab,.hm-side .sub,.hm-side .ft{display:none}.hm-side .grp{display:contents}.hm-side a{flex:0 0 auto;padding:8px 12px;font-size:14px;white-space:nowrap}.hm-cats{grid-template-columns:1fr}}'
+    '@media(max-width:600px){.hm-erp{padding:20px 18px;border-radius:18px}.hm-erp h2{font-size:23px}.hm-mini{display:none}.hm-hi h1{font-size:20px}.hm-hi h1 em{display:block;margin:2px 0 0;font-size:14.5px}'
+    '.hm-rank{padding:14px}.hm-r5{grid-template-columns:repeat(5,minmax(132px,1fr))}.hm-cat{padding:15px}'
+    '#all .yh-cards{grid-template-columns:1fr 1fr;gap:8px}#all .yh-card{padding:10px;gap:8px;align-items:center}#all .yh-card span{display:none}#all .yh-card b{font-size:14px;line-height:1.3}#all .yh-card i{flex:0 0 32px;height:32px}'
+    '.kx-flow{gap:8px}.kx-flow .f{padding:12px 14px}}'
+    '@media(prefers-reduced-motion:reduce){.hm-r5 .sk{animation:none}}'
+    '</style>')
+def _cx(x):
     if isinstance(x, tuple): return f'<a href="{x[1]}">{html.escape(x[0])}</a>'
     t = BYSLUG0.get(x); return f'<a href="/{x}/">{html.escape(t["short"])}</a>' if t else ''
-C4 = [('/tools/', '문', '문서 도구', 'PDF·사진·글자 작업을 설치 없이 브라우저에서 바로', ['pdf-merge', 'pdf-compress', 'image-compress', 'char-count'], '문서 도구 전체', False),
-      ('/forms/', '서', '업무 서식', '견적서·사직서·재직증명서·차용증 등 서식을 바로 작성해 PDF·워드·엑셀로 저장', ['quotation', 'transaction-statement', 'resignation-letter', 'employment-certificate', 'loan-agreement', 'leave-request'], '서식 센터', True),
-      ('/realtime/', '키', '키워드 분석', '검색량과 블로그·쇼핑·유튜브 랭킹 비교', [('검색량 조회', '/keyword/'), ('블로그 랭킹', '/keyword/blog-rank/'), ('쇼핑 랭킹', '/keyword/rank/'), ('유튜브 랭킹', '/realtime/youtube/')], '키워드 분석', False),
-      ('/blog/', '가', '가이드', '도구 사용법·업무 팁 블로그와 Q&A 게시판', [('블로그 글', '/blog/'), ('Q&A 게시판', '/qna/')], '가이드 보기', False)]
-C4_HTML = ('<section class="c4" aria-labelledby="c4-h"><h2 class="c4-h" id="c4-h">필요한 작업을 선택하세요</h2><div class="c4-g">'
-    + ''.join(f'<div class="c4-c{" hl" if hl else ""}"><a class="c4-m" href="{u}">' + ('<em class="c4-new">NEW</em>' if hl else '')
-              + f'<i aria-hidden="true">{i}</i><b>{n}</b><span>{html.escape(d)}</span></a><p class="c4-x">{"".join(_c4x(x) for x in ex)}</p><a class="c4-go" href="{u}">{go} →</a></div>'
-              for u, i, n, d, ex, go, hl in C4) + '</div></section>')
-home_body = (
-    '<link rel="stylesheet" href="__KXCSS__">' + HOME_CSS +
-    '<section class="kx-hero"><div class="kx-top"><div><h1>검색은 쉽게, <em>분석은 깊이 있게.</em></h1>'
-    '<p class="sub">키워드 분석부터 PDF·이미지 도구, 업무 서식까지. 가입 없이 바로 씁니다.</p></div>'
-    '<div class="kx-mode" role="tablist" aria-label="검색 종류"><button type="button" role="tab" id="hm-k" aria-selected="true" aria-controls="hp-k">키워드 분석</button><button type="button" role="tab" id="hm-t" aria-selected="false" aria-controls="hp-t">무료 도구 찾기</button></div></div>'
-    '<div id="hp-k" role="tabpanel"><form class="kx-sf" action="/keyword/" method="get" role="search" autocomplete="off">'
-    '<input name="q" maxlength="30" required placeholder="분석할 키워드 (예: 캠핑의자)" aria-label="분석할 키워드">'
-    '<select name="m" aria-label="분석 목적"><option value="blog">블로그·글감</option><option value="shop">쇼핑·상품</option></select>'
-    '<button type="submit">분석하기</button></form>'
-    '<div class="kx-chips" id="hk-chips"><span>예시</span>' + ''.join(f'<a href="/keyword/?q={k}">{html.escape(k)}</a>' for k in EXKW) + '</div></div>'
-    '<div id="hp-t" role="tabpanel" hidden><div class="yh-search"><input id="yh-q" type="search" placeholder="어떤 작업을 하시나요?  예) PDF 합치기, 도장, 용량 줄이기, 한글" autocomplete="off" aria-label="도구 검색"></div>'
-    '<div class="kx-chips"><span>자주 찾는</span><a href="?q=합치기" data-q="합치기">합치기</a><a href="?q=용량" data-q="용량">용량 줄이기</a><a href="?q=한글" data-q="한글">한글(HWP)</a><a href="?q=도장" data-q="도장">도장</a><a href="?q=엑셀" data-q="엑셀">엑셀</a><a href="?q=아이폰" data-q="아이폰">아이폰 사진</a></div></div>'
-    '</section>' + C4_HTML +
-    '<section id="yh-sr" hidden><h2 class="yh-cat" style="margin-top:4px">검색 결과</h2><div class="yh-cards" id="yh-sr-list"></div>'
-    '<p class="yh-none" id="yh-sr-none" hidden>찾는 도구가 없습니다. 다른 말로 검색해 보세요. 예) 합치기, 용량, 한글, 도장, 사진 크기</p>'
-    '<h2 class="yh-cat" id="yh-sr-relh">함께 쓰면 좋은 도구</h2><div class="yh-cards" id="yh-sr-rel"></div></section>'
-    '<div class="kx-grid">'
-    '<section class="kx-panel" aria-labelledby="rk-h"><div class="kx-rhead"><h2 id="rk-h">쇼핑 키워드 랭킹 <small>분야별 클릭 순위</small></h2>'
-    '<select id="rk-c" aria-label="쇼핑 분야">' + ''.join(f'<option value="{c}">{n}</option>' for c, n in RANK_CATS) + '</select></div>'
-    '<div class="kx-tabs" role="tablist" aria-label="랭킹 기간"><button type="button" role="tab" aria-selected="true" data-r="d">일간</button><button type="button" role="tab" aria-selected="false" data-r="w">주간</button><button type="button" role="tab" aria-selected="false" data-r="m">월별</button></div>'
-    '<div id="rk-o"><div class="kx-status">순위를 불러오는 중…</div></div>'
-    '<p class="kx-note"><span id="rk-m"></span> 도구박스 집계(네이버 쇼핑인사이트 분야 내 클릭 추이) · 네이버 공식 순위 아님 · <a href="/keyword/rank/" id="rk-more" style="color:var(--c);font-weight:700">30위까지 보기 →</a></p></section>'
-'<section class="kx-panel kx-cmpbox" aria-labelledby="cm-h" id="hc-box" hidden><h2 id="cm-h">키워드 비교 <small><b id="hc-n">0</b>/10 · 이 기기에 저장</small></h2>'
-    '<p class="kx-meta">분석 화면에서 ＋ 비교 담기를 누르면 여기에 모입니다. 최대 10개를 표로, 5개까지 추세 그래프로 비교합니다.</p>'
+_n_form = sum(1 for s in FORM_CORE if s in BYSLUG0 and s != 'ledger')
+_n_tool = sum(1 for t in tools if t['category'] != '문서')
+HCATS = [('form', '/forms/', '업무 서식', f'{_n_form}종', '견적서·거래명세서·사직서·재직증명서·차용증을 바로 작성해 PDF·한글·워드·엑셀로 저장',
+          ['quotation', 'transaction-statement', 'resignation-letter', 'employment-certificate', ('서식 자료실', '/forms/download/')], '서식 센터'),
+         ('tool', '/tools/', '문서 도구', f'{_n_tool}개', 'PDF 합치기·용량 줄이기, 사진 변환, 한글·워드 변환을 설치 없이 브라우저에서',
+          ['pdf-merge', 'pdf-compress', 'hwp-to-pdf', 'image-compress', 'dojang'], '문서 도구 전체'),
+         ('kw', '/realtime/', '키워드 분석', '4종', '검색량과 쇼핑·블로그·유튜브 랭킹으로 팔릴 상품과 쓸 글감을 찾습니다',
+          [('검색량 조회', '/keyword/'), ('쇼핑 랭킹', '/keyword/rank/'), ('블로그 랭킹', '/keyword/blog-rank/'), ('유튜브 랭킹', '/realtime/youtube/')], '키워드 분석')]
+HOME_SIDE = ('<aside class="hm-side" aria-label="카테고리"><span class="lab">카테고리</span>'
+    f'<a class="on" href="/" aria-current="page">{picto("home")}<span>홈</span></a>'
+    f'<a href="/ledger/">{picto("erp")}<span>장부 ERP</span><em>NEW</em></a>'
+    f'<div class="grp"><a href="/forms/">{picto("form")}<span>업무 서식</span></a><div class="sub"><a href="/quotation/">견적서</a><a href="/transaction-statement/">거래명세서</a><a href="/purchase-order/">발주서</a><a href="/forms/download/">서식 자료실</a></div></div>'
+    f'<div class="grp"><a href="/tools/">{picto("tool")}<span>문서 도구</span></a><div class="sub"><a href="/pdf-tools/">PDF</a><a href="/image-tools/">이미지</a><a href="/convert-tools/">파일 변환</a><a href="/stamp-sign-tools/">도장·서명</a></div></div>'
+    f'<div class="grp"><a href="/realtime/">{picto("kw")}<span>키워드 분석</span></a><div class="sub"><a href="/keyword/">검색량 조회</a><a href="/keyword/rank/">쇼핑 랭킹</a><a href="/keyword/blog-rank/">블로그 랭킹</a><a href="/realtime/youtube/">유튜브 랭킹</a></div></div>'
+    f'<div class="ft"><a href="/keyword/saved/">{picto("star")}<span>관심 키워드</span></a><a href="/qna/">{picto("qna")}<span>Q&amp;A</span></a><a href="/search/">{picto("menu")}<span>전체 메뉴</span></a></div></aside>')
+_bars = [(48, 30), (62, 41), (55, 36), (74, 46), (68, 44), (86, 52)]
+HOME_ERP = ('<section class="hm-erp" aria-labelledby="erp-h"><div class="t"><span class="eb">NEW · 1~5인 사업자용 무료 웹 ERP</span>'
+    '<h2 id="erp-h">견적부터 수금까지,<br>장부 하나로.</h2><p>거래처·재고·받을 돈을 한 화면에서 관리하세요. 장부는 내 구글 드라이브에 저장됩니다.</p>'
+    f'<div class="acts"><a class="hm-b pri" href="/ledger/">{picto("erp")}장부 시작하기</a><a class="hm-b" href="/ledger/?demo=1">예시로 둘러보기 {picto("arrow")}</a></div>'
+    f'<ul><li>{picto("check")}견적 → 거래명세서 1클릭</li><li>{picto("check")}연체·재고 부족 자동 알림</li><li>{picto("check")}구글 시트·엑셀로 꺼내기</li></ul></div>'
+    '<a class="hm-mini" href="/ledger/?demo=1" aria-label="장부 예시 화면 열기"><span class="rail"><i></i><i class="on"></i><i></i><i></i><i></i></span><span class="bd">'
+    '<span class="top"><b>오늘의 장부</b><span>예시</span></span>'
+    '<span class="k3"><span><small>이번 달 매출</small><b>2,510만</b></span><span><small>받을 돈</small><b class="r">751만</b></span><span><small>재고 금액</small><b>2,207만</b></span></span>'
+    '<span class="ch">' + ''.join(f'<span><i style="height:{a}%"></i><i class="b" style="height:{b}%"></i></span>' for a, b in _bars) + '</span>'
+    '<span class="td"><i></i>연체 · 한빛상사 · 15일 지남<b>61,000원</b></span></span></a></section>')
+HOME_CATS = ('<section class="hm-cats" aria-label="분류">' + ''.join(
+    f'<div class="hm-cat"><a class="m" href="{u}"><span class="hm-ic {k}">{picto(k)}</span><span><h3>{n}<small>{cnt}</small></h3><p>{html.escape(d)}</p></span></a>'
+    f'<p class="x">{"".join(_cx(x) for x in ex)}</p><a class="go" href="{u}">{go} {picto("arrow")}</a></div>' for k, u, n, cnt, d, ex, go in HCATS) + '</section>')
+HOME_RANK = ('<section class="hm-rank" aria-labelledby="rk-h"><div class="hd"><h2 id="rk-h">' + picto('fire') + '쇼핑 키워드 TOP 5 <small id="rk-m">분야별 클릭 순위</small></h2>'
+    '<div class="ctl"><select id="rk-c" aria-label="쇼핑 분야">' + ''.join(f'<option value="{c}">{n}</option>' for c, n in RANK_CATS) + '</select>'
+    '<div class="hm-seg" role="tablist" aria-label="랭킹 기간"><button type="button" role="tab" aria-selected="true" data-r="d">일간</button><button type="button" role="tab" aria-selected="false" data-r="w">주간</button><button type="button" role="tab" aria-selected="false" data-r="m">월별</button></div></div></div>'
+    '<ol class="hm-r5" id="rk-o">' + '<li class="sk" aria-hidden="true"></li>' * 5 + '</ol>'
+    '<p class="note">키워드를 누르면 쇼핑 랭킹 분석으로 이동합니다 · 네이버 쇼핑인사이트 분야 내 클릭 추이를 도구박스가 집계(네이버 공식 순위 아님) · <a href="/keyword/rank/" id="rk-more">30위까지 보기 →</a></p></section>')
+home_body = (HOME_CSS + '<link rel="stylesheet" href="__KXCSS__"><div class="hm">' + HOME_SIDE + '<div class="hm-main">'
+    '<div class="hm-hi"><h1>도구박스 <em>무료 장부 · 업무 서식 · 문서 도구 · 키워드 분석</em></h1><p>가입·설치 없이 브라우저에서 바로 씁니다. 파일은 서버로 보내지 않습니다.</p></div>'
+    + HOME_ERP + HOME_CATS + HOME_RANK +
+    '<section class="kx-panel kx-cmpbox" aria-labelledby="cm-h" id="hc-box" hidden><h2 id="cm-h">키워드 비교 <small><b id="hc-n">0</b>/10 · 이 기기에 저장</small></h2>'
     '<div class="chips" id="hc-l"><span class="kx-empty">아직 담은 키워드가 없습니다.</span></div>'
     '<div class="kx-row"><a class="kx-btn sm" href="/keyword/compare/">비교하기</a><a class="kx-btn2" href="/keyword/saved/">☆ 관심 목록</a></div></section>'
-    '</div>'
     '<section id="yh-rc" hidden><h2 class="yh-cat">최근 사용한 도구 <button type="button" class="yh-sec-btn" id="yh-rc-clear">기록 지우기</button></h2><div class="yh-cards" id="yh-rc-list"></div></section>'
-    f'<h2 class="yh-cat">바로 쓰는 무료 도구 <small>설치·가입·업로드 없음</small> <a href="#all" style="font-size:14px;font-weight:600;color:var(--c);margin-left:8px">전체 {len(tools)}개 보기 ↓</a></h2><div class="yh-cards">{"".join(card(o) for o in POP)}</div>'
-    '<h2 class="yh-cat">한 번에 끝내기 <small>자주 이어서 쓰는 도구</small></h2><div class="kx-flow">'
-    + ''.join(f'<div class="f"><b>{html.escape(n)}</b><ol>{"".join(_tl(x) for x in sl)}</ol></div>' for n, sl in FLOWS) + '</div>'
+    f'<section><h2 class="yh-cat" style="margin-top:0">바로 쓰는 무료 도구 <small>설치·가입·업로드 없음</small> <a href="#all" style="font-size:14px;font-weight:600;color:var(--c);margin-left:8px">전체 {len(tools)}개 보기 ↓</a></h2><div class="yh-cards">{"".join(card(o) for o in POP)}</div></section>'
+    '<section><h2 class="yh-cat" style="margin-top:0">한 번에 끝내기 <small>자주 이어서 쓰는 도구</small></h2><div class="kx-flow">'
+    + ''.join(f'<div class="f"><b>{html.escape(n)}</b><ol>{"".join(_tl(x) for x in sl)}</ol></div>' for n, sl in FLOWS) + '</div></section>'
     '<!--BLOG_LATEST-->'
-    f'<div id="all"><h2 class="yh-cat">카테고리별 전체 도구 <small>{len(tools)}개</small></h2><div class="yh-cards kx-cattiles">{CAT_TILES}</div>{sections}</div>'
-    + (f'<h2 class="yh-cat"><a href="/guide/">사용 가이드</a> <small>{len(GUIDES)}개</small></h2><div class="yh-cards">' + ''.join(gcard_home(g) for g in GUIDES) + '</div>' if GUIDES else '') +
-    '<p class="lead" style="margin-top:18px;font-size:14px">새 도구가 계속 추가됩니다.</p>')
+    f'<div id="all"><h2 class="yh-cat" style="margin-top:0">카테고리별 전체 도구 <small>{len(tools)}개</small></h2><div class="yh-cards kx-cattiles">{CAT_TILES}</div>{sections}</div>'
+    '</div></div>')
 home_body = kxsub(home_body)
 HOME_KX_JS = ('<script src="__KXJS__"></script><script>(function(){'
-  'var mk=document.getElementById("hm-k"),mt=document.getElementById("hm-t"),pk=document.getElementById("hp-k"),pt=document.getElementById("hp-t");'
-  'function sw(t){mk.setAttribute("aria-selected",!t);mt.setAttribute("aria-selected",!!t);pk.hidden=!!t;pt.hidden=!t;}'
-  'mk.onclick=function(){sw(false);pk.querySelector("input").focus();};mt.onclick=function(){sw(true);document.getElementById("yh-q").focus();};'
-  'try{if(new URLSearchParams(location.search).get("q"))sw(true);}catch(e){}'
-  'var K0=window.KX,RC={},rp="d",rs=document.getElementById("rk-c"),ro=document.getElementById("rk-o");'
-  'function rdraw(){var j=RC[rs.value];if(!j)return;var rows=(j[K0.PER[rp][0]]||[]).slice(0,10);ro.innerHTML=rows.length?K0.rankTable(rows):"<p class=kx-empty>집계된 키워드가 없습니다.</p>";document.getElementById("rk-m").textContent=j.name+" · "+K0.PER[rp][2]+" · 기준일 "+j.asOf+" ·";document.getElementById("rk-more").href="/keyword/rank/?cid="+rs.value+"&p="+rp;}'
-  'function rload(){if(RC[rs.value])return rdraw();ro.innerHTML="<div class=kx-status>순위를 집계하는 중…</div>";fetch("/api/rank?cid="+rs.value).then(function(r){return r.json()}).then(function(j){if(j.state!=="OK"){ro.innerHTML="<div class=kx-status>순위를 가져오지 못했습니다. 잠시 후 다시 시도하세요.</div>";return;}RC[j.cid]=j;rdraw();}).catch(function(){ro.innerHTML="<div class=kx-status>순위를 가져오지 못했습니다.</div>";});}'
-  'if(K0&&K0.liveChips)K0.liveChips(document.getElementById("hk-chips"),"shop");'
-  'if(K0){rs.onchange=rload;[].forEach.call(document.querySelectorAll("[data-r]"),function(b){b.onclick=function(){rp=b.getAttribute("data-r");[].forEach.call(document.querySelectorAll("[data-r]"),function(x){x.setAttribute("aria-selected",x===b)});rdraw();};});rload();}'
-  'var K=window.KX;if(K){var a=K.cmp();document.getElementById("hc-n").textContent=a.length;if(a.length)document.getElementById("hc-box").hidden=false;if(a.length)document.getElementById("hc-l").innerHTML=a.map(function(k){return \'<span class="kx-chip"><a style="text-decoration:none;color:inherit" href="/keyword/?q=\'+encodeURIComponent(k)+\'">\'+K.esc(k)+"</a></span>"}).join("");}'
+  'var K=window.KX,RC={},rp="d",rs=document.getElementById("rk-c"),ro=document.getElementById("rk-o");'
+  'function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[c];});}'
+  'function msg(t){ro.innerHTML="<li style=\\"grid-column:1/-1;color:#6b7280;font-size:14px;padding:14px 4px\\">"+t+"</li>";}'
+  'function draw(){var j=RC[rs.value];if(!j)return;var rows=(j[K.PER[rp][0]]||[]).slice(0,5);'
+  'if(!rows.length){msg("집계된 키워드가 없습니다.");return;}'
+  'ro.innerHTML=rows.map(function(r){return "<li><a href=\\"/keyword/rank/?view=kw&q="+encodeURIComponent(r.kw)+"\\"><span class=n>"+r.rank+"</span><span class=kw>"+esc(r.kw)+"</span><span class=mv>"+K.move(r)+"</span><span class=bar><i style=\\"width:"+Math.max(4,r.idx)+"%\\"></i></span><span class=go>랭킹 분석 →</span></a></li>";}).join("");'
+  'document.getElementById("rk-m").textContent=j.name+" · "+K.PER[rp][1]+" · 기준일 "+j.asOf;document.getElementById("rk-more").href="/keyword/rank/?cid="+rs.value+"&p="+rp;}'
+  'function load(){if(RC[rs.value])return draw();ro.innerHTML=new Array(6).join("<li class=sk aria-hidden=true></li>");'
+  'fetch("/api/rank?cid="+rs.value).then(function(r){return r.json()}).then(function(j){if(j.state!=="OK"){msg("순위를 가져오지 못했습니다. 잠시 후 다시 시도하세요.");return;}RC[j.cid]=j;draw();}).catch(function(){msg("순위를 가져오지 못했습니다.");});}'
+  'if(K){rs.onchange=load;[].forEach.call(document.querySelectorAll(".hm-seg [data-r]"),function(b){b.onclick=function(){rp=b.getAttribute("data-r");[].forEach.call(document.querySelectorAll(".hm-seg [data-r]"),function(x){x.setAttribute("aria-selected",x===b)});draw();};});load();'
+  'var a=K.cmp();document.getElementById("hc-n").textContent=a.length;if(a.length){document.getElementById("hc-box").hidden=false;document.getElementById("hc-l").innerHTML=a.map(function(k){return \'<span class="kx-chip"><a style="text-decoration:none;color:inherit" href="/keyword/?q=\'+encodeURIComponent(k)+\'">\'+K.esc(k)+"</a></span>"}).join("");}}'
+  'else msg("순위 도구를 불러오지 못했습니다.");'
   '})();</script>')
 HOME_KX_JS = kxsub(HOME_KX_JS)
 pages['/'] = page(H['title'], H['desc'], home_body, '/', kind='home', tail=HOME_JS + HOME_KX_JS)
@@ -614,6 +690,56 @@ pages['/realtime/youtube/'] = page(f'유튜브 키워드 분석·랭킹 — 급�
     kxsub((ROOT / 'src/realtime/youtube.body.html').read_text(encoding='utf-8').replace('__RNAV__', kw_rnav('y'))), '/realtime/youtube/', kind='tool', foot='유튜브 데이터는 YouTube Data API로 조회하며 영상 정보는 30일 안에만 보관합니다. 입력한 키워드는 저장하지 않습니다.', wide=True)
 
 exec((ROOT / 'i18n' / 'pages_build.py').read_text(encoding='utf-8'))
+
+# ---- 2026-11-05 전체 검색 색인 + /search/ 전체 메뉴 (사이트맵처럼) ----
+def _scat(p):
+    seg = p.strip('/').split('/')[0]
+    if seg == 'ledger': return 'erp'
+    if seg in ('forms',) or seg in FORM_CORE: return 'form'
+    if seg in ('keyword', 'realtime'): return 'kw'
+    if seg in ('guide', 'blog', 'qna'): return 'guide'
+    if seg in ('about', 'privacy', 'terms', 'licenses', 'search'): return 'etc'
+    return 'tool'
+_LANGP = tuple('/' + l + '/' for l in ('en', 'ja', 'zh-cn', 'zh-tw', 'es', 'pt', 'id', 'hi'))
+SIDX = []
+for _p, _h in pages.items():
+    if _p.startswith(_LANGP) or _p.startswith('/admin') or _p == '/': continue
+    _mt = re.search(r'<title>([^<]+)</title>', _h); _md = re.search(r'<meta name="description" content="([^"]*)"', _h)
+    if not _mt: continue
+    _title = html.unescape(re.sub(r'\s*\|\s*' + re.escape(site['name']) + r'\s*$', '', _mt.group(1)))
+    _slug = _p.strip('/')
+    _t = BYSLUG0.get(_slug)
+    _short = _t['short'] if _t else re.split(r'\s+[—–-]\s+', _title)[0]
+    _kw = ' '.join(SEO['tools'].get(_slug, {}).get('kw', [])) + ' ' + _title + ((' ' + _t['title']) if _t else '')
+    SIDX.append({'u': _p, 't': _short, 'd': html.unescape(_md.group(1) if _md else '')[:90], 'c': _scat(_p), 'k': _kw.strip(),
+                 'w': 3 if _slug in ('ledger', 'quotation', 'pdf-merge', 'forms', 'tools', 'realtime') else 0})
+for _u, _tt, _dd, _kk in [('/qna/', 'Q&A 게시판', '도구 사용 중 궁금한 점을 묻고 답을 봅니다', 'qna 질문 문의 답변 게시판'), ('/blog/', '블로그 글 전체', '도구 사용법과 업무 팁 글 목록', '블로그 가이드 사용법 팁 글')]:
+    if not any(x['u'] == _u for x in SIDX): SIDX.append({'u': _u, 't': _tt, 'd': _dd, 'c': 'guide', 'k': _kk, 'w': 0})
+_SORD = {'erp': 0, 'form': 1, 'tool': 2, 'kw': 3, 'guide': 4, 'etc': 5}
+SIDX.sort(key=lambda x: (_SORD[x['c']], x['u']))
+_sidx_txt = json.dumps(SIDX, ensure_ascii=False, separators=(',', ':'))
+ASSET_VER['sindex.json'] = hashlib.sha256(_sidx_txt.encode()).hexdigest()[:8]
+ASSETS['/assets/sindex.json'] = ['application/json; charset=utf-8', _sidx_txt]
+_SNAME = {'erp': '장부 ERP', 'form': '업무 서식', 'tool': '문서 도구', 'kw': '키워드 분석', 'guide': '가이드', 'etc': '안내'}
+SEARCH_BODY = ('<style>.srch-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}.srch-chips a{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:#fff;text-decoration:none;color:var(--ink)}'
+    '.srch-chips a[aria-current=true]{background:var(--navy);border-color:var(--navy);color:#fff}'
+    '#srch section{margin:0 0 22px}#srch h2{font-size:19px;margin:0 0 10px;display:flex;align-items:center;gap:8px}#srch h2 small{font-size:13px;color:var(--muted);font-weight:500}'
+    '.srch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.srch-grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 13px;text-decoration:none}'
+    '.srch-grid a:hover{border-color:var(--navy)}.srch-grid b{display:block;font-size:15px}.srch-grid span{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    '.srch-list{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.srch-list .it{border-bottom:1px solid #eef0f3}.srch-list .it:last-child{border-bottom:0}'
+    '.srch-kw{margin:14px 0 0;font-size:14px}.srch-kw a{color:var(--c);font-weight:700}.srch-kw svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}#srch .none{color:var(--muted)}</style>'
+    '<div class="yh-head" style="max-width:none"><nav class="yh-bc" aria-label="현재 위치"><a href="/">홈</a><span>›</span>전체 메뉴</nav><h1>전체 메뉴·사이트 검색</h1>'
+    '<p class="lead">도구박스의 모든 기능을 한눈에 봅니다. 위 검색창에 찾는 일을 쓰면 바로 이동할 수 있습니다.</p>'
+    '<p class="srch-chips"><a href="/search/" data-c="">전체</a>' + ''.join(f'<a href="/search/?c={k}" data-c="{k}">{v}</a>' for k, v in _SNAME.items()) + '</p></div>'
+    '<div id="srch"><div id="srch-res" hidden></div><div id="srch-all">'
+    + ''.join(f'<section data-c="{k}"><h2>{v} <small>{sum(1 for x in SIDX if x["c"] == k)}개</small></h2><div class="srch-grid">'
+              + ''.join(f'<a href="{x["u"]}"><b>{html.escape(x["t"])}</b><span>{html.escape(x["d"])}</span></a>' for x in SIDX if x['c'] == k) + '</div></section>'
+              for k, v in _SNAME.items() if any(x['c'] == k for x in SIDX))
+    + '</div></div>')
+pages['/search/'] = page(f'전체 메뉴·사이트 검색 — 장부·업무 서식·문서 도구·키워드 분석 | {site["name"]}',
+    '도구박스의 무료 장부(ERP), 업무 서식, PDF·이미지 문서 도구, 키워드 분석, 가이드를 한 페이지에서 보고 검색합니다.', SEARCH_BODY, '/search/', kind='doc', wide=True)
+for _p in list(pages):
+    if '__SIDX__' in pages[_p]: pages[_p] = pages[_p].replace('__SIDX__', ASSET_VER['sindex.json'])
 
 # dist 미리보기
 dist = ROOT / 'dist'
