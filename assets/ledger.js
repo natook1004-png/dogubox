@@ -300,163 +300,234 @@
   window.addEventListener('beforeunload', function (e) { if (mode === 'sheet' && (saving || pendingCount())) { e.preventDefault(); e.returnValue = '저장 중인 내용이 있습니다.'; return e.returnValue; } });
   window.addEventListener('online', function () { if (mode === 'sheet' && pendingCount()) flush(); });
 
-  // ---------- 화면: 틀 ----------
+  // ---------- 화면: 틀 (PC: 왼쪽 메뉴 + 위 막대 / 휴대폰: 위 막대 + 아래 탭) ----------
   var view = 'home', filter = {sales: 'all', buy: 'all', q: ''};
+  var ICON = {
+    home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    sales: '<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 7.5h6M9 11.5h6M9 15.5h3.5"/>',
+    buy: '<path d="M2.5 6.5h11v10h-11zM13.5 9.5h4.2l3.3 3.4v3.6h-7.5z"/><circle cx="6.5" cy="18" r="1.7"/><circle cx="17" cy="18" r="1.7"/>',
+    partners: '<path d="M4 21V4.5h9.5V21M13.5 9h6.5v12M2.5 21h19M7 8h3M7 12h3M7 16h3M16.5 13h1M16.5 16.5h1"/>',
+    items: '<path d="M21 7.5 12 3 3 7.5v9L12 21l9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9M7.5 5.2l9 4.6"/>',
+    pays: '<rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+    settings: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.6 4.6l1.9 1.9M17.5 17.5l1.9 1.9M2.5 12h2.6M18.9 12h2.6M4.6 19.4l1.9-1.9M17.5 6.5l1.9-1.9"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9"/>',
+    sheet: '<path d="M6 2.5h8.5l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h5M9 12h7M9 16h7M12.5 10v8"/>', more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    up: '<path d="M4 17l6-6 4 4 6-7M14 8h6v6"/>', down: '<path d="M4 7l6 6 4-4 6 7M14 16h6v-6"/>', alert: '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    print: '<path d="M7 8V3h10v5M7 17H4.5V9.5h15V17H17M7 14h10v7H7z"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>'
+  };
+  function ico(k, cls) { return '<svg class="lg-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON[k] || '') + '</svg>'; }
   var NAV = [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처'], ['items', '품목·재고'], ['pays', '수금·지급'], ['settings', '설정']];
+  var TITLE = {home: '오늘의 장부', sales: '판매', buy: '구매', partners: '거래처', items: '품목·재고', pays: '수금·지급', settings: '설정'};
+  var NEWS = [['quote', '견적서', 'sales'], ['stmt', '거래명세서', 'sales'], ['po', '발주서', 'buy'], ['rcpt', '입고', 'buy'], ['pin', '수금 (받은 돈)', 'pays'], ['pout', '지급 (준 돈)', 'pays'], ['partner', '거래처', 'partners'], ['item', '품목', 'items']];
   function setSave(s, extra) {
-    saveState = s; var el = $('#lg-save'); if (!el) return;
-    var T = {saved: ['저장됨', 'ok'], pending: ['저장 대기', ''], saving: ['저장 중…', ''], retry: ['다시 시도 중…', 'warn'], auth: ['구글 연결 필요', 'bad'], error: ['저장 실패', 'bad'], demo: ['이 브라우저에 저장', '']};
+    saveState = s;
+    var T = {saved: ['저장됨', 'ok'], pending: ['저장 대기', ''], saving: ['저장 중…', ''], retry: ['다시 시도 중…', 'warn'], auth: ['구글 연결 필요', 'bad'], error: ['저장 실패', 'bad'], demo: ['체험 모드', 'demo']};
     var t = mode === 'demo' ? T.demo : (T[s] || T.saved);
-    el.className = 'lg-save ' + t[1]; el.innerHTML = '<i></i>' + esc(t[0]) + (s === 'auth' ? ' <button type="button" data-act="reauth">다시 연결</button>' : s === 'error' ? ' <button type="button" data-act="retry">다시 저장</button>' : '');
+    $$('[data-save]').forEach(function (el) { el.className = 'lg-save ' + t[1]; el.innerHTML = '<i></i><span>' + esc(t[0]) + '</span>' + (s === 'auth' && mode === 'sheet' ? '<button type="button" data-act="reauth">다시 연결</button>' : s === 'error' && mode === 'sheet' ? '<button type="button" data-act="retry">다시 저장</button>' : ''); });
     if (extra) toast(extra, true);
   }
   var toastT = null;
   function toast(t, bad, undo) {
-    var el = $('#lg-toast'); el.className = 'lg-toast show' + (bad ? ' bad' : ''); el.innerHTML = esc(t) + (undo ? ' <button type="button" id="lg-undo">되돌리기</button>' : '');
+    var el = $('#lg-toast'); if (!el) return; el.className = 'lg-toast show' + (bad ? ' bad' : ''); el.innerHTML = '<span>' + esc(t) + '</span>' + (undo ? '<button type="button" id="lg-undo">되돌리기</button>' : '');
     if (undo) $('#lg-undo').onclick = function () { undo(); el.className = 'lg-toast'; };
     clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'lg-toast'; }, undo ? 7000 : 3200);
   }
+  function mark() { return '<span class="lg-mark" aria-hidden="true">帳</span>'; }
   function shell() {
-    root.innerHTML = '<div class="lg-top"><div class="lg-co"><b id="lg-co"></b><span id="lg-where"></span></div><div id="lg-save" class="lg-save"></div></div>'
-      + '<nav class="lg-nav" aria-label="장부 메뉴">' + NAV.map(function (n) { return '<a href="#' + n[0] + '" data-v="' + n[0] + '">' + n[1] + '</a>'; }).join('') + '</nav>'
-      + '<div id="lg-main" class="lg-main"></div><div id="lg-modal" class="lg-modal" hidden></div><div id="lg-toast" class="lg-toast" role="status" aria-live="polite"></div>';
+    document.body.classList.add('lg-app-on'); root.classList.add('lg-app');
+    root.innerHTML = '<div class="lg-shell"><aside class="lg-side" aria-label="장부 메뉴">'
+      + '<div class="lg-brand">' + mark() + '<span><b>도구박스 장부</b><small>무료 웹 ERP</small></span></div>'
+      + '<div class="lg-cobox"><small>내 회사</small><b id="lg-co"></b><span id="lg-where"></span></div>'
+      + '<nav class="lg-nav">' + NAV.map(function (n) { return '<a href="#' + n[0] + '" data-v="' + n[0] + '">' + ico(n[0]) + '<span>' + n[1] + '</span><em data-cnt="' + n[0] + '"></em></a>'; }).join('') + '</nav>'
+      + '<div class="lg-sfoot"><div class="lg-save" data-save></div><a class="lg-sbtn" id="lg-sheet" target="_blank" rel="noopener" hidden>' + ico('sheet') + '<span>구글 시트 열기</span></a><button type="button" class="lg-sbtn" data-act="exit">' + ico('out') + '<span>도구박스로 나가기</span></button></div></aside>'
+      + '<div class="lg-body" id="lg-body"><header class="lg-topbar"><div class="lg-tt"><button type="button" class="lg-ib lg-mexit" data-act="exit" aria-label="도구박스로 나가기">' + ico('out') + '</button><div><h2 id="lg-title"></h2><small id="lg-date"></small></div></div>'
+      + '<div class="lg-tr"><div class="lg-save" id="lg-save" data-save></div><div class="lg-newwrap"><button type="button" class="lg-btn pri" data-act="new-menu" aria-haspopup="menu" aria-expanded="false">' + ico('plus') + '<span>새로 만들기</span></button>'
+      + '<div class="lg-menu" id="lg-newmenu" role="menu" hidden>' + NEWS.map(function (n) { return '<button type="button" role="menuitem" data-act="new" data-what="' + n[0] + '">' + ico(n[2]) + n[1] + '</button>'; }).join('') + '</div></div></div></header>'
+      + '<main id="lg-main" class="lg-main"></main></div>'
+      + '<nav class="lg-tab" aria-label="장부 메뉴">' + [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처']].map(function (n) { return '<a href="#' + n[0] + '" data-tv="' + n[0] + '">' + ico(n[0]) + '<span>' + n[1] + '</span></a>'; }).join('') + '<button type="button" data-act="more" data-tv="more">' + ico('more') + '<span>더보기</span></button></nav></div>'
+      + '<div id="lg-modal" class="lg-modal" hidden></div><div id="lg-toast" class="lg-toast" role="status" aria-live="polite"></div>';
   }
   function render() {
     if (!mode) return;
     $('#lg-co').textContent = S.meta.name || '회사 이름 없음';
-    $('#lg-where').innerHTML = mode === 'sheet' ? '구글 시트 · <a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">시트 열기 ↗</a>' : '체험 모드 · 이 브라우저에만 저장';
-    $$('.lg-nav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-v') === view); a.setAttribute('aria-current', a.getAttribute('data-v') === view ? 'page' : 'false'); });
+    $('#lg-where').textContent = mode === 'sheet' ? '내 구글 시트에 저장' : '체험 모드 · 이 브라우저에만 저장';
+    var sh = $('#lg-sheet'); if (sh) { sh.hidden = mode !== 'sheet'; sh.href = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit'; }
+    $('#lg-title').textContent = TITLE[view] || '';
+    var d = new Date(); $('#lg-date').textContent = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'.charAt(d.getDay()) + '요일';
+    $$('.lg-nav a').forEach(function (a) { var on = a.getAttribute('data-v') === view; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $$('.lg-tab [data-tv]').forEach(function (a) { var v = a.getAttribute('data-tv'); a.classList.toggle('on', v === view || (v === 'more' && ['items', 'pays', 'settings'].indexOf(view) >= 0)); });
+    balances();
+    var cnt = {sales: S.docs.filter(function (x) { return x.type === 'stmt' && live(x) && x._rem > 0; }).length, buy: S.docs.filter(function (x) { return x.type === 'po' && live(x) && x.st !== 'done'; }).length,
+      items: S.products.filter(function (p) { return live(p) && num(p.safe) > 0 && stockOf(p.id) < num(p.safe); }).length};
+    $$('[data-cnt]').forEach(function (e) { var n = cnt[e.getAttribute('data-cnt')] || 0; e.textContent = n ? n : ''; e.hidden = !n; });
     var f = {home: vHome, sales: function () { return vDocs('sales'); }, buy: function () { return vDocs('buy'); }, partners: vPartners, items: vItems, pays: vPays, settings: vSettings}[view] || vHome;
     $('#lg-main').innerHTML = f();
-    if (mode === 'demo') setSave('demo'); else setSave(saveState);
+    setSave(mode === 'demo' ? 'demo' : saveState);
   }
   function go(v) { if (location.hash !== '#' + v) location.hash = v; else { view = v; render(); } }
-  window.addEventListener('hashchange', function () { var v = location.hash.slice(1); if (NAV.some(function (n) { return n[0] === v; })) { view = v; closeModal(); render(); window.scrollTo(0, Math.max(0, root.getBoundingClientRect().top + window.scrollY - 70)); } });
+  window.addEventListener('hashchange', function () { var v = location.hash.slice(1); if (mode && NAV.some(function (n) { return n[0] === v; })) { view = v; filter.q = ''; closeModal(); closeMenu(); render(); var b = $('#lg-body'); if (b) b.scrollTop = 0; } });
+  function closeMenu() { var m = $('#lg-newmenu'); if (m && !m.hidden) { m.hidden = true; var b = $('[data-act=new-menu]'); if (b) b.setAttribute('aria-expanded', 'false'); } }
+  function exitApp() {
+    if (mode === 'sheet' && (saving || pendingCount())) { toast('아직 저장 중입니다. 저장됨 표시가 뜬 뒤 나가 주세요.', true); return; }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    startScreen(); var h = document.querySelector('#lg'); if (h) window.scrollTo(0, Math.max(0, h.getBoundingClientRect().top + window.scrollY - 90));
+  }
 
   function badge(d) {
     if (d.st === 'void') return '<span class="lg-b gray">취소</span>';
-    if (d.type === 'quote') return d.st === 'done' ? '<span class="lg-b gray">명세서 전환</span>' : '<span class="lg-b blue">견적</span>';
-    if (d.type === 'po') return d.st === 'done' ? '<span class="lg-b gray">입고 완료</span>' : '<span class="lg-b blue">발주</span>';
+    if (d.type === 'quote') return d.st === 'done' ? '<span class="lg-b gray">명세서 전환</span>' : '<span class="lg-b blue">진행 중</span>';
+    if (d.type === 'po') return d.st === 'done' ? '<span class="lg-b gray">입고 완료</span>' : '<span class="lg-b blue">입고 대기</span>';
     if (d.type === 'rcpt') return '<span class="lg-b green">입고</span>';
-    if (d._rem > 0) return d.due && d.due < today() ? '<span class="lg-b red">연체</span>' : '<span class="lg-b amber">미수</span>';
+    if (d._rem > 0) return d.due && d.due < today() ? '<span class="lg-b red">연체</span>' : '<span class="lg-b amber">미수 ' + man(d._rem) + '</span>';
     return '<span class="lg-b green">수금 완료</span>';
   }
-  function empt(t, btn) { return '<div class="lg-empty"><p>' + t + '</p>' + (btn || '') + '</div>'; }
+  function empt(icon, t, sub, btn) { return '<div class="lg-empty">' + ico(icon, 'big') + '<b>' + t + '</b>' + (sub ? '<p>' + sub + '</p>' : '') + (btn || '') + '</div>'; }
+  function stat(label, value, sub, tone) { return '<div class="lg-st' + (tone ? ' ' + tone : '') + '"><span>' + label + '</span><b>' + value + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
+  function search(ph) { return '<label class="lg-search">' + ico('search') + '<input type="search" class="lg-q" data-act="q" placeholder="' + ph + '" value="' + esc(filter.q) + '" aria-label="검색"></label>'; }
 
   // ---------- 홈 ----------
+  function months(n) { var d = new Date(), out = []; d.setDate(1); for (var i = n - 1; i >= 0; i--) { var x = new Date(d.getFullYear(), d.getMonth() - i, 1); out.push([x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'), (x.getMonth() + 1) + '월']); } return out; }
+  function chart() {
+    var M = months(6), sale = {}, buy = {};
+    S.docs.forEach(function (d) { if (!live(d)) return; var k = String(d.date).slice(0, 7); if (d.type === 'stmt') sale[k] = (sale[k] || 0) + num(d.sup); if (d.type === 'rcpt') buy[k] = (buy[k] || 0) + num(d.sup); });
+    var max = 0; M.forEach(function (m) { max = Math.max(max, sale[m[0]] || 0, buy[m[0]] || 0); });
+    if (!max) return '<div class="lg-chart-empty">' + ico('up', 'big') + '<p>거래명세서와 입고를 기록하면 월별 매출·매입이 여기에 그려집니다.</p></div>';
+    var step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / step) * step; if (top / step <= 2) top = Math.ceil(max / (step / 2)) * (step / 2);
+    var W = 600, H = 230, L = 52, B = 30, T = 10, pw = (W - L - 8) / M.length, bw = Math.min(26, pw / 3.2), y = function (v) { return T + (H - T - B) * (1 - v / top); };
+    var g = '';
+    for (var i = 0; i <= 4; i++) { var v = top * i / 4, yy = y(v); g += '<line x1="' + L + '" x2="' + (W - 6) + '" y1="' + yy + '" y2="' + yy + '" class="gl"/><text x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end" class="ax">' + (v ? man(v) : '0') + '</text>'; }
+    M.forEach(function (m, i) {
+      var cx = L + pw * i + pw / 2, s = sale[m[0]] || 0, b = buy[m[0]] || 0;
+      g += '<rect x="' + (cx - bw - 2) + '" y="' + y(s) + '" width="' + bw + '" height="' + Math.max(0, H - B - y(s)) + '" rx="4" class="bs"><title>' + m[1] + ' 매출 ' + won(s) + '원</title></rect>';
+      g += '<rect x="' + (cx + 2) + '" y="' + y(b) + '" width="' + bw + '" height="' + Math.max(0, H - B - y(b)) + '" rx="4" class="bb"><title>' + m[1] + ' 매입 ' + won(b) + '원</title></rect>';
+      g += '<text x="' + cx + '" y="' + (H - 9) + '" text-anchor="middle" class="ax">' + m[1] + '</text>';
+    });
+    var sum = M.map(function (m) { return m[1] + ' 매출 ' + won(sale[m[0]] || 0) + '원, 매입 ' + won(buy[m[0]] || 0) + '원'; }).join('. ');
+    return '<svg class="lg-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 6개월 매출과 매입. ' + esc(sum) + '">' + g + '</svg>';
+  }
   function vHome() {
-    var B = balances(), t = today(), mon = t.slice(0, 7), sale = 0, buy = 0, ar = 0, ap = 0, over = [], low = [];
-    S.docs.forEach(function (d) { if (!live(d) || d.date.slice(0, 7) !== mon) return; if (d.type === 'stmt') sale += num(d.sup); if (d.type === 'rcpt') buy += num(d.sup); });
-    Object.keys(B).forEach(function (id) { ar += Math.max(0, B[id].ar); ap += Math.max(0, B[id].ap); if (B[id].over > 0) over.push([id, B[id]]); });
+    var B = balances(), t = today(), mon = t.slice(0, 7), pm = months(2)[0][0], sale = 0, buy = 0, saleP = 0, ar = 0, ap = 0, over = [], low = [], overSum = 0;
+    S.docs.forEach(function (d) { if (!live(d)) return; var k = String(d.date).slice(0, 7); if (d.type === 'stmt') { if (k === mon) sale += num(d.sup); if (k === pm) saleP += num(d.sup); } if (d.type === 'rcpt' && k === mon) buy += num(d.sup); });
+    Object.keys(B).forEach(function (id) { ar += Math.max(0, B[id].ar); ap += Math.max(0, B[id].ap); if (B[id].over > 0) { over.push([id, B[id]]); overSum += B[id].over; } });
     S.products.forEach(function (p) { if (live(p) && num(p.safe) > 0) { var s = stockOf(p.id); if (s < num(p.safe)) low.push([p, s]); } });
     var openQ = S.docs.filter(function (d) { return live(d) && d.type === 'quote' && d.st !== 'done'; });
     var openP = S.docs.filter(function (d) { return live(d) && d.type === 'po' && d.st !== 'done'; });
     var todo = [];
-    over.sort(function (a, b) { return b[1].over - a[1].over; }).slice(0, 4).forEach(function (o) { var p = byId('partners', o[0]); todo.push('<button type="button" class="lg-todo red" data-act="pay-new" data-pid="' + esc(o[0]) + '" data-kind="in"><b>연체 ' + won(o[1].over) + '원</b><span>' + esc(p ? p.name : '') + ' · ' + o[1].overDays + '일 지남 → 수금 등록</span></button>'); });
-    if (openQ.length) todo.push('<a class="lg-todo" href="#sales"><b>견적 ' + openQ.length + '건 진행 중</b><span>계약되면 한 번에 거래명세서로 바꿀 수 있습니다</span></a>');
-    if (openP.length) todo.push('<a class="lg-todo" href="#buy"><b>입고 대기 ' + openP.length + '건</b><span>물건을 받으면 입고 처리하세요 → 재고가 늘어납니다</span></a>');
-    low.slice(0, 3).forEach(function (x) { todo.push('<a class="lg-todo amber" href="#items"><b>재고 부족 · ' + esc(x[0].name) + '</b><span>현재 ' + won(x[1]) + esc(x[0].unit || '') + ' / 안전재고 ' + won(x[0].safe) + '</span></a>'); });
+    over.sort(function (a, b) { return b[1].over - a[1].over; }).slice(0, 4).forEach(function (o) { var p = byId('partners', o[0]); todo.push('<button type="button" class="lg-todo red" data-act="pay-new" data-pid="' + esc(o[0]) + '" data-kind="in"><i>' + ico('alert') + '</i><span><b>연체 ' + won(o[1].over) + '원 · ' + esc(p ? p.name : '') + '</b><small>결제 기한 ' + o[1].overDays + '일 지남 → 눌러서 수금 등록</small></span></button>'); });
+    if (openQ.length) { var qs = 0; openQ.forEach(function (d) { qs += num(d.total); }); todo.push('<a class="lg-todo blue" href="#sales"><i>' + ico('sales') + '</i><span><b>진행 중인 견적 ' + openQ.length + '건 · ' + man(qs) + '원</b><small>계약되면 한 번에 거래명세서로 바꿀 수 있습니다</small></span></a>'); }
+    if (openP.length) todo.push('<a class="lg-todo blue" href="#buy"><i>' + ico('buy') + '</i><span><b>입고 대기 ' + openP.length + '건</b><small>물건을 받으면 입고 처리 → 재고가 늘어납니다</small></span></a>');
+    low.slice(0, 3).forEach(function (x) { todo.push('<a class="lg-todo amber" href="#items"><i>' + ico('items') + '</i><span><b>재고 부족 · ' + esc(x[0].name) + '</b><small>현재 ' + won(x[1]) + esc(x[0].unit || '') + ' / 안전재고 ' + won(x[0].safe) + esc(x[0].unit || '') + '</small></span></a>'); });
     var first = !S.partners.length && !S.docs.length;
-    return '<div class="lg-kpi">'
-      + kpi('이번 달 매출', man(sale) + '원', '공급가액 · 거래명세서 기준') + kpi('받을 돈', man(ar) + '원', over.length ? '<em class="red">연체 ' + over.length + '곳</em>' : '연체 없음')
-      + kpi('줄 돈', man(ap) + '원', '입고 기준') + kpi('이번 달 매입', man(buy) + '원', low.length ? '<em class="amber">재고 부족 ' + low.length + '품목</em>' : '재고 부족 없음') + '</div>'
-      + '<div class="lg-quick"><button type="button" class="lg-btn pri" data-act="doc-new" data-type="quote">+ 견적서</button><button type="button" class="lg-btn pri" data-act="doc-new" data-type="stmt">+ 거래명세서</button><button type="button" class="lg-btn" data-act="pay-new" data-kind="in">+ 수금</button><button type="button" class="lg-btn" data-act="doc-new" data-type="po">+ 발주서</button><button type="button" class="lg-btn" data-act="partner-new">+ 거래처</button></div>'
-      + (first ? '<div class="lg-card lg-guide"><h3>처음이세요? 3단계면 됩니다</h3><ol><li><button type="button" class="lg-link" data-act="settings-co">회사 정보</button>를 넣으면 인쇄되는 문서에 들어갑니다.</li><li><button type="button" class="lg-link" data-act="partner-new">거래처</button>를 하나 추가하세요. 엑셀에서 복사해 붙여넣어도 됩니다.</li><li><button type="button" class="lg-link" data-act="doc-new" data-type="stmt">거래명세서</button>를 쓰면 받을 돈이 자동으로 계산됩니다.</li></ol>' + (mode === 'demo' ? '<p class="lg-mute">둘러보기만 하려면 <button type="button" class="lg-link" data-act="sample">예시 데이터 넣기</button></p>' : '') + '</div>' : '')
-      + '<div class="lg-card"><h3>지금 챙길 일</h3>' + (todo.length ? '<div class="lg-todos">' + todo.join('') + '</div>' : '<p class="lg-mute">챙길 일이 없습니다.</p>') + '</div>'
-      + '<div class="lg-card"><h3>최근 거래 <a class="lg-more" href="#sales">전체 보기</a></h3>' + docList(S.docs.filter(live).slice().sort(sortDoc).slice(0, 6), true) + '</div>';
+    var diff = saleP ? Math.round((sale - saleP) / saleP * 100) : null;
+    return '<div class="lg-hello"><div><h3>' + esc(S.meta.name || '내 회사') + ' 장부</h3><p>받을 돈 <b>' + won(ar) + '원</b>' + (over.length ? ' · <span class="red">연체 ' + over.length + '곳</span>' : '') + ' · 챙길 일 ' + todo.length + '건</p></div>'
+      + '<div class="lg-quick"><button type="button" class="lg-btn pri" data-act="doc-new" data-type="stmt">' + ico('plus') + '거래명세서</button><button type="button" class="lg-btn" data-act="doc-new" data-type="quote">' + ico('plus') + '견적서</button><button type="button" class="lg-btn" data-act="pay-new" data-kind="in">' + ico('plus') + '수금</button><button type="button" class="lg-btn" data-act="doc-new" data-type="po">' + ico('plus') + '발주서</button><button type="button" class="lg-btn" data-act="partner-new">' + ico('plus') + '거래처</button></div></div>'
+      + (first ? '<div class="lg-guide"><div><b>처음이세요? 3단계면 됩니다</b><ol><li><button type="button" class="lg-link" data-act="settings-co">회사 정보</button> 넣기 — 인쇄되는 문서에 들어갑니다</li><li><button type="button" class="lg-link" data-act="partner-new">거래처</button> 추가 — 엑셀에서 붙여넣어도 됩니다</li><li><button type="button" class="lg-link" data-act="doc-new" data-type="stmt">거래명세서</button> 쓰기 — 받을 돈이 자동 계산됩니다</li></ol></div>' + (mode === 'demo' ? '<button type="button" class="lg-btn" data-act="sample">예시 데이터로 둘러보기</button>' : '') + '</div>' : '')
+      + '<div class="lg-kpi">'
+      + kpi('sales', 'g', '이번 달 매출', man(sale) + '원', diff == null ? '공급가액 · 거래명세서 기준' : (diff >= 0 ? '<em class="up">' + ico('up') + '지난달 대비 +' + diff + '%</em>' : '<em class="dn">' + ico('down') + '지난달 대비 −' + Math.abs(diff) + '%</em>'))
+      + kpi('pays', 'r', '받을 돈', man(ar) + '원', over.length ? '<em class="red">연체 ' + man(overSum) + '원 · ' + over.length + '곳</em>' : '연체 없음')
+      + kpi('buy', 'b', '줄 돈', man(ap) + '원', '입고 기준 미지급')
+      + kpi('items', 'a', '이번 달 매입', man(buy) + '원', low.length ? '<em class="amber">재고 부족 ' + low.length + '품목</em>' : '재고 부족 없음') + '</div>'
+      + '<div class="lg-grid2"><section class="lg-card"><div class="lg-ch"><h3>매출과 매입</h3><span class="lg-leg"><i class="s"></i>매출<i class="b"></i>매입 · 최근 6개월, 공급가액</span></div>' + chart() + '</section>'
+      + '<section class="lg-card"><div class="lg-ch"><h3>지금 챙길 일</h3>' + (todo.length ? '<span class="lg-pill">' + todo.length + '</span>' : '') + '</div>' + (todo.length ? '<div class="lg-todos">' + todo.join('') + '</div>' : '<div class="lg-allok">' + ico('check', 'big') + '<p>챙길 일이 없습니다.</p></div>') + '</section></div>'
+      + '<section class="lg-card flush"><div class="lg-ch pad"><h3>최근 거래</h3><a class="lg-more" href="#sales">전체 보기 →</a></div>' + docTable(S.docs.filter(live).slice().sort(sortDoc).slice(0, 6), true) + '</section>';
   }
-  function kpi(t, v, s) { return '<div class="lg-k"><span>' + t + '</span><b>' + v + '</b><small>' + s + '</small></div>'; }
+  function kpi(icon, tone, t, v, s) { return '<div class="lg-k"><i class="ic ' + tone + '">' + ico(icon) + '</i><span>' + t + '</span><b>' + v + '</b><small>' + s + '</small></div>'; }
   function sortDoc(a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.no < b.no ? 1 : -1); }
-  function docList(list, mini) {
+  function docTable(list, mini) {
     balances();
-    if (!list.length) return '<p class="lg-mute">아직 거래가 없습니다.</p>';
-    return '<div class="lg-list">' + list.map(function (d) {
-      return '<button type="button" class="lg-row' + (d.st === 'void' ? ' void' : '') + '" data-act="doc-open" data-id="' + esc(d.id) + '"><span class="m"><b>' + esc(d.pname || '(거래처 없음)') + '</b><small>' + esc(DOCT[d.type].short) + ' · ' + esc(d.no) + ' · ' + dot(d.date) + '</small></span><span class="r"><b>' + won(d.total) + '원</b>' + badge(d) + '</span></button>';
-    }).join('') + '</div>';
+    if (!list.length) return empt('sales', '아직 거래가 없습니다', '견적서나 거래명세서를 쓰면 여기에 쌓입니다.', mini ? '' : '');
+    return '<div class="lg-tw"><table class="lg-table"><thead><tr><th>날짜</th><th>번호</th><th>거래처</th><th>종류</th><th class="n">공급가액</th><th class="n">합계</th><th>상태</th></tr></thead><tbody>' + list.map(function (d) {
+      return '<tr class="lg-row' + (d.st === 'void' ? ' void' : '') + '" data-act="doc-open" data-id="' + esc(d.id) + '" tabindex="0"><td class="c-date">' + dot(d.date) + '</td><td class="c-no">' + esc(d.no) + '</td><td class="c-main"><b>' + esc(d.pname || '(거래처 없음)') + '</b><small class="c-meta">' + esc(DOCT[d.type].short) + ' · ' + esc(d.no) + ' · ' + dot(d.date) + '</small></td><td class="c-kind"><span class="lg-kind ' + d.type + '">' + esc(DOCT[d.type].short) + '</span></td><td class="n c-sup">' + won(d.sup) + '</td><td class="n c-amt"><b>' + won(d.total) + '</b></td><td class="c-st">' + badge(d) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
   }
 
   // ---------- 판매/구매 ----------
   function vDocs(side) {
-    var f = filter[side], qq = filter.q.trim().toLowerCase(), types = side === 'sales' ? ['quote', 'stmt'] : ['po', 'rcpt'];
-    balances();
-    var list = S.docs.filter(function (d) { return types.indexOf(d.type) >= 0; });
+    var f = filter[side], qq = filter.q.trim().toLowerCase(), types = side === 'sales' ? ['quote', 'stmt'] : ['po', 'rcpt'], mon = today().slice(0, 7);
+    var B = balances(), all = S.docs.filter(function (d) { return types.indexOf(d.type) >= 0; });
     var chips = side === 'sales' ? [['all', '전체'], ['quote', '견적'], ['stmt', '거래명세서'], ['unpaid', '미수'], ['void', '취소']] : [['all', '전체'], ['po', '발주'], ['rcpt', '입고'], ['open', '입고 대기'], ['void', '취소']];
-    list = list.filter(function (d) {
+    var list = all.filter(function (d) {
       if (f === 'void') return d.st === 'void'; if (d.st === 'void' && f !== 'all') return false;
       if (f === 'unpaid') return d.type === 'stmt' && d._rem > 0; if (f === 'open') return d.type === 'po' && d.st !== 'done';
       return f === 'all' || d.type === f;
     }).filter(function (d) { return !qq || (d.pname + ' ' + d.no + ' ' + d.memo).toLowerCase().indexOf(qq) >= 0; }).sort(sortDoc);
+    var m1 = 0, m2 = 0, m3 = 0, n3 = 0;
+    all.forEach(function (d) { if (!live(d)) return; if (side === 'sales') { if (d.type === 'stmt' && d.date.slice(0, 7) === mon) m1 += num(d.total); if (d.type === 'stmt') m2 += Math.max(0, d._rem || 0); if (d.type === 'quote' && d.st !== 'done') { m3 += num(d.total); n3++; } } else { if (d.type === 'rcpt' && d.date.slice(0, 7) === mon) m1 += num(d.total); if (d.type === 'po' && d.st !== 'done') { m3 += num(d.total); n3++; } } });
+    if (side === 'buy') Object.keys(B).forEach(function (id) { m2 += Math.max(0, B[id].ap); });
     var sum = 0; list.forEach(function (d) { if (live(d)) sum += num(d.total); });
-    return '<div class="lg-head"><h2>' + (side === 'sales' ? '판매' : '구매') + '</h2><div class="lg-acts">' + (side === 'sales'
-      ? '<button type="button" class="lg-btn" data-act="doc-new" data-type="quote">+ 견적서</button><button type="button" class="lg-btn pri" data-act="doc-new" data-type="stmt">+ 거래명세서</button>'
-      : '<button type="button" class="lg-btn" data-act="doc-new" data-type="po">+ 발주서</button><button type="button" class="lg-btn pri" data-act="doc-new" data-type="rcpt">+ 입고</button>') + '</div></div>'
-      + '<div class="lg-bar"><div class="lg-chips">' + chips.map(function (c) { return '<button type="button" data-act="filter" data-side="' + side + '" data-v="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div><input type="search" class="lg-q" data-act="q" placeholder="거래처·번호 검색" value="' + esc(filter.q) + '" aria-label="검색"></div>'
-      + '<p class="lg-mute">' + list.length + '건 · 합계 ' + won(sum) + '원</p>' + docList(list);
+    return '<div class="lg-stats">' + (side === 'sales' ? stat('이번 달 거래명세서', won(m1) + '원', '부가세 포함') + stat('받을 돈', won(m2) + '원', '', m2 > 0 ? 'r' : '') + stat('진행 중 견적', n3 + '건', won(m3) + '원')
+        : stat('이번 달 입고', won(m1) + '원', '부가세 포함') + stat('줄 돈', won(m2) + '원', '', m2 > 0 ? 'b' : '') + stat('입고 대기 발주', n3 + '건', won(m3) + '원')) + '</div>'
+      + '<div class="lg-toolbar"><div class="lg-chips" role="group" aria-label="보기">' + chips.map(function (c) { return '<button type="button" data-act="filter" data-side="' + side + '" data-v="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>'
+      + search('거래처·번호·메모 검색') + '<div class="lg-acts">' + (side === 'sales'
+        ? '<button type="button" class="lg-btn" data-act="doc-new" data-type="quote">' + ico('plus') + '견적서</button><button type="button" class="lg-btn pri" data-act="doc-new" data-type="stmt">' + ico('plus') + '거래명세서</button>'
+        : '<button type="button" class="lg-btn" data-act="doc-new" data-type="po">' + ico('plus') + '발주서</button><button type="button" class="lg-btn pri" data-act="doc-new" data-type="rcpt">' + ico('plus') + '입고</button>') + '</div></div>'
+      + '<section class="lg-card flush"><div class="lg-ch pad"><h3>' + list.length + '건</h3><span class="lg-mute">합계 ' + won(sum) + '원</span></div>'
+      + (list.length ? docTable(list) : empt(side, all.length ? '조건에 맞는 문서가 없습니다' : (side === 'sales' ? '첫 견적서나 거래명세서를 써 보세요' : '첫 발주서를 써 보세요'), all.length ? '보기나 검색어를 바꿔 보세요.' : '', '')) + '</section>';
   }
 
   // ---------- 거래처 ----------
   function vPartners() {
-    var B = balances(), qq = filter.q.trim().toLowerCase();
-    var list = S.partners.filter(function (p) { return live(p) && (!qq || (p.name + ' ' + p.brn + ' ' + p.ceo + ' ' + p.tel).toLowerCase().indexOf(qq) >= 0); }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
-    return '<div class="lg-head"><h2>거래처 <small>' + list.length + '곳</small></h2><div class="lg-acts"><button type="button" class="lg-btn" data-act="paste" data-tab="partners">엑셀에서 붙여넣기</button><button type="button" class="lg-btn pri" data-act="partner-new">+ 거래처</button></div></div>'
-      + '<div class="lg-bar"><input type="search" class="lg-q" data-act="q" placeholder="상호·사업자번호·전화 검색" value="' + esc(filter.q) + '" aria-label="검색"></div>'
-      + (list.length ? '<div class="lg-list">' + list.map(function (p) {
+    var B = balances(), qq = filter.q.trim().toLowerCase(), all = S.partners.filter(live);
+    var list = all.filter(function (p) { return !qq || (p.name + ' ' + p.brn + ' ' + p.ceo + ' ' + p.tel).toLowerCase().indexOf(qq) >= 0; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
+    var ar = 0, ap = 0, ov = 0; all.forEach(function (p) { var b = B[p.id] || {}; ar += Math.max(0, b.ar || 0); ap += Math.max(0, b.ap || 0); if (b.over > 0) ov++; });
+    return '<div class="lg-stats">' + stat('거래처', all.length + '곳', '') + stat('받을 돈 합계', won(ar) + '원', ov ? '연체 ' + ov + '곳' : '연체 없음', ov ? 'r' : '') + stat('줄 돈 합계', won(ap) + '원', '') + '</div>'
+      + '<div class="lg-toolbar">' + search('상호·사업자번호·대표자·전화 검색') + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="paste" data-tab="partners">엑셀에서 붙여넣기</button><button type="button" class="lg-btn pri" data-act="partner-new">' + ico('plus') + '거래처</button></div></div>'
+      + '<section class="lg-card flush">' + (list.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>상호</th><th>구분</th><th>사업자번호</th><th>전화</th><th class="n">받을 돈</th><th class="n">줄 돈</th><th>상태</th></tr></thead><tbody>' + list.map(function (p) {
         var b = B[p.id] || {ar: 0, ap: 0, over: 0};
-        return '<button type="button" class="lg-row" data-act="partner-edit" data-id="' + esc(p.id) + '"><span class="m"><b>' + esc(p.name) + '</b><small>' + esc(ENC.partners.kind[p.kind] || '') + (p.brn ? ' · ' + esc(p.brn) : '') + (p.tel ? ' · ' + esc(p.tel) : '') + '</small></span><span class="r">'
-          + (b.ar > 0 ? '<b>받을 돈 ' + won(b.ar) + '</b>' : '') + (b.ap > 0 ? '<b>줄 돈 ' + won(b.ap) + '</b>' : '') + (b.over > 0 ? '<span class="lg-b red">연체 ' + won(b.over) + '</span>' : (b.ar <= 0 && b.ap <= 0 ? '<small>잔액 없음</small>' : '')) + '</span></button>';
-      }).join('') + '</div>' : empt('거래처가 없습니다.', '<button type="button" class="lg-btn pri" data-act="partner-new">+ 거래처 추가</button>'));
+        return '<tr class="lg-row" data-act="partner-edit" data-id="' + esc(p.id) + '" tabindex="0"><td class="c-main"><b>' + esc(p.name) + '</b><small class="c-meta">' + esc(ENC.partners.kind[p.kind] || '') + (p.tel ? ' · ' + esc(p.tel) : '') + '</small>' + (p.ceo ? '<small class="c-sub">' + esc(p.ceo) + '</small>' : '') + '</td><td class="c-kind">' + esc(ENC.partners.kind[p.kind] || '') + '</td><td class="c-no">' + esc(p.brn || '—') + '</td><td class="c-date">' + esc(p.tel || '—') + '</td>'
+          + '<td class="n c-amt">' + (b.ar > 0 ? '<b>' + won(b.ar) + '</b>' : '<span class="lg-dim">0</span>') + '</td><td class="n c-sup">' + (b.ap > 0 ? won(b.ap) : '<span class="lg-dim">0</span>') + '</td><td class="c-st">' + (b.over > 0 ? '<span class="lg-b red">연체 ' + man(b.over) + '</span>' : b.ar > 0 ? '<span class="lg-b amber">미수</span>' : '<span class="lg-b gray">정상</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : empt('partners', all.length ? '검색 결과가 없습니다' : '거래처가 없습니다', all.length ? '' : '하나씩 추가하거나, 엑셀 표를 복사해 한 번에 붙여넣으세요.', all.length ? '' : '<button type="button" class="lg-btn pri" data-act="partner-new">' + ico('plus') + '거래처 추가</button>')) + '</section>';
   }
 
   // ---------- 품목 ----------
   function vItems() {
-    var qq = filter.q.trim().toLowerCase();
-    var list = S.products.filter(function (p) { return live(p) && (!qq || (p.name + ' ' + p.code + ' ' + p.spec).toLowerCase().indexOf(qq) >= 0); }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
-    var val = 0; list.forEach(function (p) { val += Math.max(0, stockOf(p.id)) * num(p.cost); });
-    return '<div class="lg-head"><h2>품목·재고 <small>' + list.length + '개 · 재고금액 ' + man(val) + '원</small></h2><div class="lg-acts"><button type="button" class="lg-btn" data-act="paste" data-tab="products">엑셀에서 붙여넣기</button><button type="button" class="lg-btn pri" data-act="item-new">+ 품목</button></div></div>'
-      + '<div class="lg-bar"><input type="search" class="lg-q" data-act="q" placeholder="품명·코드·규격 검색" value="' + esc(filter.q) + '" aria-label="검색"></div>'
-      + (list.length ? '<div class="lg-list">' + list.map(function (p) {
+    var qq = filter.q.trim().toLowerCase(), all = S.products.filter(live);
+    var list = all.filter(function (p) { return !qq || (p.name + ' ' + p.code + ' ' + p.spec).toLowerCase().indexOf(qq) >= 0; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
+    var val = 0, lowN = 0; all.forEach(function (p) { var s = stockOf(p.id); val += Math.max(0, s) * num(p.cost); if (num(p.safe) > 0 && s < num(p.safe)) lowN++; });
+    return '<div class="lg-stats">' + stat('품목', all.length + '개', '') + stat('재고 금액', won(val) + '원', '매입단가 기준') + stat('재고 부족', lowN + '품목', '안전재고보다 적음', lowN ? 'a' : '') + '</div>'
+      + '<div class="lg-toolbar">' + search('품명·코드·규격 검색') + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="paste" data-tab="products">엑셀에서 붙여넣기</button><button type="button" class="lg-btn pri" data-act="item-new">' + ico('plus') + '품목</button></div></div>'
+      + '<section class="lg-card flush">' + (list.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>품명</th><th>코드</th><th class="n">판매 단가</th><th class="n">매입 단가</th><th class="n">현재고</th><th>상태</th></tr></thead><tbody>' + list.map(function (p) {
         var s = stockOf(p.id), lowS = num(p.safe) > 0 && s < num(p.safe);
-        return '<button type="button" class="lg-row" data-act="item-edit" data-id="' + esc(p.id) + '"><span class="m"><b>' + esc(p.name) + (p.spec ? ' <small>' + esc(p.spec) + '</small>' : '') + '</b><small>' + (p.code ? esc(p.code) + ' · ' : '') + '판매 ' + won(p.price) + '원 · 매입 ' + won(p.cost) + '원</small></span><span class="r"><b>' + won(s) + esc(p.unit || '') + '</b>' + (lowS ? '<span class="lg-b amber">부족</span>' : s < 0 ? '<span class="lg-b red">마이너스</span>' : '') + '</span></button>';
-      }).join('') + '</div>' : empt('품목이 없습니다. 품목 없이 거래명세서에 직접 품명을 써도 됩니다.', '<button type="button" class="lg-btn pri" data-act="item-new">+ 품목 추가</button>'));
+        return '<tr class="lg-row" data-act="item-edit" data-id="' + esc(p.id) + '" tabindex="0"><td class="c-main"><b>' + esc(p.name) + '</b>' + (p.spec ? '<small class="c-sub">' + esc(p.spec) + '</small>' : '') + '<small class="c-meta">판매 ' + won(p.price) + '원 · 매입 ' + won(p.cost) + '원</small></td><td class="c-no">' + esc(p.code || '—') + '</td><td class="n c-date">' + won(p.price) + '</td><td class="n c-sup">' + won(p.cost) + '</td><td class="n c-amt"><b>' + won(s) + '</b> <small>' + esc(p.unit || '') + '</small></td><td class="c-st">' + (s < 0 ? '<span class="lg-b red">마이너스</span>' : lowS ? '<span class="lg-b amber">부족</span>' : '<span class="lg-b gray">정상</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : empt('items', all.length ? '검색 결과가 없습니다' : '품목이 없습니다', all.length ? '' : '품목 없이 거래명세서에 품명을 직접 써도 됩니다. 재고를 관리하려면 품목을 추가하세요.', all.length ? '' : '<button type="button" class="lg-btn pri" data-act="item-new">' + ico('plus') + '품목 추가</button>')) + '</section>';
   }
 
   // ---------- 수금·지급 ----------
   function vPays() {
-    var qq = filter.q.trim().toLowerCase();
+    var qq = filter.q.trim().toLowerCase(), mon = today().slice(0, 7);
     var list = S.pays.filter(function (p) { return (!qq || (p.pname + ' ' + p.memo + ' ' + p.method).toLowerCase().indexOf(qq) >= 0); }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    var tin = 0, tout = 0; list.forEach(function (p) { if (!live(p)) return; if (p.kind === 'in') tin += num(p.amt); else tout += num(p.amt); });
-    return '<div class="lg-head"><h2>수금·지급</h2><div class="lg-acts"><button type="button" class="lg-btn" data-act="pay-new" data-kind="out">+ 지급</button><button type="button" class="lg-btn pri" data-act="pay-new" data-kind="in">+ 수금</button></div></div>'
-      + '<div class="lg-bar"><input type="search" class="lg-q" data-act="q" placeholder="거래처·메모 검색" value="' + esc(filter.q) + '" aria-label="검색"></div>'
-      + '<p class="lg-mute">수금 ' + won(tin) + '원 · 지급 ' + won(tout) + '원</p>'
-      + (list.length ? '<div class="lg-list">' + list.map(function (p) {
-        return '<button type="button" class="lg-row' + (p.st === 'void' ? ' void' : '') + '" data-act="pay-edit" data-id="' + esc(p.id) + '"><span class="m"><b>' + esc(p.pname) + '</b><small>' + dot(p.date) + ' · ' + esc(p.method || '') + (p.memo ? ' · ' + esc(p.memo) : '') + '</small></span><span class="r"><b class="' + (p.kind === 'in' ? 'in' : 'out') + '">' + (p.kind === 'in' ? '+' : '−') + won(p.amt) + '원</b>' + (p.st === 'void' ? '<span class="lg-b gray">취소</span>' : '<span class="lg-b ' + (p.kind === 'in' ? 'green' : 'blue') + '">' + (p.kind === 'in' ? '수금' : '지급') + '</span>') + '</span></button>';
-      }).join('') + '</div>' : empt('수금·지급 기록이 없습니다.', ''));
+    var tin = 0, tout = 0; S.pays.forEach(function (p) { if (!live(p) || String(p.date).slice(0, 7) !== mon) return; if (p.kind === 'in') tin += num(p.amt); else tout += num(p.amt); });
+    return '<div class="lg-stats">' + stat('이번 달 수금', won(tin) + '원', '', 'g') + stat('이번 달 지급', won(tout) + '원', '', 'b') + stat('차이', won(tin - tout) + '원', '수금 − 지급') + '</div>'
+      + '<div class="lg-toolbar">' + search('거래처·방법·메모 검색') + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="pay-new" data-kind="out">' + ico('plus') + '지급</button><button type="button" class="lg-btn pri" data-act="pay-new" data-kind="in">' + ico('plus') + '수금</button></div></div>'
+      + '<section class="lg-card flush">' + (list.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>날짜</th><th>구분</th><th>거래처</th><th>방법</th><th class="n">금액</th><th>메모</th></tr></thead><tbody>' + list.map(function (p) {
+        return '<tr class="lg-row' + (p.st === 'void' ? ' void' : '') + '" data-act="pay-edit" data-id="' + esc(p.id) + '" tabindex="0"><td class="c-date">' + dot(p.date) + '</td><td class="c-kind">' + (p.st === 'void' ? '<span class="lg-b gray">취소</span>' : '<span class="lg-b ' + (p.kind === 'in' ? 'green' : 'blue') + '">' + (p.kind === 'in' ? '수금' : '지급') + '</span>') + '</td><td class="c-main"><b>' + esc(p.pname) + '</b><small class="c-meta">' + dot(p.date) + ' · ' + esc(p.method || '') + (p.memo ? ' · ' + esc(p.memo) : '') + '</small></td><td class="c-no">' + esc(p.method || '') + '</td><td class="n c-amt"><b class="' + (p.kind === 'in' ? 'in' : 'out') + '">' + (p.kind === 'in' ? '+' : '−') + won(p.amt) + '</b></td><td class="c-sup lg-memo">' + esc(p.memo || '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : empt('pays', '수금·지급 기록이 없습니다', '돈이 들어오거나 나가면 기록하세요. 받을 돈·줄 돈이 자동으로 줄어듭니다.', '<button type="button" class="lg-btn pri" data-act="pay-new" data-kind="in">' + ico('plus') + '수금 등록</button>')) + '</section>';
   }
 
   // ---------- 설정 ----------
   function vSettings() {
     var m = S.meta;
-    return '<div class="lg-head"><h2>설정</h2></div>'
-      + '<div class="lg-card"><h3>우리 회사 정보 <small>인쇄되는 문서의 공급자 칸에 들어갑니다</small></h3><form id="lg-co-form" class="lg-form">'
+    return '<div class="lg-grid2 set"><section class="lg-card"><div class="lg-ch"><h3>우리 회사 정보</h3><span class="lg-mute">인쇄되는 문서의 공급자 칸에 들어갑니다</span></div><form id="lg-co-form" class="lg-form">'
       + fld('name', '상호(회사명)', m.name, 'required maxlength="60"') + fld('brn', '사업자등록번호', m.brn, 'inputmode="numeric" maxlength="12" placeholder="000-00-00000"') + fld('ceo', '대표자', m.ceo, 'maxlength="30"')
       + fld('tel', '전화', m.tel, 'maxlength="30"') + fld('addr', '사업장 주소', m.addr, 'maxlength="120"', 'wide') + fld('biz', '업태', m.biz, 'maxlength="40"') + fld('item', '종목', m.item, 'maxlength="40"')
       + fld('email', '이메일', m.email, 'type="email" maxlength="80"') + fld('bank', '입금 계좌 (문서에 표시)', m.bank, 'maxlength="60" placeholder="예: OO은행 123-456-7890 (예금주)"', 'wide')
-      + '<div class="lg-fa"><button class="lg-btn pri" type="submit">회사 정보 저장</button></div></form></div>'
-      + '<div class="lg-card"><h3>저장 위치</h3>' + (mode === 'sheet'
-        ? '<p>이 장부는 내 구글 드라이브 "' + FOLDER + '" 폴더의 시트 <b>' + esc(sheetName) + '</b>에 저장됩니다. 도구박스 서버에는 장부 내용이 저장되지 않습니다.</p><div class="lg-acts"><a class="lg-btn" href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">구글 시트 열기 ↗</a><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn" data-act="switch">다른 장부 열기</button></div><p class="lg-mute">시트에서 직접 고쳐도 됩니다. 다만 1행 제목 줄과 ID 열은 바꾸지 마세요.</p>'
-        : '<p>지금은 <b>체험 모드</b>입니다. 이 브라우저에만 저장되므로 다른 기기에서는 보이지 않고, 브라우저 기록을 지우면 사라집니다.</p><div class="lg-acts"><button type="button" class="lg-btn pri" data-act="migrate">구글 시트로 옮기기 (추천)</button><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn" data-act="demo-reset">체험 데이터 지우기</button></div>') + '</div>';
+      + '<div class="lg-fa"><button class="lg-btn pri" type="submit">회사 정보 저장</button></div></form></section>'
+      + '<section class="lg-card"><div class="lg-ch"><h3>저장 위치와 내보내기</h3></div>' + (mode === 'sheet'
+        ? '<div class="lg-where">' + ico('sheet', 'big') + '<div><b>' + esc(sheetName) + '</b><p>내 구글 드라이브 "' + FOLDER + '" 폴더의 구글 시트. 도구박스 서버에는 장부 내용이 저장되지 않습니다.</p></div></div><div class="lg-acts col"><a class="lg-btn" href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">구글 시트 열기 ↗</a><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn" data-act="switch">다른 장부 열기</button></div><p class="lg-mute">시트에서 직접 고쳐도 됩니다. 단, 1행 제목 줄과 ID 열은 바꾸지 마세요.</p>'
+        : '<div class="lg-where warn">' + ico('alert', 'big') + '<div><b>체험 모드</b><p>이 브라우저에만 저장됩니다. 다른 기기에서는 보이지 않고, 브라우저 기록을 지우면 사라집니다.</p></div></div><div class="lg-acts col"><button type="button" class="lg-btn pri" data-act="migrate">구글 시트로 옮기기 (추천)</button><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn danger" data-act="demo-reset">체험 데이터 지우기</button></div>') + '</section></div>';
   }
   function fld(k, label, v, attr, cls) { return '<label class="' + (cls || '') + '"><span>' + label + '</span><input name="' + k + '" value="' + esc(v) + '" ' + (attr || '') + '></label>'; }
 
-  // ---------- 모달 공통 ----------
+  // ---------- 모달 공통 (가운데 창 / 오른쪽 서랍) ----------
   var lastFocus = null;
-  function openModal(html, wide) {
-    var m = $('#lg-modal'); lastFocus = document.activeElement;
+  function openModal(html, wide, drawer) {
+    var m = $('#lg-modal'); lastFocus = document.activeElement; closeMenu();
+    m.className = 'lg-modal' + (drawer ? ' drawer' : '');
     m.innerHTML = '<div class="lg-dlg' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true">' + html + '</div>'; m.hidden = false; document.body.classList.add('lg-lock');
-    var f = m.querySelector('[autofocus]') || m.querySelector('input,select,textarea,button'); if (f) try { f.focus({preventScroll: false}); } catch (e) {}
+    var f = m.querySelector('[autofocus]') || m.querySelector(drawer ? '.lg-x' : 'input,select,textarea,button'); if (f) try { f.focus({preventScroll: true}); } catch (e) {}
   }
-  function closeModal() { var m = $('#lg-modal'); if (!m || m.hidden) return; m.hidden = true; m.innerHTML = ''; document.body.classList.remove('lg-lock'); if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {} }
-  function dlgHead(t) { return '<div class="lg-dh"><h3>' + t + '</h3><button type="button" class="lg-x" data-act="close" aria-label="닫기">×</button></div>'; }
+  function closeModal() { var m = $('#lg-modal'); if (!m || m.hidden) return; m.hidden = true; m.innerHTML = ''; document.body.classList.remove('lg-lock'); if (lastFocus && lastFocus.focus && document.contains(lastFocus)) try { lastFocus.focus({preventScroll: true}); } catch (e) {} }
+  function dlgHead(t, sub) { return '<div class="lg-dh"><div><h3>' + t + '</h3>' + (sub ? '<small>' + sub + '</small>' : '') + '</div><button type="button" class="lg-x" data-act="close" aria-label="닫기">×</button></div>'; }
   function formVals(form) { var o = {}; $$('input,select,textarea', form).forEach(function (e) { if (e.name) o[e.name] = e.type === 'checkbox' ? e.checked : e.value.trim(); }); return o; }
   function err(form, t) { var e = $('.lg-err', form); if (e) { e.textContent = t; e.hidden = !t; } }
 
@@ -620,31 +691,34 @@
     });
   }
 
-  // ---------- 전표 보기 ----------
+  // ---------- 전표 보기 (오른쪽 서랍) ----------
   function docView(id) {
     var d = byId('docs', id); if (!d) return; balances();
     var T = DOCT[d.type], L = linesOf(d.id), pays = S.pays.filter(function (p) { return p.did === d.id && live(p); });
     var acts = [];
     if (d.st !== 'void') {
-      if (d.type === 'quote' && d.st !== 'done') acts.push('<button type="button" class="lg-btn pri" data-act="convert" data-id="' + esc(d.id) + '">거래명세서로 바꾸기</button>');
-      if (d.type === 'po' && d.st !== 'done') acts.push('<button type="button" class="lg-btn pri" data-act="convert" data-id="' + esc(d.id) + '">입고 처리</button>');
-      if (d.type === 'stmt' && d._rem > 0) acts.push('<button type="button" class="lg-btn pri" data-act="pay-new" data-kind="in" data-pid="' + esc(d.pid) + '" data-did="' + esc(d.id) + '" data-amt="' + d._rem + '">수금 등록</button>');
-      if (d.type === 'rcpt') acts.push('<button type="button" class="lg-btn" data-act="pay-new" data-kind="out" data-pid="' + esc(d.pid) + '" data-did="' + esc(d.id) + '" data-amt="' + num(d.total) + '">지급 등록</button>');
-      if (d.type !== 'rcpt') acts.push('<button type="button" class="lg-btn" data-act="print" data-id="' + esc(d.id) + '">인쇄·PDF</button>');
+      if (d.type === 'quote' && d.st !== 'done') acts.push('<button type="button" class="lg-btn pri" data-act="convert" data-id="' + esc(d.id) + '">' + ico('sales') + '거래명세서로 바꾸기</button>');
+      if (d.type === 'po' && d.st !== 'done') acts.push('<button type="button" class="lg-btn pri" data-act="convert" data-id="' + esc(d.id) + '">' + ico('buy') + '입고 처리</button>');
+      if (d.type === 'stmt' && d._rem > 0) acts.push('<button type="button" class="lg-btn pri" data-act="pay-new" data-kind="in" data-pid="' + esc(d.pid) + '" data-did="' + esc(d.id) + '" data-amt="' + d._rem + '">' + ico('pays') + '수금 등록</button>');
+      if (d.type === 'rcpt') acts.push('<button type="button" class="lg-btn" data-act="pay-new" data-kind="out" data-pid="' + esc(d.pid) + '" data-did="' + esc(d.id) + '" data-amt="' + num(d.total) + '">' + ico('pays') + '지급 등록</button>');
+      if (d.type !== 'rcpt') acts.push('<button type="button" class="lg-btn" data-act="print" data-id="' + esc(d.id) + '">' + ico('print') + '인쇄·PDF</button>');
       acts.push('<button type="button" class="lg-btn" data-act="copy" data-id="' + esc(d.id) + '">복사해서 새로</button>');
       if (d.st !== 'done') acts.push('<button type="button" class="lg-btn" data-act="doc-edit" data-id="' + esc(d.id) + '">수정</button>');
       acts.push('<button type="button" class="lg-btn danger" data-act="void" data-id="' + esc(d.id) + '">취소</button>');
-    } else acts.push('<button type="button" class="lg-btn" data-act="unvoid" data-id="' + esc(d.id) + '">취소 되돌리기</button>');
+    } else acts.push('<button type="button" class="lg-btn pri" data-act="unvoid" data-id="' + esc(d.id) + '">취소 되돌리기</button>');
     var src = d.src ? byId('docs', d.src) : null, child = S.docs.filter(function (x) { return x.src === d.id && live(x); })[0];
-    openModal(dlgHead(esc(T.nm) + ' <small>' + esc(d.no) + '</small> ' + badge(d))
-      + '<div class="lg-dv"><p><b>' + esc(d.pname) + '</b> · ' + dot(d.date) + (d.type === 'stmt' && d.due ? ' · 결제 기한 ' + dot(d.due) : '') + ' · 부가세 ' + esc(ENC.docs.vat[d.vat] || '') + '</p>'
-      + '<table class="lg-tbl"><thead><tr><th>품명</th><th>수량</th><th>단가</th><th>금액</th></tr></thead><tbody>' + L.map(function (l) { return '<tr><td>' + esc(l.name) + (l.spec ? ' <small>' + esc(l.spec) + '</small>' : '') + '</td><td>' + won(l.qty) + '</td><td>' + won(l.price) + '</td><td>' + won(l.sup + l.tax) + '</td></tr>'; }).join('') + '</tbody></table>'
-      + '<div class="lg-sum"><span>공급가액 <b>' + won(d.sup) + '</b></span><span>세액 <b>' + won(d.tax) + '</b></span><span class="tot">합계 <b>' + won(d.total) + '</b>원</span></div>'
-      + (d.type === 'stmt' ? '<p>' + (d._rem > 0 ? '남은 받을 돈 <b class="red">' + won(d._rem) + '원</b>' : '<b class="green">모두 받았습니다.</b>') + (pays.length ? ' · 연결된 수금 ' + pays.length + '건' : '') + '</p>' : '')
-      + (d.memo ? '<p class="lg-mute">메모: ' + esc(d.memo) + '</p>' : '')
+    var dl = T.side === 'sale' ? (d.type === 'quote' ? '견적일' : '거래일') : (d.type === 'po' ? '발주일' : '입고일');
+    openModal(dlgHead(esc(T.nm) + ' <span class="lg-no">' + esc(d.no) + '</span> ' + badge(d), esc(d.pname))
+      + '<div class="lg-dv"><div class="lg-dv-amt"><span>합계 · 부가세 ' + esc(ENC.docs.vat[d.vat] || '') + '</span><b>' + won(d.total) + '<small>원</small></b>'
+      + (d.type === 'stmt' ? (d._rem > 0 ? '<p class="red">남은 받을 돈 ' + won(d._rem) + '원' + (d.due && d.due < today() ? ' · 연체' : '') + '</p>' : '<p class="green">' + ico('check') + ' 모두 받았습니다</p>') : '') + '</div>'
+      + '<dl class="lg-dl"><div><dt>거래처</dt><dd>' + esc(d.pname) + '</dd></div><div><dt>' + dl + '</dt><dd>' + dot(d.date) + '</dd></div>' + (d.type === 'stmt' && d.due ? '<div><dt>결제 기한</dt><dd>' + dot(d.due) + '</dd></div>' : '')
+      + '<div><dt>공급가액</dt><dd>' + won(d.sup) + '원</dd></div><div><dt>세액</dt><dd>' + won(d.tax) + '원</dd></div></dl>'
+      + '<table class="lg-tbl"><thead><tr><th>품명</th><th>수량</th><th>단가</th><th>금액</th></tr></thead><tbody>' + L.map(function (l) { return '<tr><td>' + esc(l.name) + (l.spec ? '<small>' + esc(l.spec) + '</small>' : '') + '</td><td>' + won(l.qty) + '</td><td>' + won(l.price) + '</td><td>' + won(l.sup + l.tax) + '</td></tr>'; }).join('') + '</tbody></table>'
+      + (pays.length ? '<div class="lg-sub"><b>연결된 ' + (d.type === 'rcpt' ? '지급' : '수금') + '</b>' + pays.map(function (p) { return '<p>' + dot(p.date) + ' · ' + esc(p.method || '') + ' · <b>' + won(p.amt) + '원</b></p>'; }).join('') + '</div>' : '')
+      + (d.memo ? '<div class="lg-sub"><b>메모</b><p>' + esc(d.memo) + '</p></div>' : '')
       + (src ? '<p class="lg-mute">원래 문서: <button type="button" class="lg-link" data-act="doc-open" data-id="' + esc(src.id) + '">' + esc(DOCT[src.type].nm + ' ' + src.no) + '</button></p>' : '')
       + (child ? '<p class="lg-mute">이어진 문서: <button type="button" class="lg-link" data-act="doc-open" data-id="' + esc(child.id) + '">' + esc(DOCT[child.type].nm + ' ' + child.no) + '</button></p>' : '')
-      + '</div><div class="lg-fa">' + acts.join('') + '</div>', true);
+      + '</div><div class="lg-fa sticky">' + acts.join('') + '</div>', false, true);
   }
 
   // ---------- 수금·지급 편집 ----------
@@ -766,6 +840,18 @@
     mk('po', c3, t, [[i2, 20, 11000]]);
     var y = {id: uid('Y'), kind: 'in', pid: c1.id, pname: c1.name, amt: 60000, date: addDays(t, -10), method: '계좌이체', did: s1.id, memo: '일부 입금', st: ''};
     S.pays.push(y);
+    // 지난 5개월 기록(모두 결제 완료)과 이번 달 거래 — 차트·이번 달 숫자가 보이도록
+    var i3 = {id: uid('I'), name: 'OPP 테이프 48mm', spec: '48mm x 80m', unit: '롤', price: 1500, cost: 900, open: 300, safe: 100, code: 'TP-48', memo: '', st: ''},
+      c4 = {id: uid('C'), kind: 'sale', name: '우리마트', brn: '', ceo: '최우리', contact: '', tel: '02-555-1212', email: '', addr: '서울특별시 마포구 월드컵로 1', term: 0, memo: '', st: '', at: t};
+    var c5 = {id: uid('C'), kind: 'buy', name: '서울지류', brn: '', ceo: '정서울', contact: '', tel: '02-777-3434', email: '', addr: '서울특별시 성동구 성수이로 1', term: 30, memo: '', st: '', at: t};
+    S.products.push(i3); S.partners.push(c4, c5); touch('products', i3); touch('partners', c4); touch('partners', c5);
+    function md(k, day) { var x = new Date(); x.setDate(1); x.setMonth(x.getMonth() - k); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0'); }
+    function payFor(d, kind, p, date) { var z = {id: uid('Y'), kind: kind, pid: p.id, pname: p.name, amt: d.total, date: date, method: '계좌이체', did: d.id, memo: '', st: ''}; S.pays.push(z); touch('pays', z); }
+    [[5, 800, 1000], [4, 950, 900], [3, 870, 1000], [2, 1100, 1200], [1, 1020, 1000]].forEach(function (h) {
+      var r = mk('rcpt', c5, md(h[0], 8), [[i3, h[2], 900]]); payFor(r, 'out', c5, md(h[0], 20));
+      var st = mk('stmt', c4, md(h[0], 12), [[i3, h[1], 1500]]); payFor(st, 'in', c4, md(h[0], 25));
+    });
+    var cur = mk('stmt', c4, t, [[i3, 600, 1500]]); payFor(cur, 'in', c4, t);
     if (!S.meta.name) { S.meta.name = '도구상회 (예시)'; S.meta.ceo = '홍길동'; S.meta.addr = '서울특별시 종로구 세종대로 175'; S.meta.biz = '도소매'; S.meta.item = '포장자재'; }
     [c1, c2, c3].forEach(function (x) { touch('partners', x); }); [i1, i2].forEach(function (x) { touch('products', x); }); touch('pays', y); touch('info');
     commit(); toast('예시 데이터를 넣었습니다. 마음껏 눌러 보세요.');
@@ -773,12 +859,19 @@
 
   // ---------- 시작 화면 ----------
   function startScreen(msg) {
-    mode = null; S = empty();
+    mode = null; S = empty(); document.body.classList.remove('lg-app-on', 'lg-lock'); root.classList.remove('lg-app');
     var hasDemo = !!lsGet(DEMO_KEY);
-    root.innerHTML = '<div class="lg-start">' + (msg ? '<p class="lg-alert">' + msg + '</p>' : '')
-      + '<div class="lg-pick"><button type="button" class="lg-big pri" data-act="g-start"><b>구글 드라이브에 장부 만들기·열기</b><span>내 구글 시트에 저장 · 어느 기기에서나 · 무료 · 추천</span></button>'
-      + '<button type="button" class="lg-big" data-act="demo"><b>' + (hasDemo ? '체험 장부 이어서 하기' : '로그인 없이 체험하기') + '</b><span>이 브라우저에만 저장 · 나중에 구글 시트로 옮길 수 있음</span></button></div>'
-      + '<ul class="lg-why"><li><b>내 데이터는 내 드라이브에</b> 도구박스 서버에는 장부 내용이 저장되지 않습니다.</li><li><b>쉬운 말</b> 받을 돈·줄 돈·재고를 한 화면에.</li><li><b>견적서 → 거래명세서 한 번에</b> 받을 돈과 재고가 자동으로 맞춰집니다.</li><li><b>언제든 엑셀로</b> 시트 그대로 열고, 엑셀 파일로도 받습니다.</li></ul>'
+    var bars = [[48, 30], [62, 41], [55, 36], [74, 46], [68, 44], [86, 52]];
+    root.innerHTML = '<div class="lg-start">' + (msg ? '<p class="lg-alert" role="alert">' + msg + '</p>' : '')
+      + '<section class="lg-hero"><div class="lg-hero-t"><span class="lg-eyebrow">1~5인 사업자용 · 무료 웹 ERP</span><h2>견적부터 수금까지,<br>장부 하나로 끝.</h2>'
+      + '<p>거래처·재고·받을 돈을 한 화면에서 관리하세요. 장부는 <b>내 구글 드라이브</b>에 저장되고, 엑셀로 언제든 꺼낼 수 있습니다.</p>'
+      + '<div class="lg-pick"><button type="button" class="lg-big pri" data-act="g-start">' + ico('sheet') + '<span><b>구글 드라이브에 장부 만들기·열기</b><small>어느 기기에서나 · 내 시트에 저장 · 추천</small></span></button>'
+      + '<button type="button" class="lg-big" data-act="demo">' + ico('home') + '<span><b>' + (hasDemo ? '체험 장부 이어서 하기' : '로그인 없이 체험하기') + '</b><small>이 브라우저에만 저장 · 나중에 시트로 옮기기</small></span></button></div>'
+      + '<p class="lg-trust">' + ico('check') + '가입·설치 없음 ' + ico('check') + '장부 내용은 도구박스 서버에 저장 안 함 ' + ico('check') + '엑셀 내려받기</p></div>'
+      + '<div class="lg-hero-v" aria-hidden="true"><div class="lg-mock"><div class="mk-side"><i></i><i class="on"></i><i></i><i></i><i></i></div><div class="mk-main"><div class="mk-kpi"><div><span>이번 달 매출</span><b>2,510만</b></div><div><span>받을 돈</span><b class="r">751만</b></div><div><span>재고 금액</span><b>2,207만</b></div></div>'
+      + '<div class="mk-chart">' + bars.map(function (b) { return '<span><i style="height:' + b[0] + '%"></i><i class="b" style="height:' + b[1] + '%"></i></span>'; }).join('') + '</div>'
+      + '<div class="mk-rows"><p><b>한빛상사</b><span class="r">연체</span></p><p><b>바다식품</b><span class="a">미수</span></p><p><b>대한포장</b><span class="g">입고</span></p></div></div></div></div></section>'
+      + '<ul class="lg-why"><li>' + ico('sales') + '<b>견적서 → 거래명세서 한 번에</b><span>받을 돈과 재고가 자동으로 맞춰집니다</span></li><li>' + ico('pays') + '<b>받을 돈·연체 자동 계산</b><span>결제 기한이 지난 거래처를 먼저 알려 줍니다</span></li><li>' + ico('items') + '<b>재고·부족 알림</b><span>입고·출고에 따라 현재고가 바로 바뀝니다</span></li><li>' + ico('sheet') + '<b>내 데이터는 내 드라이브에</b><span>구글 시트로 열고, 엑셀로 내려받습니다</span></li></ul>'
       + '<div id="lg-modal" class="lg-modal" hidden></div><div id="lg-toast" class="lg-toast" role="status" aria-live="polite"></div></div>';
   }
   function sheetPicker() {
@@ -853,6 +946,10 @@
     if (b.tagName === 'INPUT') return;
     switch (a) {
       case 'g-start': sheetPicker(); break;
+      case 'exit': closeModal(); exitApp(); break;
+      case 'new-menu': var mn = $('#lg-newmenu'); mn.hidden = !mn.hidden; b.setAttribute('aria-expanded', String(!mn.hidden)); if (!mn.hidden) { var f0 = mn.querySelector('button'); if (f0) f0.focus(); } break;
+      case 'new': closeMenu(); var w = b.getAttribute('data-what'); if (DOCT[w]) docForm(w); else if (w === 'pin' || w === 'pout') payForm({kind: w === 'pin' ? 'in' : 'out'}); else if (w === 'partner') partnerForm(); else if (w === 'item') itemForm(); break;
+      case 'more': openModal(dlgHead('더보기') + '<div class="lg-morelist">' + [['items', '품목·재고'], ['pays', '수금·지급'], ['settings', '설정']].map(function (n) { return '<a href="#' + n[0] + '">' + ico(n[0]) + n[1] + '</a>'; }).join('') + (mode === 'sheet' ? '<a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">' + ico('sheet') + '구글 시트 열기 ↗</a>' : '') + '<button type="button" data-act="exit">' + ico('out') + '도구박스로 나가기</button></div>'); break;
       case 'g-open': openSheet(id, b.getAttribute('data-name')); break;
       case 'demo': openDemo(); break;
       case 'close': closeModal(); break;
@@ -899,13 +996,15 @@
     if (v.brn && !brnOk(v.brn)) return toast('사업자등록번호가 맞지 않습니다. 숫자 10자리를 확인하세요.', true);
     INFO.forEach(function (p) { if (p[0] !== 'schema' && v[p[0]] != null) S.meta[p[0]] = v[p[0]]; }); touch('info'); commit(); toast('회사 정보를 저장했습니다.');
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#lg-modal').hidden) closeModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { var mm = $('#lg-modal'); if (mm && !mm.hidden) closeModal(); else closeMenu(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.tagName === 'TR' && e.target.hasAttribute('data-act') && root.contains(e.target)) { e.preventDefault(); e.target.click(); }
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.lg-newwrap')) closeMenu(); });
   root.addEventListener('mousedown', function (e) { if (e.target.id === 'lg-modal') closeModal(); });
   window.addEventListener('focus', function () { if (mode === 'sheet' && pendingCount() && saveState !== 'auth') flush(); });
 
   // 시험용 훅 (화면 동작에는 영향 없음)
   window.__dgbLedger = {state: function () { return S; }, balances: balances, stockOf: stockOf, calcLine: calcLine, parsePaste: parsePaste, pending: pendingCount, mode: function () { return mode; }, save: function () { return saveState; }, flush: flush};
-  function topOffset() { var h = document.querySelector('.yh-top'); var pos = h && getComputedStyle(h).position; root.style.setProperty('--lg-top', (h && (pos === 'sticky' || pos === 'fixed') ? h.offsetHeight : 0) + 'px'); }
-  topOffset(); window.addEventListener('resize', topOffset);
   startScreen();
 })();
