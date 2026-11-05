@@ -43,14 +43,14 @@ SET_OF = {s: g for g in (PDF_SET, CONV_SET, IMG_SET) for s in g}
 
 
 L10N_EXTRA_CSS = '.l-badge{display:inline-block;background:#eef8f1;border:1px solid #cfe9d8;color:#166534;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;margin:6px 0 4px}\n.l-why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}.l-why div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}.l-why b{display:block;margin-bottom:4px}.l-why p{margin:0;font-size:14px;color:var(--muted)}\n.l-hero{max-width:860px;margin:10px auto 6px;text-align:center}.l-hero h1{font-size:34px;line-height:1.25}.l-hero p{color:var(--muted);font-size:17px;margin:6px 0}\n.l-ko{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin-top:26px;font-size:14px;color:var(--muted)}.l-ko a{color:var(--c);font-weight:700}\n@media(max-width:600px){.l-hero h1{font-size:26px}}'
-_l10n_css = CSS + LANG_CSS + L10N_EXTRA_CSS
+_l10n_css = CSS + LANG_CSS + L10N_EXTRA_CSS + TOOL_ICON_CSS
 ASSETS['/assets/l10n.css'] = ['text/css; charset=utf-8', _l10n_css]
 L10N_CSS_URL = '/assets/l10n.css?v=' + hashlib.sha256(_l10n_css.encode()).hexdigest()[:8]
 
 
 def lcard(code, slug):
     T = L10N[code]['tools'][slug]
-    return (f'<a class="yh-card" href="/{code}/{slug}/"><i>{html.escape(BYSLUG0[slug]["icon"])}</i>'
+    return (f'<a class="yh-card" href="/{code}/{slug}/">{tool_icon(BYSLUG0[slug])}'
             f'<div><b>{html.escape(T["short"])}</b><span>{html.escape(T["card"])}</span></div></a>')
 
 
