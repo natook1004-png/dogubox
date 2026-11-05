@@ -200,7 +200,7 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
 {hreflang_links(path)}
 <meta property="og:image" content="{OG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 {ld_html}
-<style>{CSS}{NAV_CSS}{SEARCH_CSS}{LANG_CSS}</style>
+<style>{CSS}{NAV_CSS}{SEARCH_CSS}{LANG_CSS}{TOOL_ICON_CSS}</style>
 </head><body{' class="pg-home"' if kind == 'home' else ''}>
 <header class="yh-top"><div class="in"><a class="yh-logo" href="/">{LOGO_SVG}{html.escape(site['name'])}</a>{SEARCH_FORM}<button type="button" class="yh-sbtn" aria-label="검색 열기" aria-controls="yh-sf" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button><nav aria-label="주 메뉴">{main_nav(path)}</nav>{lang_menu(path)}</div></header>
 <main{' class="wide"' if wide or kind == 'home' else ''}>
@@ -212,8 +212,80 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
 """
 
 
+# ---- 2026-11-05 도구 아이콘: 한자·글자 → 픽토그램(선 아이콘) (사용자 요청 "한문 픽토로 변경") ----
+_DOC = '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/>'
+_IMG = '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m21 15.5-5-5L5.5 19.5"/>'
+_LOCK = '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/>'
+_DROP = '<path d="M12 3.5s-6 6.6-6 10.5a6 6 0 0 0 12 0c0-3.9-6-10.5-6-10.5z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>'
+TOOL_PICTO = {
+    'ledger': '<rect x="3.5" y="3" width="17" height="18" rx="2.5"/><path d="M8 3v18M11.5 8h5.5M11.5 12h5.5M11.5 16h3.5"/>',
+    'dojang': '<path d="M9.5 3.5h5l-1 7h-3z"/><path d="M5 13.5h14a1 1 0 0 1 1 1V17H4v-2.5a1 1 0 0 1 1-1zM6 20.5h12"/>',
+    'business-nameplate': '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M7 10.5h10M8.5 14h7"/><path d="M5 8.6v.1M19 8.6v.1M5 15.3v.1M19 15.3v.1"/>',
+    'quotation': _DOC + '<rect x="8" y="11" width="8" height="7" rx="1"/><path d="M10 13.5h4M10 15.9h.1M12 15.9h.1M14 15.9h.1"/>',
+    'transaction-statement': '<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 7.5h6M9 11.5h6M9 15.5h3.5"/>',
+    'purchase-order': '<path d="M3 4h2.5l2 11h10.5l2-8H6.3"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+    'resignation-letter': '<path d="M13 3.5H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h7"/><path d="m16 8.5 4 3.5-4 3.5M20 12h-9"/>',
+    'leave-request': '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m9 14.5 2 2 4-4"/>',
+    'incident-report': '<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+    'employment-certificate': '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="2"/><path d="M5.5 16c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2M14 10h4M14 13.5h3"/>',
+    'career-certificate': '<rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5v-2A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5v2M3 12.5h18M10.5 12.5v2h3v-2"/>',
+    'loan-agreement': '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
+    'power-of-attorney': '<circle cx="7" cy="9" r="2.5"/><path d="M3 19c.5-2.6 2-4 4-4s3.5 1.4 4 4"/><circle cx="17" cy="9" r="2.5"/><path d="M13 19c.5-2.6 2-4 4-4s3.5 1.4 4 4M10 4.5h4.5M13 3l1.5 1.5L13 6"/>',
+    'written-apology': '<path d="M4 5.5h16v10H9l-4 3.5V5.5z"/><path d="M8 9.5h8M8 12.5h5"/>',
+    'certified-letter': '<path d="M21.5 11V7a2 2 0 0 0-2-2h-15a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2H12"/><path d="m3 6.5 9 6.5 9-6.5"/><path d="m15.5 18 2 2 4-4"/>',
+    'char-count': '<path d="M3.5 18 7.5 6h1.5l4 12M5 14h6"/><path d="M16 6.5l-1 11M20 6.5l-1 11M14.5 10h6.5M14 14h6.5"/>',
+    'sign': '<path d="M3 16c2.5-4 4-9 6-9 1.5 0-1 8 1 8 1.4 0 2.2-3 3.5-3 1 0 .8 2 2 2 .8 0 1.5-.6 2-1.2"/><path d="M3 20.5h18"/>',
+    'pdf-merge': '<rect x="3" y="3" width="7.5" height="9.5" rx="1.2"/><rect x="13.5" y="3" width="7.5" height="9.5" rx="1.2"/><path d="M6.8 12.5v1.8a1.5 1.5 0 0 0 1.5 1.5h7.4a1.5 1.5 0 0 0 1.5-1.5v-1.8M12 15.8V21m-2.2-2.2L12 21l2.2-2.2"/>',
+    'pdf-split': '<rect x="8" y="2.5" width="8" height="8.5" rx="1.2"/><path d="M12 11v2m0 0-5 3M12 13l5 3"/><rect x="3" y="16" width="7" height="5.5" rx="1"/><rect x="14" y="16" width="7" height="5.5" rx="1"/>',
+    'pdf-organize': '<rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/>',
+    'pdf-compress': '<path d="M12 3v6M9 6l3 3 3-3M12 21v-6M9 18l3-3 3 3M4 12h16"/>',
+    'pdf-sign': '<path d="M13 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21H11"/><path d="M8.5 8h6M8.5 11.5h4"/><path d="m14 20 .5-2.5 5-5a1.4 1.4 0 0 1 2 2l-5 5z"/>',
+    'pdf-watermark': _DROP,
+    'image-to-pdf': _DOC + '<circle cx="9.7" cy="12.3" r="1.3"/><path d="m7.5 18 3.2-3.2 2 2 1.4-1.4L16.5 18"/>',
+    'pdf-to-image': _IMG,
+    'pdf-to-text': _DOC + '<path d="M8.5 11.5h7M12 11.5v6"/>',
+    'pdf-unlock': _LOCK + '<path d="M8 10.5V7a4 4 0 0 1 7.6-1.7M12 14.5v2"/>',
+    'pdf-protect': _LOCK + '<path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2"/>',
+    'pdf-to-word': _DOC + '<path d="M8.5 12h7M8.5 15h7M8.5 18h4"/>',
+    'word-to-pdf': _DOC + '<path d="M8 15h7.5M13 12.5l2.5 2.5-2.5 2.5"/>',
+    'pdf-to-ppt': '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8.5 20.5h7M7 12.5l3-3 2.5 2 4-4"/>',
+    'hwp-to-pdf': '<path d="M8 3.5h8.5L20 7v11a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 18V5A1.5 1.5 0 0 1 8 3.5z"/><path d="M6.5 7H5a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 5 21h9"/><path d="M10 10h6M10 13.5h6M10 17h3"/>',
+    'pdf-to-excel': '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M3.5 14.5h17M9.5 4v16"/>',
+    'excel-to-pdf': _DOC + '<path d="M8 11.5h8v6H8zM8 14.5h8M11.5 11.5v6"/>',
+    'stamp-transparent': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5" stroke-dasharray="2 2.2"/>',
+    'remove-background-color': '<path d="m4 20 10-10M13 9l2 2"/><path d="M17 3v3M15.5 4.5h3M20 9v2M19 10h2M10 4v2M9 5h2"/>',
+    'image-convert': '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
+    'heic-to-jpg': '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3M9.5 12l2-2 1.5 1.5 1-1 .8.8"/>',
+    'image-viewer': '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    'image-compress': '<path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/>',
+    'image-resize': '<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>',
+    'image-crop': '<path d="M6 2.5V18h15.5M2.5 6H18v15.5"/>',
+    'image-dpi': '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9 3.5v17M15 3.5v17M3.5 9h17M3.5 15h17"/>',
+    'image-watermark': '<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.5a3.5 3.5 0 1 0 0 5"/>',
+    'exif-remove': '<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/><path d="M4 4l16 16"/>',
+    'svg-to-png': '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M7.5 16.5l9-9M8 18h8a2 2 0 0 0 2-2V8"/>',
+    'gif-maker': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4"/>',
+    # 기타 카드(실시간 분석·가이드)
+    '_blog': '<path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M13.5 8.5l3 3"/>',
+    '_shop': '<path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+    '_yt': '<rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M10 9v6l5-3z"/>',
+    '_cmp': '<path d="M12 4v16M7 20h10M4 8h16M4 8l-2 6a3 3 0 0 0 4 0zM20 8l-2 6a3 3 0 0 0 4 0z"/>',
+    '_guide': '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+}
+TOOL_TONE = {'문서': 'tf', 'PDF': 'tp', '변환': 'tc', '이미지': 'ti', '글쓰기': 'tw'}
+def tool_svg(key):
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" '
+            f'aria-hidden="true" focusable="false">{TOOL_PICTO.get(key, TOOL_PICTO["_guide"])}</svg>')
+def tool_icon(t):
+    tone = 'te' if t['slug'] == 'ledger' else TOOL_TONE.get(t['category'], 'tf')
+    return f'<i class="{tone}">{tool_svg(t["slug"])}</i>'
+TOOL_ICON_CSS = ('.yh-card i svg{width:20px;height:20px}.yh-card i.tf{background:#fdeeeb;color:#c8321f}.yh-card i.tp{background:#eaf0ff;color:#2f5bd3}'
+                 '.yh-card i.tc{background:#fff3df;color:#b0600a}.yh-card i.ti{background:#e6f4ee;color:#13805c}.yh-card i.tw{background:#f1edfb;color:#6c46c9}.yh-card i.te{background:#e8edf9;color:#16213a}'
+                 'body.pg-home .yh-card i.tf{background:#fdeeeb;color:#c8321f}body.pg-home .yh-card i.tp{background:#eaf0ff;color:#2f5bd3}body.pg-home .yh-card i.tc{background:#fff3df;color:#b0600a}'
+                 'body.pg-home .yh-card i.ti{background:#e6f4ee;color:#13805c}body.pg-home .yh-card i.tw{background:#f1edfb;color:#6c46c9}body.pg-home .yh-card i.te{background:#e8edf9;color:#16213a}')
+
 def card(t):
-    return (f'<a class="yh-card" href="/{t["slug"]}/"><i>{html.escape(t["icon"])}</i>'
+    return (f'<a class="yh-card" href="/{t["slug"]}/">{tool_icon(t)}'
             f'<div><b>{html.escape(t["short"])}</b><span>{html.escape(t.get("card") or t["desc"])}</span></div></a>')
 
 
@@ -259,7 +331,7 @@ sections = ''.join(
     f'<div class="yh-cards">{"".join(card(t) for t in tools if t["category"] == c)}</div>'
     for c in cats if any(t['category'] == c for t in tools))
 def gcard_home(g):
-    return (f'<a class="yh-card" href="/guide/{g["slug"]}/"><i>i</i><div><b>{html.escape(g["h1"])}</b><span>{html.escape(g.get("card") or g["desc"])}</span></div></a>')
+    return (f'<a class="yh-card" href="/guide/{g["slug"]}/"><i class="tw">{tool_svg("_guide")}</i><div><b>{html.escape(g["h1"])}</b><span>{html.escape(g.get("card") or g["desc"])}</span></div></a>')
 BYSLUG0 = {t['slug']: t for t in tools}
 RECENT_JS = "<script>try{var k='dgb_recent',s=%s,a=JSON.parse(localStorage.getItem(k)||'[]');a=[s].concat(a.filter(function(x){return x!==s})).slice(0,8);localStorage.setItem(k,JSON.stringify(a))}catch(e){}</script>"
 POP = [BYSLUG0[x] for x in SEO.get('popular', []) if x in BYSLUG0]
@@ -302,10 +374,10 @@ CAT_TILES = ''.join(f'<a class="yh-card" href="{u}"><i>{picto(CAT_PICTO.get(c, "
     for c, n, u, d in [('PDF', 'PDF', '/pdf-tools/', '합치기·용량'), ('이미지', '이미지', '/image-tools/', '변환·용량·자르기'),
                        ('변환', '변환', '/convert-tools/', '워드·엑셀·한글'), ('문서', '도장·서명', '/stamp-sign-tools/', '도장·전자서명'),
                        ('글쓰기', '글쓰기', '/char-count/', '글자수 세기')] if any(t['category'] == c for t in tools))
-HOME_JS = ("<script>(function(){var T=" + json.dumps({t['slug']: [t['short'], t['icon'], t.get('card') or t['desc']] for t in tools}, ensure_ascii=False).replace('</', '<\\/') + ";"
+HOME_JS = ("<script>(function(){var T=" + json.dumps({t['slug']: [t['short'], tool_icon(t), t.get('card') or t['desc']] for t in tools}, ensure_ascii=False).replace('</', '<\\/') + ";"
     "function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}"
     "try{var rc=JSON.parse(localStorage.getItem('dgb_recent')||'[]').filter(function(s){return T[s];});"
-    "if(rc.length){document.getElementById('yh-rc-list').innerHTML=rc.map(function(s){var x=T[s];return '<a class=\"yh-card\" href=\"/'+s+'/\"><i>'+esc(x[1])+'</i><div><b>'+esc(x[0])+'</b><span>'+esc(x[2])+'</span></div></a>';}).join('');document.getElementById('yh-rc').hidden=false;}"
+    "if(rc.length){document.getElementById('yh-rc-list').innerHTML=rc.map(function(s){var x=T[s];return '<a class=\"yh-card\" href=\"/'+s+'/\">'+x[1]+'<div><b>'+esc(x[0])+'</b><span>'+esc(x[2])+'</span></div></a>';}).join('');document.getElementById('yh-rc').hidden=false;}"
     "document.getElementById('yh-rc-clear').addEventListener('click',function(){try{localStorage.removeItem('dgb_recent');}catch(e){}document.getElementById('yh-rc').hidden=true;});}catch(e){}"
     "})();</script>")
 HOME_CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -348,12 +420,16 @@ HOME_CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link re
     '.hm-cat .m{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit}.hm-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;flex:0 0 auto}.hm-ic .pi{width:23px;height:23px}'
     '.hm-ic.form{background:var(--hrb);color:var(--hr)}.hm-ic.tool{background:var(--hbb);color:var(--hbl)}.hm-ic.kw{background:var(--hgb);color:var(--hg)}'
     '.hm-cat h3{font-size:17.5px;margin:2px 0 3px;letter-spacing:-.4px}.hm-cat h3 small{font-size:12.5px;color:var(--hm);font-weight:500;margin-left:5px}.hm-cat p{margin:0;color:var(--hm);font-size:13.5px;line-height:1.5}'
-    '.hm-cat .x{display:flex;flex-wrap:wrap;gap:6px;margin:0}.hm-cat .x a{font-size:13px;border:1px solid var(--hl);border-radius:999px;padding:4px 11px;color:var(--hi);text-decoration:none;background:#fbfaf7}.hm-cat .x a:hover{border-color:var(--hp)}'
+    '.hm-cat .x{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}.hm-cat .x a{font-size:13px;border:1px solid var(--hl);border-radius:999px;padding:5px 11px;color:var(--hi);text-decoration:none;background:#fbfaf7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.hm-cat .x a:hover{border-color:var(--hp)}'
+    '.hm-cat .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.hm-cat .hd .m{align-items:center;min-width:0}.hm-cat .hd h3{margin:0;white-space:nowrap;line-height:1.2}.hm-cat .hd h3 small{display:block;margin:3px 0 0}'
+    '.hm-cat .pick{font:inherit;font-size:13px;font-weight:600;color:var(--hp);height:34px;flex:0 1 128px;min-width:112px;border:1px solid #d9d5cb;border-radius:10px;padding:0 6px 0 10px;background:#fbfaf7;cursor:pointer}.hm-cat .pick:hover,.hm-cat .pick:focus{border-color:var(--hp);outline:none}'
+    '.hm-cat p.d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3em}'
     '.hm-cat .go{margin-top:auto;display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--hp);text-decoration:none}.hm-cat .go .pi{width:16px;height:16px}'
     # 쇼핑 TOP5
     '.hm-rank{background:var(--hc);border:1px solid var(--hl);border-radius:18px;padding:18px 20px;box-shadow:var(--sh)}'
     '.hm-rank .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}.hm-rank h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0;letter-spacing:-.4px}'
-    '.hm-rank h2 .pi{color:var(--hr)}.hm-rank h2 small{font-size:12.5px;color:var(--hm);font-weight:500}'
+    '.hm-rank h2 .pi{color:var(--hr)}.hm-rank h2 small{font-size:12.5px;color:var(--hm);font-weight:500}.hm-rank h2 .more{font-size:13px;font-weight:600;color:var(--hbl);text-decoration:none;border:1px solid #d6e0fb;background:#f3f6ff;border-radius:999px;padding:4px 11px;margin-left:2px}.hm-rank h2 .more:hover{border-color:var(--hbl)}'
+    '.hm-r5 .mv:empty{display:none}'
     '.hm-rank .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hm-rank select{font:inherit;font-size:14px;height:38px;border:1px solid #d9d5cb;border-radius:10px;padding:0 10px;background:#fff}'
     '.hm-seg{display:flex;background:#ebe8e0;border-radius:11px;padding:3px}.hm-seg button{font:inherit;font-size:13.5px;border:0;background:none;border-radius:8px;padding:6px 12px;cursor:pointer;color:#3d4452;min-height:32px}.hm-seg button[aria-selected=true]{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(17,24,39,.12)}'
     '.hm-r5{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}'
@@ -381,9 +457,9 @@ def _cx(x):
 _n_form = sum(1 for s in FORM_CORE if s in BYSLUG0 and s != 'ledger')
 _n_tool = sum(1 for t in tools if t['category'] != '문서')
 HCATS = [('form', '/forms/', '업무 서식', f'{_n_form}종', '견적서·거래명세서·사직서·재직증명서·차용증을 바로 작성해 PDF·한글·워드·엑셀로 저장',
-          ['quotation', 'transaction-statement', 'resignation-letter', 'employment-certificate', ('서식 자료실', '/forms/download/')], '서식 센터'),
+          [('견적서', '/quotation/'), ('거래명세서', '/transaction-statement/'), ('사직서', '/resignation-letter/'), ('재직증명서', '/employment-certificate/')], '서식 센터'),
          ('tool', '/tools/', '문서 도구', f'{_n_tool}개', 'PDF 합치기·용량 줄이기, 사진 변환, 한글·워드 변환을 설치 없이 브라우저에서',
-          ['pdf-merge', 'pdf-compress', 'hwp-to-pdf', 'image-compress', 'dojang'], '문서 도구 전체'),
+          [('PDF 합치기', '/pdf-merge/'), ('PDF 압축', '/pdf-compress/'), ('한글 → PDF', '/hwp-to-pdf/'), ('사진 압축', '/image-compress/')], '문서 도구 전체'),
          ('kw', '/realtime/', '키워드 분석', '4종', '검색량과 쇼핑·블로그·유튜브 랭킹으로 팔릴 상품과 쓸 글감을 찾습니다',
           [('검색량 조회', '/keyword/'), ('쇼핑 랭킹', '/keyword/rank/'), ('블로그 랭킹', '/keyword/blog-rank/'), ('유튜브 랭킹', '/realtime/youtube/')], '키워드 분석')]
 HOME_SIDE = ('<aside class="hm-side" aria-label="카테고리"><span class="lab">카테고리</span>'
@@ -403,14 +479,28 @@ HOME_ERP = ('<section class="hm-erp" aria-labelledby="erp-h"><div class="t"><spa
     '<span class="k3"><span><small>이번 달 매출</small><b>2,510만</b></span><span><small>받을 돈</small><b class="r">751만</b></span><span><small>재고 금액</small><b>2,207만</b></span></span>'
     '<span class="ch">' + ''.join(f'<span><i style="height:{a}%"></i><i class="b" style="height:{b}%"></i></span>' for a, b in _bars) + '</span>'
     '<span class="td"><i></i>연체 · 한빛상사 · 15일 지남<b>61,000원</b></span></span></a></section>')
+def _opt(x):
+    if isinstance(x, tuple): return f'<option value="{x[1]}">{html.escape(x[0])}</option>'
+    t = BYSLUG0.get(x); return f'<option value="/{x}/">{html.escape(t["short"])}</option>' if t else ''
+def _og(label, items): return f'<optgroup label="{label}">' + ''.join(_opt(x) for x in items) + '</optgroup>'
+_TG = [(c, n) for c, n in [('PDF', 'PDF'), ('변환', '파일 변환'), ('이미지', '이미지'), ('글쓰기', '글쓰기')]]
+PICKS = {
+    'form': ('서식 선택', _og('업무 서식', [x for x in FORM_CORE if x != 'ledger']) + _og('자료', [('서식 자료실', '/forms/download/'), ('정부 서식 찾는 법', '/forms/gov/'), ('서식 센터 전체', '/forms/')])),
+    'tool': ('도구 선택', ''.join(_og(n, [t['slug'] for t in tools if t['category'] == c]) for c, n in _TG) + _og('도장·서명', ['dojang', 'sign'])),
+    'kw': ('분석 선택', ''.join(_opt(x) for x in [('검색량 조회', '/keyword/'), ('쇼핑 키워드 랭킹', '/keyword/rank/'), ('블로그 키워드 랭킹', '/keyword/blog-rank/'),
+                                                  ('유튜브 키워드 랭킹', '/realtime/youtube/'), ('키워드 비교', '/keyword/compare/'), ('관심 키워드', '/keyword/saved/')])),
+}
 HOME_CATS = ('<section class="hm-cats" aria-label="분류">' + ''.join(
-    f'<div class="hm-cat"><a class="m" href="{u}"><span class="hm-ic {k}">{picto(k)}</span><span><h3>{n}<small>{cnt}</small></h3><p>{html.escape(d)}</p></span></a>'
-    f'<p class="x">{"".join(_cx(x) for x in ex)}</p><a class="go" href="{u}">{go} {picto("arrow")}</a></div>' for k, u, n, cnt, d, ex, go in HCATS) + '</section>')
-HOME_RANK = ('<section class="hm-rank" aria-labelledby="rk-h"><div class="hd"><h2 id="rk-h">' + picto('fire') + '쇼핑 키워드 TOP 5 <small id="rk-m">분야별 클릭 순위</small></h2>'
+    f'<div class="hm-cat"><div class="hd"><a class="m" href="{u}"><span class="hm-ic {k}">{picto(k)}</span><h3>{n}<small>{cnt}</small></h3></a>'
+    f'<select class="pick" aria-label="{n} {PICKS[k][0]}" data-go><option value="">{PICKS[k][0]}</option>{PICKS[k][1]}</select></div>'
+    f'<p class="d">{html.escape(d)}</p>'
+    f'<p class="x">{"".join(_cx(x) for x in ex)}</p><a class="go" href="{u}">{go} {picto("arrow")}</a></div>' for k, u, n, cnt, d, ex, go in HCATS) + '</section>'
+    '<script>[].forEach.call(document.querySelectorAll("select[data-go]"),function(s){s.addEventListener("change",function(){if(s.value)location.href=s.value;});});</script>')
+HOME_RANK = ('<section class="hm-rank" aria-labelledby="rk-h"><div class="hd"><h2 id="rk-h">' + picto('fire') + '쇼핑 키워드 TOP 5 <small id="rk-m">분야별 클릭 순위</small><a href="/keyword/rank/" id="rk-more" class="more">30위까지 보기 →</a></h2>'
     '<div class="ctl"><select id="rk-c" aria-label="쇼핑 분야">' + ''.join(f'<option value="{c}">{n}</option>' for c, n in RANK_CATS) + '</select>'
     '<div class="hm-seg" role="tablist" aria-label="랭킹 기간"><button type="button" role="tab" aria-selected="true" data-r="d">일간</button><button type="button" role="tab" aria-selected="false" data-r="w">주간</button><button type="button" role="tab" aria-selected="false" data-r="m">월별</button></div></div></div>'
     '<ol class="hm-r5" id="rk-o">' + '<li class="sk" aria-hidden="true"></li>' * 5 + '</ol>'
-    '<p class="note">키워드를 누르면 쇼핑 랭킹 분석으로 이동합니다 · 네이버 쇼핑인사이트 분야 내 클릭 추이를 도구박스가 집계(네이버 공식 순위 아님) · <a href="/keyword/rank/" id="rk-more">30위까지 보기 →</a></p></section>')
+    '<p class="note">키워드를 누르면 쇼핑 랭킹 분석으로 이동합니다 · 네이버 쇼핑인사이트 분야 내 클릭 추이를 도구박스가 집계(네이버 공식 순위 아님)</p></section>')
 home_body = (HOME_CSS + '<link rel="stylesheet" href="__KXCSS__"><div class="hm">' + HOME_SIDE + '<div class="hm-main">'
     '<div class="hm-hi"><h1>도구박스 <em>무료 장부 · 업무 서식 · 문서 도구 · 키워드 분석</em></h1><p>가입·설치 없이 브라우저에서 바로 씁니다. 파일은 서버로 보내지 않습니다.</p></div>'
     + HOME_ERP + HOME_CATS + HOME_RANK +
@@ -431,7 +521,7 @@ HOME_KX_JS = ('<script src="__KXJS__"></script><script>(function(){'
   'function msg(t){ro.innerHTML="<li style=\\"grid-column:1/-1;color:#6b7280;font-size:14px;padding:14px 4px\\">"+t+"</li>";}'
   'function draw(){var j=RC[rs.value];if(!j)return;var rows=(j[K.PER[rp][0]]||[]).slice(0,5);'
   'if(!rows.length){msg("집계된 키워드가 없습니다.");return;}'
-  'ro.innerHTML=rows.map(function(r){return "<li><a href=\\"/keyword/rank/?view=kw&q="+encodeURIComponent(r.kw)+"\\"><span class=n>"+r.rank+"</span><span class=kw>"+esc(r.kw)+"</span><span class=mv>"+K.move(r)+"</span><span class=bar><i style=\\"width:"+Math.max(4,r.idx)+"%\\"></i></span><span class=go>랭킹 분석 →</span></a></li>";}).join("");'
+  'ro.innerHTML=rows.map(function(r){return "<li><a href=\\"/keyword/rank/?view=kw&q="+encodeURIComponent(r.kw)+"\\"><span class=n>"+r.rank+"</span><span class=kw>"+esc(r.kw)+"</span><span class=mv>"+(r.prevRank!=null&&r.prevRank===r.rank?"순위 유지":K.move(r))+"</span><span class=bar><i style=\\"width:"+Math.max(4,r.idx)+"%\\"></i></span><span class=go>랭킹 분석 →</span></a></li>";}).join("");'
   'document.getElementById("rk-m").textContent=j.name+" · "+K.PER[rp][1]+" · 기준일 "+j.asOf;document.getElementById("rk-more").href="/keyword/rank/?cid="+rs.value+"&p="+rp;}'
   'function load(){if(RC[rs.value])return draw();ro.innerHTML=new Array(6).join("<li class=sk aria-hidden=true></li>");'
   'fetch("/api/rank?cid="+rs.value).then(function(r){return r.json()}).then(function(j){if(j.state!=="OK"){msg("순위를 가져오지 못했습니다. 잠시 후 다시 시도하세요.");return;}RC[j.cid]=j;draw();}).catch(function(){msg("순위를 가져오지 못했습니다.");});}'
@@ -480,7 +570,7 @@ for h in SEO['hubs']:
 # 가이드
 BYSLUG = {t['slug']: t for t in tools}
 def gcard(g):
-    return (f'<a class="yh-card" href="/guide/{g["slug"]}/"><i>i</i><div><b>{html.escape(g["h1"])}</b>'
+    return (f'<a class="yh-card" href="/guide/{g["slug"]}/"><i class="tw">{tool_svg("_guide")}</i><div><b>{html.escape(g["h1"])}</b>'
             f'<span>{html.escape(g.get("card") or g["desc"])}</span></div></a>')
 for g in GUIDES:
     art = (ROOT / 'guides' / f'{g["slug"]}.html').read_text(encoding='utf-8')
@@ -606,10 +696,10 @@ for slug, title, desc in LEGAL:
 
 # 실시간 분석 (/realtime/) — 허브 + 블로그 키워드 분석. 데이터는 /api/kw (NAVER API HUB + 네이버 검색광고 API)에서 받음
 RT_FOOT = '무료 도구는 브라우저 안에서 동작하며 파일·글을 서버로 보내지 않습니다. 실시간 분석은 입력한 키워드만 네이버 API 조회에 사용합니다.'
-RT_CATS = [('블로그 키워드 분석·랭킹', '주제 10개 키워드 순위 + 키워드 하나 자세히(검색수·경쟁률·연관 100)', '/keyword/blog-rank/', '블'),
-           ('쇼핑 키워드 분석·랭킹', '분야 11개 클릭 순위 + 상품 키워드 분석(광고 클릭·입찰가·성별·연령)', '/keyword/rank/', '쇼'),
-           ('유튜브 키워드 분석·랭킹', '분야 14개 급상승 키워드 순위 + 키워드 분석(쇼츠/롱폼·구독자 대비 성과)', '/realtime/youtube/', '유'),
-           ('선택 비교', '랭킹에서 고른 키워드 최대 20개를 블로그·쇼핑·유튜브 지표로 순위 비교', '/keyword/compare/', '⚖')]
+RT_CATS = [('블로그 키워드 분석·랭킹', '주제 10개 키워드 순위 + 키워드 하나 자세히(검색수·경쟁률·연관 100)', '/keyword/blog-rank/', tool_svg('_blog')),
+           ('쇼핑 키워드 분석·랭킹', '분야 11개 클릭 순위 + 상품 키워드 분석(광고 클릭·입찰가·성별·연령)', '/keyword/rank/', tool_svg('_shop')),
+           ('유튜브 키워드 분석·랭킹', '분야 14개 급상승 키워드 순위 + 키워드 분석(쇼츠/롱폼·구독자 대비 성과)', '/realtime/youtube/', tool_svg('_yt')),
+           ('선택 비교', '랭킹에서 고른 키워드 최대 20개를 블로그·쇼핑·유튜브 지표로 순위 비교', '/keyword/compare/', tool_svg('_cmp'))]
 def _rtcard(t, d, href, ic):
     if href:
         return f'<a class="yh-card" href="{href}"><i>{ic}</i><div><b>{html.escape(t)}</b><span>{html.escape(d)}</span></div></a>'

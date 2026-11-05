@@ -24,10 +24,12 @@
       f: ['did', 'n', 'prod', 'name', 'spec', 'qty', 'price', 'sup', 'tax']},
     pays: {t: '수금지급', h: ['ID', '날짜', '구분', '거래처ID', '거래처', '금액', '방법', '전표ID', '메모', '상태'],
       f: ['id', 'date', 'kind', 'pid', 'pname', 'amt', 'method', 'did', 'memo', 'st']},
-    adj: {t: '재고조정', h: ['ID', '날짜', '품목ID', '품명', '수량', '사유', '상태'], f: ['id', 'date', 'prod', 'pname', 'qty', 'reason', 'st']}
+    adj: {t: '재고조정', h: ['ID', '날짜', '품목ID', '품명', '수량', '사유', '상태'], f: ['id', 'date', 'prod', 'pname', 'qty', 'reason', 'st']},
+    cal: {t: '일정', h: ['ID', '날짜', '구분', '내용', '금액', '완료', '메모', '상태'], f: ['id', 'date', 'kind', 'title', 'amt', 'done', 'memo', 'st']}
   };
-  var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj'];
-  var RECS = ['partners', 'products', 'docs', 'pays', 'adj'];
+  var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal'];
+  var RECS = ['partners', 'products', 'docs', 'pays', 'adj', 'cal'];
+  var DATA = ['partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal'];
   var NUMF = {term: 1, cost: 1, price: 1, open: 1, safe: 1, sup: 1, tax: 1, total: 1, n: 1, qty: 1, amt: 1};
   var ST = {'': '정상', void: '취소', done: '전환완료'};
   var ENC = {
@@ -35,7 +37,8 @@
     products: {st: ST},
     docs: {type: {quote: '견적', stmt: '거래명세서', po: '발주', rcpt: '입고'}, vat: {ex: '별도', 'in': '포함', none: '면세'}, st: ST},
     pays: {kind: {'in': '수금', out: '지급'}, st: ST},
-    adj: {st: ST}
+    adj: {st: ST},
+    cal: {kind: {sale: '매출', buy: '매입', etc: '기타'}, done: {y: '완료'}, st: ST}
   };
   var DEC = {};
   Object.keys(ENC).forEach(function (t) { DEC[t] = {}; Object.keys(ENC[t]).forEach(function (k) { var m = {}; Object.keys(ENC[t][k]).forEach(function (c) { m[ENC[t][k][c]] = c; }); DEC[t][k] = m; }); });
@@ -85,11 +88,11 @@
   }
 
   // ---------- 상태 ----------
-  function empty() { return {meta: {name: '', brn: '', ceo: '', addr: '', biz: '', item: '', tel: '', email: '', bank: '', schema: SCHEMA}, partners: [], products: [], docs: [], lines: [], pays: [], adj: []}; }
+  function empty() { return {meta: {name: '', brn: '', ceo: '', addr: '', biz: '', item: '', tel: '', email: '', bank: '', schema: SCHEMA}, partners: [], products: [], docs: [], lines: [], pays: [], adj: [], cal: []}; }
   var S = empty();
   var mode = null;          // 'sheet' | 'demo' | null
   var sheetId = '', sheetName = '';
-  var dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, lines: {}, info: false};
+  var dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, lines: {}, info: false};
 
   function byId(tab, id) { for (var i = 0; i < S[tab].length; i++) if (S[tab][i].id === id) return S[tab][i]; return null; }
   function live(r) { return r && r.st !== 'void'; }
@@ -139,7 +142,7 @@
   function touch(tab, rec) { if (tab === 'info') dirty.info = true; else if (tab === 'lines') dirty.lines[rec] = 1; else dirty[tab][rec.id] = 1; }
   function commit() { cacheSave(); if (mode === 'demo') { demoSave(); setSave('saved'); } else if (mode === 'sheet') schedule(); render(); }
   function strip(o) { var r = {}; Object.keys(o).forEach(function (k) { if (k.charAt(0) !== '_') r[k] = o[k]; }); return r; }
-  function snapshot() { var o = {meta: S.meta}; ['partners', 'products', 'docs', 'lines', 'pays', 'adj'].forEach(function (t) { o[t] = S[t].map(strip); }); return o; }
+  function snapshot() { var o = {meta: S.meta}; DATA.forEach(function (t) { o[t] = S[t].map(strip); }); return o; }
   function demoSave() { if (!lsSet(DEMO_KEY, JSON.stringify(snapshot()))) toast('브라우저 저장 공간이 부족합니다. 구글 시트로 옮겨 주세요.', true); }
   function cacheSave() { if (mode !== 'sheet' || !sheetId) return; lsSet(CACHE_PRE + sheetId, JSON.stringify({at: Date.now(), name: sheetName, data: snapshot(), dirty: dirty})); }
   function pendingCount() { var n = dirty.info ? 1 : 0; Object.keys(dirty).forEach(function (t) { if (t !== 'info') n += Object.keys(dirty[t]).length; }); return n; }
@@ -211,12 +214,20 @@
     var qq = encodeURIComponent("appProperties has { key='dgbLedger' and value='1' } and trashed=false");
     return api('GET', DRIVE + '?q=' + qq + '&fields=files(id,name,modifiedTime)&orderBy=modifiedTime%20desc&pageSize=50').then(function (j) { return j.files || []; });
   }
+  function addTabs(id, have) { // 새 탭(예: 일정)이 생긴 뒤 만든 장부가 아니면 빈 탭을 덧붙인다
+    var miss = ORDER.filter(function (k) { return have.indexOf(TABS[k].t) < 0; });
+    if (!miss.length) return Promise.resolve();
+    return api('POST', SHEETS + '/' + id + ':batchUpdate', {requests: miss.map(function (k) { return {addSheet: {properties: {title: TABS[k].t, gridProperties: {frozenRowCount: 1}}}}; })})
+      .then(function () { return api('POST', SHEETS + '/' + id + '/values:batchUpdate', {valueInputOption: 'RAW', data: miss.map(function (k) { return {range: q(k) + '!A1', values: [TABS[k].h]}; })}); });
+  }
   function loadSheet(id) {
-    var ranges = ORDER.map(function (k) { return 'ranges=' + encodeURIComponent(q(k) + '!A1:' + colL(TABS[k].h.length) + '50000'); }).join('&');
-    return Promise.all([
-      api('GET', SHEETS + '/' + id + '/values:batchGet?' + ranges + '&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING'),
-      api('GET', SHEETS + '/' + id + '?fields=properties.title')
-    ]).then(function (a) {
+    var ranges = ORDER.map(function (k) { return 'ranges=' + encodeURIComponent(q(k) + '!A1:' + colL(TABS[k].h.length) + '50000'); }).join('&'), title = '';
+    return api('GET', SHEETS + '/' + id + '?fields=properties.title,sheets.properties.title').then(function (m) {
+      title = (m.properties && m.properties.title) || '';
+      return addTabs(id, (m.sheets || []).map(function (x) { return x.properties && x.properties.title; }));
+    }).then(function () {
+      return api('GET', SHEETS + '/' + id + '/values:batchGet?' + ranges + '&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING');
+    }).then(function (b) { return [b, {properties: {title: title}}]; }).then(function (a) {
       var vr = a[0].valueRanges || [], D = empty();
       ORDER.forEach(function (k, i) {
         var rows = (vr[i] && vr[i].values) || [], head = rows[0] || [];
@@ -250,7 +261,7 @@
     saving = true; setSave('saving');
     var job = {info: dirty.info, lines: Object.keys(dirty.lines)}, tabs = {};
     RECS.forEach(function (t) { tabs[t] = Object.keys(dirty[t]); });
-    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, lines: {}, info: false};
+    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, lines: {}, info: false};
     var need = RECS.filter(function (t) { return tabs[t].length; });
     if (job.lines.length) need.push('lines');
     return getToken().then(function () {
@@ -313,12 +324,16 @@
     plus: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9"/>',
     sheet: '<path d="M6 2.5h8.5l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h5M9 12h7M9 16h7M12.5 10v8"/>', more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
     up: '<path d="M4 17l6-6 4 4 6-7M14 8h6v6"/>', down: '<path d="M4 7l6 6 4-4 6 7M14 16h6v-6"/>', alert: '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
-    print: '<path d="M7 8V3h10v5M7 17H4.5V9.5h15V17H17M7 14h10v7H7z"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>'
+    print: '<path d="M7 8V3h10v5M7 17H4.5V9.5h15V17H17M7 14h10v7H7z"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/>',
+    erp: '<rect x="3.5" y="3" width="17" height="18" rx="2.5"/><path d="M8 3v18M11.5 8h5.5M11.5 12h5.5M11.5 16h3.5"/>',
+    gcal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>', dl: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+    left: '<path d="m14.5 6-6 6 6 6"/>', right: '<path d="m9.5 6 6 6-6 6"/>'
   };
   function ico(k, cls) { return '<svg class="lg-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON[k] || '') + '</svg>'; }
-  var NAV = [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처'], ['items', '품목·재고'], ['pays', '수금·지급'], ['settings', '설정']];
-  var TITLE = {home: '오늘의 장부', sales: '판매', buy: '구매', partners: '거래처', items: '품목·재고', pays: '수금·지급', settings: '설정'};
-  var NEWS = [['quote', '견적서', 'sales'], ['stmt', '거래명세서', 'sales'], ['po', '발주서', 'buy'], ['rcpt', '입고', 'buy'], ['pin', '수금 (받은 돈)', 'pays'], ['pout', '지급 (준 돈)', 'pays'], ['partner', '거래처', 'partners'], ['item', '품목', 'items']];
+  var NAV = [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처'], ['items', '품목·재고'], ['pays', '수금·지급'], ['cal', '일정'], ['settings', '설정']];
+  var TITLE = {home: '오늘의 장부', sales: '판매', buy: '구매', partners: '거래처', items: '품목·재고', pays: '수금·지급', cal: '일정·메모', settings: '설정'};
+  var NEWS = [['quote', '견적서', 'sales'], ['stmt', '거래명세서', 'sales'], ['po', '발주서', 'buy'], ['rcpt', '입고', 'buy'], ['pin', '수금 (받은 돈)', 'pays'], ['pout', '지급 (준 돈)', 'pays'], ['partner', '거래처', 'partners'], ['item', '품목', 'items'], ['cal', '일정 메모', 'cal']];
   function setSave(s, extra) {
     saveState = s;
     var T = {saved: ['저장됨', 'ok'], pending: ['저장 대기', ''], saving: ['저장 중…', ''], retry: ['다시 시도 중…', 'warn'], auth: ['구글 연결 필요', 'bad'], error: ['저장 실패', 'bad'], demo: ['체험 모드', 'demo']};
@@ -332,13 +347,14 @@
     if (undo) $('#lg-undo').onclick = function () { undo(); el.className = 'lg-toast'; };
     clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'lg-toast'; }, undo ? 7000 : 3200);
   }
-  function mark() { return '<span class="lg-mark" aria-hidden="true">帳</span>'; }
+  function mark() { return '<span class="lg-mark" aria-hidden="true">' + ico('erp') + '</span>'; }
   function shell() {
     document.body.classList.add('lg-app-on'); root.classList.add('lg-app');
     root.innerHTML = '<div class="lg-shell"><aside class="lg-side" aria-label="장부 메뉴">'
       + '<div class="lg-brand">' + mark() + '<span><b>도구박스 장부</b><small>무료 웹 ERP</small></span></div>'
       + '<div class="lg-cobox"><small>내 회사</small><b id="lg-co"></b><span id="lg-where"></span></div>'
       + '<nav class="lg-nav">' + NAV.map(function (n) { return '<a href="#' + n[0] + '" data-v="' + n[0] + '">' + ico(n[0]) + '<span>' + n[1] + '</span><em data-cnt="' + n[0] + '"></em></a>'; }).join('') + '</nav>'
+      + '<section class="lg-mcal" id="lg-mcal" aria-label="일정 달력"></section>'
       + '<div class="lg-sfoot"><div class="lg-save" data-save></div><a class="lg-sbtn" id="lg-sheet" target="_blank" rel="noopener" hidden>' + ico('sheet') + '<span>구글 시트 열기</span></a><button type="button" class="lg-sbtn" data-act="exit">' + ico('out') + '<span>도구박스로 나가기</span></button></div></aside>'
       + '<div class="lg-body" id="lg-body"><header class="lg-topbar"><div class="lg-tt"><button type="button" class="lg-ib lg-mexit" data-act="exit" aria-label="도구박스로 나가기">' + ico('out') + '</button><div><h2 id="lg-title"></h2><small id="lg-date"></small></div></div>'
       + '<div class="lg-tr"><div class="lg-save" id="lg-save" data-save></div><div class="lg-newwrap"><button type="button" class="lg-btn pri" data-act="new-menu" aria-haspopup="menu" aria-expanded="false">' + ico('plus') + '<span>새로 만들기</span></button>'
@@ -355,13 +371,14 @@
     $('#lg-title').textContent = TITLE[view] || '';
     var d = new Date(); $('#lg-date').textContent = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'.charAt(d.getDay()) + '요일';
     $$('.lg-nav a').forEach(function (a) { var on = a.getAttribute('data-v') === view; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    $$('.lg-tab [data-tv]').forEach(function (a) { var v = a.getAttribute('data-tv'); a.classList.toggle('on', v === view || (v === 'more' && ['items', 'pays', 'settings'].indexOf(view) >= 0)); });
+    $$('.lg-tab [data-tv]').forEach(function (a) { var v = a.getAttribute('data-tv'); a.classList.toggle('on', v === view || (v === 'more' && ['items', 'pays', 'cal', 'settings'].indexOf(view) >= 0)); });
     balances();
     var cnt = {sales: S.docs.filter(function (x) { return x.type === 'stmt' && live(x) && x._rem > 0; }).length, buy: S.docs.filter(function (x) { return x.type === 'po' && live(x) && x.st !== 'done'; }).length,
       items: S.products.filter(function (p) { return live(p) && num(p.safe) > 0 && stockOf(p.id) < num(p.safe); }).length};
     $$('[data-cnt]').forEach(function (e) { var n = cnt[e.getAttribute('data-cnt')] || 0; e.textContent = n ? n : ''; e.hidden = !n; });
-    var f = {home: vHome, sales: function () { return vDocs('sales'); }, buy: function () { return vDocs('buy'); }, partners: vPartners, items: vItems, pays: vPays, settings: vSettings}[view] || vHome;
+    var f = {home: vHome, sales: function () { return vDocs('sales'); }, buy: function () { return vDocs('buy'); }, partners: vPartners, items: vItems, pays: vPays, cal: vCal, settings: vSettings}[view] || vHome;
     $('#lg-main').innerHTML = f();
+    var mc = $('#lg-mcal'); if (mc) mc.innerHTML = miniCal();
     setSave(mode === 'demo' ? 'demo' : saveState);
   }
   function go(v) { if (location.hash !== '#' + v) location.hash = v; else { view = v; render(); } }
@@ -811,7 +828,7 @@
       S.partners.filter(live).forEach(function (p) { var b = B[p.id] || {}; sum.push([p.name, Math.round(b.ar || 0), Math.round(b.ap || 0), Math.round(b.over || 0)]); });
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(sum), '잔액 요약');
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([TABS.info.h].concat(infoRows())), '정보');
-      ['partners', 'products', 'docs', 'lines', 'pays', 'adj'].forEach(function (t) { X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([TABS[t].h].concat(S[t].map(function (r) { return toRow(t, r); }))), TABS[t].t); });
+      DATA.forEach(function (t) { X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([TABS[t].h].concat(S[t].map(function (r) { return toRow(t, r); }))), TABS[t].t); });
       var stk = [['품명', '규격', '단위', '현재고', '안전재고', '매입단가', '재고금액']];
       S.products.filter(live).forEach(function (p) { var s = stockOf(p.id); stk.push([p.name, p.spec, p.unit, s, num(p.safe), num(p.cost), Math.round(Math.max(0, s) * num(p.cost))]); });
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(stk), '재고 현황');
@@ -852,6 +869,7 @@
       var st = mk('stmt', c4, md(h[0], 12), [[i3, h[1], 1500]]); payFor(st, 'in', c4, md(h[0], 25));
     });
     var cur = mk('stmt', c4, t, [[i3, 600, 1500]]); payFor(cur, 'in', c4, t);
+    [[3, 'sale', '한빛상사 견적 회신 받기', 0], [5, 'buy', '대한포장 발주분 입고', 220000], [12, 'etc', '부가세 신고 자료 정리', 0]].forEach(function (z) { var c = {id: uid('E'), date: addDays(t, z[0]), kind: z[1], title: z[2], amt: z[3], done: '', memo: '', st: ''}; S.cal.push(c); touch('cal', c); });
     if (!S.meta.name) { S.meta.name = '도구상회 (예시)'; S.meta.ceo = '홍길동'; S.meta.addr = '서울특별시 종로구 세종대로 175'; S.meta.biz = '도소매'; S.meta.item = '포장자재'; }
     [c1, c2, c3].forEach(function (x) { touch('partners', x); }); [i1, i2].forEach(function (x) { touch('products', x); }); touch('pays', y); touch('info');
     commit(); toast('예시 데이터를 넣었습니다. 마음껏 눌러 보세요.');
@@ -902,7 +920,7 @@
     var cached = null; try { cached = JSON.parse(lsGet(CACHE_PRE + id) || 'null'); } catch (e) {}
     (fresh ? Promise.resolve({data: S, title: name}) : loadSheet(id)).then(function (r) {
       S = r.data; sheetId = id; sheetName = r.title || name; mode = 'sheet';
-      dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, lines: {}, info: false};
+      dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, lines: {}, info: false};
       // 저장 못 하고 닫았던 변경이 있으면 다시 적용
       if (cached && cached.dirty) {
         var cd = cached.data || {}, n = 0;
@@ -919,7 +937,7 @@
   }
   function openDemo() {
     mode = 'demo'; S = empty();
-    try { var d = JSON.parse(lsGet(DEMO_KEY) || 'null'); if (d) { S.meta = Object.assign(S.meta, d.meta || {}); ['partners', 'products', 'docs', 'lines', 'pays', 'adj'].forEach(function (t) { S[t] = d[t] || []; }); } } catch (e) {}
+    try { var d = JSON.parse(lsGet(DEMO_KEY) || 'null'); if (d) { S.meta = Object.assign(S.meta, d.meta || {}); DATA.forEach(function (t) { S[t] = d[t] || []; }); } } catch (e) {}
     var did = lsGet('dgb-ledger-demo-id'); if (!did) { did = uid('demo'); lsSet('dgb-ledger-demo-id', did); } evOnce('demo', did);
     shell(); view = NAV.some(function (x) { return '#' + x[0] === location.hash; }) ? location.hash.slice(1) : 'home'; demoSave(); render();
   }
@@ -928,7 +946,7 @@
     toast('구글 계정 확인 중…');
     getToken().then(function () { return createSheet(co); }).then(function (r) {
       mode = 'sheet'; sheetId = r.id; sheetName = r.name;
-      S.meta = data.meta; ['partners', 'products', 'docs', 'lines', 'pays', 'adj'].forEach(function (t) { S[t] = data[t]; });
+      S.meta = data.meta; DATA.forEach(function (t) { S[t] = data[t]; });
       RECS.forEach(function (t) { S[t].forEach(function (x) { touch(t, x); }); });
       S.docs.forEach(function (d) { touch('lines', d.id); }); touch('info');
       lsSet(LAST_KEY, r.id); shell(); render(); cacheSave();
@@ -937,6 +955,108 @@
         lsDel(DEMO_KEY); hashId(r.id).then(function (h) { ev('migrate', h); }); toast('구글 시트로 옮겼습니다. 이제 어느 기기에서나 열 수 있습니다.');
       });
     }).catch(function (e) { toast(gErr(e), true); });
+  }
+
+  // ---------- 일정·메모 (매출·매입 일정, 수금 예정 자동 표시, 구글 캘린더로 보내기) ----------
+  // 구글 캘린더 권한은 받지 않는다: 일정마다 "구글 캘린더에 추가" 링크(사용자가 눌러 확인 후 저장) + .ics 파일(구글 캘린더 가져오기)
+  var calM = today().slice(0, 7);
+  var CK = {sale: ['매출', 'sale'], buy: ['매입', 'buy'], etc: ['메모', 'etc'], due: ['수금 예정', 'due']};
+  function shiftM(ym, d) { var x = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + d, 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); }
+  function calEvents(from, to) { // from~to (YYYY-MM-DD, 포함)
+    var out = [];
+    S.cal.forEach(function (c) { if (live(c) && c.date >= from && c.date <= to) out.push({id: c.id, date: c.date, kind: c.kind || 'etc', title: c.title, amt: num(c.amt), done: c.done === 'y', memo: c.memo}); });
+    balances();
+    S.docs.forEach(function (d) { if (live(d) && d.type === 'stmt' && d._rem > 0 && d.due && d.due >= from && d.due <= to) out.push({did: d.id, date: d.due, kind: 'due', title: '수금 예정 · ' + d.pname, amt: d._rem, auto: true, over: d.due < today(), memo: d.no}); });
+    return out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.auto ? -1 : 1); });
+  }
+  function monthGrid(ym) { // 일요일 시작 6주
+    var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1, first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay()), days = [];
+    for (var i = 0; i < 42; i++) { var x = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i); days.push({d: x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'), n: x.getDate(), out: x.getMonth() !== m, w: x.getDay()}); }
+    if (days[35].out) days = days.slice(0, 35);
+    return days;
+  }
+  function byDate(evs) { var o = {}; evs.forEach(function (e) { (o[e.date] = o[e.date] || []).push(e); }); return o; }
+  function mLabel(ym) { return ym.slice(0, 4) + '년 ' + (+ym.slice(5, 7)) + '월'; }
+  function miniCal() {
+    if (!mode) return '';
+    var G = monthGrid(calM), E = byDate(calEvents(G[0].d, G[G.length - 1].d)), t = today();
+    var up = calEvents(t, addDays(t, 30)).filter(function (e) { return !e.done; }).slice(0, 3), od = calEvents('2000-01-01', addDays(t, -1)).filter(function (e) { return e.over; }).length;
+    return '<div class="mc-h"><b>' + mLabel(calM) + '</b><span><button type="button" data-act="cal-m" data-d="-1" aria-label="이전 달">' + ico('left') + '</button><button type="button" data-act="cal-m" data-d="1" aria-label="다음 달">' + ico('right') + '</button></span></div>'
+      + '<div class="mc-g" role="grid">' + '일월화수목금토'.split('').map(function (w, i) { return '<span class="wd' + (i === 0 ? ' su' : '') + '">' + w + '</span>'; }).join('')
+      + G.map(function (x) { var e = E[x.d] || [], k = {}; e.forEach(function (v) { k[v.over ? 'over' : v.kind] = 1; });
+          return '<button type="button" class="dd' + (x.out ? ' out' : '') + (x.d === t ? ' td' : '') + (x.w === 0 ? ' su' : '') + '" data-act="cal-day" data-date="' + x.d + '" aria-label="' + x.d + (e.length ? ' 일정 ' + e.length + '건' : '') + '">' + x.n
+            + (e.length ? '<i>' + Object.keys(k).slice(0, 3).map(function (z) { return '<em class="' + z + '"></em>'; }).join('') + '</i>' : '') + '</button>'; }).join('') + '</div>'
+      + '<div class="mc-up">' + (od ? '<a href="#cal" class="red">' + ico('alert') + '연체 수금 ' + od + '건</a>' : '')
+      + (up.length ? up.map(function (e) { return '<button type="button" data-act="cal-day" data-date="' + e.date + '"><span class="dt">' + (+e.date.slice(5, 7)) + '/' + (+e.date.slice(8)) + '</span><span class="tx ' + e.kind + '">' + esc(e.title) + '</span></button>'; }).join('') : '<p>30일 안에 잡힌 일정이 없습니다.</p>')
+      + '</div><div class="mc-a"><button type="button" data-act="cal-new">' + ico('plus') + '일정 메모</button><a href="#cal">' + ico('cal') + '달력 크게</a></div>';
+  }
+  function gcalUrl(e) {
+    var d = e.date.replace(/-/g, ''), d2 = addDays(e.date, 1).replace(/-/g, '');
+    var det = (CK[e.kind] ? CK[e.kind][0] : '메모') + (e.amt ? ' · ' + won(e.amt) + '원' : '') + (e.memo ? '\n' + e.memo : '') + '\n도구박스 장부에서 보냄';
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.title || '장부 일정') + '&dates=' + d + '/' + d2 + '&details=' + encodeURIComponent(det);
+  }
+  function evRow(e) {
+    var tag = e.over ? '<span class="lg-b red">연체</span>' : '<span class="lg-b ' + ({sale: 'blue', buy: 'amber', etc: 'gray', due: 'green'}[e.kind] || 'gray') + '">' + (CK[e.kind] || CK.etc)[0] + '</span>';
+    return '<div class="lg-ev' + (e.done ? ' done' : '') + '">' + (e.auto ? '<span class="ck auto" title="거래명세서 결제 기한에서 자동 표시">' + ico('sales') + '</span>' : '<button type="button" class="ck" data-act="cal-done" data-id="' + esc(e.id) + '" aria-label="' + (e.done ? '완료 취소' : '완료로 표시') + '" aria-pressed="' + e.done + '">' + (e.done ? ico('check') : '') + '</button>')
+      + '<div class="m">' + tag + '<b>' + esc(e.title) + '</b>' + (e.amt ? '<span class="amt">' + won(e.amt) + '원</span>' : '') + (e.memo && !e.auto ? '<small>' + esc(e.memo) + '</small>' : '') + '</div>'
+      + '<div class="r">' + (e.auto ? '<button type="button" class="lg-btn sm" data-act="doc-open" data-id="' + esc(e.did) + '">명세서</button>' : '<button type="button" class="lg-btn sm" data-act="cal-edit" data-id="' + esc(e.id) + '">고치기</button>')
+      + '<a class="lg-btn sm" href="' + esc(gcalUrl(e)) + '" target="_blank" rel="noopener" title="구글 캘린더에 이 일정을 추가합니다">' + ico('gcal') + '구글 캘린더</a></div></div>';
+  }
+  function dayView(date) {
+    var e = calEvents(date, date), d = new Date(date + 'T00:00:00');
+    openModal(dlgHead((d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'.charAt(d.getDay()) + '요일', e.length ? '일정 ' + e.length + '건' : '잡힌 일정이 없습니다')
+      + '<div class="lg-evs">' + (e.length ? e.map(evRow).join('') : '<p class="lg-mute">이 날에 매출·매입 일정이나 메모를 남겨 두세요.</p>') + '</div>'
+      + '<div class="lg-fa"><button type="button" class="lg-btn" data-act="cal-new" data-date="' + date + '" data-kind="sale">+ 매출 일정</button><button type="button" class="lg-btn" data-act="cal-new" data-date="' + date + '" data-kind="buy">+ 매입 일정</button><button type="button" class="lg-btn pri" data-act="cal-new" data-date="' + date + '">+ 메모</button></div>', true);
+  }
+  function calForm(c) {
+    c = c || {}; var isNew = !c.id;
+    openModal(dlgHead(isNew ? '일정 메모 추가' : '일정 고치기', '장부와 함께 ' + (mode === 'sheet' ? '내 구글 시트 "일정" 탭' : '이 브라우저') + '에 저장됩니다') + '<form id="lg-cf" class="lg-form">'
+      + fld('date', '날짜 *', c.date || today(), 'type="date" required')
+      + '<label><span>구분</span><select name="kind">' + [['sale', '매출 (받을 일·납품)'], ['buy', '매입 (줄 일·입고)'], ['etc', '메모']].map(function (o) { return '<option value="' + o[0] + '"' + ((c.kind || 'etc') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'
+      + fld('title', '내용 *', c.title, 'required maxlength="80" autofocus placeholder="예: 한빛상사 납품, 대한포장 잔금"', 'wide') + fld('amt', '금액 (선택)', c.amt ? won(c.amt) : '', 'inputmode="numeric" maxlength="15"')
+      + '<label class="lg-chk"><input type="checkbox" name="done"' + (c.done === 'y' ? ' checked' : '') + '><span>완료</span></label>' + fld('memo', '메모', c.memo, 'maxlength="200"', 'wide')
+      + '<p class="lg-err" hidden></p><div class="lg-fa">' + (!isNew ? '<button type="button" class="lg-btn danger" data-act="cal-del" data-id="' + esc(c.id) + '">지우기</button>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
+    $('#lg-cf').onsubmit = function (e) {
+      e.preventDefault(); var v = formVals(this);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return err(this, '날짜를 고르세요.'); if (!v.title) return err(this, '내용을 입력하세요.');
+      var rec = isNew ? {id: uid('E'), st: ''} : byId('cal', c.id);
+      rec.date = v.date; rec.kind = v.kind; rec.title = v.title; rec.amt = Math.round(num(v.amt)); rec.done = v.done ? 'y' : ''; rec.memo = v.memo;
+      if (isNew) S.cal.push(rec); touch('cal', rec); calM = rec.date.slice(0, 7);
+      closeModal(); commit(); toast(isNew ? '일정을 저장했습니다.' : '일정을 고쳤습니다.');
+    };
+  }
+  function vCal() {
+    var G = monthGrid(calM), E = byDate(calEvents(G[0].d, G[G.length - 1].d)), t = today(), list = calEvents(calM + '-01', calM + '-31');
+    var sum = {sale: 0, buy: 0, due: 0}; list.forEach(function (e) { if (sum[e.kind] != null && !e.done) sum[e.kind] += e.amt; });
+    return '<div class="lg-stats">' + stat('이달 매출 일정', won(sum.sale) + '원', '완료 안 된 일정 금액', 'g') + stat('이달 매입 일정', won(sum.buy) + '원', '완료 안 된 일정 금액', 'b') + stat('이달 수금 예정', won(sum.due) + '원', '거래명세서 결제 기한 기준') + '</div>'
+      + '<div class="lg-toolbar"><div class="lg-mnav"><button type="button" class="lg-btn" data-act="cal-m" data-d="-1" aria-label="이전 달">' + ico('left') + '</button><b>' + mLabel(calM) + '</b><button type="button" class="lg-btn" data-act="cal-m" data-d="1" aria-label="다음 달">' + ico('right') + '</button>'
+      + (calM !== t.slice(0, 7) ? '<button type="button" class="lg-btn" data-act="cal-today">이번 달</button>' : '') + '</div>'
+      + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="ics">' + ico('dl') + '.ics 받기</button><button type="button" class="lg-btn pri" data-act="cal-new">' + ico('plus') + '일정 메모</button></div></div>'
+      + '<section class="lg-card"><div class="lg-bcal" role="grid">' + '일월화수목금토'.split('').map(function (w, i) { return '<span class="wd' + (i === 0 ? ' su' : i === 6 ? ' sa' : '') + '">' + w + '</span>'; }).join('')
+      + G.map(function (x) { var e = E[x.d] || [];
+          return '<button type="button" class="bd' + (x.out ? ' out' : '') + (x.d === t ? ' td' : '') + (x.w === 0 ? ' su' : '') + '" data-act="cal-day" data-date="' + x.d + '"><span class="n">' + x.n + '</span>'
+            + e.slice(0, 3).map(function (v) { return '<span class="chip ' + (v.over ? 'over' : v.kind) + (v.done ? ' done' : '') + '">' + esc(v.title) + '</span>'; }).join('') + (e.length > 3 ? '<span class="more">+' + (e.length - 3) + '건</span>' : '') + '</button>'; }).join('')
+      + '</div></section>'
+      + '<section class="lg-card"><div class="lg-ch"><h3>' + (+calM.slice(5)) + '월 일정 목록</h3><span class="lg-mute">' + list.length + '건</span></div><div class="lg-evs">' + (list.length ? list.map(evRow).join('') : '<p class="lg-mute">이 달에는 일정이 없습니다. 날짜를 눌러 매출·매입 일정이나 메모를 남겨 보세요.</p>') + '</div></section>'
+      + '<section class="lg-card lg-gcal"><div class="lg-ch"><h3>' + ico('gcal') + '구글 캘린더와 함께 쓰기</h3></div>'
+      + '<p>① 일정마다 있는 <b>구글 캘린더</b> 단추를 누르면 구글 캘린더에 그 일정이 채워진 화면이 열립니다. <b>저장</b>만 누르면 휴대폰 알림까지 받습니다.</p>'
+      + '<p>② 여러 개를 한 번에 옮기려면 아래 파일을 받은 뒤, 구글 캘린더 → 설정 → <b>가져오기</b>에서 올리세요.</p>'
+      + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="ics">' + ico('dl') + '앞으로 1년 일정 파일(.ics) 받기</button><a class="lg-btn" href="https://calendar.google.com/calendar/r/settings/export" target="_blank" rel="noopener">구글 캘린더 가져오기 화면 ↗</a></div>'
+      + '<p class="lg-mute">도구박스는 구글 캘린더 권한을 받지 않습니다. 일정은 사용자가 단추를 누를 때만 구글 캘린더로 갑니다.</p></section>';
+  }
+  function icsDownload() {
+    var t = today(), evs = calEvents(addDays(t, -30), addDays(t, 365)).filter(function (e) { return !e.done; });
+    if (!evs.length) { toast('보낼 일정이 없습니다.', true); return; }
+    function x(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+    var st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//dogubox.kr//ledger//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:도구박스 장부'];
+    evs.forEach(function (e) {
+      L.push('BEGIN:VEVENT', 'UID:' + (e.id || e.did + '-due') + '@dogubox.kr', 'DTSTAMP:' + st, 'DTSTART;VALUE=DATE:' + e.date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + addDays(e.date, 1).replace(/-/g, ''),
+        'SUMMARY:' + x(e.title), 'DESCRIPTION:' + x((CK[e.kind] || CK.etc)[0] + (e.amt ? ' ' + won(e.amt) + '원' : '') + (e.memo ? ' / ' + e.memo : '')), 'END:VEVENT');
+    });
+    L.push('END:VCALENDAR');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([L.join('\r\n')], {type: 'text/calendar;charset=utf-8'})); a.download = '도구박스장부_일정_' + t.replace(/-/g, '') + '.ics';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('일정 ' + evs.length + '건을 파일로 받았습니다.');
+    ev('ics', '');
   }
 
   // ---------- 클릭 처리 ----------
@@ -948,8 +1068,8 @@
       case 'g-start': sheetPicker(); break;
       case 'exit': closeModal(); exitApp(); break;
       case 'new-menu': var mn = $('#lg-newmenu'); mn.hidden = !mn.hidden; b.setAttribute('aria-expanded', String(!mn.hidden)); if (!mn.hidden) { var f0 = mn.querySelector('button'); if (f0) f0.focus(); } break;
-      case 'new': closeMenu(); var w = b.getAttribute('data-what'); if (DOCT[w]) docForm(w); else if (w === 'pin' || w === 'pout') payForm({kind: w === 'pin' ? 'in' : 'out'}); else if (w === 'partner') partnerForm(); else if (w === 'item') itemForm(); break;
-      case 'more': openModal(dlgHead('더보기') + '<div class="lg-morelist">' + [['items', '품목·재고'], ['pays', '수금·지급'], ['settings', '설정']].map(function (n) { return '<a href="#' + n[0] + '">' + ico(n[0]) + n[1] + '</a>'; }).join('') + (mode === 'sheet' ? '<a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">' + ico('sheet') + '구글 시트 열기 ↗</a>' : '') + '<button type="button" data-act="exit">' + ico('out') + '도구박스로 나가기</button></div>'); break;
+      case 'new': closeMenu(); var w = b.getAttribute('data-what'); if (DOCT[w]) docForm(w); else if (w === 'pin' || w === 'pout') payForm({kind: w === 'pin' ? 'in' : 'out'}); else if (w === 'partner') partnerForm(); else if (w === 'item') itemForm(); else if (w === 'cal') calForm({date: today()}); break;
+      case 'more': openModal(dlgHead('더보기') + '<div class="lg-morelist">' + [['items', '품목·재고'], ['pays', '수금·지급'], ['cal', '일정·메모'], ['settings', '설정']].map(function (n) { return '<a href="#' + n[0] + '">' + ico(n[0]) + n[1] + '</a>'; }).join('') + (mode === 'sheet' ? '<a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">' + ico('sheet') + '구글 시트 열기 ↗</a>' : '') + '<button type="button" data-act="exit">' + ico('out') + '도구박스로 나가기</button></div>'); break;
       case 'g-open': openSheet(id, b.getAttribute('data-name')); break;
       case 'demo': openDemo(); break;
       case 'close': closeModal(); break;
@@ -979,6 +1099,14 @@
       case 'line-add': $('#lg-lb').insertAdjacentHTML('beforeend', lineRow({})); $('#lg-lb tr:last-child .l-name').focus(); break;
       case 'line-del': var tb = $('#lg-lb'); b.closest('tr').remove(); if (!tb.rows.length) tb.insertAdjacentHTML('beforeend', lineRow({})); $('#lg-df').dispatchEvent(new Event('input', {bubbles: true})); break;
       case 'xlsx': exportXlsx(); break;
+      case 'cal-m': calM = shiftM(calM, +b.getAttribute('data-d')); render(); break;
+      case 'cal-today': calM = today().slice(0, 7); render(); break;
+      case 'cal-day': dayView(b.getAttribute('data-date')); break;
+      case 'cal-new': calForm({date: b.getAttribute('data-date') || today(), kind: b.getAttribute('data-kind') || 'etc'}); break;
+      case 'cal-edit': calForm(byId('cal', id)); break;
+      case 'cal-done': var cd0 = byId('cal', id); cd0.done = cd0.done === 'y' ? '' : 'y'; touch('cal', cd0); commit(); if (!$('#lg-modal').hidden) dayView(cd0.date); break;
+      case 'cal-del': var cv = byId('cal', id); cv.st = 'void'; touch('cal', cv); closeModal(); commit(); toast('일정을 지웠습니다.', false, function () { cv.st = ''; touch('cal', cv); commit(); }); break;
+      case 'ics': icsDownload(); break;
       case 'switch': if (pendingCount()) { toast('저장이 끝난 뒤 다시 눌러 주세요.', true); break; } startScreen(); sheetPicker(); break;
       case 'migrate': migrate(); break;
       case 'demo-reset': if (confirm('체험 데이터를 모두 지울까요? 되돌릴 수 없습니다.')) { lsDel(DEMO_KEY); openDemo(); toast('체험 데이터를 지웠습니다.'); } break;
