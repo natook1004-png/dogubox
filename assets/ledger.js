@@ -328,11 +328,12 @@
     cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/>',
     erp: '<rect x="3.5" y="3" width="17" height="18" rx="2.5"/><path d="M8 3v18M11.5 8h5.5M11.5 12h5.5M11.5 16h3.5"/>',
     gcal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>', dl: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+    chart: '<path d="M3.5 20.5h17"/><path d="M6.5 17v-4M11 17V8.5M15.5 17v-6M20 17V5"/>',
     left: '<path d="m14.5 6-6 6 6 6"/>', right: '<path d="m9.5 6 6 6-6 6"/>'
   };
   function ico(k, cls) { return '<svg class="lg-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON[k] || '') + '</svg>'; }
-  var NAV = [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처'], ['items', '품목·재고'], ['pays', '수금·지급'], ['cal', '일정'], ['settings', '설정']];
-  var TITLE = {home: '오늘의 장부', sales: '판매', buy: '구매', partners: '거래처', items: '품목·재고', pays: '수금·지급', cal: '일정·메모', settings: '설정'};
+  var NAV = [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처'], ['items', '품목·재고'], ['pays', '수금·지급'], ['reports', '보고서'], ['cal', '일정'], ['settings', '설정']];
+  var TITLE = {home: '오늘의 장부', sales: '판매', buy: '구매', partners: '거래처', items: '품목·재고', pays: '수금·지급', reports: '손익 보고서', cal: '일정·메모', settings: '설정'};
   var NEWS = [['quote', '견적서', 'sales'], ['stmt', '거래명세서', 'sales'], ['po', '발주서', 'buy'], ['rcpt', '입고', 'buy'], ['pin', '수금 (받은 돈)', 'pays'], ['pout', '지급 (준 돈)', 'pays'], ['partner', '거래처', 'partners'], ['item', '품목', 'items'], ['cal', '일정 메모', 'cal']];
   function setSave(s, extra) {
     saveState = s;
@@ -353,7 +354,7 @@
     root.innerHTML = '<div class="lg-shell"><aside class="lg-side" aria-label="장부 메뉴">'
       + '<div class="lg-brand">' + mark() + '<span><b>도구박스 장부</b><small>무료 웹 ERP</small></span></div>'
       + '<div class="lg-cobox"><small>내 회사</small><b id="lg-co"></b><span id="lg-where"></span></div>'
-      + '<nav class="lg-nav">' + NAV.map(function (n) { return '<a href="#' + n[0] + '" data-v="' + n[0] + '">' + ico(n[0]) + '<span>' + n[1] + '</span><em data-cnt="' + n[0] + '"></em></a>'; }).join('') + '</nav>'
+      + '<nav class="lg-nav">' + NAV.map(function (n) { return '<a href="#' + n[0] + '" data-v="' + n[0] + '">' + ico(n[0] === 'reports' ? 'chart' : n[0]) + '<span>' + n[1] + '</span><em data-cnt="' + n[0] + '"></em></a>'; }).join('') + '</nav>'
       + '<section class="lg-mcal" id="lg-mcal" aria-label="일정 달력"></section>'
       + '<div class="lg-sfoot"><div class="lg-save" data-save></div><a class="lg-sbtn" id="lg-sheet" target="_blank" rel="noopener" hidden>' + ico('sheet') + '<span>구글 시트 열기</span></a><button type="button" class="lg-sbtn" data-act="exit">' + ico('out') + '<span>도구박스로 나가기</span></button></div></aside>'
       + '<div class="lg-body" id="lg-body"><header class="lg-topbar"><div class="lg-tt"><button type="button" class="lg-ib lg-mexit" data-act="exit" aria-label="도구박스로 나가기">' + ico('out') + '</button><div><h2 id="lg-title"></h2><small id="lg-date"></small></div></div>'
@@ -371,12 +372,12 @@
     $('#lg-title').textContent = TITLE[view] || '';
     var d = new Date(); $('#lg-date').textContent = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'.charAt(d.getDay()) + '요일';
     $$('.lg-nav a').forEach(function (a) { var on = a.getAttribute('data-v') === view; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    $$('.lg-tab [data-tv]').forEach(function (a) { var v = a.getAttribute('data-tv'); a.classList.toggle('on', v === view || (v === 'more' && ['items', 'pays', 'cal', 'settings'].indexOf(view) >= 0)); });
+    $$('.lg-tab [data-tv]').forEach(function (a) { var v = a.getAttribute('data-tv'); a.classList.toggle('on', v === view || (v === 'more' && ['items', 'pays', 'reports', 'cal', 'settings'].indexOf(view) >= 0)); });
     balances();
     var cnt = {sales: S.docs.filter(function (x) { return x.type === 'stmt' && live(x) && x._rem > 0; }).length, buy: S.docs.filter(function (x) { return x.type === 'po' && live(x) && x.st !== 'done'; }).length,
       items: S.products.filter(function (p) { return live(p) && num(p.safe) > 0 && stockOf(p.id) < num(p.safe); }).length};
     $$('[data-cnt]').forEach(function (e) { var n = cnt[e.getAttribute('data-cnt')] || 0; e.textContent = n ? n : ''; e.hidden = !n; });
-    var f = {home: vHome, sales: function () { return vDocs('sales'); }, buy: function () { return vDocs('buy'); }, partners: vPartners, items: vItems, pays: vPays, cal: vCal, settings: vSettings}[view] || vHome;
+    var f = {home: vHome, sales: function () { return vDocs('sales'); }, buy: function () { return vDocs('buy'); }, partners: vPartners, items: vItems, pays: vPays, reports: vReports, cal: vCal, settings: vSettings}[view] || vHome;
     $('#lg-main').innerHTML = f();
     var mc = $('#lg-mcal'); if (mc) mc.innerHTML = miniCal();
     setSave(mode === 'demo' ? 'demo' : saveState);
@@ -500,8 +501,8 @@
   function vItems() {
     var qq = filter.q.trim().toLowerCase(), all = S.products.filter(live);
     var list = all.filter(function (p) { return !qq || (p.name + ' ' + p.code + ' ' + p.spec).toLowerCase().indexOf(qq) >= 0; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
-    var val = 0, lowN = 0; all.forEach(function (p) { var s = stockOf(p.id); val += Math.max(0, s) * num(p.cost); if (num(p.safe) > 0 && s < num(p.safe)) lowN++; });
-    return '<div class="lg-stats">' + stat('품목', all.length + '개', '') + stat('재고 금액', won(val) + '원', '매입단가 기준') + stat('재고 부족', lowN + '품목', '안전재고보다 적음', lowN ? 'a' : '') + '</div>'
+    var CO = costing(), val = 0, lowN = 0; all.forEach(function (p) { var s = stockOf(p.id); val += Math.max(0, s) * CO.avg(p.id); if (num(p.safe) > 0 && s < num(p.safe)) lowN++; });
+    return '<div class="lg-stats">' + stat('품목', all.length + '개', '') + stat('재고 금액', won(val) + '원', '평균 원가 기준 (입고 단가 이동평균)') + stat('재고 부족', lowN + '품목', '안전재고보다 적음', lowN ? 'a' : '') + '</div>'
       + '<div class="lg-toolbar">' + search('품명·코드·규격 검색') + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="paste" data-tab="products">엑셀에서 붙여넣기</button><button type="button" class="lg-btn pri" data-act="item-new">' + ico('plus') + '품목</button></div></div>'
       + '<section class="lg-card flush">' + (list.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>품명</th><th>코드</th><th class="n">판매 단가</th><th class="n">매입 단가</th><th class="n">현재고</th><th>상태</th></tr></thead><tbody>' + list.map(function (p) {
         var s = stockOf(p.id), lowS = num(p.safe) > 0 && s < num(p.safe);
@@ -829,8 +830,12 @@
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(sum), '잔액 요약');
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([TABS.info.h].concat(infoRows())), '정보');
       DATA.forEach(function (t) { X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([TABS[t].h].concat(S[t].map(function (r) { return toRow(t, r); }))), TABS[t].t); });
-      var stk = [['품명', '규격', '단위', '현재고', '안전재고', '매입단가', '재고금액']];
-      S.products.filter(live).forEach(function (p) { var s = stockOf(p.id); stk.push([p.name, p.spec, p.unit, s, num(p.safe), num(p.cost), Math.round(Math.max(0, s) * num(p.cost))]); });
+      var CO = costing(), stk = [['품명', '규격', '단위', '현재고', '안전재고', '매입단가', '평균원가', '재고금액(평균원가)']];
+      S.products.filter(live).forEach(function (p) { var s = stockOf(p.id), a = CO.avg(p.id); stk.push([p.name, p.spec, p.unit, s, num(p.safe), num(p.cost), Math.round(a), Math.round(Math.max(0, s) * a)]); });
+      var R = report(today().slice(0, 4) + '-01', today()), pl = [['월', '매출(공급가액)', '매출원가', '매출총이익', '이익률(%)', '매입(공급가액)', '수금', '지급']];
+      R.months.forEach(function (m) { pl.push([m.label, m.sale, m.cogs, m.gp, m.sale ? Math.round(m.gp / m.sale * 1000) / 10 : '', m.buy, m.pin, m.pout]); });
+      pl.push(['합계', R.tot.sale, R.tot.cogs, R.tot.gp, R.tot.sale ? Math.round(R.tot.gp / R.tot.sale * 1000) / 10 : '', R.tot.buy, R.tot.pin, R.tot.pout]);
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(pl), '월별 손익');
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(stk), '재고 현황');
       X.writeFile(wb, '도구박스장부_' + (S.meta.name || '내회사').replace(/[\\/:*?"<>|\s]/g, '') + '_' + today().replace(/-/g, '') + '.xlsx');
       toast('엑셀 파일을 저장했습니다.');
@@ -957,6 +962,94 @@
     }).catch(function (e) { toast(gErr(e), true); });
   }
 
+  // ---------- 원가·손익 보고서 ----------
+  // 평균 원가(이동평균): 기초재고는 품목의 매입단가, 입고 때마다 (남은 수량×평균 + 입고 공급가액) ÷ 새 수량. 판매 원가 = 판매 수량 × 그때의 평균.
+  function costing() {
+    var ev = [], st = {}, avg = {}, cogs = {}, known = {};
+    S.products.forEach(function (p) { st[p.id] = num(p.open); avg[p.id] = num(p.cost); known[p.id] = num(p.cost) > 0; });
+    S.docs.forEach(function (d) { if (!live(d) || (d.type !== 'stmt' && d.type !== 'rcpt')) return; linesOf(d.id).forEach(function (l) { if (l.prod && st[l.prod] != null) ev.push({date: d.date, o: d.type === 'rcpt' ? 0 : 2, d: d, l: l}); }); });
+    S.adj.forEach(function (a) { if (live(a) && st[a.prod] != null) ev.push({date: a.date, o: 1, a: a}); });
+    ev.sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : x.o - y.o; });
+    ev.forEach(function (e) {
+      if (e.a) { st[e.a.prod] += num(e.a.qty); return; }
+      var pid = e.l.prod, q = num(e.l.qty);
+      if (e.d.type === 'rcpt') {
+        var have = Math.max(0, st[pid]), unit = q ? num(e.l.sup) / q : 0;
+        avg[pid] = have + q > 0 ? (have * avg[pid] + q * unit) / (have + q) : unit; st[pid] += q; if (unit > 0) known[pid] = true;
+      } else { cogs[e.d.id + ':' + e.l.n] = q * avg[pid]; st[pid] -= q; }
+    });
+    return {avg: function (pid) { return avg[pid] || 0; }, line: function (did, n) { return cogs[did + ':' + n]; }, known: function (pid) { return !!known[pid]; }};
+  }
+  function report(from, to) {
+    var CO = costing(), M = [], idx = {}, tot = {sale: 0, cogs: 0, gp: 0, buy: 0, pin: 0, pout: 0}, byP = {}, byI = {}, noCost = 0;
+    var y = +from.slice(0, 4), m = +from.slice(5, 7) - 1, endK = to.slice(0, 7);
+    for (var i = 0; i < 24; i++) { var x = new Date(y, m + i, 1), k = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); if (k > endK) break; idx[k] = M.length; M.push({key: k, label: x.getFullYear() + '.' + String(x.getMonth() + 1).padStart(2, '0'), sale: 0, cogs: 0, gp: 0, buy: 0, pin: 0, pout: 0}); }
+    function at(date) { return date >= from && date <= to && idx[String(date).slice(0, 7)] != null ? M[idx[String(date).slice(0, 7)]] : null; }
+    S.docs.forEach(function (d) {
+      if (!live(d)) return; var r = at(d.date); if (!r) return;
+      if (d.type === 'rcpt') { r.buy += num(d.sup); return; }
+      if (d.type !== 'stmt') return;
+      var bp = byP[d.pid || d.pname] || (byP[d.pid || d.pname] = {name: d.pname, sale: 0, gp: 0});
+      linesOf(d.id).forEach(function (l) {
+        var c = l.prod ? CO.line(d.id, l.n) : undefined, sup = num(l.sup);
+        if (c == null || (l.prod && !CO.known(l.prod))) { c = 0; noCost += sup; }
+        r.sale += sup; r.cogs += c; bp.sale += sup; bp.gp += sup - c;
+        var key = l.prod || ('n:' + l.name), bi = byI[key] || (byI[key] = {name: l.name || '(품명 없음)', qty: 0, sale: 0, gp: 0, noc: !l.prod || !CO.known(l.prod)});
+        bi.qty += num(l.qty); bi.sale += sup; bi.gp += sup - c;
+      });
+    });
+    S.pays.forEach(function (p) { if (!live(p)) return; var r = at(p.date); if (!r) return; if (p.kind === 'in') r.pin += num(p.amt); else r.pout += num(p.amt); });
+    M.forEach(function (r) { r.sale = Math.round(r.sale); r.cogs = Math.round(r.cogs); r.gp = r.sale - r.cogs; Object.keys(tot).forEach(function (k) { tot[k] += r[k]; }); });
+    function top(o) { return Object.keys(o).map(function (k) { return o[k]; }).filter(function (v) { return v.sale; }).sort(function (a, b) { return b.sale - a.sale; }).slice(0, 5); }
+    return {months: M, tot: tot, partners: top(byP), items: top(byI), noCost: Math.round(noCost)};
+  }
+  var repP = 'year';
+  function repRange() {
+    var t = today(), y = +t.slice(0, 4);
+    if (repP === 'last') return [(y - 1) + '-01-01', (y - 1) + '-12-31', (y - 1) + '년'];
+    if (repP === '12m') { var x = new Date(y, +t.slice(5, 7) - 12, 1); return [x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-01', t, '최근 12개월']; }
+    return [y + '-01-01', t, y + '년 (오늘까지)'];
+  }
+  function pct(a, b) { return b ? (Math.round(a / b * 1000) / 10) + '%' : '–'; }
+  function repChart(M) {
+    var max = 0; M.forEach(function (r) { max = Math.max(max, r.sale, Math.abs(r.gp)); });
+    if (!max) return '<div class="lg-chart-empty">' + ico('chart', 'big') + '<p>이 기간에 거래명세서가 없습니다. 거래명세서를 쓰면 월별 매출과 이익이 여기에 그려집니다.</p></div>';
+    var step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / step) * step, nar = window.innerWidth < 700, W = nar ? 560 : 1000, H = nar ? 300 : 260, L = 56, B = 28, T = 10, pw = (W - L - 8) / M.length, bw = Math.min(22, pw / 3.2), y0 = function (v) { return T + (H - T - B) * (1 - Math.max(0, v) / top); }, g = '';
+    for (var i = 0; i <= 4; i++) { var v = top * i / 4, yy = y0(v); g += '<line x1="' + L + '" x2="' + (W - 6) + '" y1="' + yy + '" y2="' + yy + '" class="gl"/><text x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end" class="ax">' + (v ? man(v) : '0') + '</text>'; }
+    M.forEach(function (r, i) { var cx = L + pw * i + pw / 2;
+      g += '<rect x="' + (cx - bw - 1) + '" y="' + y0(r.sale) + '" width="' + bw + '" height="' + Math.max(0, H - B - y0(r.sale)) + '" rx="3" class="bs"><title>' + r.label + ' 매출 ' + won(r.sale) + '원</title></rect>';
+      g += '<rect x="' + (cx + 1) + '" y="' + y0(r.gp) + '" width="' + bw + '" height="' + Math.max(0, H - B - y0(r.gp)) + '" rx="3" class="bg"><title>' + r.label + ' 매출총이익 ' + won(r.gp) + '원</title></rect>';
+      g += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" class="ax">' + (+r.key.slice(5)) + '월</text>'; });
+    return '<svg class="lg-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="월별 매출과 매출총이익. ' + esc(M.map(function (r) { return r.label + ' 매출 ' + won(r.sale) + '원 이익 ' + won(r.gp) + '원'; }).join('. ')) + '">' + g + '</svg>';
+  }
+  function vReports() {
+    var rg = repRange(), R = report(rg[0], rg[1]), T = R.tot;
+    var head = '<div class="lg-toolbar"><div class="lg-seg" role="tablist" aria-label="기간">' + [['year', '올해'], ['12m', '최근 12개월'], ['last', '작년']].map(function (o) { return '<button type="button" role="tab" aria-selected="' + (repP === o[0]) + '" data-act="rep-p" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'
+      + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="rep-print">' + ico('print') + '인쇄</button><button type="button" class="lg-btn" data-act="xlsx">엑셀로 받기</button></div></div>';
+    var stats = '<div class="lg-stats rep">' + stat('매출 (공급가액)', won(T.sale) + '원', rg[2]) + stat('매출총이익', won(T.gp) + '원', '이익률 ' + pct(T.gp, T.sale), T.gp < 0 ? 'r' : 'g') + stat('매입 (공급가액)', won(T.buy) + '원', '입고 기준', 'b') + '</div>';
+    var warn = R.noCost ? '<p class="lg-note warn">' + ico('alert') + '원가를 모르는 매출 ' + won(R.noCost) + '원은 원가 0원으로 계산했습니다(품목 없이 적은 줄, 매입 단가·입고 기록이 없는 품목). 품목에 매입 단가를 넣으면 정확해집니다.</p>' : '';
+    var rows = R.months.map(function (r) { return '<tr><td>' + r.label + '</td><td class="n">' + won(r.sale) + '</td><td class="n">' + won(r.cogs) + '</td><td class="n' + (r.gp < 0 ? ' red' : '') + '"><b>' + won(r.gp) + '</b></td><td class="n">' + pct(r.gp, r.sale) + '</td><td class="n">' + won(r.buy) + '</td><td class="n">' + won(r.pin) + '</td><td class="n">' + won(r.pout) + '</td></tr>'; }).join('');
+    var table = '<section class="lg-card flush"><div class="lg-ch pad"><h3>월별 손익</h3><span class="lg-mute">원 · 부가세 제외</span></div><div class="lg-tw rep"><table class="lg-table lg-rep"><thead><tr><th>월</th><th class="n">매출</th><th class="n">매출원가</th><th class="n">매출총이익</th><th class="n">이익률</th><th class="n">매입</th><th class="n">수금</th><th class="n">지급</th></tr></thead><tbody>' + rows
+      + '</tbody><tfoot><tr><td>합계</td><td class="n">' + won(T.sale) + '</td><td class="n">' + won(T.cogs) + '</td><td class="n"><b>' + won(T.gp) + '</b></td><td class="n">' + pct(T.gp, T.sale) + '</td><td class="n">' + won(T.buy) + '</td><td class="n">' + won(T.pin) + '</td><td class="n">' + won(T.pout) + '</td></tr></tfoot></table></div></section>';
+    function rank(list, kind) { return list.length ? '<ol class="lg-rank">' + list.map(function (x, i) { return '<li><span class="no">' + (i + 1) + '</span><span class="nm">' + esc(x.name) + (kind === 'i' && x.noc ? ' <small class="lg-mute">원가 없음</small>' : '') + '</span><span class="v"><b>' + won(x.sale) + '원</b><small>이익 ' + won(x.gp) + '원 · ' + pct(x.gp, x.sale) + '</small></span></li>'; }).join('') + '</ol>' : '<p class="lg-mute pad">이 기간 매출이 없습니다.</p>'; }
+    return stats + head + warn
+      + '<section class="lg-card"><div class="lg-ch"><h3>월별 매출과 매출총이익</h3><span class="lg-leg"><i class="s"></i>매출 <i class="g"></i>매출총이익</span></div>' + repChart(R.months) + '</section>'
+      + table
+      + '<div class="lg-grid2 eq"><section class="lg-card"><div class="lg-ch"><h3>거래처별 매출 TOP 5</h3></div>' + rank(R.partners, 'p') + '</section><section class="lg-card"><div class="lg-ch"><h3>품목별 매출 TOP 5</h3></div>' + rank(R.items, 'i') + '</section></div>'
+      + '<p class="lg-mute lg-repnote">매출 = 거래명세서 공급가액(취소 제외), 매출원가 = 판매 수량 × 그때의 평균 원가(입고 단가 이동평균, 기초재고는 품목의 매입 단가). 임차료·급여 같은 비용은 아직 기록하지 않으므로 영업이익이 아니라 <b>매출총이익</b>입니다.</p>';
+  }
+  function repPrint() {
+    var rg = repRange(), R = report(rg[0], rg[1]), T = R.tot;
+    var w = window.open('', '_blank'); if (!w) { toast('팝업이 막혀 인쇄 창을 열지 못했습니다. 팝업을 허용해 주세요.', true); return; }
+    var td = function (v) { return '<td style="text-align:right">' + won(v) + '</td>'; };
+    w.document.write('<!doctype html><meta charset="utf-8"><title>손익 보고서</title><style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:24px;color:#111}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 14px;color:#555;font-size:13px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #bbb;padding:5px 7px}th{background:#f1f1f1}tfoot td{font-weight:700;background:#fafafa}</style>'
+      + '<h1>' + esc(S.meta.name || '') + ' 손익 보고서</h1><p>' + esc(rg[2]) + ' · 단위 원 · 부가세 제외 · 출력 ' + dot(today()) + '</p><table><thead><tr><th>월</th><th>매출</th><th>매출원가</th><th>매출총이익</th><th>이익률</th><th>매입</th><th>수금</th><th>지급</th></tr></thead><tbody>'
+      + R.months.map(function (r) { return '<tr><td>' + r.label + '</td>' + td(r.sale) + td(r.cogs) + td(r.gp) + '<td style="text-align:right">' + pct(r.gp, r.sale) + '</td>' + td(r.buy) + td(r.pin) + td(r.pout) + '</tr>'; }).join('')
+      + '</tbody><tfoot><tr><td>합계</td>' + td(T.sale) + td(T.cogs) + td(T.gp) + '<td style="text-align:right">' + pct(T.gp, T.sale) + '</td>' + td(T.buy) + td(T.pin) + td(T.pout) + '</tr></tfoot></table>'
+      + '<p style="margin-top:12px">매출원가는 입고 단가 이동평균 기준. 비용(임차료·급여 등)은 포함하지 않은 매출총이익입니다. — 도구박스 장부</p>');
+    w.document.close(); w.focus(); setTimeout(function () { w.print(); }, 250);
+  }
+
   // ---------- 일정·메모 (매출·매입 일정, 수금 예정 자동 표시, 구글 캘린더로 보내기) ----------
   // 구글 캘린더 권한은 받지 않는다: 일정마다 "구글 캘린더에 추가" 링크(사용자가 눌러 확인 후 저장) + .ics 파일(구글 캘린더 가져오기)
   var calM = today().slice(0, 7);
@@ -1069,7 +1162,7 @@
       case 'exit': closeModal(); exitApp(); break;
       case 'new-menu': var mn = $('#lg-newmenu'); mn.hidden = !mn.hidden; b.setAttribute('aria-expanded', String(!mn.hidden)); if (!mn.hidden) { var f0 = mn.querySelector('button'); if (f0) f0.focus(); } break;
       case 'new': closeMenu(); var w = b.getAttribute('data-what'); if (DOCT[w]) docForm(w); else if (w === 'pin' || w === 'pout') payForm({kind: w === 'pin' ? 'in' : 'out'}); else if (w === 'partner') partnerForm(); else if (w === 'item') itemForm(); else if (w === 'cal') calForm({date: today()}); break;
-      case 'more': openModal(dlgHead('더보기') + '<div class="lg-morelist">' + [['items', '품목·재고'], ['pays', '수금·지급'], ['cal', '일정·메모'], ['settings', '설정']].map(function (n) { return '<a href="#' + n[0] + '">' + ico(n[0]) + n[1] + '</a>'; }).join('') + (mode === 'sheet' ? '<a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">' + ico('sheet') + '구글 시트 열기 ↗</a>' : '') + '<button type="button" data-act="exit">' + ico('out') + '도구박스로 나가기</button></div>'); break;
+      case 'more': openModal(dlgHead('더보기') + '<div class="lg-morelist">' + [['items', '품목·재고'], ['pays', '수금·지급'], ['reports', '손익 보고서'], ['cal', '일정·메모'], ['settings', '설정']].map(function (n) { return '<a href="#' + n[0] + '">' + ico(n[0] === 'reports' ? 'chart' : n[0]) + n[1] + '</a>'; }).join('') + (mode === 'sheet' ? '<a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">' + ico('sheet') + '구글 시트 열기 ↗</a>' : '') + '<button type="button" data-act="exit">' + ico('out') + '도구박스로 나가기</button></div>'); break;
       case 'g-open': openSheet(id, b.getAttribute('data-name')); break;
       case 'demo': openDemo(); break;
       case 'close': closeModal(); break;
@@ -1107,6 +1200,8 @@
       case 'cal-done': var cd0 = byId('cal', id); cd0.done = cd0.done === 'y' ? '' : 'y'; touch('cal', cd0); commit(); if (!$('#lg-modal').hidden) dayView(cd0.date); break;
       case 'cal-del': var cv = byId('cal', id); cv.st = 'void'; touch('cal', cv); closeModal(); commit(); toast('일정을 지웠습니다.', false, function () { cv.st = ''; touch('cal', cv); commit(); }); break;
       case 'ics': icsDownload(); break;
+      case 'rep-p': repP = b.getAttribute('data-v'); render(); break;
+      case 'rep-print': repPrint(); break;
       case 'switch': if (pendingCount()) { toast('저장이 끝난 뒤 다시 눌러 주세요.', true); break; } startScreen(); sheetPicker(); break;
       case 'migrate': migrate(); break;
       case 'demo-reset': if (confirm('체험 데이터를 모두 지울까요? 되돌릴 수 없습니다.')) { lsDel(DEMO_KEY); openDemo(); toast('체험 데이터를 지웠습니다.'); } break;
@@ -1133,7 +1228,7 @@
   window.addEventListener('focus', function () { if (mode === 'sheet' && pendingCount() && saveState !== 'auth') flush(); });
 
   // 시험용 훅 (화면 동작에는 영향 없음)
-  window.__dgbLedger = {state: function () { return S; }, balances: balances, stockOf: stockOf, calcLine: calcLine, parsePaste: parsePaste, pending: pendingCount, mode: function () { return mode; }, save: function () { return saveState; }, flush: flush};
+  window.__dgbLedger = {state: function () { return S; }, balances: balances, report: report, costing: costing, stockOf: stockOf, calcLine: calcLine, parsePaste: parsePaste, pending: pendingCount, mode: function () { return mode; }, save: function () { return saveState; }, flush: flush};
   startScreen();
   // 홈의 "예시로 둘러보기": /ledger/?demo=1 → 체험 장부를 바로 열고, 비어 있으면 예시 데이터를 넣는다
   if (/[?&]demo=1(&|$)/.test(location.search)) { openDemo(); if (!S.docs.length && !S.partners.length) sample(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
