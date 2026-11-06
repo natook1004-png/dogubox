@@ -296,6 +296,22 @@ body.lg-lock{overflow:hidden}
 .lg-gcal p{margin:0 0 8px;font-size:14px;line-height:1.6}.lg-gcal h3{display:flex;align-items:center;gap:7px}.lg-gcal .lg-acts{margin:4px 0 10px;flex-wrap:wrap}
 @media (min-width:861px) and (max-height:960px){#lg .lg-nav a{min-height:38px;padding:8px 12px}#lg .lg-mcal{margin-top:8px;padding-top:8px}#lg .lg-mcal .mc-up button{display:none}#lg .lg-mcal .mc-up p{display:none}#lg .lg-mcal .mc-up{margin:4px 0}}
 @media (max-width:860px){#lg .lg-bcal{gap:2px}#lg .lg-bcal .bd{min-height:58px;padding:4px 3px}#lg .lg-bcal .chip{font-size:0;height:6px;padding:0;border-radius:3px}#lg .lg-bcal .more{display:none}.lg-ev{flex-wrap:wrap}.lg-ev .r{flex-basis:100%;justify-content:flex-start;padding-left:38px}.lg-mnav b{font-size:16px;min-width:96px}}
+
+/* 2026-11-06 손익 보고서 */
+.lg-seg{display:inline-flex;background:#ebe8e0;border-radius:11px;padding:3px;gap:2px}
+#lg .lg-seg button{border:0;background:transparent;border-radius:8px;padding:0 14px;min-height:36px;font-weight:600;font-size:14px;color:#4b5160;cursor:pointer}
+#lg .lg-seg button[aria-selected=true]{background:#fff;color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lg-chart .bg{fill:#2f9e6e}.lg-leg i.g{background:#2f9e6e}
+.lg-note{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.5;margin:0 0 14px;background:#f3f6ff;color:#2a3b66}
+.lg-note.warn{background:var(--amberbg);color:#7a4a08}.lg-note .lg-i{width:17px;height:17px;flex:0 0 auto;margin-top:1px}
+.lg-rep tfoot td{font-weight:700;background:#faf9f6;border-top:2px solid var(--line)}.lg-rep td.red{color:var(--red)}
+.lg-grid2.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lg-rank{list-style:none;margin:0;padding:0}.lg-rank li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0eee8}.lg-rank li:last-child{border-bottom:0}
+.lg-rank .no{flex:0 0 24px;height:24px;display:grid;place-items:center;border-radius:7px;background:#f0efe9;font-size:12.5px;font-weight:700}.lg-rank li:first-child .no{background:var(--pri);color:#fff}
+.lg-rank .nm{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-rank .v{text-align:right;font-variant-numeric:tabular-nums}.lg-rank .v b{display:block;font-size:14px}.lg-rank .v small{color:var(--muted);font-size:12px}
+.lg-repnote{font-size:12.5px;line-height:1.6;margin:4px 2px 20px}.lg-mute.pad{padding:6px 0}
+@media (max-width:860px){#lg .lg-tw.rep{overflow-x:auto;-webkit-overflow-scrolling:touch}#lg .lg-table.lg-rep{display:table;min-width:660px}#lg .lg-rep thead{display:table-header-group}#lg .lg-rep tbody{display:table-row-group}#lg .lg-rep tfoot{display:table-footer-group}#lg .lg-rep tr{display:table-row;padding:0}#lg .lg-rep td{display:table-cell;padding:9px 10px;border-bottom:1px solid var(--line2);font-size:13px}#lg .lg-rep th{padding:8px 10px}#lg .lg-rep td:first-child,#lg .lg-rep th:first-child{position:sticky;left:0;background:#fff;z-index:1}#lg .lg-rep thead th:first-child{background:var(--soft)}.lg-stats.rep .lg-st b{font-size:16px;word-break:keep-all}.lg-stats.rep .lg-st{padding:11px 12px}.lg-grid2.eq{grid-template-columns:1fr}.lg-seg{width:100%}#lg .lg-seg button{flex:1;padding:0 6px}}
 </style>
 <div id="lg"><noscript>도구박스 장부는 자바스크립트가 필요합니다.</noscript><p class="lg-mute">장부를 준비하는 중…</p></div>
 <script src="{{asset:ledger.js}}" defer></script>
