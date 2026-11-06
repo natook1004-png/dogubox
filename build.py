@@ -865,7 +865,7 @@ const BIN = %s;
 const LASTMOD = %s;
 const REDIR = %s;
 const H = {'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin'};
-export default {
+const ROUTER = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (ALIAS.includes(url.hostname)) return Response.redirect('https://' + PRIMARY + url.pathname + url.search, 301);
@@ -907,6 +907,15 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { await bIndexNowSite(env || {}, false); } catch (e) {} try { await ytCron(env || {}); } catch (e) {} try { await qnaCron(env || {}); } catch (e) {} return r; })());
   }
+};
+// workers.dev(미리보기·기본 주소)는 검색에 안 나오게: 모든 응답에 noindex
+export default {
+  async fetch(request, env, ctx) {
+    const res = await ROUTER.fetch(request, env, ctx);
+    if (!new URL(request.url).hostname.endsWith('.workers.dev')) return res;
+    const r = new Response(res.body, res); r.headers.set('x-robots-tag', 'noindex, nofollow'); return r;
+  },
+  scheduled(event, env, ctx) { return ROUTER.scheduled(event, env, ctx); }
 };
 """ % (site['name'], json.dumps(pages, ensure_ascii=False), json.dumps(FAV, ensure_ascii=False), json.dumps(site.get('primaryHost', '')), json.dumps(site.get('aliasHosts', [])), json.dumps(site.get('verifyFiles', {}), ensure_ascii=False), json.dumps(ASSETS, ensure_ascii=False), json.dumps(BIN), json.dumps(LASTMOD), json.dumps(site.get('redirects', {})))
 # 블로그(/blog/) 런타임 템플릿·도구 목록 (글은 Worker KV BLOG, 화면은 blog.js가 채움)
