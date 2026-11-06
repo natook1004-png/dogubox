@@ -4,7 +4,7 @@ name = "dogubox"
 main = "deploy/worker.js"
 compatibility_date = "2026-09-28"
 workers_dev = true
-preview_urls = false
+preview_urls = true   # 브랜치·PR 미리보기 주소 (운영 배포는 main만)
 keep_vars = true
 
 routes = [
