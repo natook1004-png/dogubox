@@ -25,11 +25,12 @@
     pays: {t: '수금지급', h: ['ID', '날짜', '구분', '거래처ID', '거래처', '금액', '방법', '전표ID', '메모', '상태'],
       f: ['id', 'date', 'kind', 'pid', 'pname', 'amt', 'method', 'did', 'memo', 'st']},
     adj: {t: '재고조정', h: ['ID', '날짜', '품목ID', '품명', '수량', '사유', '상태'], f: ['id', 'date', 'prod', 'pname', 'qty', 'reason', 'st']},
-    cal: {t: '일정', h: ['ID', '날짜', '구분', '내용', '금액', '완료', '메모', '상태'], f: ['id', 'date', 'kind', 'title', 'amt', 'done', 'memo', 'st']}
+    cal: {t: '일정', h: ['ID', '날짜', '구분', '내용', '금액', '완료', '메모', '상태'], f: ['id', 'date', 'kind', 'title', 'amt', 'done', 'memo', 'st']},
+    ex: {t: '비용·영수증', h: ['ID', '날짜', '구분', '증빙', '항목', '거래처', '공급가액', '세액', '매입세액공제', '메모', '상태'], f: ['id', 'date', 'side', 'kind', 'cat', 'pname', 'sup', 'tax', 'ded', 'memo', 'st']}
   };
-  var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal'];
-  var RECS = ['partners', 'products', 'docs', 'pays', 'adj', 'cal'];
-  var DATA = ['partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal'];
+  var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex'];
+  var RECS = ['partners', 'products', 'docs', 'pays', 'adj', 'cal', 'ex'];
+  var DATA = ['partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex'];
   var NUMF = {term: 1, cost: 1, price: 1, open: 1, safe: 1, sup: 1, tax: 1, total: 1, n: 1, qty: 1, amt: 1};
   var ST = {'': '정상', void: '취소', done: '전환완료'};
   var ENC = {
@@ -38,7 +39,8 @@
     docs: {type: {quote: '견적', stmt: '거래명세서', po: '발주', rcpt: '입고'}, vat: {ex: '별도', 'in': '포함', none: '면세'}, st: ST},
     pays: {kind: {'in': '수금', out: '지급'}, st: ST},
     adj: {st: ST},
-    cal: {kind: {sale: '매출', buy: '매입', etc: '기타'}, done: {y: '완료'}, st: ST}
+    cal: {kind: {sale: '매출', buy: '매입', etc: '기타'}, done: {y: '완료'}, st: ST},
+    ex: {side: {sale: '매출', buy: '비용'}, kind: {tax: '세금계산서', card: '카드', cash: '현금영수증', none: '증빙없음'}, ded: {y: '공제', n: '불공제'}, st: ST}
   };
   var DEC = {};
   Object.keys(ENC).forEach(function (t) { DEC[t] = {}; Object.keys(ENC[t]).forEach(function (k) { var m = {}; Object.keys(ENC[t][k]).forEach(function (c) { m[ENC[t][k][c]] = c; }); DEC[t][k] = m; }); });
@@ -88,11 +90,11 @@
   }
 
   // ---------- 상태 ----------
-  function empty() { return {meta: {name: '', brn: '', ceo: '', addr: '', biz: '', item: '', tel: '', email: '', bank: '', schema: SCHEMA}, partners: [], products: [], docs: [], lines: [], pays: [], adj: [], cal: []}; }
+  function empty() { return {meta: {name: '', brn: '', ceo: '', addr: '', biz: '', item: '', tel: '', email: '', bank: '', schema: SCHEMA}, partners: [], products: [], docs: [], lines: [], pays: [], adj: [], cal: [], ex: []}; }
   var S = empty();
   var mode = null;          // 'sheet' | 'demo' | null
   var sheetId = '', sheetName = '';
-  var dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, lines: {}, info: false};
+  var dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, lines: {}, info: false};
 
   function byId(tab, id) { for (var i = 0; i < S[tab].length; i++) if (S[tab][i].id === id) return S[tab][i]; return null; }
   function live(r) { return r && r.st !== 'void'; }
@@ -261,7 +263,7 @@
     saving = true; setSave('saving');
     var job = {info: dirty.info, lines: Object.keys(dirty.lines)}, tabs = {};
     RECS.forEach(function (t) { tabs[t] = Object.keys(dirty[t]); });
-    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, lines: {}, info: false};
+    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, lines: {}, info: false};
     var need = RECS.filter(function (t) { return tabs[t].length; });
     if (job.lines.length) need.push('lines');
     return getToken().then(function () {
@@ -328,13 +330,14 @@
     cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/>',
     erp: '<rect x="3.5" y="3" width="17" height="18" rx="2.5"/><path d="M8 3v18M11.5 8h5.5M11.5 12h5.5M11.5 16h3.5"/>',
     gcal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>', dl: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+    ex: '<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8h5M9.5 11.5h5M12 14.5v3M10.5 16h3"/>',
     chart: '<path d="M3.5 20.5h17"/><path d="M6.5 17v-4M11 17V8.5M15.5 17v-6M20 17V5"/>',
     left: '<path d="m14.5 6-6 6 6 6"/>', right: '<path d="m9.5 6 6 6-6 6"/>'
   };
   function ico(k, cls) { return '<svg class="lg-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON[k] || '') + '</svg>'; }
-  var NAV = [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처'], ['items', '품목·재고'], ['pays', '수금·지급'], ['reports', '보고서'], ['cal', '일정'], ['settings', '설정']];
-  var TITLE = {home: '오늘의 장부', sales: '판매', buy: '구매', partners: '거래처', items: '품목·재고', pays: '수금·지급', reports: '손익 보고서', cal: '일정·메모', settings: '설정'};
-  var NEWS = [['quote', '견적서', 'sales'], ['stmt', '거래명세서', 'sales'], ['po', '발주서', 'buy'], ['rcpt', '입고', 'buy'], ['pin', '수금 (받은 돈)', 'pays'], ['pout', '지급 (준 돈)', 'pays'], ['partner', '거래처', 'partners'], ['item', '품목', 'items'], ['cal', '일정 메모', 'cal']];
+  var NAV = [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처'], ['items', '품목·재고'], ['pays', '수금·지급'], ['ex', '비용·영수증'], ['reports', '보고서'], ['cal', '일정'], ['settings', '설정']];
+  var TITLE = {home: '오늘의 장부', sales: '판매', buy: '구매', partners: '거래처', items: '품목·재고', pays: '수금·지급', ex: '비용·영수증', reports: '보고서', cal: '일정·메모', settings: '설정'};
+  var NEWS = [['quote', '견적서', 'sales'], ['stmt', '거래명세서', 'sales'], ['po', '발주서', 'buy'], ['rcpt', '입고', 'buy'], ['pin', '수금 (받은 돈)', 'pays'], ['pout', '지급 (준 돈)', 'pays'], ['partner', '거래처', 'partners'], ['item', '품목', 'items'], ['exb', '비용 (영수증)', 'ex'], ['exs', '카드·현금 매출', 'ex'], ['cal', '일정 메모', 'cal']];
   function setSave(s, extra) {
     saveState = s;
     var T = {saved: ['저장됨', 'ok'], pending: ['저장 대기', ''], saving: ['저장 중…', ''], retry: ['다시 시도 중…', 'warn'], auth: ['구글 연결 필요', 'bad'], error: ['저장 실패', 'bad'], demo: ['체험 모드', 'demo']};
@@ -372,12 +375,12 @@
     $('#lg-title').textContent = TITLE[view] || '';
     var d = new Date(); $('#lg-date').textContent = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'.charAt(d.getDay()) + '요일';
     $$('.lg-nav a').forEach(function (a) { var on = a.getAttribute('data-v') === view; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    $$('.lg-tab [data-tv]').forEach(function (a) { var v = a.getAttribute('data-tv'); a.classList.toggle('on', v === view || (v === 'more' && ['items', 'pays', 'reports', 'cal', 'settings'].indexOf(view) >= 0)); });
+    $$('.lg-tab [data-tv]').forEach(function (a) { var v = a.getAttribute('data-tv'); a.classList.toggle('on', v === view || (v === 'more' && ['items', 'pays', 'ex', 'reports', 'cal', 'settings'].indexOf(view) >= 0)); });
     balances();
     var cnt = {sales: S.docs.filter(function (x) { return x.type === 'stmt' && live(x) && x._rem > 0; }).length, buy: S.docs.filter(function (x) { return x.type === 'po' && live(x) && x.st !== 'done'; }).length,
       items: S.products.filter(function (p) { return live(p) && num(p.safe) > 0 && stockOf(p.id) < num(p.safe); }).length};
     $$('[data-cnt]').forEach(function (e) { var n = cnt[e.getAttribute('data-cnt')] || 0; e.textContent = n ? n : ''; e.hidden = !n; });
-    var f = {home: vHome, sales: function () { return vDocs('sales'); }, buy: function () { return vDocs('buy'); }, partners: vPartners, items: vItems, pays: vPays, reports: vReports, cal: vCal, settings: vSettings}[view] || vHome;
+    var f = {home: vHome, sales: function () { return vDocs('sales'); }, buy: function () { return vDocs('buy'); }, partners: vPartners, items: vItems, pays: vPays, ex: vEx, reports: vReports, cal: vCal, settings: vSettings}[view] || vHome;
     $('#lg-main').innerHTML = f();
     var mc = $('#lg-mcal'); if (mc) mc.innerHTML = miniCal();
     setSave(mode === 'demo' ? 'demo' : saveState);
@@ -438,7 +441,7 @@
     var first = !S.partners.length && !S.docs.length;
     var diff = saleP ? Math.round((sale - saleP) / saleP * 100) : null;
     return '<div class="lg-hello"><div><h3>' + esc(S.meta.name || '내 회사') + ' 장부</h3><p>받을 돈 <b>' + won(ar) + '원</b>' + (over.length ? ' · <span class="red">연체 ' + over.length + '곳</span>' : '') + ' · 챙길 일 ' + todo.length + '건</p></div>'
-      + '<div class="lg-quick"><button type="button" class="lg-btn pri" data-act="doc-new" data-type="stmt">' + ico('plus') + '거래명세서</button><button type="button" class="lg-btn" data-act="doc-new" data-type="quote">' + ico('plus') + '견적서</button><button type="button" class="lg-btn" data-act="pay-new" data-kind="in">' + ico('plus') + '수금</button><button type="button" class="lg-btn" data-act="doc-new" data-type="po">' + ico('plus') + '발주서</button><button type="button" class="lg-btn" data-act="partner-new">' + ico('plus') + '거래처</button></div></div>'
+      + '<div class="lg-quick"><button type="button" class="lg-btn pri" data-act="doc-new" data-type="stmt">' + ico('plus') + '거래명세서</button><button type="button" class="lg-btn" data-act="doc-new" data-type="quote">' + ico('plus') + '견적서</button><button type="button" class="lg-btn" data-act="pay-new" data-kind="in">' + ico('plus') + '수금</button><button type="button" class="lg-btn" data-act="doc-new" data-type="po">' + ico('plus') + '발주서</button><button type="button" class="lg-btn" data-act="ex-new" data-side="buy">' + ico('plus') + '비용</button><button type="button" class="lg-btn" data-act="partner-new">' + ico('plus') + '거래처</button></div></div>'
       + (first ? '<div class="lg-guide"><div><b>처음이세요? 3단계면 됩니다</b><ol><li><button type="button" class="lg-link" data-act="settings-co">회사 정보</button> 넣기 — 인쇄되는 문서에 들어갑니다</li><li><button type="button" class="lg-link" data-act="partner-new">거래처</button> 추가 — 엑셀에서 붙여넣어도 됩니다</li><li><button type="button" class="lg-link" data-act="doc-new" data-type="stmt">거래명세서</button> 쓰기 — 받을 돈이 자동 계산됩니다</li></ol></div>' + (mode === 'demo' ? '<button type="button" class="lg-btn" data-act="sample">예시 데이터로 둘러보기</button>' : '') + '</div>' : '')
       + '<div class="lg-kpi">'
       + kpi('sales', 'g', '이번 달 매출', man(sale) + '원', diff == null ? '공급가액 · 거래명세서 기준' : (diff >= 0 ? '<em class="up">' + ico('up') + '지난달 대비 +' + diff + '%</em>' : '<em class="dn">' + ico('down') + '지난달 대비 −' + Math.abs(diff) + '%</em>'))
@@ -832,10 +835,13 @@
       DATA.forEach(function (t) { X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([TABS[t].h].concat(S[t].map(function (r) { return toRow(t, r); }))), TABS[t].t); });
       var CO = costing(), stk = [['품명', '규격', '단위', '현재고', '안전재고', '매입단가', '평균원가', '재고금액(평균원가)']];
       S.products.filter(live).forEach(function (p) { var s = stockOf(p.id), a = CO.avg(p.id); stk.push([p.name, p.spec, p.unit, s, num(p.safe), num(p.cost), Math.round(a), Math.round(Math.max(0, s) * a)]); });
-      var R = report(today().slice(0, 4) + '-01', today()), pl = [['월', '매출(공급가액)', '매출원가', '매출총이익', '이익률(%)', '매입(공급가액)', '수금', '지급']];
-      R.months.forEach(function (m) { pl.push([m.label, m.sale, m.cogs, m.gp, m.sale ? Math.round(m.gp / m.sale * 1000) / 10 : '', m.buy, m.pin, m.pout]); });
-      pl.push(['합계', R.tot.sale, R.tot.cogs, R.tot.gp, R.tot.sale ? Math.round(R.tot.gp / R.tot.sale * 1000) / 10 : '', R.tot.buy, R.tot.pin, R.tot.pout]);
+      var R = report(today().slice(0, 4) + '-01', today()), pl = [['월', '매출(공급가액)', '매출원가', '매출총이익', '이익률(%)', '비용', '영업이익', '매입(공급가액)', '수금', '지급']];
+      R.months.forEach(function (m) { pl.push([m.label, m.sale, m.cogs, m.gp, m.sale ? Math.round(m.gp / m.sale * 1000) / 10 : '', m.opex, m.op, m.buy, m.pin, m.pout]); });
+      pl.push(['합계', R.tot.sale, R.tot.cogs, R.tot.gp, R.tot.sale ? Math.round(R.tot.gp / R.tot.sale * 1000) / 10 : '', R.tot.opex, R.tot.op, R.tot.buy, R.tot.pin, R.tot.pout]);
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(pl), '월별 손익');
+      var vy = +today().slice(0, 4), vt = [['기간', '매출 세금계산서분 세액', '카드·현금영수증 매출 세액', '기타 매출 세액', '매출세액', '세금계산서 매입세액', '카드·현금영수증 매입세액', '공제 매입세액', '납부(+)/환급(−) 예상', '신고 기한']];
+      vatPeriods(vy).filter(function (x) { return /^q/.test(x[0]); }).forEach(function (x) { var V = vatCalc(x[2], x[3]); vt.push([vy + '년 ' + x[1], V.s_tax[1], V.s_card[1], V.s_etc[1], V.out, V.b_tax[1], V.b_card[1], V.inp, V.pay, x[5]]); });
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(vt), '부가세 초안');
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(stk), '재고 현황');
       X.writeFile(wb, '도구박스장부_' + (S.meta.name || '내회사').replace(/[\\/:*?"<>|\s]/g, '') + '_' + today().replace(/-/g, '') + '.xlsx');
       toast('엑셀 파일을 저장했습니다.');
@@ -874,6 +880,10 @@
       var st = mk('stmt', c4, md(h[0], 12), [[i3, h[1], 1500]]); payFor(st, 'in', c4, md(h[0], 25));
     });
     var cur = mk('stmt', c4, t, [[i3, 600, 1500]]); payFor(cur, 'in', c4, t);
+    for (var mk2 = 0; mk2 < 6; mk2++) { var dx = md(mk2, 5) > t ? t : md(mk2, 5);
+      [['임차료', 'tax', '김건물', 330000, 1], ['통신비', 'card', 'KT', 55000, 1], ['소모품비', 'card', '오피스마트', 44000, 1]].forEach(function (z) { var sp = splitVat(z[3], z[4]); var xr = {id: uid('X'), date: dx, side: 'buy', kind: z[1], cat: z[0], pname: z[2], sup: sp.sup, tax: sp.tax, ded: sp.tax ? 'y' : '', memo: '', st: ''}; S.ex.push(xr); touch('ex', xr); }); }
+    var xs = [{id: uid('X'), date: t, side: 'sale', kind: 'card', cat: '카드 매출', pname: '매장 판매', sup: 200000, tax: 20000, ded: '', memo: '', st: ''}, {id: uid('X'), date: addDays(t, -3), side: 'buy', kind: 'card', cat: '접대비', pname: '한식당', sup: 120000, tax: 12000, ded: 'n', memo: '거래처 식사', st: ''}];
+    xs.forEach(function (xr) { S.ex.push(xr); touch('ex', xr); });
     [[3, 'sale', '한빛상사 견적 회신 받기', 0], [5, 'buy', '대한포장 발주분 입고', 220000], [12, 'etc', '부가세 신고 자료 정리', 0]].forEach(function (z) { var c = {id: uid('E'), date: addDays(t, z[0]), kind: z[1], title: z[2], amt: z[3], done: '', memo: '', st: ''}; S.cal.push(c); touch('cal', c); });
     if (!S.meta.name) { S.meta.name = '도구상회 (예시)'; S.meta.ceo = '홍길동'; S.meta.addr = '서울특별시 종로구 세종대로 175'; S.meta.biz = '도소매'; S.meta.item = '포장자재'; }
     [c1, c2, c3].forEach(function (x) { touch('partners', x); }); [i1, i2].forEach(function (x) { touch('products', x); }); touch('pays', y); touch('info');
@@ -925,7 +935,7 @@
     var cached = null; try { cached = JSON.parse(lsGet(CACHE_PRE + id) || 'null'); } catch (e) {}
     (fresh ? Promise.resolve({data: S, title: name}) : loadSheet(id)).then(function (r) {
       S = r.data; sheetId = id; sheetName = r.title || name; mode = 'sheet';
-      dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, lines: {}, info: false};
+      dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, lines: {}, info: false};
       // 저장 못 하고 닫았던 변경이 있으면 다시 적용
       if (cached && cached.dirty) {
         var cd = cached.data || {}, n = 0;
@@ -962,6 +972,106 @@
     }).catch(function (e) { toast(gErr(e), true); });
   }
 
+  // ---------- 비용·영수증 (판매비와관리비, 카드·현금영수증 매출) ----------
+  var EXCAT = ['임차료', '급여·상여', '4대보험(회사분)', '통신비', '수도광열비', '소모품비', '차량유지비', '여비교통비', '복리후생비', '접대비', '광고선전비', '지급수수료', '운반비', '보험료', '세금과공과', '수선비', '교육훈련비', '기타'];
+  var EXK = {tax: '세금계산서', card: '카드', cash: '현금영수증', none: '증빙없음'};
+  var NODED = {'급여·상여': 1, '4대보험(회사분)': 1, '접대비': 1, '세금과공과': 1, '보험료': 1};
+  function exCost(x) { return num(x.sup) + (x.side === 'buy' && x.ded !== 'y' ? num(x.tax) : 0); } // 공제 못 받는 부가세는 비용에 포함
+  function splitVat(total, has) { total = Math.round(num(total)); if (!has) return {sup: total, tax: 0}; var sup = Math.round(total / 1.1); return {sup: sup, tax: total - sup}; }
+  var exF = {side: 'all', q: ''};
+  function vEx() {
+    var mon = today().slice(0, 7), qq = filter.q.trim().toLowerCase(), all = S.ex.filter(live), bm = 0, sm = 0, dm = 0;
+    all.forEach(function (x) { if (String(x.date).slice(0, 7) !== mon) return; if (x.side === 'buy') { bm += exCost(x); if (x.ded === 'y') dm += num(x.tax); } else sm += num(x.sup) + num(x.tax); });
+    var list = S.ex.filter(function (x) { return (exF.side === 'all' || x.side === exF.side) && (!qq || (x.cat + ' ' + x.pname + ' ' + x.memo).toLowerCase().indexOf(qq) >= 0); }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    return '<div class="lg-stats">' + stat('이번 달 비용', won(bm) + '원', '공급가액 + 공제 안 되는 부가세', 'r') + stat('이번 달 카드·현금 매출', won(sm) + '원', '부가세 포함', 'g') + stat('이번 달 공제 매입세액', won(dm) + '원', '부가세에서 빼는 금액', 'b') + '</div>'
+      + '<div class="lg-toolbar">' + search('항목·거래처·메모 검색') + '<div class="lg-chips">' + [['all', '전체'], ['buy', '비용'], ['sale', '카드·현금 매출']].map(function (o) { return '<button type="button" data-act="ex-f" data-v="' + o[0] + '"' + (exF.side === o[0] ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + o[1] + '</button>'; }).join('') + '</div>'
+      + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="ex-new" data-side="sale">' + ico('plus') + '카드·현금 매출</button><button type="button" class="lg-btn pri" data-act="ex-new" data-side="buy">' + ico('plus') + '비용</button></div></div>'
+      + '<section class="lg-card flush">' + (list.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>날짜</th><th>구분</th><th>내용</th><th>증빙</th><th class="n">금액 (부가세 포함)</th><th class="n">세액</th><th>공제</th></tr></thead><tbody>' + list.map(function (x) {
+        var vd = x.st === 'void';
+        return '<tr class="lg-row' + (vd ? ' void' : '') + '" data-act="ex-edit" data-id="' + esc(x.id) + '" tabindex="0"><td class="c-date">' + dot(x.date) + '</td><td class="c-kind">' + (x.side === 'sale' ? '<span class="lg-b green">매출</span>' : '<span class="lg-b amber">비용</span>') + '</td>'
+          + '<td class="c-main"><b>' + esc(x.cat || '매출') + (x.pname ? ' · ' + esc(x.pname) : '') + '</b><small class="c-meta">' + dot(x.date) + ' · ' + (EXK[x.kind] || '') + (x.memo ? ' · ' + esc(x.memo) : '') + '</small>' + (x.memo ? '<small class="c-sub">' + esc(x.memo) + '</small>' : '') + '</td><td class="c-no">' + (EXK[x.kind] || '') + '</td>'
+          + '<td class="n c-amt">' + won(num(x.sup) + num(x.tax)) + '원</td><td class="n">' + won(x.tax) + '</td><td class="c-st">' + (vd ? '<span class="lg-b gray">취소</span>' : x.side === 'sale' ? '' : x.ded === 'y' ? '<span class="lg-b blue">공제</span>' : num(x.tax) ? '<span class="lg-b gray">불공제</span>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : empt('ex', '아직 기록한 비용이 없습니다', '임차료·통신비·소모품 같은 비용과 카드·현금영수증 매출을 적으면 손익 보고서에 영업이익이, 부가세 초안에 공제 매입세액이 잡힙니다.', '<button type="button" class="lg-btn pri" data-act="ex-new" data-side="buy">' + ico('plus') + '첫 비용 기록</button>')) + '</section>'
+      + '<p class="lg-mute lg-repnote">물건(재고) 매입은 <a href="#buy">구매 → 입고</a>로 적으세요. 여기는 재고가 아닌 비용과, 거래명세서 없이 카드·현금영수증으로 판 매출을 적는 곳입니다.</p>';
+  }
+  function exForm(o) {
+    var x = o.id ? byId('ex', o.id) : null, side = x ? x.side : (o.side || 'buy'), d = x || {date: today(), kind: side === 'sale' ? 'card' : 'card', cat: side === 'sale' ? '카드 매출' : '', ded: ''};
+    var total = x ? num(x.sup) + num(x.tax) : 0, hasVat = x ? num(x.tax) > 0 : true;
+    openModal(dlgHead((x ? '' : '새 ') + (side === 'sale' ? '카드·현금영수증 매출' : '비용 (영수증)'), side === 'sale' ? '거래명세서 없이 카드·현금영수증으로 판 매출' : '재고가 아닌 비용 — 임차료·통신비·소모품 등') + '<form id="lg-xf" class="lg-form">'
+      + fld('date', '날짜 *', d.date, 'type="date" required')
+      + '<label><span>증빙</span><select name="kind">' + (side === 'sale' ? ['card', 'cash', 'none'] : ['card', 'cash', 'tax', 'none']).map(function (k) { return '<option value="' + k + '"' + (d.kind === k ? ' selected' : '') + '>' + (side === 'sale' && k === 'none' ? '현금 (증빙 없음)' : EXK[k]) + '</option>'; }).join('') + '</select></label>'
+      + (side === 'buy' ? '<label><span>항목 *</span><select name="cat" required><option value="">항목 선택</option>' + EXCAT.map(function (c) { return '<option' + (d.cat === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></label>' : '<input type="hidden" name="cat" value="' + esc(d.cat || '카드 매출') + '">')
+      + fld('pname', side === 'sale' ? '손님·내용' : '거래처·가맹점', d.pname, 'maxlength="60" placeholder="' + (side === 'sale' ? '예: 매장 판매' : '예: 건물주, KT') + '"')
+      + fld('total', '금액 (부가세 포함) *', total ? won(total) : '', 'inputmode="numeric" class="lg-num" required autofocus')
+      + '<label class="lg-chk"><input type="checkbox" name="vat"' + (hasVat ? ' checked' : '') + '><span>부가세 10% 포함</span></label>'
+      + (side === 'buy' ? '<label class="lg-chk"><input type="checkbox" name="ded"' + (d.ded === 'y' ? ' checked' : '') + '><span>매입세액 공제 받기</span></label>' : '')
+      + '<p class="lg-calc wide" id="lg-xc"></p>'
+      + fld('memo', '메모', d.memo, 'maxlength="200"', 'wide')
+      + '<p class="lg-err" hidden></p><div class="lg-fa">' + (x ? (x.st === 'void' ? '<button type="button" class="lg-btn" data-act="ex-unvoid" data-id="' + esc(x.id) + '">취소 되돌리기</button>' : '<button type="button" class="lg-btn danger" data-act="ex-void" data-id="' + esc(x.id) + '">이 기록 취소</button>') : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
+    var form = $('#lg-xf'), touched = !!x;
+    function autoDed() { if (side !== 'buy' || touched || !form.ded) return; form.ded.checked = form.vat.checked && form.kind.value !== 'none' && !NODED[form.cat.value]; }
+    function calc() { var v = splitVat(form.total.value, form.vat.checked); $('#lg-xc').innerHTML = '공급가액 <b>' + won(v.sup) + '원</b> · 부가세 <b>' + won(v.tax) + '원</b>' + (side === 'buy' && form.ded ? (form.ded.checked ? ' · <span class="blue">부가세 신고 때 공제</span>' : v.tax ? ' · <span class="amber">공제 안 됨 → 비용에 포함</span>' : '') : ''); }
+    form.addEventListener('input', function (e) { var t = e.target; if (t.classList.contains('lg-num')) { var n = String(t.value).replace(/[^\d]/g, ''); t.value = n ? (+n).toLocaleString('ko-KR') : ''; } if (t.name === 'ded') touched = true; if (t.name === 'kind' && t.value === 'none') form.vat.checked = side === 'sale'; if (t.name === 'cat' && (t.value === '급여·상여' || t.value === '4대보험(회사분)' || t.value === '세금과공과')) form.vat.checked = false; autoDed(); calc(); });
+    form.addEventListener('change', function () { autoDed(); calc(); });
+    autoDed(); calc();
+    form.onsubmit = function (e) {
+      e.preventDefault(); var v = formVals(this), amt = Math.round(num(v.total));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return err(this, '날짜를 고르세요.'); if (side === 'buy' && !v.cat) return err(this, '항목을 고르세요.'); if (!(amt > 0)) return err(this, '금액을 입력하세요.');
+      var sp = splitVat(amt, v.vat), rec = x || {id: uid('X'), side: side, st: ''};
+      rec.date = v.date; rec.kind = v.kind; rec.cat = side === 'sale' ? (v.kind === 'cash' ? '현금영수증 매출' : v.kind === 'none' ? '현금 매출' : '카드 매출') : v.cat; rec.pname = v.pname; rec.sup = sp.sup; rec.tax = sp.tax;
+      rec.ded = side === 'buy' ? (v.ded && sp.tax ? 'y' : (sp.tax ? 'n' : '')) : ''; rec.memo = v.memo;
+      if (!x) S.ex.push(rec); touch('ex', rec); closeModal(); commit(); toast((side === 'sale' ? '매출 ' : '비용 ') + won(amt) + '원을 기록했습니다.');
+    };
+  }
+
+  // ---------- 부가세 초안 (일반과세자, 신고 준비용) ----------
+  var vatP = null;
+  function vatPeriods(y) { return [['q1', '1~3월', y + '-01-01', y + '-03-31', '1기 예정', y + '-04-25'], ['q2', '4~6월', y + '-04-01', y + '-06-30', '1기 확정', y + '-07-25'], ['h1', '1기 (1~6월)', y + '-01-01', y + '-06-30', '1기 확정(개인 6개월)', y + '-07-25'],
+    ['q3', '7~9월', y + '-07-01', y + '-09-30', '2기 예정', y + '-10-25'], ['q4', '10~12월', y + '-10-01', y + '-12-31', '2기 확정', (y + 1) + '-01-25'], ['h2', '2기 (7~12월)', y + '-07-01', y + '-12-31', '2기 확정(개인 6개월)', (y + 1) + '-01-25']]; }
+  function vatCur() { if (vatP) return vatP; var t = today(), y = +t.slice(0, 4), m = +t.slice(5, 7); return {y: y, k: m <= 3 ? 'q1' : m <= 6 ? 'q2' : m <= 9 ? 'q3' : 'q4'}; }
+  function vatCalc(from, to) {
+    var R = {s_tax: [0, 0], s_card: [0, 0], s_etc: [0, 0], s_free: [0, 0], b_tax: [0, 0], b_card: [0, 0], b_no: [0, 0], b_free: [0, 0]};
+    function add(k, sup, tax) { R[k][0] += Math.round(num(sup)); R[k][1] += Math.round(num(tax)); }
+    S.docs.forEach(function (d) { if (!live(d) || d.date < from || d.date > to) return;
+      if (d.type === 'stmt') add(d.vat === 'none' ? 's_free' : 's_tax', d.sup, d.vat === 'none' ? 0 : d.tax);
+      if (d.type === 'rcpt') add(d.vat === 'none' ? 'b_free' : 'b_tax', d.sup, d.vat === 'none' ? 0 : d.tax); });
+    S.ex.forEach(function (x) { if (!live(x) || x.date < from || x.date > to) return;
+      if (x.side === 'sale') add(x.kind === 'none' ? 's_etc' : 's_card', x.sup, x.tax);
+      else if (x.ded === 'y' && num(x.tax)) add(x.kind === 'tax' ? 'b_tax' : 'b_card', x.sup, x.tax);
+      else if (num(x.tax)) add('b_no', x.sup, x.tax); });
+    R.out = R.s_tax[1] + R.s_card[1] + R.s_etc[1]; R.inp = R.b_tax[1] + R.b_card[1]; R.pay = R.out - R.inp;
+    return R;
+  }
+  function vatView() {
+    var c = vatCur(), P = vatPeriods(c.y), pr = P.filter(function (x) { return x[0] === c.k; })[0] || P[0], R = vatCalc(pr[2], pr[3]);
+    function row(lbl, k, sub) { return '<tr><td>' + lbl + (sub ? '<small class="c-sub">' + sub + '</small>' : '') + '</td><td class="n">' + won(R[k][0]) + '</td><td class="n">' + won(R[k][1]) + '</td></tr>'; }
+    var yr = +today().slice(0, 4);
+    return '<div class="lg-toolbar"><select class="lg-sel" data-act="vat-y" aria-label="연도">' + [yr, yr - 1].map(function (y) { return '<option value="' + y + '"' + (y === c.y ? ' selected' : '') + '>' + y + '년</option>'; }).join('') + '</select>'
+      + '<div class="lg-seg wrap" role="tablist" aria-label="신고 기간">' + P.map(function (x) { return '<button type="button" role="tab" aria-selected="' + (x[0] === c.k) + '" data-act="vat-p" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'
+      + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="vat-print">' + ico('print') + '인쇄</button><button type="button" class="lg-btn" data-act="xlsx">엑셀로 받기</button></div></div>'
+      + '<div class="lg-stats">' + stat('매출세액', won(R.out) + '원', pr[1] + ' · ' + pr[4]) + stat('공제 매입세액', won(R.inp) + '원', '세금계산서·카드·현금영수증', 'b') + stat(R.pay >= 0 ? '납부 예상' : '환급 예상', won(Math.abs(R.pay)) + '원', '신고 기한 ' + dot(pr[5]), R.pay >= 0 ? 'r' : 'g') + '</div>'
+      + '<section class="lg-card flush"><div class="lg-ch pad"><h3>' + c.y + '년 ' + pr[1] + ' 부가세 초안</h3><span class="lg-mute">원</span></div><div class="lg-tw rep"><table class="lg-table lg-rep lg-vat"><thead><tr><th>구분</th><th class="n">공급가액</th><th class="n">세액</th></tr></thead><tbody>'
+      + '<tr class="grp"><td colspan="3">매출</td></tr>' + row('세금계산서 발급분', 's_tax', '거래명세서(과세) 기준 — 세금계산서를 발급했는지 확인') + row('카드·현금영수증 발행분', 's_card', '비용·영수증 화면의 카드·현금 매출') + row('기타 (증빙 없는 현금 매출)', 's_etc') + row('면세 매출', 's_free', '세액 없음')
+      + '<tr class="sum"><td>매출세액 ⓐ</td><td class="n"></td><td class="n">' + won(R.out) + '</td></tr>'
+      + '<tr class="grp"><td colspan="3">매입</td></tr>' + row('세금계산서 수취분', 'b_tax', '입고 + 세금계산서 비용') + row('카드·현금영수증 수취분 (공제)', 'b_card') + row('공제 안 되는 매입 (참고)', 'b_no', '접대비·증빙 없음 등 — 계산에서 뺌') + row('면세 매입 (계산서)', 'b_free', '세액 없음')
+      + '<tr class="sum"><td>공제 매입세액 ⓑ</td><td class="n"></td><td class="n">' + won(R.inp) + '</td></tr>'
+      + '<tr class="tot"><td>' + (R.pay >= 0 ? '납부할 세액 (ⓐ − ⓑ)' : '환급받을 세액 (ⓑ − ⓐ)') + '</td><td class="n"></td><td class="n">' + won(Math.abs(R.pay)) + '</td></tr>'
+      + '</tbody></table></div></section>'
+      + '<p class="lg-note">' + ico('alert') + '<span><b>신고 준비용 초안입니다.</b> 일반과세자 기준이며, 신용카드 매출 세액공제·의제매입세액·예정고지 납부액·가산세는 반영하지 않습니다. 실제 신고는 홈택스나 세무사를 통해 하세요. 개인 일반과세자는 보통 4·10월에 고지된 세액을 내고, 1·7월에 6개월 치를 확정 신고합니다(1기·2기 버튼).</span></p>';
+  }
+  function vatPrint() {
+    var c = vatCur(), pr = vatPeriods(c.y).filter(function (x) { return x[0] === c.k; })[0], R = vatCalc(pr[2], pr[3]);
+    var w = window.open('', '_blank'); if (!w) { toast('팝업이 막혀 인쇄 창을 열지 못했습니다. 팝업을 허용해 주세요.', true); return; }
+    function tr(l, k) { return '<tr><td>' + l + '</td><td style="text-align:right">' + won(R[k][0]) + '</td><td style="text-align:right">' + won(R[k][1]) + '</td></tr>'; }
+    w.document.write('<!doctype html><meta charset="utf-8"><title>부가세 초안</title><style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:24px;color:#111}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 14px;color:#555;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #bbb;padding:6px 8px}th{background:#f1f1f1}.g td{background:#f6f6f6;font-weight:700}.t td{font-weight:700}</style>'
+      + '<h1>' + esc(S.meta.name || '') + ' 부가세 초안</h1><p>' + c.y + '년 ' + pr[1] + ' (' + pr[4] + ') · 신고 기한 ' + dot(pr[5]) + ' · 사업자번호 ' + esc(S.meta.brn || '') + ' · 출력 ' + dot(today()) + '</p><table><thead><tr><th>구분</th><th>공급가액</th><th>세액</th></tr></thead><tbody>'
+      + '<tr class="g"><td colspan="3">매출</td></tr>' + tr('세금계산서 발급분', 's_tax') + tr('카드·현금영수증 발행분', 's_card') + tr('기타(증빙 없음)', 's_etc') + tr('면세 매출', 's_free')
+      + '<tr class="t"><td>매출세액</td><td></td><td style="text-align:right">' + won(R.out) + '</td></tr><tr class="g"><td colspan="3">매입</td></tr>' + tr('세금계산서 수취분', 'b_tax') + tr('카드·현금영수증 수취분', 'b_card') + tr('불공제(참고)', 'b_no') + tr('면세 매입', 'b_free')
+      + '<tr class="t"><td>공제 매입세액</td><td></td><td style="text-align:right">' + won(R.inp) + '</td></tr><tr class="t"><td>' + (R.pay >= 0 ? '납부할 세액' : '환급받을 세액') + '</td><td></td><td style="text-align:right">' + won(Math.abs(R.pay)) + '</td></tr></tbody></table>'
+      + '<p style="margin-top:12px">신고 준비용 초안(일반과세자). 신용카드 매출 세액공제·의제매입·예정고지·가산세 미반영. — 도구박스 장부</p>');
+    w.document.close(); w.focus(); setTimeout(function () { w.print(); }, 250);
+  }
+
   // ---------- 원가·손익 보고서 ----------
   // 평균 원가(이동평균): 기초재고는 품목의 매입단가, 입고 때마다 (남은 수량×평균 + 입고 공급가액) ÷ 새 수량. 판매 원가 = 판매 수량 × 그때의 평균.
   function costing() {
@@ -981,9 +1091,9 @@
     return {avg: function (pid) { return avg[pid] || 0; }, line: function (did, n) { return cogs[did + ':' + n]; }, known: function (pid) { return !!known[pid]; }};
   }
   function report(from, to) {
-    var CO = costing(), M = [], idx = {}, tot = {sale: 0, cogs: 0, gp: 0, buy: 0, pin: 0, pout: 0}, byP = {}, byI = {}, noCost = 0;
+    var CO = costing(), M = [], idx = {}, tot = {sale: 0, cogs: 0, gp: 0, opex: 0, op: 0, buy: 0, pin: 0, pout: 0}, byP = {}, byI = {}, byC = {}, noCost = 0;
     var y = +from.slice(0, 4), m = +from.slice(5, 7) - 1, endK = to.slice(0, 7);
-    for (var i = 0; i < 24; i++) { var x = new Date(y, m + i, 1), k = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); if (k > endK) break; idx[k] = M.length; M.push({key: k, label: x.getFullYear() + '.' + String(x.getMonth() + 1).padStart(2, '0'), sale: 0, cogs: 0, gp: 0, buy: 0, pin: 0, pout: 0}); }
+    for (var i = 0; i < 24; i++) { var x = new Date(y, m + i, 1), k = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); if (k > endK) break; idx[k] = M.length; M.push({key: k, label: x.getFullYear() + '.' + String(x.getMonth() + 1).padStart(2, '0'), sale: 0, cogs: 0, gp: 0, opex: 0, op: 0, buy: 0, pin: 0, pout: 0}); }
     function at(date) { return date >= from && date <= to && idx[String(date).slice(0, 7)] != null ? M[idx[String(date).slice(0, 7)]] : null; }
     S.docs.forEach(function (d) {
       if (!live(d)) return; var r = at(d.date); if (!r) return;
@@ -999,9 +1109,13 @@
       });
     });
     S.pays.forEach(function (p) { if (!live(p)) return; var r = at(p.date); if (!r) return; if (p.kind === 'in') r.pin += num(p.amt); else r.pout += num(p.amt); });
-    M.forEach(function (r) { r.sale = Math.round(r.sale); r.cogs = Math.round(r.cogs); r.gp = r.sale - r.cogs; Object.keys(tot).forEach(function (k) { tot[k] += r[k]; }); });
+    S.ex.forEach(function (x) { if (!live(x)) return; var r = at(x.date); if (!r) return;
+      if (x.side === 'sale') { r.sale += num(x.sup); noCost += num(x.sup); var bs = byP['ex:' + x.cat] || (byP['ex:' + x.cat] = {name: x.cat, sale: 0, gp: 0}); bs.sale += num(x.sup); bs.gp += num(x.sup); }
+      else { var cst = exCost(x); r.opex += cst; byC[x.cat] = (byC[x.cat] || 0) + cst; } });
+    M.forEach(function (r) { r.sale = Math.round(r.sale); r.cogs = Math.round(r.cogs); r.gp = r.sale - r.cogs; r.opex = Math.round(r.opex); r.op = r.gp - r.opex; Object.keys(tot).forEach(function (k) { tot[k] += r[k]; }); });
     function top(o) { return Object.keys(o).map(function (k) { return o[k]; }).filter(function (v) { return v.sale; }).sort(function (a, b) { return b.sale - a.sale; }).slice(0, 5); }
-    return {months: M, tot: tot, partners: top(byP), items: top(byI), noCost: Math.round(noCost)};
+    var cats = Object.keys(byC).map(function (k) { return {name: k, amt: Math.round(byC[k])}; }).sort(function (a, b) { return b.amt - a.amt; });
+    return {months: M, tot: tot, partners: top(byP), items: top(byI), cats: cats, noCost: Math.round(noCost)};
   }
   var repP = 'year';
   function repRange() {
@@ -1022,31 +1136,37 @@
       g += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" class="ax">' + (+r.key.slice(5)) + '월</text>'; });
     return '<svg class="lg-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="월별 매출과 매출총이익. ' + esc(M.map(function (r) { return r.label + ' 매출 ' + won(r.sale) + '원 이익 ' + won(r.gp) + '원'; }).join('. ')) + '">' + g + '</svg>';
   }
+  var repTab = 'pl';
   function vReports() {
+    var tabs = '<div class="lg-tabs" role="tablist" aria-label="보고서 종류">' + [['pl', '손익'], ['vat', '부가세 초안']].map(function (o) { return '<button type="button" role="tab" aria-selected="' + (repTab === o[0]) + '" data-act="rep-tab" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    return tabs + (repTab === 'vat' ? vatView() : vPL());
+  }
+  function vPL() {
     var rg = repRange(), R = report(rg[0], rg[1]), T = R.tot;
     var head = '<div class="lg-toolbar"><div class="lg-seg" role="tablist" aria-label="기간">' + [['year', '올해'], ['12m', '최근 12개월'], ['last', '작년']].map(function (o) { return '<button type="button" role="tab" aria-selected="' + (repP === o[0]) + '" data-act="rep-p" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'
       + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="rep-print">' + ico('print') + '인쇄</button><button type="button" class="lg-btn" data-act="xlsx">엑셀로 받기</button></div></div>';
-    var stats = '<div class="lg-stats rep">' + stat('매출 (공급가액)', won(T.sale) + '원', rg[2]) + stat('매출총이익', won(T.gp) + '원', '이익률 ' + pct(T.gp, T.sale), T.gp < 0 ? 'r' : 'g') + stat('매입 (공급가액)', won(T.buy) + '원', '입고 기준', 'b') + '</div>';
-    var warn = R.noCost ? '<p class="lg-note warn">' + ico('alert') + '원가를 모르는 매출 ' + won(R.noCost) + '원은 원가 0원으로 계산했습니다(품목 없이 적은 줄, 매입 단가·입고 기록이 없는 품목). 품목에 매입 단가를 넣으면 정확해집니다.</p>' : '';
-    var rows = R.months.map(function (r) { return '<tr><td>' + r.label + '</td><td class="n">' + won(r.sale) + '</td><td class="n">' + won(r.cogs) + '</td><td class="n' + (r.gp < 0 ? ' red' : '') + '"><b>' + won(r.gp) + '</b></td><td class="n">' + pct(r.gp, r.sale) + '</td><td class="n">' + won(r.buy) + '</td><td class="n">' + won(r.pin) + '</td><td class="n">' + won(r.pout) + '</td></tr>'; }).join('');
-    var table = '<section class="lg-card flush"><div class="lg-ch pad"><h3>월별 손익</h3><span class="lg-mute">원 · 부가세 제외</span></div><div class="lg-tw rep"><table class="lg-table lg-rep"><thead><tr><th>월</th><th class="n">매출</th><th class="n">매출원가</th><th class="n">매출총이익</th><th class="n">이익률</th><th class="n">매입</th><th class="n">수금</th><th class="n">지급</th></tr></thead><tbody>' + rows
-      + '</tbody><tfoot><tr><td>합계</td><td class="n">' + won(T.sale) + '</td><td class="n">' + won(T.cogs) + '</td><td class="n"><b>' + won(T.gp) + '</b></td><td class="n">' + pct(T.gp, T.sale) + '</td><td class="n">' + won(T.buy) + '</td><td class="n">' + won(T.pin) + '</td><td class="n">' + won(T.pout) + '</td></tr></tfoot></table></div></section>';
+    var stats = '<div class="lg-stats rep">' + stat('매출 (공급가액)', won(T.sale) + '원', rg[2]) + stat('매출총이익', won(T.gp) + '원', '이익률 ' + pct(T.gp, T.sale), T.gp < 0 ? 'r' : 'g') + stat('영업이익', won(T.op) + '원', '비용 ' + won(T.opex) + '원 뺀 뒤 · ' + pct(T.op, T.sale), T.op < 0 ? 'r' : 'b') + '</div>';
+    var warn = R.noCost ? '<p class="lg-note warn">' + ico('alert') + '원가를 모르는 매출 ' + won(R.noCost) + '원은 원가 0원으로 계산했습니다(품목 없이 적은 줄, 매입 단가·입고 기록이 없는 품목, 카드·현금 매출). 품목에 매입 단가를 넣으면 정확해집니다.</p>' : '';
+    var rows = R.months.map(function (r) { return '<tr><td>' + r.label + '</td><td class="n">' + won(r.sale) + '</td><td class="n">' + won(r.cogs) + '</td><td class="n' + (r.gp < 0 ? ' red' : '') + '"><b>' + won(r.gp) + '</b></td><td class="n">' + pct(r.gp, r.sale) + '</td><td class="n">' + won(r.opex) + '</td><td class="n' + (r.op < 0 ? ' red' : '') + '"><b>' + won(r.op) + '</b></td><td class="n">' + won(r.buy) + '</td><td class="n">' + won(r.pin) + '</td><td class="n">' + won(r.pout) + '</td></tr>'; }).join('');
+    var table = '<section class="lg-card flush"><div class="lg-ch pad"><h3>월별 손익</h3><span class="lg-mute">원 · 부가세 제외</span></div><div class="lg-tw rep"><table class="lg-table lg-rep"><thead><tr><th>월</th><th class="n">매출</th><th class="n">매출원가</th><th class="n">매출총이익</th><th class="n">이익률</th><th class="n">비용</th><th class="n">영업이익</th><th class="n">매입</th><th class="n">수금</th><th class="n">지급</th></tr></thead><tbody>' + rows
+      + '</tbody><tfoot><tr><td>합계</td><td class="n">' + won(T.sale) + '</td><td class="n">' + won(T.cogs) + '</td><td class="n"><b>' + won(T.gp) + '</b></td><td class="n">' + pct(T.gp, T.sale) + '</td><td class="n">' + won(T.opex) + '</td><td class="n"><b>' + won(T.op) + '</b></td><td class="n">' + won(T.buy) + '</td><td class="n">' + won(T.pin) + '</td><td class="n">' + won(T.pout) + '</td></tr></tfoot></table></div></section>';
     function rank(list, kind) { return list.length ? '<ol class="lg-rank">' + list.map(function (x, i) { return '<li><span class="no">' + (i + 1) + '</span><span class="nm">' + esc(x.name) + (kind === 'i' && x.noc ? ' <small class="lg-mute">원가 없음</small>' : '') + '</span><span class="v"><b>' + won(x.sale) + '원</b><small>이익 ' + won(x.gp) + '원 · ' + pct(x.gp, x.sale) + '</small></span></li>'; }).join('') + '</ol>' : '<p class="lg-mute pad">이 기간 매출이 없습니다.</p>'; }
     return stats + head + warn
       + '<section class="lg-card"><div class="lg-ch"><h3>월별 매출과 매출총이익</h3><span class="lg-leg"><i class="s"></i>매출 <i class="g"></i>매출총이익</span></div>' + repChart(R.months) + '</section>'
       + table
       + '<div class="lg-grid2 eq"><section class="lg-card"><div class="lg-ch"><h3>거래처별 매출 TOP 5</h3></div>' + rank(R.partners, 'p') + '</section><section class="lg-card"><div class="lg-ch"><h3>품목별 매출 TOP 5</h3></div>' + rank(R.items, 'i') + '</section></div>'
-      + '<p class="lg-mute lg-repnote">매출 = 거래명세서 공급가액(취소 제외), 매출원가 = 판매 수량 × 그때의 평균 원가(입고 단가 이동평균, 기초재고는 품목의 매입 단가). 임차료·급여 같은 비용은 아직 기록하지 않으므로 영업이익이 아니라 <b>매출총이익</b>입니다.</p>';
+      + '<section class="lg-card"><div class="lg-ch"><h3>비용 항목별</h3><a class="lg-link" href="#ex">비용 기록하기 →</a></div>' + (R.cats.length ? '<ol class="lg-rank">' + R.cats.map(function (x, i) { return '<li><span class="no">' + (i + 1) + '</span><span class="nm">' + esc(x.name) + '</span><span class="v"><b>' + won(x.amt) + '원</b><small>' + pct(x.amt, T.opex) + '</small></span></li>'; }).join('') + '</ol>' : '<p class="lg-mute pad">이 기간에 기록한 비용이 없습니다. 임차료·통신비 같은 비용을 적으면 영업이익이 정확해집니다.</p>') + '</section>'
+      + '<p class="lg-mute lg-repnote">매출 = 거래명세서 공급가액 + 카드·현금영수증 매출(취소 제외). 매출원가 = 판매 수량 × 그때의 평균 원가(입고 단가 이동평균). 비용 = 비용·영수증 화면의 공급가액 + 공제 안 되는 부가세. 영업이익 = 매출총이익 − 비용. 감가상각·이자·법인세는 넣지 않습니다.</p>';
   }
   function repPrint() {
     var rg = repRange(), R = report(rg[0], rg[1]), T = R.tot;
     var w = window.open('', '_blank'); if (!w) { toast('팝업이 막혀 인쇄 창을 열지 못했습니다. 팝업을 허용해 주세요.', true); return; }
     var td = function (v) { return '<td style="text-align:right">' + won(v) + '</td>'; };
     w.document.write('<!doctype html><meta charset="utf-8"><title>손익 보고서</title><style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:24px;color:#111}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 14px;color:#555;font-size:13px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #bbb;padding:5px 7px}th{background:#f1f1f1}tfoot td{font-weight:700;background:#fafafa}</style>'
-      + '<h1>' + esc(S.meta.name || '') + ' 손익 보고서</h1><p>' + esc(rg[2]) + ' · 단위 원 · 부가세 제외 · 출력 ' + dot(today()) + '</p><table><thead><tr><th>월</th><th>매출</th><th>매출원가</th><th>매출총이익</th><th>이익률</th><th>매입</th><th>수금</th><th>지급</th></tr></thead><tbody>'
-      + R.months.map(function (r) { return '<tr><td>' + r.label + '</td>' + td(r.sale) + td(r.cogs) + td(r.gp) + '<td style="text-align:right">' + pct(r.gp, r.sale) + '</td>' + td(r.buy) + td(r.pin) + td(r.pout) + '</tr>'; }).join('')
-      + '</tbody><tfoot><tr><td>합계</td>' + td(T.sale) + td(T.cogs) + td(T.gp) + '<td style="text-align:right">' + pct(T.gp, T.sale) + '</td>' + td(T.buy) + td(T.pin) + td(T.pout) + '</tr></tfoot></table>'
-      + '<p style="margin-top:12px">매출원가는 입고 단가 이동평균 기준. 비용(임차료·급여 등)은 포함하지 않은 매출총이익입니다. — 도구박스 장부</p>');
+      + '<h1>' + esc(S.meta.name || '') + ' 손익 보고서</h1><p>' + esc(rg[2]) + ' · 단위 원 · 부가세 제외 · 출력 ' + dot(today()) + '</p><table><thead><tr><th>월</th><th>매출</th><th>매출원가</th><th>매출총이익</th><th>이익률</th><th>비용</th><th>영업이익</th><th>매입</th><th>수금</th><th>지급</th></tr></thead><tbody>'
+      + R.months.map(function (r) { return '<tr><td>' + r.label + '</td>' + td(r.sale) + td(r.cogs) + td(r.gp) + '<td style="text-align:right">' + pct(r.gp, r.sale) + '</td>' + td(r.opex) + td(r.op) + td(r.buy) + td(r.pin) + td(r.pout) + '</tr>'; }).join('')
+      + '</tbody><tfoot><tr><td>합계</td>' + td(T.sale) + td(T.cogs) + td(T.gp) + '<td style="text-align:right">' + pct(T.gp, T.sale) + '</td>' + td(T.opex) + td(T.op) + td(T.buy) + td(T.pin) + td(T.pout) + '</tr></tfoot></table>'
+      + '<p style="margin-top:12px">매출원가는 입고 단가 이동평균 기준. 영업이익 = 매출총이익 − 기록한 비용. — 도구박스 장부</p>');
     w.document.close(); w.focus(); setTimeout(function () { w.print(); }, 250);
   }
 
@@ -1060,6 +1180,7 @@
     S.cal.forEach(function (c) { if (live(c) && c.date >= from && c.date <= to) out.push({id: c.id, date: c.date, kind: c.kind || 'etc', title: c.title, amt: num(c.amt), done: c.done === 'y', memo: c.memo}); });
     balances();
     S.docs.forEach(function (d) { if (live(d) && d.type === 'stmt' && d._rem > 0 && d.due && d.due >= from && d.due <= to) out.push({did: d.id, date: d.due, kind: 'due', title: '수금 예정 · ' + d.pname, amt: d._rem, auto: true, over: d.due < today(), memo: d.no}); });
+    for (var vy = +from.slice(0, 4); vy <= +to.slice(0, 4); vy++) [['01', '2기 확정'], ['04', '1기 예정'], ['07', '1기 확정'], ['10', '2기 예정']].forEach(function (z) { var dd = vy + '-' + z[0] + '-25'; if (dd >= from && dd <= to) out.push({vat: 1, date: dd, kind: 'etc', title: '부가세 신고·납부 기한 (' + z[1] + ')', amt: 0, auto: true, memo: '보고서 → 부가세 초안에서 금액 확인'}); });
     return out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.auto ? -1 : 1); });
   }
   function monthGrid(ym) { // 일요일 시작 6주
@@ -1092,7 +1213,7 @@
     var tag = e.over ? '<span class="lg-b red">연체</span>' : '<span class="lg-b ' + ({sale: 'blue', buy: 'amber', etc: 'gray', due: 'green'}[e.kind] || 'gray') + '">' + (CK[e.kind] || CK.etc)[0] + '</span>';
     return '<div class="lg-ev' + (e.done ? ' done' : '') + '">' + (e.auto ? '<span class="ck auto" title="거래명세서 결제 기한에서 자동 표시">' + ico('sales') + '</span>' : '<button type="button" class="ck" data-act="cal-done" data-id="' + esc(e.id) + '" aria-label="' + (e.done ? '완료 취소' : '완료로 표시') + '" aria-pressed="' + e.done + '">' + (e.done ? ico('check') : '') + '</button>')
       + '<div class="m">' + tag + '<b>' + esc(e.title) + '</b>' + (e.amt ? '<span class="amt">' + won(e.amt) + '원</span>' : '') + (e.memo && !e.auto ? '<small>' + esc(e.memo) + '</small>' : '') + '</div>'
-      + '<div class="r">' + (e.auto ? '<button type="button" class="lg-btn sm" data-act="doc-open" data-id="' + esc(e.did) + '">명세서</button>' : '<button type="button" class="lg-btn sm" data-act="cal-edit" data-id="' + esc(e.id) + '">고치기</button>')
+      + '<div class="r">' + (e.vat ? '<a class="lg-btn sm" href="#reports" data-act="rep-tab" data-v="vat">부가세 초안</a>' : e.auto ? '<button type="button" class="lg-btn sm" data-act="doc-open" data-id="' + esc(e.did) + '">명세서</button>' : '<button type="button" class="lg-btn sm" data-act="cal-edit" data-id="' + esc(e.id) + '">고치기</button>')
       + '<a class="lg-btn sm" href="' + esc(gcalUrl(e)) + '" target="_blank" rel="noopener" title="구글 캘린더에 이 일정을 추가합니다">' + ico('gcal') + '구글 캘린더</a></div></div>';
   }
   function dayView(date) {
@@ -1143,7 +1264,7 @@
     function x(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
     var st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//dogubox.kr//ledger//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:도구박스 장부'];
     evs.forEach(function (e) {
-      L.push('BEGIN:VEVENT', 'UID:' + (e.id || e.did + '-due') + '@dogubox.kr', 'DTSTAMP:' + st, 'DTSTART;VALUE=DATE:' + e.date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + addDays(e.date, 1).replace(/-/g, ''),
+      L.push('BEGIN:VEVENT', 'UID:' + (e.id || (e.vat ? 'vat-' + e.date : e.did + '-due')) + '@dogubox.kr', 'DTSTAMP:' + st, 'DTSTART;VALUE=DATE:' + e.date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + addDays(e.date, 1).replace(/-/g, ''),
         'SUMMARY:' + x(e.title), 'DESCRIPTION:' + x((CK[e.kind] || CK.etc)[0] + (e.amt ? ' ' + won(e.amt) + '원' : '') + (e.memo ? ' / ' + e.memo : '')), 'END:VEVENT');
     });
     L.push('END:VCALENDAR');
@@ -1161,8 +1282,8 @@
       case 'g-start': sheetPicker(); break;
       case 'exit': closeModal(); exitApp(); break;
       case 'new-menu': var mn = $('#lg-newmenu'); mn.hidden = !mn.hidden; b.setAttribute('aria-expanded', String(!mn.hidden)); if (!mn.hidden) { var f0 = mn.querySelector('button'); if (f0) f0.focus(); } break;
-      case 'new': closeMenu(); var w = b.getAttribute('data-what'); if (DOCT[w]) docForm(w); else if (w === 'pin' || w === 'pout') payForm({kind: w === 'pin' ? 'in' : 'out'}); else if (w === 'partner') partnerForm(); else if (w === 'item') itemForm(); else if (w === 'cal') calForm({date: today()}); break;
-      case 'more': openModal(dlgHead('더보기') + '<div class="lg-morelist">' + [['items', '품목·재고'], ['pays', '수금·지급'], ['reports', '손익 보고서'], ['cal', '일정·메모'], ['settings', '설정']].map(function (n) { return '<a href="#' + n[0] + '">' + ico(n[0] === 'reports' ? 'chart' : n[0]) + n[1] + '</a>'; }).join('') + (mode === 'sheet' ? '<a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">' + ico('sheet') + '구글 시트 열기 ↗</a>' : '') + '<button type="button" data-act="exit">' + ico('out') + '도구박스로 나가기</button></div>'); break;
+      case 'new': closeMenu(); var w = b.getAttribute('data-what'); if (DOCT[w]) docForm(w); else if (w === 'pin' || w === 'pout') payForm({kind: w === 'pin' ? 'in' : 'out'}); else if (w === 'partner') partnerForm(); else if (w === 'item') itemForm(); else if (w === 'cal') calForm({date: today()}); else if (w === 'exb' || w === 'exs') exForm({side: w === 'exs' ? 'sale' : 'buy'}); break;
+      case 'more': openModal(dlgHead('더보기') + '<div class="lg-morelist">' + [['items', '품목·재고'], ['pays', '수금·지급'], ['ex', '비용·영수증'], ['reports', '보고서'], ['cal', '일정·메모'], ['settings', '설정']].map(function (n) { return '<a href="#' + n[0] + '">' + ico(n[0] === 'reports' ? 'chart' : n[0]) + n[1] + '</a>'; }).join('') + (mode === 'sheet' ? '<a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">' + ico('sheet') + '구글 시트 열기 ↗</a>' : '') + '<button type="button" data-act="exit">' + ico('out') + '도구박스로 나가기</button></div>'); break;
       case 'g-open': openSheet(id, b.getAttribute('data-name')); break;
       case 'demo': openDemo(); break;
       case 'close': closeModal(); break;
@@ -1201,6 +1322,14 @@
       case 'cal-del': var cv = byId('cal', id); cv.st = 'void'; touch('cal', cv); closeModal(); commit(); toast('일정을 지웠습니다.', false, function () { cv.st = ''; touch('cal', cv); commit(); }); break;
       case 'ics': icsDownload(); break;
       case 'rep-p': repP = b.getAttribute('data-v'); render(); break;
+      case 'rep-tab': repTab = b.getAttribute('data-v'); render(); break;
+      case 'vat-p': var vc = vatCur(); vatP = {y: vc.y, k: b.getAttribute('data-v')}; render(); break;
+      case 'vat-print': vatPrint(); break;
+      case 'ex-new': exForm({side: b.getAttribute('data-side')}); break;
+      case 'ex-edit': exForm({id: id}); break;
+      case 'ex-f': exF.side = b.getAttribute('data-v'); render(); break;
+      case 'ex-void': var xv = byId('ex', id); xv.st = 'void'; touch('ex', xv); closeModal(); commit(); toast('기록을 취소했습니다.', false, function () { xv.st = ''; touch('ex', xv); commit(); }); break;
+      case 'ex-unvoid': var xu = byId('ex', id); xu.st = ''; touch('ex', xu); closeModal(); commit(); toast('취소를 되돌렸습니다.'); break;
       case 'rep-print': repPrint(); break;
       case 'switch': if (pendingCount()) { toast('저장이 끝난 뒤 다시 눌러 주세요.', true); break; } startScreen(); sheetPicker(); break;
       case 'migrate': migrate(); break;
@@ -1209,6 +1338,7 @@
       case 'retry': fails = 0; flush(); break;
     }
   });
+  root.addEventListener('change', function (e) { if (e.target.getAttribute('data-act') === 'vat-y') { var vc = vatCur(); vatP = {y: +e.target.value, k: vc.k}; render(); } });
   root.addEventListener('input', function (e) {
     if (e.target.getAttribute('data-act') === 'q') { filter.q = e.target.value; var pos = e.target.selectionStart; render(); var n = $('.lg-q'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } }
     if (e.target.form && e.target.form.id === 'lg-co-form' && e.target.name === 'brn') { var v = brnFmt(e.target.value); if (v !== e.target.value) e.target.value = v; }
