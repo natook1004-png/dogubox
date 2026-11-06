@@ -327,6 +327,27 @@ body.lg-lock{overflow:hidden}
 #lg .lg-vat td .c-sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .lg-table tr.void td{opacity:.5}
 @media (max-width:860px){#lg .lg-tabs button{flex:1;padding:10px 6px}#lg .lg-vat{min-width:0!important}#lg .lg-toolbar .lg-sel{flex:0 0 auto}}
+
+/* 2026-11-06 한 번에 등록·등록증 인식·거래처 원장·은행 내역 */
+.lg-file{position:relative;overflow:hidden;cursor:pointer}.lg-file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.lg-file .lg-i.up{transform:rotate(180deg)}
+.lg-drop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;border:2px dashed #d4cfc2;border-radius:14px;padding:18px;background:#fbfaf6;margin:0 0 14px}.lg-drop.on{border-color:var(--pri);background:#f3f6ff}
+.lg-steps{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.75;color:var(--ink2)}
+.lg-tabs.sm{margin-bottom:14px}
+.lg-imp-sum{font-size:14px;margin:4px 0 8px;line-height:1.6}.lg-imp-sum .red,.lg-imp .red{color:var(--red)}.lg-imp .green{color:var(--green)}
+.lg-tw.imp{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.lg-itbl{border-collapse:collapse;font-size:13px;width:100%}.lg-itbl th{position:sticky;top:0;background:var(--soft);z-index:1;text-align:left;padding:7px 8px;font-size:12px;color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--line)}
+.lg-itbl td{padding:4px 6px;border-bottom:1px solid #f0eee8;vertical-align:middle}.lg-itbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#lg .lg-itbl input:not([type=checkbox]),#lg .lg-itbl select{height:32px;border:1px solid #e3dfd5;border-radius:7px;padding:0 7px;font-size:13px;background:#fff;width:100%}
+#lg .lg-itbl input.ocr,#lg .lg-form input.ocr{background:#fff8d6;border-color:#f0d36b}
+.lg-itbl tr.bad td{background:#fdf2f0}.lg-itbl td.st{white-space:nowrap}.lg-itbl td.st small{display:block}
+.lg-bk td.ds{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-bk td.in{color:var(--green);font-weight:600}.lg-bk td.out{color:#b23b2a;font-weight:600}.lg-bk tr.dup td{opacity:.55}.lg-bk.todo tbody tr:not(.todo){display:none}#lg .lg-bk select{min-width:180px}
+.lg-prog{position:relative;height:30px;border-radius:9px;background:#efede7;overflow:hidden;margin:0 0 12px}.lg-prog i{position:absolute;left:0;top:0;bottom:0;background:#cfe0ff;transition:width .2s}.lg-prog span{position:relative;display:block;line-height:30px;padding:0 12px;font-size:13px}
+.lg-brcbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#f3f6ff;border:1px dashed #b9cdf6}.lg-brcbar .green{color:var(--green);font-size:13px;font-weight:600}.lg-brcbar .red{color:var(--red);font-size:13px}
+.lg-ledger{gap:12px}.lg-led-h .lg-dl .w{grid-column:1/-1}
+.lg-led-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lg-led-k>div{background:var(--soft);border-radius:12px;padding:10px 12px}.lg-led-k span{display:block;font-size:12px;color:var(--muted)}.lg-led-k b{font-size:17px;font-variant-numeric:tabular-nums}.lg-led-k b.red,.lg-led-k small.red{color:var(--red)}.lg-led-k small{display:block;font-size:12px}
+.lg-led-p{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}.lg-led-p input{height:34px;border:1px solid #d9d5cb;border-radius:8px;padding:0 6px}
+#lg .lg-led th,#lg .lg-led td{text-align:left}#lg .lg-led .n{text-align:right}.lg-led tr.open td{color:var(--muted)}.lg-led tr.lk{cursor:pointer}.lg-led tr.lk:hover td{background:#faf9f5}.lg-led td small{display:block;color:var(--muted);font-size:12px}.lg-led tfoot td{font-weight:700;border-top:2px solid var(--line);background:#faf9f6}.lg-led .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:860px){#lg .lg-bk thead{display:none}#lg .lg-bk,#lg .lg-bk tbody{display:block}#lg .lg-bk tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:3px 8px;padding:10px 10px;border-bottom:1px solid #f0eee8}#lg .lg-bk.todo tbody tr:not(.todo){display:none}#lg .lg-bk td{border:0;padding:0}#lg .lg-bk td:nth-child(1){grid-row:1/5}#lg .lg-bk td:nth-child(2){grid-column:2;grid-row:1;font-size:12px;color:var(--muted)}#lg .lg-bk td:nth-child(3){grid-column:2;grid-row:2;max-width:none;white-space:normal}#lg .lg-bk td:nth-child(4),#lg .lg-bk td:nth-child(5){grid-column:3;grid-row:1/3;align-self:center}#lg .lg-bk td:nth-child(4):empty,#lg .lg-bk td:nth-child(5):empty{display:none}#lg .lg-bk td:nth-child(6){grid-column:2/4;grid-row:3}#lg .lg-bk td:nth-child(7){grid-column:2/4;grid-row:4}#lg .lg-bk select{min-width:0;width:100%}.lg-led-k b{font-size:15px}.lg-tw.imp{max-height:58vh}.lg-bk td.ds{max-width:160px}}
 </style>
 <div id="lg"><noscript>도구박스 장부는 자바스크립트가 필요합니다.</noscript><p class="lg-mute">장부를 준비하는 중…</p></div>
 <script src="{{asset:ledger.js}}" defer></script>
