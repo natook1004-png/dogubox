@@ -1217,11 +1217,15 @@
     if (hi < 0) return null;
     var hs = H.hs; function col(re, from) { for (var j = from || 0; j < hs.length; j++) if (re.test(hs[j])) return j; return -1; }
     var c = {date: col(/^작성일자$/), no: col(/^승인번호$/), sn: col(/^상호$/, H.a), rn: col(/^상호$/, H.b), sup: col(/^공급가액$/), tax: col(/^세액$/), tot: col(/^합계금액$/), item: col(/^품목명$/), spec: col(/^품목규격$/), qty: col(/^품목수량$/), price: col(/^품목단가$/), isup: col(/^품목공급가액$/)};
-    var ob = brnDigits(S.meta.brn), out = [];
+    var ob = brnDigits(S.meta.brn), out = [], guess = false;
+    if (ob.length !== 10) { // 우리 사업자번호가 없으면: 모든 줄에 나오는 번호가 우리 회사
+      var cnt = {}, n = 0; rows.slice(hi + 1).forEach(function (r) { var a = brnDigits(r[H.a]), b = brnDigits(r[H.b]); if (!a && !b) return; n++; if (a) cnt[a] = (cnt[a] || 0) + 1; if (b && b !== a) cnt[b] = (cnt[b] || 0) + 1; });
+      var all = Object.keys(cnt).filter(function (k) { return cnt[k] === n; }); if (n >= 2 && all.length === 1) { ob = all[0]; guess = true; }
+    }
     rows.slice(hi + 1).forEach(function (r) {
       var sb = brnDigits(r[H.a]), rb = brnDigits(r[H.b]), d = toDate(r[c.date]); if (!d || (!sb && !rb)) return;
       var sale = ob.length === 10 ? sb === ob : !/매입/.test(hint), w = [];
-      if (ob.length !== 10) w.push('매출·매입 확인(설정에 우리 사업자번호를 넣으면 자동)');
+      if (ob.length !== 10) w.push('매출·매입 확인(설정에 우리 사업자번호를 넣으면 자동)'); else if (guess) w.push('우리 회사 ' + brnFmt(ob) + '로 판단');
       var sup = amt(r[c.sup]), tax = c.tax >= 0 ? amt(r[c.tax]) : 0, q = c.qty >= 0 ? amt(r[c.qty]) : 0, pr = c.price >= 0 ? amt(r[c.price]) : 0, nm = c.item >= 0 ? cellStr(r[c.item]) : '';
       var lines = nm && q && pr && Math.abs(q * pr - sup) <= Math.max(2, sup * 0.01) ? [{name: nm, spec: c.spec >= 0 ? cellStr(r[c.spec]) : '', qty: q, price: pr}] : [{name: (nm || '세금계산서 품목') + (nm ? ' 외' : ''), spec: '', qty: 1, price: sup}];
       out.push(smDoc({type: sale ? 'stmt' : 'rcpt', date: d, pname: cellStr(r[sale ? c.rn : c.sn]), brn: sale ? rb : sb, vat: tax === 0 ? 'none' : 'ex', lines: lines, memo: '세금계산서 ' + (c.no >= 0 ? cellStr(r[c.no]) : ''), _file: fname, _how: 'xlsx', _warn: w}));
