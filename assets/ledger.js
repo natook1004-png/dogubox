@@ -151,13 +151,20 @@
 
   // ---------- 구글 로그인·API ----------
   var tok = null, tokExp = 0, tc = null, tokWait = null;
+  // 새로고침해도 다시 로그인하지 않도록: 구글 접근 토큰을 이 탭(sessionStorage)에만 만료 시각과 함께 보관. 탭을 닫으면 지워짐, 권한은 drive.file(이 앱이 만든 시트만)
+  var TOK_KEY = 'dgb-ledger-tok', MODE_KEY = 'dgb-ledger-mode', stale = false;
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  function tokSave() { if (tok) ssSet(TOK_KEY, JSON.stringify({t: tok, e: tokExp})); else ssDel(TOK_KEY); }
+  (function () { try { var o = JSON.parse(ssGet(TOK_KEY) || 'null'); if (o && o.t && o.e > Date.now() + 120000) { tok = o.t; tokExp = o.e; } else ssDel(TOK_KEY); } catch (e) { ssDel(TOK_KEY); } })();
   function getToken() {
     if (tok && Date.now() < tokExp - 60000) return Promise.resolve(tok);
     return load('gis').then(function () {
       return new Promise(function (res, rej) {
         tokWait = {res: res, rej: rej};
         if (!tc) tc = window.google.accounts.oauth2.initTokenClient({client_id: GCID, scope: SCOPE,
-          callback: function (r) { var w = tokWait; tokWait = null; if (r && r.access_token) { tok = r.access_token; tokExp = Date.now() + (+r.expires_in || 3000) * 1000; w && w.res(tok); } else w && w.rej(new Error('DENIED')); },
+          callback: function (r) { var w = tokWait; tokWait = null; if (r && r.access_token) { tok = r.access_token; tokExp = Date.now() + (+r.expires_in || 3000) * 1000; tokSave(); w && w.res(tok); } else w && w.rej(new Error('DENIED')); },
           error_callback: function (e) { var w = tokWait; tokWait = null; w && w.rej(new Error((e && e.type) || 'DENIED')); }});
         tc.requestAccessToken({prompt: ''});
       });
@@ -167,7 +174,7 @@
     var o = {method: method, headers: {Authorization: 'Bearer ' + tok}};
     if (body !== undefined) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
     return fetch(url, o).then(function (r) {
-      if (r.status === 401) { tok = null; var e = new Error('AUTH'); e.code = 401; throw e; }
+      if (r.status === 401) { tok = null; tokSave(); var e = new Error('AUTH'); e.code = 401; throw e; }
       if (!r.ok) return r.text().then(function (t) { var e = new Error('HTTP_' + r.status + ' ' + t.slice(0, 200)); e.code = r.status; throw e; });
       return r.status === 204 ? {} : r.json();
     });
@@ -262,9 +269,10 @@
 
   // 저장 대기열: 바뀐 ID만 모아서, 매번 시트의 ID 열을 읽어 행을 찾고(사람이 정렬·삭제해도 안전) 없으면 추가, 있으면 덮어쓴다.
   var saveTimer = null, saving = false, again = false, fails = 0, saveState = 'saved';
-  function schedule() { setSave(pendingCount() ? 'pending' : 'saved'); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500); }
+  function schedule() { if (stale) { setSave('auth'); return; } setSave(pendingCount() ? 'pending' : 'saved'); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500); }
   function flush() {
     if (mode !== 'sheet') return Promise.resolve();
+    if (stale) { setSave('auth'); return Promise.resolve(); }
     if (saving) { again = true; return Promise.resolve(); }
     if (!pendingCount()) { setSave('saved'); return Promise.resolve(); }
     saving = true; setSave('saving');
@@ -398,6 +406,7 @@
   function exitApp() {
     if (mode === 'sheet' && (saving || pendingCount())) { toast('아직 저장 중입니다. 저장됨 표시가 뜬 뒤 나가 주세요.', true); return; }
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    lsDel(MODE_KEY); stale = false;
     startScreen(); var h = document.querySelector('#lg'); if (h) window.scrollTo(0, Math.max(0, h.getBoundingClientRect().top + window.scrollY - 90));
   }
 
@@ -959,14 +968,14 @@
         if (cached.dirty.info && cd.meta) { S.meta = cd.meta; dirty.info = true; n++; }
         if (n) setTimeout(function () { toast('저장되지 않았던 변경 ' + n + '건을 다시 저장합니다.'); }, 300);
       }
-      lsSet(LAST_KEY, id); shell(); view = NAV.some(function (x) { return '#' + x[0] === location.hash; }) ? location.hash.slice(1) : 'home';
+      stale = false; lsSet(LAST_KEY, id); lsSet(MODE_KEY, 'sheet'); shell(); view = NAV.some(function (x) { return '#' + x[0] === location.hash; }) ? location.hash.slice(1) : 'home';
       setSave('saved'); render(); cacheSave(); if (pendingCount()) schedule();
       hashId(id).then(function (h) { evOnce('open', h); });
       if (fresh) toast('내 구글 드라이브 "' + FOLDER + '" 폴더에 장부를 만들었습니다.');
     }).catch(function (e) { if (e && e.code === 401) { tok = null; } startScreen(gErr(e)); });
   }
   function openDemo() {
-    mode = 'demo'; S = empty();
+    mode = 'demo'; stale = false; lsSet(MODE_KEY, 'demo'); S = empty();
     try { var d = JSON.parse(lsGet(DEMO_KEY) || 'null'); if (d) { S.meta = Object.assign(S.meta, d.meta || {}); DATA.forEach(function (t) { S[t] = d[t] || []; }); } } catch (e) {}
     var did = lsGet('dgb-ledger-demo-id'); if (!did) { did = uid('demo'); lsSet('dgb-ledger-demo-id', did); } evOnce('demo', did);
     shell(); view = NAV.some(function (x) { return '#' + x[0] === location.hash; }) ? location.hash.slice(1) : 'home'; demoSave(); render();
@@ -979,7 +988,7 @@
       S.meta = data.meta; DATA.forEach(function (t) { S[t] = data[t]; });
       RECS.forEach(function (t) { S[t].forEach(function (x) { touch(t, x); }); });
       S.docs.forEach(function (d) { touch('lines', d.id); }); touch('info');
-      lsSet(LAST_KEY, r.id); shell(); render(); cacheSave();
+      lsSet(LAST_KEY, r.id); lsSet(MODE_KEY, 'sheet'); shell(); render(); cacheSave();
       return flush().then(function () {
         if (pendingCount()) { toast('일부를 아직 저장하지 못했습니다. 체험 데이터는 그대로 남겨 둡니다.', true); return; }
         lsDel(DEMO_KEY); hashId(r.id).then(function (h) { ev('migrate', h); }); toast('구글 시트로 옮겼습니다. 이제 어느 기기에서나 열 수 있습니다.');
@@ -1731,7 +1740,7 @@
       case 'switch': if (pendingCount()) { toast('저장이 끝난 뒤 다시 눌러 주세요.', true); break; } startScreen(); sheetPicker(); break;
       case 'migrate': migrate(); break;
       case 'demo-reset': if (confirm('체험 데이터를 모두 지울까요? 되돌릴 수 없습니다.')) { lsDel(DEMO_KEY); openDemo(); toast('체험 데이터를 지웠습니다.'); } break;
-      case 'reauth': tok = null; getToken().then(function () { flush(); }).catch(function (x) { toast(gErr(x), true); }); break;
+      case 'reauth': tok = null; tokSave(); getToken().then(function () { if (stale) openSheet(sheetId, sheetName); else flush(); }).catch(function (x) { toast(gErr(x), true); }); break;
       case 'retry': fails = 0; flush(); break;
     }
   });
@@ -1756,7 +1765,30 @@
 
   // 시험용 훅 (화면 동작에는 영향 없음)
   window.__dgbLedger = {state: function () { return S; }, balances: balances, report: report, costing: costing, parseBank: parseBank, bankMatch: bankMatch, parseBRC: parseBRC, rowsToPartners: rowsToPartners, toDate: toDate, stockOf: stockOf, calcLine: calcLine, parsePaste: parsePaste, pending: pendingCount, mode: function () { return mode; }, save: function () { return saveState; }, flush: flush};
-  startScreen();
+  // 새로고침·다시 방문 시 이어서 열기: 체험 장부, 또는 마지막 구글 시트 장부
+  function resumeCached(id) {
+    var c = null; try { c = JSON.parse(lsGet(CACHE_PRE + id) || 'null'); } catch (e) {}
+    if (!c || !c.data) return false;
+    load('gis').catch(function () {}); // "다시 연결"을 누르면 바로 구글 창이 뜨도록 미리 불러 둠
+    S = empty(); S.meta = Object.assign(S.meta, c.data.meta || {}); DATA.forEach(function (t) { S[t] = c.data[t] || []; });
+    mode = 'sheet'; sheetId = id; sheetName = c.name || ''; stale = true;
+    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, lines: {}, info: false};
+    if (c.dirty) Object.keys(dirty).forEach(function (t) { if (c.dirty[t]) dirty[t] = c.dirty[t]; });
+    shell(); view = NAV.some(function (x) { return '#' + x[0] === location.hash; }) ? location.hash.slice(1) : 'home';
+    render(); setSave('auth');
+    setTimeout(function () { toast('지난번 장부를 이어서 열었습니다. 다른 기기에서 바꾼 내용까지 보려면 위쪽 "다시 연결"을 누르세요. 지금 입력한 것은 연결 뒤 시트에 저장됩니다.'); }, 300);
+    return true;
+  }
+  (function resume() {
+    if (/[?&]demo=1(&|$)/.test(location.search)) { startScreen(); return; }
+    var m = lsGet(MODE_KEY), last = lsGet(LAST_KEY);
+    if (m === 'demo' && lsGet(DEMO_KEY)) { openDemo(); return; }
+    if (m === 'sheet' && last) {
+      if (tok) { startScreen(); openSheet(last, ''); return; }
+      if (resumeCached(last)) return;
+    }
+    startScreen();
+  })();
   // 홈의 "예시로 둘러보기": /ledger/?demo=1 → 체험 장부를 바로 열고, 비어 있으면 예시 데이터를 넣는다
   if (/[?&]demo=1(&|$)/.test(location.search)) { openDemo(); if (!S.docs.length && !S.partners.length) sample(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
 })();
