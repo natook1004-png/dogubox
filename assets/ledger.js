@@ -1297,7 +1297,7 @@
       return '<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/><w:insideH w:val="single" w:sz="4"/><w:insideV w:val="single" w:sz="4"/></w:tblBorders></w:tblPr><w:tblGrid>' + g + '</w:tblGrid>';
     }
     function partyBox(x) {
-      var o = x.o, ceo = (o.ceo || '') + (x.seal && sealWant() && sealDataUrl ? ' (인)' : '');
+      var o = x.o, ceo = (o.ceo || '') + (x.seal && sealWant() && sealSafeDataUrl(sealDataUrl) ? ' (인)' : '');
       return row([cell(x.t, PCOLS[0], {bold: true, hdr: true}), cell('등록번호 ' + (o.brn || ''), PCOLS[1]), cell('상호 ' + (o.name || ''), PCOLS[2]), cell('대표 ' + ceo, PCOLS[3])])
         + row([cell('', PCOLS[0]), cell('주소 ' + (o.addr || ''), PCOLS[1]), cell('업태 ' + (o.biz || ''), PCOLS[2]), cell('종목 ' + (o.item || ''), PCOLS[3])]);
     }
