@@ -863,7 +863,7 @@
     xcols = xcols || []; var xvs = lineXvals(l, xcols.length);
     return '<tr><td><textarea class="l-name l-grow" rows="1" maxlength="200" placeholder="품명" aria-label="품명" data-prod="' + esc(l.prod || '') + '">' + esc(l.name || '') + '</textarea></td>'
       + '<td><textarea class="l-spec l-grow" rows="1" maxlength="120" placeholder="규격" aria-label="규격">' + esc(l.spec || '') + '</textarea></td>'
-      + xcols.map(function (_, i) { return '<td><input class="l-xv" maxlength="60" value="' + esc(xvs[i] || '') + '" aria-label="' + esc(xcols[i]) + '"></td>'; }).join('')
+      + xcols.map(function (_, i) { return '<td><input class="l-xv" maxlength="60" value="' + esc(xvs[i] || '') + '" placeholder="' + esc(xcols[i]) + '" aria-label="' + esc(xcols[i]) + '"></td>'; }).join('')
       + '<td><input class="l-qty" inputmode="decimal" value="' + (l.qty || '') + '" placeholder="수량" aria-label="수량"></td>'
       + '<td><input class="l-price lg-num" inputmode="numeric" value="' + (l.price ? won(l.price) : '') + '" placeholder="단가" aria-label="단가"></td>'
       + '<td><textarea class="l-note l-grow" rows="1" maxlength="60" placeholder="비고" aria-label="비고">' + esc(l.note || '') + '</textarea></td>'
