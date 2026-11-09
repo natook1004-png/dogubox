@@ -7,6 +7,7 @@
   var root = document.getElementById('lg'); if (!root) return;
   var GCID = '484974459105-rpu35njh0prfbsb8i86ppulhem5e0ie1.apps.googleusercontent.com';
   var SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  var CSCOPE = 'https://www.googleapis.com/auth/contacts.readonly', CONTACTS_API = false; // 구글 계정에서 주소록 바로 읽기: 구글 클라우드(People API·동의 화면)·개인정보처리방침 준비 뒤 true
   var SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets', DRIVE = 'https://www.googleapis.com/drive/v3/files';
   var CDN = {gis: 'https://accounts.google.com/gsi/client', xlsx: 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'};
   var DEMO_KEY = 'dgb-ledger-demo-v1', CACHE_PRE = 'dgb-ledger-cache:', LAST_KEY = 'dgb-ledger-last', FOLDER = '도구박스 장부', SCHEMA = '1';
@@ -167,6 +168,21 @@
           callback: function (r) { var w = tokWait; tokWait = null; if (r && r.access_token) { tok = r.access_token; tokExp = Date.now() + (+r.expires_in || 3000) * 1000; tokSave(); w && w.res(tok); } else w && w.rej(new Error('DENIED')); },
           error_callback: function (e) { var w = tokWait; tokWait = null; w && w.rej(new Error((e && e.type) || 'DENIED')); }});
         tc.requestAccessToken({prompt: ''});
+      });
+    });
+  }
+  var ctok = null, ctokExp = 0, ctc = null, cWait = null, CTOK_KEY = 'dgb-ledger-ctok';
+  (function () { try { var o = JSON.parse(ssGet(CTOK_KEY) || 'null'); if (o && o.t && o.e > Date.now() + 120000) { ctok = o.t; ctokExp = o.e; } else ssDel(CTOK_KEY); } catch (e) { ssDel(CTOK_KEY); } })();
+  function ctokSave() { if (ctok) ssSet(CTOK_KEY, JSON.stringify({t: ctok, e: ctokExp})); else ssDel(CTOK_KEY); }
+  function getContactToken() {
+    if (ctok && Date.now() < ctokExp - 60000) return Promise.resolve(ctok);
+    return load('gis').then(function () {
+      return new Promise(function (res, rej) {
+        cWait = {res: res, rej: rej};
+        if (!ctc) ctc = window.google.accounts.oauth2.initTokenClient({client_id: GCID, scope: CSCOPE,
+          callback: function (r) { var w = cWait; cWait = null; if (r && r.access_token) { ctok = r.access_token; ctokExp = Date.now() + (+r.expires_in || 3000) * 1000; ctokSave(); w && w.res(ctok); } else w && w.rej(new Error('DENIED')); },
+          error_callback: function (e) { var w = cWait; cWait = null; w && w.rej(new Error((e && e.type) || 'DENIED')); }});
+        ctc.requestAccessToken({prompt: ''});
       });
     });
   }
@@ -512,7 +528,7 @@
     var list = all.filter(function (p) { return !qq || (p.name + ' ' + p.brn + ' ' + p.ceo + ' ' + p.tel).toLowerCase().indexOf(qq) >= 0; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
     var ar = 0, ap = 0, ov = 0; all.forEach(function (p) { var b = B[p.id] || {}; ar += Math.max(0, b.ar || 0); ap += Math.max(0, b.ap || 0); if (b.over > 0) ov++; });
     return '<div class="lg-stats">' + stat('거래처', all.length + '곳', '') + stat('받을 돈 합계', won(ar) + '원', ov ? '연체 ' + ov + '곳' : '연체 없음', ov ? 'r' : '') + stat('줄 돈 합계', won(ap) + '원', '') + '</div>'
-      + '<div class="lg-toolbar">' + search('상호·사업자번호·대표자·전화 검색') + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="imp-open">한 번에 등록 (엑셀·등록증)</button><button type="button" class="lg-btn pri" data-act="partner-new">' + ico('plus') + '거래처</button></div></div>'
+      + '<div class="lg-toolbar">' + search('상호·사업자번호·대표자·전화 검색') + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="gcontact">구글 주소록</button><button type="button" class="lg-btn" data-act="imp-open">한 번에 등록 (엑셀·등록증)</button><button type="button" class="lg-btn pri" data-act="partner-new">' + ico('plus') + '거래처</button></div></div>'
       + '<section class="lg-card flush">' + (list.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>상호</th><th>구분</th><th>사업자번호</th><th>전화</th><th class="n">받을 돈</th><th class="n">줄 돈</th><th>상태</th></tr></thead><tbody>' + list.map(function (p) {
         var b = B[p.id] || {ar: 0, ap: 0, over: 0};
         return '<tr class="lg-row" data-act="partner-view" data-id="' + esc(p.id) + '" tabindex="0"><td class="c-main"><b>' + esc(p.name) + '</b><small class="c-meta">' + esc(ENC.partners.kind[p.kind] || '') + (p.tel ? ' · ' + esc(p.tel) : '') + '</small>' + (p.ceo ? '<small class="c-sub">' + esc(p.ceo) + '</small>' : '') + '</td><td class="c-kind">' + esc(ENC.partners.kind[p.kind] || '') + '</td><td class="c-no">' + esc(p.brn || '—') + '</td><td class="c-date">' + esc(p.tel || '—') + '</td>'
@@ -661,7 +677,7 @@
       + '<div class="wide lg-lines"><table><thead><tr><th>품명</th><th>규격</th><th>수량</th><th>단가</th><th>금액</th><th></th></tr></thead><tbody id="lg-lb">' + lines.map(lineRow).join('') + '</tbody></table><button type="button" class="lg-link" data-act="line-add">+ 줄 추가</button></div>'
       + '<div class="wide lg-sum"><span>공급가액 <b id="lg-s1">0</b></span><span>세액 <b id="lg-s2">0</b></span><span class="tot">합계 <b id="lg-s3">0</b>원</span></div>'
       + fld('memo', '메모 (문서 하단 특이사항)', d.memo, 'maxlength="300"', 'wide')
-      + '<p class="lg-err" hidden></p><div class="lg-fa"><button type="button" class="lg-btn" data-act="close">닫기</button>' + (type === 'quote' || type === 'stmt' || type === 'po' ? '<button type="submit" class="lg-btn" data-then="print">저장하고 인쇄</button>' : '') + '<button class="lg-btn pri" type="submit">저장</button></div></form>', true);
+      + '<p class="lg-err" hidden></p>' + (type === 'quote' || type === 'stmt' || type === 'po' ? '<p class="lg-mute wide">보내기는 상대의 메일·문자 앱만 엽니다. 도구박스가 문서를 대신 보내거나 보관하지 않습니다.</p>' : '') + '<div class="lg-fa"><button type="button" class="lg-btn" data-act="close">닫기</button>' + (type === 'quote' || type === 'stmt' || type === 'po' ? '<button type="submit" class="lg-btn" data-then="send">저장하고 보내기</button><button type="submit" class="lg-btn" data-then="print">저장하고 인쇄</button>' : '') + '<button class="lg-btn pri" type="submit">저장</button></div></form>', true);
     var form = $('#lg-df');
     function sums() {
       var vat = form.vat.value, s1 = 0, s2 = 0;
@@ -715,7 +731,7 @@
       closeModal(); commit();
       toast(DOCT[type].nm + ' ' + rec.no + '을(를) 저장했습니다.' + (type === 'stmt' ? ' 받을 돈에 반영됐습니다.' : type === 'rcpt' ? ' 재고가 늘었습니다.' : ''));
       if (!S.meta._ev1 && mode) { S.meta._ev1 = 1; ev('doc', ''); }
-      if (then === 'print') printDoc(rec); else docView(rec.id);
+      if (then === 'print') printDoc(rec); else if (then === 'send') sendDoc(rec); else docView(rec.id);
     };
     sums();
   }
@@ -751,6 +767,7 @@
       if (d.type === 'stmt' && d._rem > 0) acts.push('<button type="button" class="lg-btn pri" data-act="pay-new" data-kind="in" data-pid="' + esc(d.pid) + '" data-did="' + esc(d.id) + '" data-amt="' + d._rem + '">' + ico('pays') + '수금 등록</button>');
       if (d.type === 'rcpt') acts.push('<button type="button" class="lg-btn" data-act="pay-new" data-kind="out" data-pid="' + esc(d.pid) + '" data-did="' + esc(d.id) + '" data-amt="' + num(d.total) + '">' + ico('pays') + '지급 등록</button>');
       if (d.type !== 'rcpt') acts.push('<button type="button" class="lg-btn" data-act="print" data-id="' + esc(d.id) + '">' + ico('print') + '인쇄·PDF</button>');
+      if (d.type === 'quote' || d.type === 'stmt' || d.type === 'po') acts.push('<button type="button" class="lg-btn" data-act="send" data-id="' + esc(d.id) + '">보내기</button>');
       acts.push('<button type="button" class="lg-btn" data-act="copy" data-id="' + esc(d.id) + '">복사해서 새로</button>');
       if (d.st !== 'done') acts.push('<button type="button" class="lg-btn" data-act="doc-edit" data-id="' + esc(d.id) + '">수정</button>');
       acts.push('<button type="button" class="lg-btn danger" data-act="void" data-id="' + esc(d.id) + '">취소</button>');
@@ -833,6 +850,44 @@
   }
 
   // ---------- 인쇄 (A4 · 브라우저 인쇄에서 PDF로 저장 가능) ----------
+  function docMessage(d) {
+    var T = DOCT[d.type], me = S.meta, pt = byId('partners', d.pid) || {}, L = linesOf(d.id);
+    var items = L.map(function (l) { return '- ' + l.name + (l.spec ? '(' + l.spec + ')' : '') + ' ' + won(l.qty) + ' × ' + won(l.price) + '원 = ' + won((l.sup || 0) + (l.tax || 0)) + '원'; }).join('\n');
+    var subject = (me.name || '') + ' ' + T.nm + ' ' + d.no;
+    var body = (pt.name || d.pname || '') + ' 담당자님, 안녕하세요. ' + (me.name || '저희') + '입니다.\n'
+      + T.nm + '를 보내 드립니다.\n\n'
+      + '문서번호 ' + d.no + '\n날짜 ' + dot(d.date) + (d.due ? '\n결제 기한 ' + dot(d.due) : '') + '\n\n'
+      + items + '\n\n공급가액 ' + won(d.sup) + '원\n세액 ' + won(d.tax) + '원\n합계 ' + won(d.total) + '원'
+      + (me.bank ? '\n\n입금 계좌 ' + me.bank : '')
+      + (d.memo ? '\n\n' + d.memo : '')
+      + (me.tel || me.email ? '\n\n문의 ' + [me.tel, me.email].filter(Boolean).join(' ') : '');
+    if (body.length > 1500) body = body.slice(0, 1480) + '\n…(길어서 일부를 줄였습니다)';
+    return {subject: subject.trim(), body: body};
+  }
+  function openOut(url) { var a = document.createElement('a'); a.href = url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+  function sendDoc(d) { // 거래처 이메일 → 메일 창, 없으면 전화 → 문자 창, 둘 다 없으면 공유·복사. 서버로 보내지 않음
+    if (!d || (d.type !== 'quote' && d.type !== 'stmt' && d.type !== 'po')) return;
+    var pt = byId('partners', d.pid) || {}, msg = docMessage(d), email = String(pt.email || '').trim(), tel = String(pt.tel || '').replace(/[^\d+]/g, '');
+    var text = msg.subject + '\n\n' + msg.body;
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      var url = 'mailto:' + encodeURIComponent(email).replace('%40', '@') + '?subject=' + encodeURIComponent(msg.subject) + '&body=' + encodeURIComponent(msg.body);
+      if (url.length > 1900) { // 메일 프로그램 주소 길이 한도 → 본문은 복사해 두고 짧게 연다
+        url = 'mailto:' + encodeURIComponent(email).replace('%40', '@') + '?subject=' + encodeURIComponent(msg.subject) + '&body=' + encodeURIComponent('(내용이 길어 복사해 두었습니다. 여기에 붙여 넣어 주세요.)');
+        copyText(text, function (copied) { openOut(url); toast(email + ' 앞으로 메일 창을 열었습니다. ' + (copied ? '내용이 길어 복사해 두었으니' : '복사한 내용을') + ' 본문에 붙여 넣어 주세요.'); }); // 복사가 끝난 뒤에 메일 창
+        return;
+      }
+      openOut(url); toast(email + ' 앞으로 메일 창을 열었습니다. 앱에서 보내기를 눌러 주세요.'); return;
+    }
+    if (tel) { openOut('sms:' + tel + '?&body=' + encodeURIComponent(text)); toast('문자 창을 열었습니다. 앱에서 보내기를 눌러 주세요.'); return; }
+    if (navigator.share) { navigator.share({title: msg.subject, text: text}).then(function () { toast('보내는 창을 열었습니다.'); }).catch(function (e) { if (!e || e.name !== 'AbortError') copyDoc(text); }); return; }
+    copyDoc(text);
+  }
+  function copyText(text, done) { // done(true)=자동 복사됨, done(false)=복사 창에서 직접 복사
+    function manual() { window.prompt('아래 내용을 복사하세요.', text); done(false); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }).catch(manual);
+    else manual();
+  }
+  function copyDoc(text) { copyText(text, function (copied) { if (copied) toast('거래처에 메일·전화가 없어 내용을 복사했습니다. 카카오톡 등에 붙여 넣으세요.'); }); }
   function printDoc(d) {
     var T = DOCT[d.type], me = S.meta, pt = byId('partners', d.pid) || {name: d.pname}, L = linesOf(d.id);
     var a = d.type === 'po' ? {t: '발주자', o: me} : {t: '공급자', o: me}, b = d.type === 'po' ? {t: '수신', o: pt} : {t: '공급받는자', o: pt};
@@ -1486,7 +1541,35 @@
   var PALIAS = {상호: 'name', 회사명: 'name', 거래처: 'name', 거래처명: 'name', 업체명: 'name', 상호명: 'name', '법인명(단체명)': 'name', 법인명: 'name', 구분: 'kind', 거래구분: 'kind', 사업자번호: 'brn', 사업자등록번호: 'brn', 등록번호: 'brn', 대표자: 'ceo', 대표: 'ceo', 대표자명: 'ceo', 성명: 'ceo',
     업태: 'biz', 종목: 'item', 담당자: 'contact', 담당: 'contact', 전화: 'tel', 전화번호: 'tel', 연락처: 'tel', 휴대폰: 'tel', 핸드폰: 'tel', 이메일: 'email', 메일: 'email', email: 'email', 주소: 'addr', 사업장주소: 'addr', 사업장소재지: 'addr', 소재지: 'addr', 결제기한: 'term', '결제기한(일)': 'term', 결제조건: 'term', 메모: 'memo', 비고: 'memo'};
   function kindOf(v) { v = String(v || ''); return /둘|both|매출.*매입|매입.*매출|양/.test(v) ? 'both' : /매입|구매|공급|buy/i.test(v) ? 'buy' : 'sale'; }
+  function googleContactsRows(rows) { // 구글 주소록 내보내기(Google CSV, 영어·한국어 제목) → 거래처 후보
+    var hi = -1, head = null, i;
+    for (i = 0; i < Math.min(rows.length, 8); i++) {
+      var h = rows[i].map(function (c) { return cellStr(c); });
+      var blob = h.join('\n').toLowerCase();
+      if (blob.indexOf('e-mail 1 - value') >= 0 || blob.indexOf('organization 1 - name') >= 0 || blob.indexOf('phone 1 - value') >= 0 || blob.indexOf('이메일 1 - 값') >= 0 || blob.indexOf('조직 1 - 이름') >= 0) { hi = i; head = h; break; }
+    }
+    if (!head) return null;
+    function col(res) { for (var c = 0; c < head.length; c++) if (res.test(head[c])) return c; return -1; }
+    function at(r, ix) { return ix < 0 ? '' : cellStr(r[ix]); }
+    var iOrg = col(/^organization 1 - name$|^조직 1 - 이름$/i);
+    var iName = col(/^name$|^이름$/i);
+    var iGiven = col(/^given name$|^이름$/i);
+    var iFamily = col(/^family name$|^성$/i);
+    var iMail = col(/e-mail 1 - value|이메일 1 - 값/i);
+    var iPhone = col(/phone 1 - value|전화 1 - 값/i);
+    var iAddr = col(/address 1 - formatted|주소 1 - 서식|주소 1 - 전체/i);
+    var iTitle = col(/^organization 1 - title$|^조직 1 - 직함$/i);
+    if (iName >= 0 && iGiven === iName) iGiven = col(/^given name$/i);
+    return rows.slice(hi + 1).map(function (r) {
+      var org = at(r, iOrg), person = at(r, iName) || [at(r, iFamily), at(r, iGiven)].filter(Boolean).join('');
+      var name = org || person;
+      if (!name || /^my contacts$/i.test(name)) return null;
+      return {name: name, contact: org && person && person !== org ? person : '', tel: at(r, iPhone), email: at(r, iMail), addr: at(r, iAddr), memo: at(r, iTitle), kind: 'both', term: 30};
+    }).filter(Boolean);
+  }
   function rowsToPartners(rows) { // 2차원 배열 → [{name,...}]
+    var g = googleContactsRows(rows);
+    if (g) return g.filter(function (o) { return o.name; });
     var hi = -1, map = null;
     for (var i = 0; i < Math.min(rows.length, 25) && hi < 0; i++) { var m = rows[i].map(function (h) { return PALIAS[cellStr(h).replace(/[\s*]/g, '')] || null; }); if (m.indexOf('name') >= 0 && m.filter(Boolean).length >= 2) { hi = i; map = m; } }
     if (hi < 0) { map = PCOLS.map(function (c) { return c[0]; }); hi = -1; }
@@ -1499,6 +1582,69 @@
     p._warn = []; if (p.brn && !brnOk(p.brn)) p._warn.push('사업자번호 확인'); if (p.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) p._warn.push('이메일 확인');
     var dup = S.partners.filter(function (x) { return live(x) && ((d.length === 10 && brnDigits(x.brn) === d) || nmNorm(x.name) === nmNorm(p.name)); })[0]; p._dup = dup ? dup.id : '';
     return p;
+  }
+  function gcontactShow(list) {
+    imp = {rows: list.map(cleanP).filter(function (r) { return r.name; }).slice(0, 800), tab: 'g'};
+    openModal(dlgHead('주소록에서 거래처 고르기', '체크한 곳만 저장합니다. 이미 같은 상호가 있으면 빈 칸만 채웁니다.') + '<div class="lg-imp"><div id="lg-imp-prev"></div></div>', true);
+    if (!imp.rows.length) { toast('가져올 이름이 없습니다.', true); return; }
+    impPrev();
+  }
+  function gcontactForm() {
+    openModal(dlgHead('구글 주소록 가져오기', '이름·전화·이메일·회사만 읽고, 고른 곳만 이 장부에 넣습니다.') + '<div class="lg-form">'
+      + '<p class="lg-mute wide">주소록 파일은 이 브라우저 안에서만 읽고 도구박스 서버로 보내지 않습니다.</p>'
+      + (CONTACTS_API ? '<div class="lg-fa" style="justify-content:flex-start"><button type="button" class="lg-btn pri" id="lg-gc-go">구글 계정에서 가져오기</button></div>' : '')
+      + '<div class="lg-drop">' + fileBtn('lg-gc-f', '.csv,.tsv,.txt,.xlsx,.xls', false, '주소록 CSV 파일', '') + '<span class="lg-mute">contacts.google.com → 왼쪽 "내보내기" → Google CSV</span></div>'
+      + '<p id="lg-gc-msg" class="lg-mute wide"></p></div>', true);
+    var go = $('#lg-gc-go'); if (go) go.onclick = function () { gcontactPull(); };
+    var f = $('#lg-gc-f'); if (f) f.onchange = function () { if (f.files[0]) gcontactFile(f.files[0]); };
+  }
+  function gcontactMsg(t, bad) { var el = $('#lg-gc-msg'); if (el) { el.textContent = t; el.className = bad ? 'lg-err wide' : 'lg-mute wide'; el.hidden = false; } else toast(t, !!bad); }
+  function gcontactPull() {
+    if (!CONTACTS_API) return;
+    gcontactMsg('구글에 주소록 읽기를 요청하는 중…');
+    getContactToken().then(function () {
+      var out = [], page = '', guard = 0;
+      function next() {
+        if (guard++ > 8 || out.length >= 800) return Promise.resolve(out);
+        var url = 'https://people.googleapis.com/v1/people/me/connections?personFields=names,emailAddresses,phoneNumbers,organizations,addresses&pageSize=200&sortOrder=LAST_MODIFIED_DESCENDING' + (page ? '&pageToken=' + encodeURIComponent(page) : '');
+        return fetch(url, {headers: {Authorization: 'Bearer ' + ctok}}).then(function (r) {
+          if (r.status === 401) { ctok = null; ctokSave(); var e = new Error('AUTH'); e.code = 401; throw e; }
+          if (!r.ok) return r.text().then(function (t) { var e = new Error('HTTP'); e.code = r.status; e.body = t.slice(0, 160); throw e; });
+          return r.json();
+        }).then(function (j) {
+          (j.connections || []).forEach(function (p) {
+            var nm = (p.names && p.names[0]) || {}, org = (p.organizations && p.organizations[0]) || {};
+            var person = nm.displayName || [nm.familyName, nm.givenName].filter(Boolean).join('');
+            var company = org.name || '';
+            var mail = p.emailAddresses && p.emailAddresses[0] && p.emailAddresses[0].value;
+            var tel = p.phoneNumbers && p.phoneNumbers[0] && p.phoneNumbers[0].value;
+            var ad = p.addresses && p.addresses[0];
+            var addr = ad ? (ad.formattedValue || [ad.streetAddress, ad.city, ad.region].filter(Boolean).join(' ')) : '';
+            var name = String(company || person || '').trim();
+            if (!name) return;
+            out.push({name: name, contact: company && person && person !== company ? person : '', tel: tel || '', email: mail || '', addr: addr, memo: org.title || '', kind: 'both', term: 30});
+          });
+          page = j.nextPageToken || '';
+          gcontactMsg(out.length + '명을 읽는 중…');
+          if (!page) return out;
+          return next();
+        });
+      }
+      return next();
+    }).then(function (list) { gcontactShow(list || []); }).catch(function (e) {
+      var code = e && e.code;
+      if (code === 403 || (e && e.body && /accessNotConfigured|PERMISSION_DENIED|insufficient/i.test(e.body))) gcontactMsg('구글이 주소록 읽기를 아직 허용하지 않았습니다. 아래 CSV 파일로 가져오세요.', true);
+      else if (String(e && e.message) === 'DENIED') gcontactMsg('주소록 권한을 허용하지 않아 가져오지 않았습니다.', true);
+      else gcontactMsg('주소록을 읽지 못했습니다. CSV 파일로 다시 시도하세요.', true);
+    });
+  }
+  function gcontactFile(file) {
+    if (file.size > 15 * 1024 * 1024) { toast('15MB 이하 파일만 읽을 수 있습니다.', true); return; }
+    readTable(file).then(function (sheets) {
+      var sh = sheets[0], rawRows = sh ? sh.rows : [], rows = googleContactsRows(rawRows) || rowsToPartners(rawRows);
+      if (!rows.length) { gcontactMsg('주소록 형식을 찾지 못했습니다. Google CSV(이름, 이메일, 전화, 조직)로 내보내 주세요.', true); return; }
+      gcontactShow(rows);
+    }).catch(function () { gcontactMsg('파일을 읽지 못했습니다.', true); });
   }
   var imp = {rows: []};
   function importForm(start) {
@@ -1550,7 +1696,7 @@
     var seen = {}; R.forEach(function (r) { r._dupIn = false; if (!r.name || r._dup) return; var ks = [nmNorm(r.name)], d = brnDigits(r.brn); if (d.length === 10) ks.push(d); if (ks.some(function (k) { return seen[k]; })) r._dupIn = true; ks.forEach(function (k) { seen[k] = 1; }); });
     var nIn = R.filter(function (r) { return r._dupIn; }).length, nNew = R.filter(function (r) { return r.name && !r._dup && !r._dupIn; }).length, nDup = R.filter(function (r) { return r.name && r._dup; }).length, nBad = R.filter(function (r) { return !r.name; }).length;
     el.innerHTML = '<div class="lg-imp-sum"><b>' + R.length + '줄</b>을 읽었습니다 · 새 거래처 <b>' + nNew + '</b> · 이미 있는 거래처 <b>' + nDup + '</b>(빈 칸만 채움)' + (nIn ? ' · 같은 파일 안 중복 ' + nIn + '(건너뜀)' : '') + (nBad ? ' · <span class="red">상호 없음 ' + nBad + '</span>' : '') + '<span class="lg-mute"> — 칸을 눌러 고칠 수 있습니다</span></div>'
-      + '<div class="lg-tw imp"><table class="lg-itbl"><thead><tr><th><input type="checkbox" id="lg-imp-all" checked aria-label="모두 선택"></th><th>상태</th><th>상호</th><th>구분</th><th>사업자번호</th><th>대표자</th><th>업태</th><th>종목</th><th>전화</th><th>주소</th></tr></thead><tbody>'
+      + '<div class="lg-tw imp"><table class="lg-itbl"><thead><tr><th><input type="checkbox" id="lg-imp-all" checked aria-label="모두 선택"></th><th>상태</th><th>상호</th><th>구분</th><th>사업자번호</th><th>대표자</th><th>업태</th><th>종목</th><th>전화</th><th>이메일</th><th>주소</th></tr></thead><tbody>'
       + R.map(function (r, i) {
         var st = !r.name ? '<span class="lg-b red">' + esc(r._err || '상호 없음') + '</span>' : r._dupIn ? '<span class="lg-b gray">위 줄과 중복 → 건너뜀</span>' : r._dup ? '<span class="lg-b gray">있음 → 빈 칸 채움</span>' : '<span class="lg-b green">새로 추가</span>';
         if (r._warn && r._warn.length) st += ' <span class="lg-b amber">' + esc(r._warn.join('·')) + '</span>';
@@ -1558,7 +1704,7 @@
         function inp(k, w) { return '<td><input data-i="' + i + '" data-k="' + k + '" value="' + esc(r[k]) + '" style="min-width:' + w + 'px"' + (r._how && k !== 'tel' ? ' class="ocr"' : '') + '></td>'; }
         return '<tr' + (!r.name ? ' class="bad"' : '') + '><td><input type="checkbox" data-sel="' + i + '"' + (r.name && !r._dupIn && r._skip !== true ? ' checked' : '') + (r._dupIn ? ' disabled' : '') + ' aria-label="' + esc(r.name || '줄 ' + (i + 1)) + ' 선택"></td><td class="st">' + st + (r._file ? '<small class="lg-mute">' + esc(r._file) + '</small>' : '') + '</td>' + inp('name', 130)
           + '<td><select data-i="' + i + '" data-k="kind" style="min-width:84px">' + [['sale', '매출처'], ['buy', '매입처'], ['both', '둘 다']].map(function (o) { return '<option value="' + o[0] + '"' + (r.kind === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></td>'
-          + inp('brn', 110) + inp('ceo', 70) + inp('biz', 80) + inp('item', 90) + inp('tel', 110) + inp('addr', 200) + '</tr>';
+          + inp('brn', 110) + inp('ceo', 70) + inp('biz', 80) + inp('item', 90) + inp('tel', 110) + inp('email', 160) + inp('addr', 200) + '</tr>';
       }).join('') + '</tbody></table></div>'
       + '<div class="lg-fa"><button type="button" class="lg-btn" data-act="close">닫기</button><button type="button" class="lg-btn pri" data-act="imp-go">' + ico('check') + '선택한 거래처 저장</button></div>';
     el.querySelectorAll('input[data-k],select[data-k]').forEach(function (inp) { inp.onchange = function () { var r = imp.rows[+inp.getAttribute('data-i')]; r[inp.getAttribute('data-k')] = inp.value; var c = cleanP(Object.assign({}, r, {kind: r.kind})); c._how = r._how; c._file = r._file; imp.rows[+inp.getAttribute('data-i')] = c; impPrev(); }; });
@@ -2079,6 +2225,7 @@
       case 'led-print': ledgerPrint(); break;
       case 'led-xlsx': ledgerXlsx(); break;
       case 'imp-open': importForm(); break;
+      case 'gcontact': gcontactForm(); break;
       case 'sm-open': smartForm(); break;
       case 'sm-tpl': smTemplate(); break;
       case 'sm-go': smGo(); break;
@@ -2103,6 +2250,7 @@
       case 'copy': docForm(byId('docs', id).type, null, byId('docs', id), true); break;
       case 'convert': convertDoc(byId('docs', id)); break;
       case 'print': printDoc(byId('docs', id)); break;
+      case 'send': sendDoc(byId('docs', id)); break;
       case 'void': var vd = byId('docs', id); if (confirm(DOCT[vd.type].nm + ' ' + vd.no + '을(를) 취소할까요? 기록은 "취소"로 남고 합계·재고에서 빠집니다.')) { vd.st = 'void'; touch('docs', vd); closeModal(); commit(); toast('취소했습니다.', false, function () { vd.st = ''; touch('docs', vd); commit(); }); } break;
       case 'unvoid': var ud = byId('docs', id); ud.st = ''; touch('docs', ud); commit(); docView(id); toast('취소를 되돌렸습니다.'); break;
       case 'pay-new': payForm({kind: b.getAttribute('data-kind'), pid: b.getAttribute('data-pid'), did: b.getAttribute('data-did'), amt: b.getAttribute('data-amt')}); break;
