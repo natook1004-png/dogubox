@@ -2,6 +2,8 @@
 
 이 저장소는 운영 중인 사이트 https://dogubox.kr 의 원본입니다. Cursor·Grok 등 AI 도구는 아래 규칙을 지킵니다.
 
+0. **작업 전에 `docs/AI_WORKLOG.md`를 읽습니다.** 최근 기록(4절)과 열린 일(5절)을 보고, 열린 PR과 같은 파일·같은 기능을 겹쳐 고치지 않습니다. 작업이 끝나면 그 문서 4절 맨 위에 날짜·도구 이름·PR·한 일을 짧게 추가합니다. PR은 최신 main 기준(필요하면 main을 merge, force-push 금지).
+
 1. **main에 직접 커밋·푸시 금지.** 작업 브랜치 + PR까지만 만들고 Merge하지 않습니다. 배포(main 반영)는 Claude가 검토·시험한 뒤 합니다.
 2. **배포 방식:** main에 Merge되면 Cloudflare Workers Builds가 `build.py`로 `dist/`와 Worker를 새로 만들어 배포합니다. `deploy/worker.js`는 예전 파일이라 배포에 쓰이지 않습니다(그 파일로 운영 상태를 판단하지 마세요). 운영본 = main.
 3. **장부(웹 ERP) 핵심 파일:** `assets/ledger.js`, `tools/ledger.html`, `tools/ledger.after.html`, `legal/privacy.html`. 운영 확인은 https://dogubox.kr/ledger/ (체험: `?demo=1`).
