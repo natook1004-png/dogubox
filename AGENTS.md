@@ -1,0 +1,10 @@
+# 도구박스(dogubox) 작업 규칙 — 모든 AI 코딩 도구 공통
+
+이 저장소는 운영 중인 사이트 https://dogubox.kr 의 원본입니다. Cursor·Grok 등 AI 도구는 아래 규칙을 지킵니다.
+
+1. **main에 직접 커밋·푸시 금지.** 작업 브랜치 + PR까지만 만들고 Merge하지 않습니다. 배포(main 반영)는 Claude가 검토·시험한 뒤 합니다.
+2. **배포 방식:** main에 Merge되면 Cloudflare Workers Builds가 `build.py`로 `dist/`와 Worker를 새로 만들어 배포합니다. `deploy/worker.js`는 예전 파일이라 배포에 쓰이지 않습니다(그 파일로 운영 상태를 판단하지 마세요). 운영본 = main.
+3. **장부(웹 ERP) 핵심 파일:** `assets/ledger.js`, `tools/ledger.html`, `tools/ledger.after.html`, `legal/privacy.html`. 운영 확인은 https://dogubox.kr/ledger/ (체험: `?demo=1`).
+4. **PR 설명:** 첫 줄에 `owner: <도구 이름>`(예: `owner: cursor`), 바꾼 파일, 시험 방법, 위험을 적습니다.
+5. **비밀값·API 키**를 요청하거나 코드·커밋에 넣지 않습니다. 사용자 데이터를 서버로 보내는 코드를 새로 만들지 않습니다(개인정보처리방침 먼저).
+6. 바꿀 부분만 고칩니다. 화면에 넣는 값은 `esc()`로 이스케이프하고, 외부 스크립트는 버전 고정 + SRI를 씁니다.
