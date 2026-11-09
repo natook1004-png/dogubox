@@ -1037,6 +1037,30 @@
     });
   }
 
+  // 상세 화면에 쓸 추가 칸. 문서에 저장된 칸을 쓰고, 칸 이름 없이 값만 있으면 그 값도 보여 준다.
+  // 회사 기본 칸(meta.xcols)으로 빈 열을 채우지 않는다.
+  function viewXcols(d, lines) {
+    var own = parseJsonArr(d && d.xcols, XCOL_MAX, 20), need = own.length;
+    lines.forEach(function (l) {
+      lineXvals(l, XCOL_MAX).forEach(function (v, i) { if (v && i + 1 > need) need = i + 1; });
+    });
+    if (!need) return [];
+    if (need <= own.length) return own;
+    var fb = docXcols(d), out = own.slice();
+    while (out.length < need) out.push(fb[out.length] || ('추가' + (out.length + 1)));
+    return out;
+  }
+  function docViewTable(d, L) {
+    var xc = viewXcols(d, L);
+    var head = '<tr><th class="nm">품명</th><th>수량</th><th>단가</th><th>금액</th></tr>';
+    var body = L.map(function (l) {
+      var xv = lineXvals(l, xc.length), amt = num(l.sup) + num(l.tax), note = l.note && String(l.note).trim();
+      var extras = xc.map(function (n, i) { return xv[i] ? '<small class="lg-dv-x"><b>' + esc(n) + '</b> ' + esc(xv[i]) + '</small>' : ''; }).join('');
+      return '<tr><td class="nm"><span>' + esc(l.name) + (l.spec ? '<small>' + esc(l.spec) + '</small>' : '') + extras + (note ? '<small class="lg-dv-note"><b>비고</b> ' + esc(note) + '</small>' : '') + '</span></td>'
+        + '<td class="' + docNumCls(l.qty) + '">' + won(l.qty) + '</td><td class="' + docNumCls(l.price) + '">' + won(l.price) + '</td><td class="' + docNumCls(amt) + '">' + won(amt) + '</td></tr>';
+    }).join('');
+    return '<div class="lg-dv-lines"><table class="lg-tbl"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+  }
   // ---------- 전표 보기 (오른쪽 서랍) ----------
   function docView(id) {
     var d = byId('docs', id); if (!d) return; balances();
@@ -1056,13 +1080,16 @@
     } else acts.push('<button type="button" class="lg-btn pri" data-act="unvoid" data-id="' + esc(d.id) + '">취소 되돌리기</button>');
     var src = d.src ? byId('docs', d.src) : null, child = S.docs.filter(function (x) { return x.src === d.id && live(x); })[0];
     var dl = T.side === 'sale' ? (d.type === 'quote' ? '견적일' : '거래일') : (d.type === 'po' ? '발주일' : '입고일');
+    var xrows = docXrows(d).filter(function (p) { return String(p[1] || '').trim(); });
+    var totDigits = String(won(d.total)).replace(/\D/g, '').length, totCls = totDigits >= 13 ? ' lg-tot xs' : totDigits >= 10 ? ' lg-tot sm' : ' lg-tot';
     openModal(dlgHead(esc(T.nm) + ' <span class="lg-no">' + esc(d.no) + '</span> ' + badge(d), esc(d.pname))
-      + '<div class="lg-dv"><div class="lg-dv-amt"><span>합계 · 부가세 ' + esc(ENC.docs.vat[d.vat] || '') + '</span><b>' + won(d.total) + '<small>원</small></b>'
+      + '<div class="lg-dv"><div class="lg-dv-amt"><span>합계 · 부가세 ' + esc(ENC.docs.vat[d.vat] || '') + '</span><b class="' + totCls.trim() + '">' + won(d.total) + '<small>원</small></b>'
       + (d.type === 'stmt' ? (d._rem > 0 ? '<p class="red">남은 받을 돈 ' + won(d._rem) + '원' + (d.due && d.due < today() ? ' · 연체' : '') + '</p>' : '<p class="green">' + ico('check') + ' 모두 받았습니다</p>') : '') + '</div>'
       + '<dl class="lg-dl"><div><dt>거래처</dt><dd>' + esc(d.pname) + '</dd></div><div><dt>' + dl + '</dt><dd>' + dot(d.date) + '</dd></div>' + (d.type === 'stmt' && d.due ? '<div><dt>결제 기한</dt><dd>' + dot(d.due) + '</dd></div>' : '')
       + (d.title ? '<div class="w"><dt>제목</dt><dd>' + esc(d.title) + '</dd></div>' : '') + (d.rname || d.rtel ? '<div><dt>받는분</dt><dd>' + esc(d.rname || '') + (d.rtel ? ' · ' + esc(d.rtel) : '') + '</dd></div>' : '') + (d.wname || d.wtel ? '<div><dt>작성</dt><dd>' + esc(d.wname || '') + (d.wtel ? ' · ' + esc(d.wtel) : '') + '</dd></div>' : '')
       + '<div><dt>공급가액</dt><dd>' + won(d.sup) + '원</dd></div><div><dt>세액</dt><dd>' + won(d.tax) + '원</dd></div>' + (d.sub ? '<div class="w"><dt>부제목</dt><dd>' + esc(d.sub) + '</dd></div>' : '') + '</dl>'
-      + '<table class="lg-tbl"><thead><tr><th>품명</th><th>수량</th><th>단가</th><th>금액</th></tr></thead><tbody>' + L.map(function (l) { return '<tr><td>' + esc(l.name) + (l.spec ? '<small>' + esc(l.spec) + '</small>' : '') + '</td><td>' + won(l.qty) + '</td><td>' + won(l.price) + '</td><td>' + won(l.sup + l.tax) + '</td></tr>'; }).join('') + '</tbody></table>'
+      + docViewTable(d, L)
+      + (xrows.length ? '<div class="lg-sub lg-dv-xrows">' + xrows.map(function (p) { return '<p><b>' + esc(p[0]) + '</b>: ' + esc(p[1]) + '</p>'; }).join('') + '</div>' : '')
       + (pays.length ? '<div class="lg-sub"><b>연결된 ' + (d.type === 'rcpt' ? '지급' : '수금') + '</b>' + pays.map(function (p) { return '<p>' + dot(p.date) + ' · ' + esc(p.method || '') + ' · <b>' + won(p.amt) + '원</b></p>'; }).join('') + '</div>' : '')
       + (d.memo ? '<div class="lg-sub"><b>메모</b><p>' + esc(d.memo) + '</p></div>' : '')
       + (src ? '<p class="lg-mute">원래 문서: <button type="button" class="lg-link" data-act="doc-open" data-id="' + esc(src.id) + '">' + esc(DOCT[src.type].nm + ' ' + src.no) + '</button></p>' : '')
