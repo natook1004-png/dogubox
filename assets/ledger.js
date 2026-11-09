@@ -62,7 +62,7 @@
   function man(n) { n = Math.round(num(n)); var a = Math.abs(n); if (a >= 100000000) return (n / 100000000).toFixed(a >= 1e9 ? 0 : 1).replace(/\.0$/, '') + '억'; if (a >= 10000) return Math.round(n / 10000).toLocaleString('ko-KR') + '만'; return n.toLocaleString('ko-KR'); }
   function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   function addDays(s, n) { var d = new Date(s + 'T00:00:00'); if (isNaN(d)) return ''; d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  function dot(s) { return s ? String(s).replace(/-/g, '.') : ''; }
+  function dot(s) { return s ? esc(String(s).replace(/-/g, '.')) : ''; } // 날짜도 화면·인쇄에 넣기 전에 이스케이프(시트에서 읽은 값)
   function uid(p) { var a = new Uint8Array(6); (window.crypto || window.msCrypto).getRandomValues(a); return p + Array.prototype.map.call(a, function (b) { return ('0' + b.toString(36)).slice(-2); }).join('').slice(0, 9); }
   function brnDigits(v) { return String(v || '').replace(/\D/g, '').slice(0, 10); }
   function brnFmt(v) { var d = brnDigits(v); return d.length > 5 ? d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d; }
@@ -868,7 +868,7 @@
   function docPdf(d) { // 견적서·거래명세서·발주서 → A4 PDF 파일(Blob). 브라우저 안에서만 만듦
     return load('h2c').then(function () { return load('jspdf'); }).then(function () {
       return new Promise(function (res, rej) {
-        var f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+        var f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.setAttribute('sandbox', 'allow-same-origin'); // 스크립트 실행 막음(DOM만 읽음)
         f.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff';
         document.body.appendChild(f);
         var done = false, fin = function (e, blob) { if (done) return; done = true; setTimeout(function () { f.remove(); }, 0); if (e) rej(e); else res(blob); };
@@ -920,7 +920,9 @@
         : (canShareFile() ? '<button type="button" class="lg-btn" data-send="share">다른 앱으로(PDF)</button>' : '') + '<button type="button" class="lg-btn" data-send="mailto">메일 앱으로</button><button type="button" class="lg-btn pri" data-send="gmail">Gmail로 보내기 (PDF 받기)</button>') + '</div></form>', true);
     var pdfP = null, pdfFile = null, pdfName = docPdfName(d);
     function getPdf() { if (!pdfP) pdfP = docPdf(d).then(function (b) { pdfFile = new File([b], pdfName, {type: 'application/pdf'}); return pdfFile; }, function (e) { pdfP = null; throw e; }); return pdfP; }
-    getPdf().catch(function () {}); // 창을 여는 동안 미리 만들어 둠(누르면 바로 첨부·공유)
+    var shb = $('#lg-send [data-send=share]'), shLabel = shb ? shb.textContent : '';
+    if (shb) { shb.disabled = true; shb.textContent = 'PDF 준비 중…'; }
+    getPdf().then(function () { if (shb) { shb.disabled = false; shb.textContent = shLabel; } }, function () { if (shb) { shb.disabled = false; shb.textContent = 'PDF 파일 받기'; shb.setAttribute('data-send', 'pdf'); } }); // 창을 여는 동안 미리 만들어 둠(누르면 바로 첨부·공유)
     var form = $('#lg-send'), pv = $('#lg-sendpv'), fr = pv && pv.querySelector('iframe');
     if (fr) { fr.srcdoc = docHtml(d); var fit = function () { var w = pv.clientWidth || 600, k = Math.min(1, w / 794); fr.style.transform = 'translateX(' + Math.max(0, (w - 794 * k) / 2) + 'px) scale(' + k + ')'; }; fit(); setTimeout(fit, 50); }
     var keep = $('#lg-send-keep');
@@ -934,8 +936,9 @@
       if (how === 'pdf') { getPdf().then(function (fl) { saveBlob(fl, pdfName); toast(pdfName + ' 파일을 내려받았습니다.'); }, pdfFail); return; }
       if (how === 'share') {
         var sh = function (fl) { return navigator.share(fl ? {files: [fl], title: su, text: body} : {title: su, text: text}).then(function () { toast('보내는 창을 열었습니다. 받는 사람을 고르고 보내기를 눌러 주세요.'); }, function (e) { if (e && e.name !== 'AbortError') toast('공유 창을 열지 못했습니다. "PDF 파일 받기" 뒤 메일에 붙여 주세요.', true); }); };
-        if (pdfFile && canShareFile(pdfFile)) { sh(pdfFile); return; } // 미리 만든 파일 → 누른 즉시 공유(휴대폰은 바로 눌러야 공유가 허용됨)
-        getPdf().then(function (fl) { if (canShareFile(fl)) sh(fl); else { saveBlob(fl, pdfName); toast('이 기기에서는 파일 공유가 안 되어 PDF를 내려받았습니다. 메일에 붙여 주세요.'); } }, pdfFail); return;
+        if (!pdfFile) { toast('PDF를 준비하는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return; } // 공유는 누른 순간에만 허용 → 준비된 파일로만
+        if (canShareFile(pdfFile)) sh(pdfFile); else { saveBlob(pdfFile, pdfName); toast('이 기기에서는 파일 공유가 안 되어 PDF를 내려받았습니다. 메일에 붙여 주세요.'); }
+        return;
       }
       if (how === 'gmail') {
         var gu = function (b) { return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(b); };
