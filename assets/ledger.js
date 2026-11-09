@@ -1167,6 +1167,12 @@
     if (d >= 10) return 'n sm';
     return 'n';
   }
+  function docTotNumCls(v) {
+    var d = String(won(v)).replace(/,/g, '').length;
+    if (d >= 12) return 'n xs';
+    if (d >= 9) return 'n sm';
+    return 'n';
+  }
   function docItemColWidths(xcols) {
     var n = (xcols || []).length, no = 600, qty = 820, price = 1260, sup = 1580, tax = 1380, note = 780, xcW = 640;
     var nums = no + qty + price + sup + tax + note + n * xcW, text = 9638 - nums;
@@ -1192,7 +1198,7 @@
         + xv.map(function (v) { return '<td class="wrap" style="' + wrap + '">' + esc(v) + '</td>'; }).join('')
         + '<td class="' + docNumCls(l.qty) + '">' + won(l.qty) + '</td><td class="' + docNumCls(l.price) + '">' + won(l.price) + '</td><td class="' + docNumCls(l.sup) + '">' + won(l.sup) + '</td><td class="' + docNumCls(l.tax) + '">' + won(l.tax) + '</td><td class="wrap" style="' + wrap + '">' + esc(l.note || '') + '</td></tr>';
     }).join('');
-    var colN = 7 + xc.length;
+    var colN = 8 + xc.length;
     for (var i = L.length; i < 12; i++) rows += '<tr><td class="c">&nbsp;</td>' + Array(colN).join('<td></td>') + '</tr>';
     var xrowHtml = xrows.length ? '<div class="xrows">' + xrows.map(function (p) { return '<p><b>' + esc(p[0]) + '</b>: ' + esc(p[1]) + '</p>'; }).join('') + '</div>' : '';
     var sumCol = 5 + xc.length;
@@ -1202,7 +1208,7 @@
       + (d.title ? '<p class="dt">제목: ' + esc(d.title) + '</p>' : '') + who
       + '<div class="two">' + box(b) + box(a) + '</div>'
       + '<div class="sum"><span>' + esc(T.say) + '</span><b>합계금액: 일금 ' + hangul(d.total) + '원정 (₩' + won(d.total) + ')</b></div>'
-      + '<table class="items">' + cgrp + '<thead>' + iHead + '</thead><tbody>' + rows + '<tr class="tot"><td colspan="' + sumCol + '" class="c">합 계 (부가세 ' + esc(ENC.docs.vat[d.vat]) + ')</td><td class="' + docNumCls(d.sup) + '">' + won(d.sup) + '</td><td class="' + docNumCls(d.tax) + '">' + won(d.tax) + '</td><td></td></tr></tbody></table>'
+      + '<table class="items">' + cgrp + '<thead>' + iHead + '</thead><tbody>' + rows + '<tr class="tot"><td colspan="' + sumCol + '" class="c">합 계 (부가세 ' + esc(ENC.docs.vat[d.vat]) + ')</td><td class="' + docTotNumCls(d.sup) + '">' + won(d.sup) + '</td><td class="' + docTotNumCls(d.tax) + '">' + won(d.tax) + '</td><td></td></tr></tbody></table>'
       + xrowHtml
       + '<div class="memo">' + esc(d.memo || '') + (me.bank && d.type !== 'po' ? (d.memo ? '\n' : '') + '입금 계좌: ' + esc(me.bank) : '') + '</div>'
       + (d.type === 'quote' ? '<p class="foot">견적 유효기간: 견적일로부터 30일</p>' : '') + '<p class="foot">도구박스 장부(dogubox.kr/ledger/)로 작성</p></body></html>';
