@@ -275,11 +275,20 @@
     }
     return c;
   }
-  function whiteSealCanvas(img) {
-    if (!img) return null; var s = Math.max(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = Math.min(600, s);
+  function whiteSealCanvas(img, maxPx) {
+    if (!img) return null; maxPx = maxPx || 360; var s = Math.max(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = Math.min(maxPx, s);
     var x = c.getContext('2d'), k = c.width / s;
     x.drawImage(img, (c.width - img.naturalWidth * k) / 2, (c.height - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
     var d = x.getImageData(0, 0, c.width, c.height), p = d.data; for (var i = 0; i < p.length; i += 4) { var mn = Math.min(p[i], p[i + 1], p[i + 2]); if (mn > 200) p[i + 3] = Math.round(p[i + 3] * Math.max(0, (235 - mn) / 35)); } x.putImageData(d, 0, 0); return c;
+  }
+  function sealSafeDataUrl(u) { return (u && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)) ? u : null; }
+  function sealBlobFit(cv, sizes, ix) {
+    sizes = sizes || [360, 300, 240]; ix = ix || 0;
+    if (ix >= sizes.length) return Promise.reject(new Error('SEAL_BIG'));
+    var side = sizes[ix], out = document.createElement('canvas'), src = Math.max(cv.width, cv.height);
+    out.width = out.height = Math.min(side, src);
+    out.getContext('2d').drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, out.width, out.height);
+    return sealPngFromCanvas(out).then(function (blob) { return blob.size > 200000 ? sealBlobFit(cv, sizes, ix + 1) : blob; });
   }
   function sealWant() { return !S.meta.sealoff; }
   function sealHave() { return !!(sealDataUrl || S.meta.seal || lsGet(SEAL_KEY)); }
@@ -288,7 +297,7 @@
     if (blob.size > 200000) return Promise.reject(new Error('SEAL_BIG'));
     if (mode === 'demo') {
       return new Promise(function (res, rej) {
-        var fr = new FileReader(); fr.onload = function () { var u = fr.result; if (String(u).length > 220000) { rej(new Error('SEAL_BIG')); return; } lsSet(SEAL_KEY, u); sealDataUrl = u; S.meta.seal = 'demo'; touch('info'); commit(); res('demo'); };
+        var fr = new FileReader(); fr.onload = function () { var u = sealSafeDataUrl(fr.result); if (!u || u.length > 220000) { rej(new Error('SEAL_BIG')); return; } lsSet(SEAL_KEY, u); sealDataUrl = u; S.meta.seal = 'demo'; touch('info'); commit(); res('demo'); };
         fr.onerror = rej; fr.readAsDataURL(blob);
       });
     }
@@ -313,7 +322,7 @@
   }
   function loadSealData(force) {
     if (!force && sealDataUrl) return Promise.resolve(sealDataUrl);
-    if (mode === 'demo') { sealDataUrl = lsGet(SEAL_KEY) || null; return Promise.resolve(sealDataUrl); }
+    if (mode === 'demo') { sealDataUrl = sealSafeDataUrl(lsGet(SEAL_KEY)); return Promise.resolve(sealDataUrl); }
     if (!S.meta.seal) { sealDataUrl = null; return Promise.resolve(null); }
     if (sealLoading) return sealLoading;
     sealLoading = getToken().then(function () {
@@ -324,7 +333,7 @@
           img.onload = function () {
             var cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
             cv.getContext('2d').drawImage(img, 0, 0); URL.revokeObjectURL(u);
-            sealDataUrl = cv.toDataURL('image/png'); sealLoading = null; res(sealDataUrl);
+            sealDataUrl = sealSafeDataUrl(cv.toDataURL('image/png')); sealLoading = null; res(sealDataUrl);
           };
           img.onerror = function () { URL.revokeObjectURL(u); sealLoading = null; rej(new Error('SEAL_IMG')); };
           img.src = u;
@@ -344,7 +353,10 @@
     var up = $('#lg-seal-up');
     if (up) up.onchange = function () {
       var f = up.files && up.files[0]; if (!f) return;
-      var img = new Image(); img.onload = function () { showPrev(whiteSealCanvas(img)); }; img.src = URL.createObjectURL(f);
+      var ou = URL.createObjectURL(f), img = new Image();
+      img.onload = function () { URL.revokeObjectURL(ou); showPrev(whiteSealCanvas(img, 360)); };
+      img.onerror = function () { URL.revokeObjectURL(ou); };
+      img.src = ou;
     };
     var dlg = $('#lg-dlg');
     if ($('#lg-seal-co', dlg)) $('#lg-seal-co', dlg).onclick = function () { var cv = autoSealCo(me.name, 360); if (cv) showPrev(cv); else toast('상호를 먼저 넣어 주세요.', true); };
@@ -353,7 +365,7 @@
     if ($('#lg-seal-skip', dlg)) $('#lg-seal-skip', dlg).onclick = function () { lsSet(SEAL_SKIP_KEY, '1'); closeModal(); cb(false); };
     if ($('#lg-seal-save', dlg)) $('#lg-seal-save', dlg).onclick = function () {
       if (!prevCv) return;
-      sealPngFromCanvas(prevCv).then(function (blob) { return sealSaveBlob(blob); }).then(function () { closeModal(); toast('날인을 저장했습니다.'); cb(true); }, function () { toast('날인을 저장하지 못했습니다.', true); });
+      sealBlobFit(prevCv).then(function (blob) { return sealSaveBlob(blob); }).then(function () { closeModal(); toast('날인을 저장했습니다.'); cb(true); }, function () { toast('날인을 저장하지 못했습니다.', true); });
     };
   }
   function ensureSealThen(fn) {
@@ -754,7 +766,7 @@
       + '<label class="wide lg-chk sm"><input type="checkbox" id="lg-co-seal"' + (sealWant() ? ' checked' : '') + '><span>문서에 날인 찍기</span></label>'
       + '<div class="lg-fa"><button class="lg-btn pri" type="submit">회사 정보 저장</button></div></form></section>'
       + '<section class="lg-card"><div class="lg-ch"><h3>날인</h3><span class="lg-mute">구글 드라이브 장부 폴더(체험은 이 브라우저)에만 저장</span></div>'
-      + '<p id="lg-seal-setpv" class="lg-sealpv">' + (sealDataUrl ? '<img src="' + sealDataUrl + '" alt="날인 미리보기" width="96" height="96">' : '<span class="lg-mute">등록된 날인 없음</span>') + '</p>'
+      + '<p id="lg-seal-setpv" class="lg-sealpv">' + (sealSafeDataUrl(sealDataUrl) ? '<img src="' + sealSafeDataUrl(sealDataUrl) + '" alt="날인 미리보기" width="96" height="96">' : '<span class="lg-mute">등록된 날인 없음</span>') + '</p>'
       + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="seal-change">바꾸기</button>' + (sealHave() ? '<button type="button" class="lg-btn danger" data-act="seal-del">지우기</button>' : '') + '</div></section>'
       + '<section class="lg-card"><div class="lg-ch"><h3>저장 위치와 내보내기</h3></div>' + (mode === 'sheet'
         ? '<div class="lg-where">' + ico('sheet', 'big') + '<div><b>' + esc(sheetName) + '</b><p>내 구글 드라이브 "' + FOLDER + '" 폴더의 구글 시트. 도구박스 서버에는 장부 내용이 저장되지 않습니다.</p></div></div><div class="lg-acts col"><a class="lg-btn" href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">구글 시트 열기 ↗</a><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn" data-act="switch">다른 장부 열기</button><button type="button" class="lg-btn" data-act="wipe">이 브라우저에서 지우고 나가기</button></div><p class="lg-mute">시트에서 직접 고쳐도 됩니다. 단, 1행 제목 줄과 ID 열은 바꾸지 마세요.</p><p class="lg-mute">빠른 화면 표시를 위해 장부 사본과 구글 연결 정보가 이 브라우저에 남습니다. 공용 PC라면 다 쓴 뒤 "이 브라우저에서 지우고 나가기"를 누르세요(구글 시트 장부는 그대로 남습니다).</p>'
@@ -1145,12 +1157,21 @@
     return {subject: subject.trim(), body: body};
   }
   function docCeoHtml(ceo) {
-    if (!sealWant() || !sealDataUrl) return esc(ceo || '');
-    return '<span class="ceo-seal">' + esc(ceo || '') + (ceo ? ' ' : '') + '<span class="inseal">(인)</span><img class="sealimg" src="' + sealDataUrl + '" alt=""></span>';
+    var safe = sealSafeDataUrl(sealDataUrl);
+    if (!sealWant() || !safe) return esc(ceo || '');
+    return '<span class="ceo-seal">' + esc(ceo || '') + (ceo ? ' ' : '') + '<span class="inseal">(인)<img class="sealimg" src="' + safe + '" alt=""></span></span>';
+  }
+  function docNumCls(v) {
+    var d = String(won(v)).replace(/,/g, '').length;
+    if (d >= 13) return 'n xs';
+    if (d >= 10) return 'n sm';
+    return 'n';
   }
   function docItemColWidths(xcols) {
-    var n = (xcols || []).length, note = 900, nums = 600 + 900 + 1200 + 1700 + 1400 + note, xc = n * 700, text = 9638 - nums - xc, nm = Math.max(900, Math.round(text * 0.55)), sp = Math.max(700, text - nm);
-    return [600, nm, sp].concat((xcols || []).map(function () { return 700; })).concat([900, 1200, 1700, 1400, note]);
+    var n = (xcols || []).length, no = 600, qty = 820, price = 1260, sup = 1580, tax = 1380, note = 780, xcW = 640;
+    var nums = no + qty + price + sup + tax + note + n * xcW, text = 9638 - nums;
+    var nm = Math.max(680, Math.round(text * 0.52)), sp = Math.max(580, text - nm);
+    return [no, nm, sp].concat((xcols || []).map(function () { return xcW; })).concat([qty, price, sup, tax, note]);
   }
   function docFileName(d) { return (DOCT[d.type].nm + '_' + (d.pname || '') + '_' + d.no).replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 80); }
   function docPdfName(d) { return docFileName(d) + '.pdf'; }
@@ -1162,25 +1183,26 @@
       return '<table class="pt"><tr><th rowspan="4" class="v">' + x.t + '</th><th>등록번호</th><td colspan="3">' + esc(o.brn || '') + '</td></tr><tr><th>상호</th><td>' + esc(o.name || '') + '</td><th>대표</th><td class="ceo-td">' + ceo + '</td></tr><tr><th>주소</th><td colspan="3">' + esc(o.addr || '') + '</td></tr><tr><th>업태</th><td>' + esc(o.biz || '') + '</td><th>종목</th><td>' + esc(o.item || '') + '</td></tr></table>';
     }
     var who = (d.wname || d.wtel || d.rname || d.rtel) ? '<div class="who"><span>' + ((d.rname || d.rtel) ? '받는분: ' + esc([d.rname, d.rtel].filter(Boolean).join(' · ')) : '') + '</span><span>' + ((d.wname || d.wtel) ? '작성: ' + esc([d.wname, d.wtel].filter(Boolean).join(' · ')) : '') + '</span></div>' : '';
-    var cgrp = '<colgroup><col style="width:26px"><col><col>' + xc.map(function () { return '<col style="width:52px">'; }).join('') + '<col style="width:48px"><col style="width:58px"><col style="width:66px"><col style="width:54px"><col style="width:58px"></colgroup>';
+    var cgrp = '<colgroup><col style="width:26px"><col><col>' + xc.map(function () { return '<col style="width:48px">'; }).join('') + '<col style="width:44px"><col style="width:70px"><col style="width:84px"><col style="width:72px"><col style="width:52px"></colgroup>';
     var iHead = '<tr><th>No</th><th>품명</th><th>규격</th>' + xc.map(function (n) { return '<th>' + esc(n) + '</th>'; }).join('') + '<th>수량</th><th>단가</th><th>공급가액</th><th>세액</th><th>비고</th></tr>';
     var wrap = 'white-space:normal;word-break:keep-all;overflow-wrap:anywhere';
     var rows = L.map(function (l, i) {
       var xv = lineXvals(l, xc.length);
       return '<tr><td class="c">' + (i + 1) + '</td><td class="wrap" style="' + wrap + '">' + esc(l.name) + '</td><td class="wrap" style="' + wrap + '">' + esc(l.spec) + '</td>'
         + xv.map(function (v) { return '<td class="wrap" style="' + wrap + '">' + esc(v) + '</td>'; }).join('')
-        + '<td class="n">' + won(l.qty) + '</td><td class="n">' + won(l.price) + '</td><td class="n">' + won(l.sup) + '</td><td class="n">' + won(l.tax) + '</td><td class="wrap" style="' + wrap + '">' + esc(l.note || '') + '</td></tr>';
+        + '<td class="' + docNumCls(l.qty) + '">' + won(l.qty) + '</td><td class="' + docNumCls(l.price) + '">' + won(l.price) + '</td><td class="' + docNumCls(l.sup) + '">' + won(l.sup) + '</td><td class="' + docNumCls(l.tax) + '">' + won(l.tax) + '</td><td class="wrap" style="' + wrap + '">' + esc(l.note || '') + '</td></tr>';
     }).join('');
-    var colN = 5 + xc.length;
+    var colN = 7 + xc.length;
     for (var i = L.length; i < 12; i++) rows += '<tr><td class="c">&nbsp;</td>' + Array(colN).join('<td></td>') + '</tr>';
     var xrowHtml = xrows.length ? '<div class="xrows">' + xrows.map(function (p) { return '<p><b>' + esc(p[0]) + '</b>: ' + esc(p[1]) + '</p>'; }).join('') + '</div>' : '';
-    var html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(T.nm + '_' + d.pname + '_' + d.no) + '</title><style>@page{size:A4;margin:14mm}body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;font-size:12px;margin:0}h1{text-align:center;font-size:26px;letter-spacing:6px;margin:0 0 6px}.docsu{margin:0 0 14px;text-align:center;font-size:14px;font-weight:600}.dt{margin:0 0 8px;font-size:14px;font-weight:700}.meta{display:flex;justify-content:space-between;margin-bottom:8px}.who{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:5px 6px}th{background:#f1f3f6;font-weight:700;white-space:nowrap}.v{width:22px;writing-mode:vertical-rl;letter-spacing:4px}.pt td{width:30%}.ceo-td{position:relative;min-height:28px}.ceo-seal{display:inline-block;position:relative;padding-right:8px}.inseal{letter-spacing:2px}.sealimg{position:absolute;left:100%;top:50%;width:52px;height:52px;margin:-26px 0 0 -40px;opacity:.85;mix-blend-mode:multiply;pointer-events:none}.sum{margin:10px 0;border:2px solid #111;padding:9px 12px;font-size:15px;display:flex;justify-content:space-between}.items{table-layout:fixed}.items th{font-size:11px}.items td{font-size:11.5px}.c{text-align:center}.n{text-align:right;white-space:nowrap}.tot td{font-weight:700;background:#fafafa}.xrows{margin:8px 0;font-size:12px}.xrows p{margin:3px 0}.memo{margin-top:10px;border:1px solid #333;padding:8px;min-height:40px;white-space:pre-wrap}.foot{margin-top:8px;color:#555;font-size:11px}</style></head><body>'
+    var sumCol = 5 + xc.length;
+    var html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(T.nm + '_' + d.pname + '_' + d.no) + '</title><style>@page{size:A4;margin:14mm}body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;font-size:12px;margin:0}h1{text-align:center;font-size:26px;letter-spacing:6px;margin:0 0 6px}.docsu{margin:0 0 14px;text-align:center;font-size:14px;font-weight:600}.dt{margin:0 0 8px;font-size:14px;font-weight:700}.meta{display:flex;justify-content:space-between;margin-bottom:8px}.who{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:5px 6px}th{background:#f1f3f6;font-weight:700;white-space:nowrap}.v{width:22px;writing-mode:vertical-rl;letter-spacing:4px}.pt td{width:30%}.ceo-td{position:relative;overflow:hidden;min-height:30px}.ceo-seal{display:inline-block;max-width:100%}.inseal{position:relative;display:inline-block;letter-spacing:2px}.sealimg{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;opacity:.85;mix-blend-mode:multiply;pointer-events:none}.sum{margin:10px 0;border:2px solid #111;padding:9px 12px;font-size:15px;display:flex;justify-content:space-between}.items{table-layout:fixed}.items th{font-size:11px}.items td{font-size:11.5px}.c{text-align:center}.n{text-align:right;white-space:nowrap}.n.sm{font-size:10px;padding:5px 3px}.n.xs{font-size:9px;letter-spacing:-0.3px;padding:5px 2px}.tot td{font-weight:700;background:#fafafa}.xrows{margin:8px 0;font-size:12px}.xrows p{margin:3px 0}.memo{margin-top:10px;border:1px solid #333;padding:8px;min-height:40px;white-space:pre-wrap}.foot{margin-top:8px;color:#555;font-size:11px}</style></head><body>'
       + '<h1>' + T.title + '</h1>' + (d.sub ? '<p class="docsu">' + esc(d.sub) + '</p>' : '')
       + '<div class="meta"><span>' + (d.type === 'quote' ? '견적번호' : d.type === 'po' ? '발주번호' : '번호') + ': ' + esc(d.no) + '</span><span>' + (d.type === 'quote' ? '견적일' : d.type === 'po' ? '발주일' : '거래일') + ': ' + dot(d.date) + '</span></div>'
       + (d.title ? '<p class="dt">제목: ' + esc(d.title) + '</p>' : '') + who
       + '<div class="two">' + box(b) + box(a) + '</div>'
       + '<div class="sum"><span>' + esc(T.say) + '</span><b>합계금액: 일금 ' + hangul(d.total) + '원정 (₩' + won(d.total) + ')</b></div>'
-      + '<table class="items">' + cgrp + '<thead>' + iHead + '</thead><tbody>' + rows + '<tr class="tot"><td colspan="' + (3 + xc.length) + '" class="c">합 계 (부가세 ' + esc(ENC.docs.vat[d.vat]) + ')</td><td class="n">' + won(d.sup) + '</td><td class="n">' + won(d.tax) + '</td><td></td></tr></tbody></table>'
+      + '<table class="items">' + cgrp + '<thead>' + iHead + '</thead><tbody>' + rows + '<tr class="tot"><td colspan="' + sumCol + '" class="c">합 계 (부가세 ' + esc(ENC.docs.vat[d.vat]) + ')</td><td class="' + docNumCls(d.sup) + '">' + won(d.sup) + '</td><td class="' + docNumCls(d.tax) + '">' + won(d.tax) + '</td><td></td></tr></tbody></table>'
       + xrowHtml
       + '<div class="memo">' + esc(d.memo || '') + (me.bank && d.type !== 'po' ? (d.memo ? '\n' : '') + '입금 계좌: ' + esc(me.bank) : '') + '</div>'
       + (d.type === 'quote' ? '<p class="foot">견적 유효기간: 견적일로부터 30일</p>' : '') + '<p class="foot">도구박스 장부(dogubox.kr/ledger/)로 작성</p></body></html>';
@@ -1294,7 +1316,7 @@
     xc.forEach(function (n, xi) { hdr.push(cell(n, ICOLS[3 + xi], {bold: true, hdr: true})); });
     var b0 = 3 + xc.length;
     hdr.push(cell('수량', ICOLS[b0], {bold: true, hdr: true, align: 'right'}), cell('단가', ICOLS[b0 + 1], {bold: true, hdr: true, align: 'right'}), cell('공급가액', ICOLS[b0 + 2], {bold: true, hdr: true, align: 'right'}), cell('세액', ICOLS[b0 + 3], {bold: true, hdr: true, align: 'right'}), cell('비고', ICOLS[b0 + 4], {bold: true, hdr: true}));
-  var sumSpan = 3 + xc.length, sumW = ICOLS.slice(0, sumSpan).reduce(function (s, w) { return s + w; }, 0);
+    var sumSpan = 5 + xc.length, sumW = ICOLS.slice(0, sumSpan).reduce(function (s, w) { return s + w; }, 0);
     var memo = (d.memo || '') + (me.bank && d.type !== 'po' ? (d.memo ? '\n' : '') + '입금 계좌: ' + me.bank : '');
     var xrowTxt = xrows.map(function (p) { return p[0] + ': ' + p[1]; }).join('\n');
     var sect = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
@@ -1320,7 +1342,7 @@
       var X = window.XLSX, T = DOCT[d.type], me = S.meta, pt = byId('partners', d.pid) || {name: d.pname}, L = linesOf(d.id), xc = docXcols(d), xrows = docXrows(d);
       var a = d.type === 'po' ? {t: '발주자', o: me} : {t: '공급자', o: me}, b = d.type === 'po' ? {t: '수신', o: pt} : {t: '공급받는자', o: pt};
       function pr(t, o, seal) {
-        var ceo = (o.ceo || '') + (seal && sealWant() && sealDataUrl ? ' (인)' : '');
+        var ceo = (o.ceo || '') + (seal && sealWant() && sealSafeDataUrl(sealDataUrl) ? ' (인)' : '');
         return [[t, '등록번호', o.brn || ''], ['', '상호', o.name || '', '대표', ceo], ['', '주소', o.addr || ''], ['', '업태', o.biz || '', '종목', o.item || '']];
       }
       var lastCol = 4 + xc.length + 2, merges = [{s: {r: 0, c: 0}, e: {r: 0, c: lastCol}}], rows = [[T.title]];
@@ -1335,8 +1357,12 @@
         var xv = lineXvals(l, xc.length);
         rows.push([i + 1, l.name, l.spec || ''].concat(xv).concat([l.qty, l.price, l.sup, l.tax, l.note || '']));
       });
+      var qtyCol = 3 + xc.length;
       rows.push(['합계'].concat(Array(2 + xc.length).fill('')).concat(['', '', d.sup, d.tax, '']));
-      rows.push(['총액(부가세 포함)'].concat(Array(3 + xc.length).fill('')).concat([d.total, '']));
+      var totLine = ['총액(부가세 포함)'];
+      for (var c = 1; c <= qtyCol + 1; c++) totLine.push('');
+      totLine.push(d.total, '', '');
+      rows.push(totLine);
       xrows.forEach(function (p) { rows.push([p[0], p[1]]); });
       var memo = (d.memo || '') + (me.bank && d.type !== 'po' ? (d.memo ? '\n' : '') + '입금 계좌: ' + me.bank : '');
       if (memo) rows.push(['메모', memo]);
@@ -1345,7 +1371,7 @@
       ws['!cols'] = cols; ws['!merges'] = merges;
       var hdr = rows.findIndex(function (r) { return r[0] === 'No'; }), totRow = rows.findIndex(function (r) { return r[0] === '총액(부가세 포함)'; });
       var qtyCol = 3 + xc.length, numCols = [qtyCol, qtyCol + 1, qtyCol + 2, qtyCol + 3];
-      if (totRow >= 0) ws[X.utils.encode_cell({r: totRow, c: qtyCol + 3})] = {t: 'n', v: num(d.total), z: '#,##0'};
+      if (totRow >= 0) ws[X.utils.encode_cell({r: totRow, c: qtyCol + 2})] = {t: 'n', v: num(d.total), z: '#,##0'};
       for (var ri = hdr + 1; ri < rows.length; ri++) {
         if (ri === totRow) continue;
         numCols.forEach(function (ci) {
