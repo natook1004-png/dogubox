@@ -8,7 +8,7 @@
   var GCID = '484974459105-rpu35njh0prfbsb8i86ppulhem5e0ie1.apps.googleusercontent.com';
   var SCOPE = 'https://www.googleapis.com/auth/drive.file';
   var SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets', DRIVE = 'https://www.googleapis.com/drive/v3/files';
-  var CDN = {gis: 'https://accounts.google.com/gsi/client', xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'};
+  var CDN = {gis: 'https://accounts.google.com/gsi/client', xlsx: 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'};
   var DEMO_KEY = 'dgb-ledger-demo-v1', CACHE_PRE = 'dgb-ledger-cache:', LAST_KEY = 'dgb-ledger-last', FOLDER = '도구박스 장부', SCHEMA = '1';
 
   // ---------- 시트 구조 (사람이 시트를 열어도 읽히게 한국어 제목·값) ----------
@@ -75,9 +75,9 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
-  var loading = {};
+  var loading = {}, SRI = {'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js': 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js': 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js': 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F'}; // 외부 스크립트 무결성(SRI) — 파일이 바뀌면 실행하지 않음
   function load(k) {
-    if (!loading[k]) loading[k] = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = CDN[k]; s.async = true; s.onload = res; s.onerror = function () { loading[k] = null; rej(new Error('LOAD_' + k)); }; document.head.appendChild(s); });
+    if (!loading[k]) loading[k] = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = CDN[k]; if (SRI[CDN[k]]) { s.integrity = SRI[CDN[k]]; s.crossOrigin = 'anonymous'; } s.async = true; s.onload = res; s.onerror = function () { loading[k] = null; rej(new Error('LOAD_' + k)); }; document.head.appendChild(s); });
     return loading[k];
   }
   function ev(e, k) { // 익명 사용 횟수만 (장부 내용 없음)
@@ -403,6 +403,10 @@
   function go(v) { if (location.hash !== '#' + v) location.hash = v; else { view = v; render(); } }
   window.addEventListener('hashchange', function () { var v = location.hash.slice(1); if (mode && NAV.some(function (n) { return n[0] === v; })) { view = v; filter.q = ''; closeModal(); closeMenu(); render(); var b = $('#lg-body'); if (b) b.scrollTop = 0; } });
   function closeMenu() { var m = $('#lg-newmenu'); if (m && !m.hidden) { m.hidden = true; var b = $('[data-act=new-menu]'); if (b) b.setAttribute('aria-expanded', 'false'); } }
+  function wipeLocal() { // 공용 PC용: 이 브라우저의 장부 사본·마지막 장부·토큰 지우기 (체험 장부는 그대로)
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(CACHE_PRE) === 0) lsDel(k); }); } catch (e) {}
+    lsDel(LAST_KEY); tok = null; ssDel(TOK_KEY);
+  }
   function exitApp() {
     if (mode === 'sheet' && (saving || pendingCount())) { toast('아직 저장 중입니다. 저장됨 표시가 뜬 뒤 나가 주세요.', true); return; }
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
@@ -550,7 +554,7 @@
       + fld('email', '이메일', m.email, 'type="email" maxlength="80"') + fld('bank', '입금 계좌 (문서에 표시)', m.bank, 'maxlength="60" placeholder="예: OO은행 123-456-7890 (예금주)"', 'wide')
       + '<div class="lg-fa"><button class="lg-btn pri" type="submit">회사 정보 저장</button></div></form></section>'
       + '<section class="lg-card"><div class="lg-ch"><h3>저장 위치와 내보내기</h3></div>' + (mode === 'sheet'
-        ? '<div class="lg-where">' + ico('sheet', 'big') + '<div><b>' + esc(sheetName) + '</b><p>내 구글 드라이브 "' + FOLDER + '" 폴더의 구글 시트. 도구박스 서버에는 장부 내용이 저장되지 않습니다.</p></div></div><div class="lg-acts col"><a class="lg-btn" href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">구글 시트 열기 ↗</a><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn" data-act="switch">다른 장부 열기</button></div><p class="lg-mute">시트에서 직접 고쳐도 됩니다. 단, 1행 제목 줄과 ID 열은 바꾸지 마세요.</p>'
+        ? '<div class="lg-where">' + ico('sheet', 'big') + '<div><b>' + esc(sheetName) + '</b><p>내 구글 드라이브 "' + FOLDER + '" 폴더의 구글 시트. 도구박스 서버에는 장부 내용이 저장되지 않습니다.</p></div></div><div class="lg-acts col"><a class="lg-btn" href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">구글 시트 열기 ↗</a><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn" data-act="switch">다른 장부 열기</button><button type="button" class="lg-btn" data-act="wipe">이 브라우저에서 지우고 나가기</button></div><p class="lg-mute">시트에서 직접 고쳐도 됩니다. 단, 1행 제목 줄과 ID 열은 바꾸지 마세요.</p><p class="lg-mute">빠른 화면 표시를 위해 장부 사본과 구글 연결 정보가 이 브라우저에 남습니다. 공용 PC라면 다 쓴 뒤 "이 브라우저에서 지우고 나가기"를 누르세요(구글 시트 장부는 그대로 남습니다).</p>'
         : '<div class="lg-where warn">' + ico('alert', 'big') + '<div><b>체험 모드</b><p>이 브라우저에만 저장됩니다. 다른 기기에서는 보이지 않고, 브라우저 기록을 지우면 사라집니다.</p></div></div><div class="lg-acts col"><button type="button" class="lg-btn pri" data-act="migrate">구글 시트로 옮기기 (추천)</button><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn danger" data-act="demo-reset">체험 데이터 지우기</button></div>') + '</section></div>';
   }
   function fld(k, label, v, attr, cls) { return '<label class="' + (cls || '') + '"><span>' + label + '</span><input name="' + k + '" value="' + esc(v) + '" ' + (attr || '') + '></label>'; }
@@ -1074,7 +1078,7 @@
       var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c); }; im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('IMG')); }; im.src = u; });
   }
   function pdfText(file, prog, psm) {
-    return load('pdfjs').then(function () { var L = window.pdfjsLib; L.GlobalWorkerOptions.workerSrc = OCRCDN.pdfw; return file.arrayBuffer().then(function (b) { return L.getDocument({data: b}).promise; }); })
+    return load('pdfjs').then(function () { var L = window.pdfjsLib; L.GlobalWorkerOptions.workerSrc = OCRCDN.pdfw; return file.arrayBuffer().then(function (b) { return L.getDocument({data: b, isEvalSupported: false}).promise; }); })
       .then(function (pdf) { return pdf.getPage(1).then(function (pg) { return pg.getTextContent().then(function (tc) {
         var rows = []; tc.items.forEach(function (it) { if (!it.str || !it.str.trim()) return; var y = it.transform[5], x = it.transform[4], r = rows.filter(function (q) { return Math.abs(q.y - y) < 4; })[0]; if (!r) { r = {y: y, it: []}; rows.push(r); } r.it.push({x: x, s: it.str, w: it.width || 0}); });
         rows.sort(function (a, b) { return b.y - a.y; }); var text = rows.map(function (r) { r.it.sort(function (a, b) { return a.x - b.x; }); var s = '', end = null; r.it.forEach(function (q) { if (end !== null && q.x - end > 1) s += ' '; s += q.s; end = q.x + q.w; }); return s; }).join('\n');
@@ -2130,6 +2134,8 @@
       case 'rep-print': repPrint(); break;
       case 'switch': if (pendingCount()) { toast('저장이 끝난 뒤 다시 눌러 주세요.', true); break; } startScreen(); sheetPicker(); break;
       case 'migrate': migrate(); break;
+      case 'wipe': if (saving || pendingCount()) { toast('아직 시트에 저장하지 않은 내용이 있습니다. "저장됨" 표시가 뜬 뒤 다시 눌러 주세요.', true); break; }
+        if (confirm('이 브라우저에 남은 장부 사본과 구글 연결 정보를 지울까요? 구글 시트의 장부는 그대로 남습니다.')) { wipeLocal(); exitApp(); toast('이 브라우저에서 장부 사본을 지웠습니다.'); } break;
       case 'demo-reset': if (confirm('체험 데이터를 모두 지울까요? 되돌릴 수 없습니다.')) { lsDel(DEMO_KEY); openDemo(); toast('체험 데이터를 지웠습니다.'); } break;
       case 'reauth': tok = null; tokSave(); getToken().then(function () { if (stale) openSheet(sheetId, sheetName); else flush(); }).catch(function (x) { toast(gErr(x), true); }); break;
       case 'retry': fails = 0; flush(); break;
