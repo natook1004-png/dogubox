@@ -976,7 +976,7 @@
   function docDocx(d) {
     var T = DOCT[d.type], me = S.meta, pt = byId('partners', d.pid) || {name: d.pname}, L = linesOf(d.id);
     var a = d.type === 'po' ? {t: '발주자', o: me} : {t: '공급자', o: me}, b = d.type === 'po' ? {t: '수신', o: pt} : {t: '공급받는자', o: pt};
-    var PCOLS = [1200, 2813, 2813, 2812], ICOLS = [420, 1880, 1550, 820, 980, 1180, 2788];
+    var PCOLS = [1200, 2813, 2813, 2812], ICOLS = [600, 2338, 1500, 900, 1200, 1700, 1400];
     function wRPr(o) {
       var s = '<w:rFonts w:ascii="맑은 고딕" w:hAnsi="맑은 고딕" w:eastAsia="맑은 고딕"/>';
       if (o.bold) s += '<w:b/>';
@@ -994,8 +994,9 @@
     function cell(t, w, o) {
       o = o || {};
       var sh = o.hdr ? '<w:shd w:val="clear" w:color="auto" w:fill="F1F3F6"/>' : '';
+      var sp = o.span ? '<w:gridSpan w:val="' + o.span + '"/>' : '';
       var al = o.align ? '<w:jc w:val="' + o.align + '"/>' : '';
-      return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + sh + '</w:tcPr><w:p><w:pPr>' + al + '</w:pPr><w:r>' + wRPr({bold: !!o.bold}) + '<w:t xml:space="preserve">' + xmlEsc(t) + '</w:t></w:r></w:p></w:tc>';
+      return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + sp + sh + '</w:tcPr><w:p><w:pPr>' + al + '</w:pPr><w:r>' + wRPr({bold: !!o.bold}) + '<w:t xml:space="preserve">' + xmlEsc(t) + '</w:t></w:r></w:p></w:tc>';
     }
     function row(cells) { return '<w:tr>' + cells.join('') + '</w:tr>'; }
     function tblOpen(cols) {
@@ -1023,7 +1024,7 @@
       + tblOpen(ICOLS)
       + row([cell('No', ICOLS[0], {bold: true, hdr: true, align: 'center'}), cell('품명', ICOLS[1], {bold: true, hdr: true}), cell('규격', ICOLS[2], {bold: true, hdr: true}), cell('수량', ICOLS[3], {bold: true, hdr: true, align: 'right'}), cell('단가', ICOLS[4], {bold: true, hdr: true, align: 'right'}), cell('공급가액', ICOLS[5], {bold: true, hdr: true, align: 'right'}), cell('세액', ICOLS[6], {bold: true, hdr: true, align: 'right'})])
       + itemRows
-      + row([cell('합계(' + (ENC.docs.vat[d.vat] || '') + ')', ICOLS[0], {bold: true, align: 'center'}), cell('', ICOLS[1]), cell('', ICOLS[2]), cell('', ICOLS[3]), cell('', ICOLS[4]), cell(won(d.sup), ICOLS[5], {bold: true, align: 'right'}), cell(won(d.tax), ICOLS[6], {bold: true, align: 'right'})]) + '</w:tbl>'
+      + row([cell('합 계 (부가세 ' + (ENC.docs.vat[d.vat] || '') + ')', 6538, {bold: true, align: 'center', span: 5}), cell(won(d.sup), ICOLS[5], {bold: true, align: 'right'}), cell(won(d.tax), ICOLS[6], {bold: true, align: 'right'})]) + '</w:tbl>'
       + wMemo(memo) + sect + '</w:body></w:document>';
     var enc = new TextEncoder();
     return Promise.resolve(zipStore([
