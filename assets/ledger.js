@@ -872,9 +872,9 @@
     if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       var url = 'mailto:' + encodeURIComponent(email).replace('%40', '@') + '?subject=' + encodeURIComponent(msg.subject) + '&body=' + encodeURIComponent(msg.body);
       if (url.length > 1900) { // 메일 프로그램 주소 길이 한도 → 본문은 복사해 두고 짧게 연다
-        copyText(text, function () {});
         url = 'mailto:' + encodeURIComponent(email).replace('%40', '@') + '?subject=' + encodeURIComponent(msg.subject) + '&body=' + encodeURIComponent('(내용이 길어 복사해 두었습니다. 여기에 붙여 넣어 주세요.)');
-        openOut(url); toast(email + ' 앞으로 메일 창을 열었습니다. 내용이 길어 복사해 두었으니 본문에 붙여 넣어 주세요.'); return;
+        copyText(text, function (copied) { openOut(url); toast(email + ' 앞으로 메일 창을 열었습니다. ' + (copied ? '내용이 길어 복사해 두었으니' : '복사한 내용을') + ' 본문에 붙여 넣어 주세요.'); }); // 복사가 끝난 뒤에 메일 창
+        return;
       }
       openOut(url); toast(email + ' 앞으로 메일 창을 열었습니다. 앱에서 보내기를 눌러 주세요.'); return;
     }
@@ -882,11 +882,12 @@
     if (navigator.share) { navigator.share({title: msg.subject, text: text}).then(function () { toast('보내는 창을 열었습니다.'); }).catch(function (e) { if (!e || e.name !== 'AbortError') copyDoc(text); }); return; }
     copyDoc(text);
   }
-  function copyText(text, done) {
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(function () { window.prompt('아래 내용을 복사하세요.', text); });
-    else window.prompt('아래 내용을 복사하세요.', text);
+  function copyText(text, done) { // done(true)=자동 복사됨, done(false)=복사 창에서 직접 복사
+    function manual() { window.prompt('아래 내용을 복사하세요.', text); done(false); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }).catch(manual);
+    else manual();
   }
-  function copyDoc(text) { copyText(text, function () { toast('거래처에 메일·전화가 없어 내용을 복사했습니다. 카카오톡 등에 붙여 넣으세요.'); }); }
+  function copyDoc(text) { copyText(text, function (copied) { if (copied) toast('거래처에 메일·전화가 없어 내용을 복사했습니다. 카카오톡 등에 붙여 넣으세요.'); }); }
   function printDoc(d) {
     var T = DOCT[d.type], me = S.meta, pt = byId('partners', d.pid) || {name: d.pname}, L = linesOf(d.id);
     var a = d.type === 'po' ? {t: '발주자', o: me} : {t: '공급자', o: me}, b = d.type === 'po' ? {t: '수신', o: pt} : {t: '공급받는자', o: pt};
