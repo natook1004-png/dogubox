@@ -865,30 +865,58 @@
     return {subject: subject.trim(), body: body};
   }
   function openOut(url) { var a = document.createElement('a'); a.href = url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
-  function sendDoc(d) { // 거래처 이메일 → 메일 창, 없으면 전화 → 문자 창, 둘 다 없으면 공유·복사. 서버로 보내지 않음
+  var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/, MOBILE = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function openTab(url) { var w = window.open('about:blank', '_blank'); if (!w) return false; try { w.opener = null; } catch (e) {} w.location.href = url; return true; } // 새 탭 (원래 창 접근 차단)
+  function sendDoc(d) { // 보내기 창: 받는 사람·제목·본문을 고치고 문서를 미리 본 뒤 Gmail·메일 앱·문자·복사 중 고름. 서버로 보내지 않음
     if (!d || (d.type !== 'quote' && d.type !== 'stmt' && d.type !== 'po')) return;
-    var pt = byId('partners', d.pid) || {}, msg = docMessage(d), email = String(pt.email || '').trim(), tel = String(pt.tel || '').replace(/[^\d+]/g, '');
-    var text = msg.subject + '\n\n' + msg.body;
-    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      var url = 'mailto:' + encodeURIComponent(email).replace('%40', '@') + '?subject=' + encodeURIComponent(msg.subject) + '&body=' + encodeURIComponent(msg.body);
-      if (url.length > 1900) { // 메일 프로그램 주소 길이 한도 → 본문은 복사해 두고 짧게 연다
-        url = 'mailto:' + encodeURIComponent(email).replace('%40', '@') + '?subject=' + encodeURIComponent(msg.subject) + '&body=' + encodeURIComponent('(내용이 길어 복사해 두었습니다. 여기에 붙여 넣어 주세요.)');
-        copyText(text, function (copied) { openOut(url); toast(email + ' 앞으로 메일 창을 열었습니다. ' + (copied ? '내용이 길어 복사해 두었으니' : '복사한 내용을') + ' 본문에 붙여 넣어 주세요.'); }); // 복사가 끝난 뒤에 메일 창
+    var pt = byId('partners', d.pid) || {}, msg = docMessage(d), T = DOCT[d.type], tel = String(pt.tel || '').replace(/[^\d+]/g, '');
+    openModal(dlgHead(T.nm + ' 보내기', esc((pt.name || d.pname || '') + ' · ' + d.no + ' · 합계 ' + won(d.total) + '원')) + '<form class="lg-form" id="lg-send" novalidate>'
+      + '<label class="wide"><span>받는 사람 이메일</span><input name="to" type="email" inputmode="email" autocomplete="email" maxlength="80" value="' + esc(pt.email || '') + '" placeholder="name@company.com"' + (pt.email ? '' : ' autofocus') + '></label>'
+      + (pt.id ? '<label class="wide lg-chk sm" id="lg-send-keep"' + (pt.email ? ' hidden' : '') + '><input type="checkbox" name="keep" checked> 이 이메일을 거래처 "' + esc(pt.name || '') + '"에 저장</label>' : '')
+      + fld('su', '제목', msg.subject, 'maxlength="120"', 'wide')
+      + '<label class="wide"><span>본문 (고칠 수 있음)</span><textarea name="body" rows="6" maxlength="3000">' + esc(msg.body) + '</textarea></label>'
+      + '<div class="wide lg-sendpv-h"><span>문서 미리보기</span><button type="button" class="lg-link" data-act="print" data-id="' + esc(d.id) + '">PDF로 저장(인쇄)</button></div>'
+      + '<div class="lg-sendpv" id="lg-sendpv"><iframe title="문서 미리보기" sandbox="" tabindex="-1"></iframe></div>'
+      + '<p class="lg-err wide" hidden></p>'
+      + '<p class="lg-mute wide">Gmail·메일 앱에서 마지막으로 보내기를 누르면 발송됩니다. 문서 파일을 붙이려면 "PDF로 저장" 후 메일에 첨부하세요. 도구박스는 문서를 대신 보내거나 보관하지 않습니다.</p>'
+      + '<div class="lg-fa lg-sendbtns"><button type="button" class="lg-btn" data-act="close">닫기</button>'
+      + '<button type="button" class="lg-btn" data-send="copy">내용 복사</button>'
+      + (tel ? '<button type="button" class="lg-btn" data-send="sms">문자로</button>' : '')
+      + (navigator.share ? '<button type="button" class="lg-btn" data-send="share">다른 앱으로</button>' : '')
+      + (MOBILE ? '<button type="button" class="lg-btn pri" data-send="mailto">메일 앱으로 보내기 (Gmail 등)</button>' // 휴대폰 브라우저는 Gmail 웹 작성 창 주소를 받은편지함으로 돌림 → 메일 앱
+        : '<button type="button" class="lg-btn" data-send="mailto">메일 앱으로</button><button type="button" class="lg-btn pri" data-send="gmail">Gmail로 보내기</button>') + '</div></form>', true);
+    var form = $('#lg-send'), pv = $('#lg-sendpv'), fr = pv && pv.querySelector('iframe');
+    if (fr) { fr.srcdoc = docHtml(d); var fit = function () { var w = pv.clientWidth || 600, k = Math.min(1, w / 794); fr.style.transform = 'translateX(' + Math.max(0, (w - 794 * k) / 2) + 'px) scale(' + k + ')'; }; fit(); setTimeout(fit, 50); }
+    var keep = $('#lg-send-keep');
+    form.to.oninput = function () { if (keep) keep.hidden = !EMAIL_RE.test(form.to.value.trim()) || form.to.value.trim() === String(pt.email || ''); };
+    $$('[data-send]', form).forEach(function (btn) { btn.onclick = function () {
+      var how = btn.getAttribute('data-send'), to = form.to.value.trim(), su = form.su.value.trim() || msg.subject, body = form.body.value, text = su + '\n\n' + body, err = $('.lg-err', form);
+      err.hidden = true;
+      if ((how === 'gmail' || how === 'mailto') && !EMAIL_RE.test(to)) { err.textContent = '받는 사람 이메일을 확인해 주세요. 예) name@company.com'; err.hidden = false; form.to.focus(); return; }
+      if (to && EMAIL_RE.test(to) && pt.id && keep && !keep.hidden && form.keep && form.keep.checked && to !== pt.email) { pt.email = to; touch('partners', pt); commit(); }
+      if (how === 'gmail') {
+        var gu = function (b) { return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(b); };
+        var blocked = '새 탭을 열지 못했습니다. 주소창 오른쪽의 팝업 차단을 "허용"으로 바꾼 뒤 다시 눌러 주세요.';
+        if (gu(body).length > 7000) { var gw = window.open('about:blank', '_blank'); if (!gw) { toast(blocked, true); return; } try { gw.opener = null; } catch (e) {} copyText(body, function (copied) { gw.location.href = gu('(내용이 길어 복사해 두었습니다. 여기에 붙여 넣어 주세요.)'); toast('Gmail 작성 창을 열었습니다. ' + (copied ? '내용이 길어 복사해 두었으니' : '복사한 내용을') + ' 본문에 붙여 넣어 주세요.'); }); return; }
+        if (openTab(gu(body))) toast('Gmail 작성 창을 열었습니다. 확인 후 보내기를 눌러 주세요.'); else toast(blocked, true);
         return;
       }
-      openOut(url); toast(email + ' 앞으로 메일 창을 열었습니다. 앱에서 보내기를 눌러 주세요.'); return;
-    }
-    if (tel) { openOut('sms:' + tel + '?&body=' + encodeURIComponent(text)); toast('문자 창을 열었습니다. 앱에서 보내기를 눌러 주세요.'); return; }
-    if (navigator.share) { navigator.share({title: msg.subject, text: text}).then(function () { toast('보내는 창을 열었습니다.'); }).catch(function (e) { if (!e || e.name !== 'AbortError') copyDoc(text); }); return; }
-    copyDoc(text);
+      if (how === 'mailto') {
+        var mu = function (b) { return 'mailto:' + encodeURIComponent(to).replace('%40', '@') + '?subject=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(b); };
+        if (mu(body).length > 1900) { copyText(body, function (copied) { openOut(mu('(내용이 길어 복사해 두었습니다. 여기에 붙여 넣어 주세요.)')); toast('메일 창을 열었습니다. ' + (copied ? '내용이 길어 복사해 두었으니' : '복사한 내용을') + ' 본문에 붙여 넣어 주세요.'); }); return; }
+        openOut(mu(body)); toast('메일 창을 열었습니다. 앱에서 보내기를 눌러 주세요.'); return;
+      }
+      if (how === 'sms') { openOut('sms:' + tel + '?&body=' + encodeURIComponent(text)); toast('문자 창을 열었습니다. 앱에서 보내기를 눌러 주세요.'); return; }
+      if (how === 'share') { navigator.share({title: su, text: text}).catch(function () {}); return; }
+      copyText(text, function (copied) { if (copied) toast('내용을 복사했습니다. 카카오톡 등에 붙여 넣으세요.'); });
+    }; });
   }
   function copyText(text, done) { // done(true)=자동 복사됨, done(false)=복사 창에서 직접 복사
     function manual() { window.prompt('아래 내용을 복사하세요.', text); done(false); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }).catch(manual);
     else manual();
   }
-  function copyDoc(text) { copyText(text, function (copied) { if (copied) toast('거래처에 메일·전화가 없어 내용을 복사했습니다. 카카오톡 등에 붙여 넣으세요.'); }); }
-  function printDoc(d) {
+  function docHtml(d) { // 인쇄·미리보기 공용 A4 문서
     var T = DOCT[d.type], me = S.meta, pt = byId('partners', d.pid) || {name: d.pname}, L = linesOf(d.id);
     var a = d.type === 'po' ? {t: '발주자', o: me} : {t: '공급자', o: me}, b = d.type === 'po' ? {t: '수신', o: pt} : {t: '공급받는자', o: pt};
     function box(x) { var o = x.o; return '<table class="pt"><tr><th rowspan="4" class="v">' + x.t + '</th><th>등록번호</th><td colspan="3">' + esc(o.brn || '') + '</td></tr><tr><th>상호</th><td>' + esc(o.name || '') + '</td><th>대표</th><td>' + esc(o.ceo || '') + '</td></tr><tr><th>주소</th><td colspan="3">' + esc(o.addr || '') + '</td></tr><tr><th>업태</th><td>' + esc(o.biz || '') + '</td><th>종목</th><td>' + esc(o.item || '') + '</td></tr></table>'; }
@@ -901,6 +929,10 @@
       + '<table class="items"><thead><tr><th>No</th><th>품명</th><th>규격</th><th>수량</th><th>단가</th><th>공급가액</th><th>세액</th></tr></thead><tbody>' + rows + '<tr class="tot"><td colspan="5" class="c">합 계 (부가세 ' + esc(ENC.docs.vat[d.vat]) + ')</td><td class="n">' + won(d.sup) + '</td><td class="n">' + won(d.tax) + '</td></tr></tbody></table>'
       + '<div class="memo">' + esc(d.memo || '') + (me.bank && d.type !== 'po' ? (d.memo ? '\n' : '') + '입금 계좌: ' + esc(me.bank) : '') + '</div>'
       + (d.type === 'quote' ? '<p class="foot">견적 유효기간: 견적일로부터 30일</p>' : '') + '<p class="foot">도구박스 장부(dogubox.kr/ledger/)로 작성</p></body></html>';
+    return html;
+  }
+  function printDoc(d) {
+    var html = docHtml(d);
     var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f);
     var dd = f.contentWindow.document; dd.open(); dd.write(html); dd.close();
     setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(function () { f.remove(); }, 3000); }, 250);
