@@ -865,7 +865,7 @@
     return {subject: subject.trim(), body: body};
   }
   function openOut(url) { var a = document.createElement('a'); a.href = url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
-  var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/, MOBILE = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function openTab(url) { var w = window.open('about:blank', '_blank'); if (!w) return false; try { w.opener = null; } catch (e) {} w.location.href = url; return true; } // 새 탭 (원래 창 접근 차단)
   function sendDoc(d) { // 보내기 창: 받는 사람·제목·본문을 고치고 문서를 미리 본 뒤 Gmail·메일 앱·문자·복사 중 고름. 서버로 보내지 않음
     if (!d || (d.type !== 'quote' && d.type !== 'stmt' && d.type !== 'po')) return;
@@ -883,8 +883,8 @@
       + '<button type="button" class="lg-btn" data-send="copy">내용 복사</button>'
       + (tel ? '<button type="button" class="lg-btn" data-send="sms">문자로</button>' : '')
       + (navigator.share ? '<button type="button" class="lg-btn" data-send="share">다른 앱으로</button>' : '')
-      + '<button type="button" class="lg-btn" data-send="mailto">메일 앱으로</button>'
-      + '<button type="button" class="lg-btn pri" data-send="gmail">Gmail로 보내기</button></div></form>', true);
+      + (MOBILE ? '<button type="button" class="lg-btn pri" data-send="mailto">메일 앱으로 보내기 (Gmail 등)</button>' // 휴대폰 브라우저는 Gmail 웹 작성 창 주소를 받은편지함으로 돌림 → 메일 앱
+        : '<button type="button" class="lg-btn" data-send="mailto">메일 앱으로</button><button type="button" class="lg-btn pri" data-send="gmail">Gmail로 보내기</button>') + '</div></form>', true);
     var form = $('#lg-send'), pv = $('#lg-sendpv'), fr = pv && pv.querySelector('iframe');
     if (fr) { fr.srcdoc = docHtml(d); var fit = function () { var w = pv.clientWidth || 600, k = Math.min(1, w / 794); fr.style.transform = 'translateX(' + Math.max(0, (w - 794 * k) / 2) + 'px) scale(' + k + ')'; }; fit(); setTimeout(fit, 50); }
     var keep = $('#lg-send-keep');
