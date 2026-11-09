@@ -18,11 +18,11 @@
     pdfjs:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
     pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
     lib:'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
-    xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+    xlsx:'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
     gis:'https://accounts.google.com/gsi/client'
   };
-  var loading={};
-  function load(k){ if(!loading[k]) loading[k]=new Promise(function(res,rej){var s=document.createElement('script'); s.src=CDN[k]; s.async=true; s.onload=res; s.onerror=function(){loading[k]=null; rej(new Error('LOAD_'+k));}; document.head.appendChild(s);}); return loading[k]; }
+  var loading={}, SRI={'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js': 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js': 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js': 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F'};
+  function load(k){ if(!loading[k]) loading[k]=new Promise(function(res,rej){var s=document.createElement('script'); s.src=CDN[k]; if(SRI[CDN[k]]){s.integrity=SRI[CDN[k]]; s.crossOrigin='anonymous';} s.async=true; s.onload=res; s.onerror=function(){loading[k]=null; rej(new Error('LOAD_'+k));}; document.head.appendChild(s);}); return loading[k]; }
   var st={seal:'auto',vat:'ex'}, sealImg=null;
   function msg(t,bad,html){var m=$('qt-msg'); m.className='qt-msg'+(bad?' bad':''); if(html) m.innerHTML=t; else m.textContent=t;}
 
@@ -184,7 +184,7 @@
     return out;
   }
   function pdfText(file,prog){
-    return load('pdfjs').then(function(){ var L=window.pdfjsLib; L.GlobalWorkerOptions.workerSrc=CDN.pdfw; return file.arrayBuffer().then(function(b){return L.getDocument({data:b}).promise;}); })
+    return load('pdfjs').then(function(){ var L=window.pdfjsLib; L.GlobalWorkerOptions.workerSrc=CDN.pdfw; return file.arrayBuffer().then(function(b){return L.getDocument({data:b, isEvalSupported:false}).promise;}); })
     .then(function(pdf){ return pdf.getPage(1).then(function(pg){ return pg.getTextContent().then(function(tc){
       var rows=[]; tc.items.forEach(function(it){ if(!it.str||!it.str.trim()) return; var y=it.transform[5], x=it.transform[4], r=rows.filter(function(q){return Math.abs(q.y-y)<4;})[0]; if(!r){r={y:y,it:[]};rows.push(r);} r.it.push({x:x,s:it.str,w:it.width||0}); });
       rows.sort(function(a,b){return b.y-a.y;}); var text=rows.map(function(r){ r.it.sort(function(a,b){return a.x-b.x;}); var s='',end=null; r.it.forEach(function(q){ if(end!==null && q.x-end>1) s+=' '; s+=q.s; end=q.x+q.w; }); return s; }).join('\n');

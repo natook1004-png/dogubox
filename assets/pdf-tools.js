@@ -15,16 +15,16 @@
     fonts: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + V + '/standard_fonts/',
     zip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
     h2c: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
-    xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+    xlsx: 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
     pptx: 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
     docxp: 'https://cdn.jsdelivr.net/npm/docx-preview@0.3.2/dist/docx-preview.min.js',
     hwp: '{{asset:hwp.js}}',
     libc: 'https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js'
   };
-  var loading = {};
+  var loading = {}, SRI = {'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js': 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js': 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js': 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F'}; // 외부 스크립트 무결성(SRI)
   function load(k) {
     if (!loading[k]) loading[k] = new Promise(function (res, rej) {
-      var s = document.createElement('script'); s.src = CDN[k]; s.async = true;
+      var s = document.createElement('script'); s.src = CDN[k]; if (SRI[CDN[k]]) { s.integrity = SRI[CDN[k]]; s.crossOrigin = 'anonymous'; } s.async = true;
       s.onload = res;
       s.onerror = function () { delete loading[k]; rej(new Error('필요한 프로그램을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.')); };
       document.head.appendChild(s);
@@ -1207,22 +1207,20 @@
   // PDF 글자를 줄 단위로 (위치·크기·굵기 포함)
   function pdfLines(pg) {
     return pg.getTextContent().then(function (tc) {
-      var vp = pg.getViewport({ scale: 1 }), items = [], sp = false;
+      var vp = pg.getViewport({ scale: 1 }), items = [];
       tc.items.forEach(function (it) {
-        if (it.str && !it.str.trim()) { sp = true; return; }   // 공백만 있는 조각은 건너뛰되 '다음 글자 앞 띄어쓰기'로 기억 (2026-10-22: 띄어쓰기 사라짐 수정)
-        if (!it.str || !it.transform) return;
-        var hadSp = sp; sp = !!it.hasEOL;
+        if (!it.str || !it.transform || !it.str.trim()) return;   // pdf.js가 넣는 칸 사이 공백 조각은 건너뜀
         var t = window.pdfjsLib.Util.transform(vp.transform, it.transform);
         var size = Math.hypot(t[2], t[3]) || Math.abs(it.transform[3]) || 10;
         var st = tc.styles && tc.styles[it.fontName];
-        items.push({ sp: hadSp || /^\s/.test(it.str), s: it.str.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''), x: t[4], y: t[5], w: it.width * (size / (Math.hypot(it.transform[2], it.transform[3]) || size)), size: size, bold: /bold|black|heavy/i.test(it.fontName + ' ' + (st && st.fontFamily || '')) });
+        items.push({ s: it.str, x: t[4], y: t[5], w: it.width * (size / (Math.hypot(it.transform[2], it.transform[3]) || size)), size: size, bold: /bold|black|heavy/i.test(it.fontName + ' ' + (st && st.fontFamily || '')) });
       });
       items.sort(function (a, b) { return Math.abs(a.y - b.y) > Math.min(a.size, b.size) * 0.45 ? a.y - b.y : a.x - b.x; });
       var lines = [];
       items.forEach(function (it) {
         var l = lines[lines.length - 1];
         if (l && Math.abs(l.y - it.y) <= Math.min(l.size, it.size) * 0.45) {
-          var gap = it.x - l.end; if (!/\s$/.test(l.text) && !/^\s/.test(it.s)) { if (gap > it.size * 2) l.text += '\t'; else if (it.sp || gap > it.size * 0.18) l.text += ' '; }
+          var gap = it.x - l.end; if (gap > it.size * 0.25 && !/\s$/.test(l.text) && !/^\s/.test(it.s)) l.text += gap > it.size * 2 ? '\t' : ' ';
           l.text += it.s; l.end = Math.max(l.end, it.x + it.w); l.items.push(it); l.size = Math.max(l.size, it.size); l.bold = l.bold && it.bold;
         } else lines.push({ y: it.y, x: it.x, end: it.x + it.w, text: it.s, size: it.size, bold: it.bold, items: [it] });
       });
@@ -1353,7 +1351,7 @@
                     var s = pptx.addSlide(), r = c.width / c.height, sw = W, sh = W / r;
                     if (sh > Hh) { sh = Hh; sw = Hh * r; }
                     s.addImage({ data: c.toDataURL('image/jpeg', 0.9), x: (W - sw) / 2, y: (Hh - sh) / 2, w: sw, h: sh });
-                    if (tc) { var t = tc.items.map(function (it) { return (it.str || '') + (it.hasEOL ? '\n' : ''); }).join('').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').trim(); if (t) s.addNotes(t); }   // 깨진 글꼴 PDF의 제어문자 → PPT 파일 깨짐 방지
+                    if (tc) { var t = tc.items.map(function (it) { return (it.str || '') + (it.hasEOL ? '\n' : ''); }).join('').trim(); if (t) s.addNotes(t); }
                     c.width = c.height = 1; pg.cleanup(); U.prog(no / cur.n); return tick().then(next);
                   });
                 });
