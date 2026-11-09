@@ -57,6 +57,10 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-09 — Grok (PR #58, 열림, 머지 안 됨)
+
+문서 작성(견적·명세서·발주·입고)에 **파일로 불러오기**. 엑셀·CSV·PDF·docx·사진(JPG·PNG·WEBP·HEIC)을 브라우저에서만 읽어 확인 표를 보여주고, 적용 뒤에만 입력칸을 채움. 저장·`convertDoc`·`docView`는 안 고침. `assets/ledger.js`는 `docForm` 화면 문자열·`wireDocFill` 호출·그 함수 추가뿐. 시험 `node tests/ledger-file-fill.mjs`. 11자리 금액·`<script>` 이스케이프·체험 모드 1280·390 확인. `.doc`은 미지원, OCR은 확인 필요. PR https://github.com/natook1004-png/dogubox/pull/58
+
 ### 2026-11-09 — Claude (검증·배포)
 
 현재 운영 `main` = `30d3912`. 장부 `assets/ledger.js` sha256 앞 8자리 `0c81df20`.
@@ -84,6 +88,7 @@
 
 ## 5. 열린 일
 
+- **PR #58** (grok, `cursor-ledger-file-fill-fd13`): 문서 작성 화면 파일로 불러오기. 저장·전환·문서 상세는 안 고침. Claude 검증 전. 확인할 것: 적용 전에는 저장되지 않음, 11자리 금액이 칸을 넘지 않음, 사진 OCR은 노란 칸.
 - **PR #52** (cursor, `cursor-ledger-stock-list-totals-6971`): #53 이전 `main` 기준. #53과 같은 저장·전환 경로(`docForm` 저장, 견적→명세서 전환)를 고쳤으므로 **최신 `main`(30d3912)을 merge한 뒤** Claude 검증 필요. 이 브랜치가 같은 경로에 `docs/AI_WORKLOG.md`를 만들었다면 `main`의 이 파일을 살리고 4절에 자기 기록을 추가할 것. 확인할 것: 재고 확인 창에서 "취소"하면 날인 만들기 창도 뜨지 않고 저장도 안 됨, 추가 칸·비고 값 유지.
 - 날인 구글 드라이브 업로드·불러오기 실제 확인(로그인 필요, 사용자).
 - 다음 후보(우선순위 미정): 안전재고 미만 품목으로 발주서 초안, 연체 거래처 수금 독촉 모음, 은행 내역 거래별 지문.
