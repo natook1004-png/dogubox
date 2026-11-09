@@ -76,7 +76,7 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
-  var loading = {}, SRI = {'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js': 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js': 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js': 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F'}; // 외부 스크립트 무결성(SRI) — 파일이 바뀌면 실행하지 않음
+  var loading = {}, SRI = {'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js': 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H', 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js': 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3', 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js': 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js': 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js': 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F'}; // 외부 스크립트 무결성(SRI) — 파일이 바뀌면 실행하지 않음
   function load(k) {
     if (!loading[k]) loading[k] = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = CDN[k]; if (SRI[CDN[k]]) { s.integrity = SRI[CDN[k]]; s.crossOrigin = 'anonymous'; } s.async = true; s.onload = res; s.onerror = function () { loading[k] = null; rej(new Error('LOAD_' + k)); }; document.head.appendChild(s); });
     return loading[k];
@@ -864,9 +864,43 @@
     if (body.length > 1500) body = body.slice(0, 1480) + '\n…(길어서 일부를 줄였습니다)';
     return {subject: subject.trim(), body: body};
   }
+  function docPdfName(d) { return (DOCT[d.type].nm + '_' + (d.pname || '') + '_' + d.no).replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 80) + '.pdf'; }
+  function docPdf(d) { // 견적서·거래명세서·발주서 → A4 PDF 파일(Blob). 브라우저 안에서만 만듦
+    return load('h2c').then(function () { return load('jspdf'); }).then(function () {
+      return new Promise(function (res, rej) {
+        var f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+        f.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff';
+        document.body.appendChild(f);
+        var done = false, fin = function (e, blob) { if (done) return; done = true; setTimeout(function () { f.remove(); }, 0); if (e) rej(e); else res(blob); };
+        f.onload = function () {
+          var dd = f.contentDocument, st = dd.createElement('style');
+          st.textContent = 'body{padding:48px 46px;background:#fff}.v{writing-mode:horizontal-tb!important;white-space:normal!important;width:14px;max-width:14px;letter-spacing:0!important;line-height:1.3;word-break:break-all;text-align:center;padding:4px 5px}'; // 그림 변환은 세로쓰기를 못 그림 → 한 글자씩 줄바꿈
+          dd.head.appendChild(st);
+          var go = function () {
+            window.html2canvas(dd.body, {scale: 2, backgroundColor: '#ffffff', width: 794, windowWidth: 794, logging: false, useCORS: false}).then(function (cv) {
+              var P = new window.jspdf.jsPDF({unit: 'mm', format: 'a4', compress: true}), pw = 210, ph = 297, pxPage = Math.floor(cv.width * ph / pw), y = 0, first = true;
+              while (y < cv.height - 4) {
+                var h = Math.min(pxPage, cv.height - y), part = document.createElement('canvas'); part.width = cv.width; part.height = h;
+                part.getContext('2d').drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h);
+                if (!first) P.addPage(); first = false;
+                P.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, h * pw / cv.width);
+                y += h;
+              }
+              P.setProperties({title: DOCT[d.type].nm + ' ' + d.no, creator: '도구박스 장부'});
+              fin(null, P.output('blob'));
+            }).catch(fin);
+          };
+          if (dd.fonts && dd.fonts.ready) dd.fonts.ready.then(go, go); else go();
+        };
+        f.srcdoc = docHtml(d);
+        setTimeout(function () { fin(new Error('PDF_TIMEOUT')); }, 20000);
+      });
+    });
+  }
+  function saveBlob(blob, name) { var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
   function openOut(url) { var a = document.createElement('a'); a.href = url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
   var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/, MOBILE = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  function openTab(url) { var w = window.open('about:blank', '_blank'); if (!w) return false; try { w.opener = null; } catch (e) {} w.location.href = url; return true; } // 새 탭 (원래 창 접근 차단)
+  function canShareFile(fl) { try { return !!(navigator.share && navigator.canShare && navigator.canShare({files: [fl || new File(['x'], 'a.pdf', {type: 'application/pdf'})]})); } catch (e) { return false; } }
   function sendDoc(d) { // 보내기 창: 받는 사람·제목·본문을 고치고 문서를 미리 본 뒤 Gmail·메일 앱·문자·복사 중 고름. 서버로 보내지 않음
     if (!d || (d.type !== 'quote' && d.type !== 'stmt' && d.type !== 'po')) return;
     var pt = byId('partners', d.pid) || {}, msg = docMessage(d), T = DOCT[d.type], tel = String(pt.tel || '').replace(/[^\d+]/g, '');
@@ -875,16 +909,18 @@
       + (pt.id ? '<label class="wide lg-chk sm" id="lg-send-keep"' + (pt.email ? ' hidden' : '') + '><input type="checkbox" name="keep" checked> 이 이메일을 거래처 "' + esc(pt.name || '') + '"에 저장</label>' : '')
       + fld('su', '제목', msg.subject, 'maxlength="120"', 'wide')
       + '<label class="wide"><span>본문 (고칠 수 있음)</span><textarea name="body" rows="6" maxlength="3000">' + esc(msg.body) + '</textarea></label>'
-      + '<div class="wide lg-sendpv-h"><span>문서 미리보기</span><button type="button" class="lg-link" data-act="print" data-id="' + esc(d.id) + '">PDF로 저장(인쇄)</button></div>'
+      + '<div class="wide lg-sendpv-h"><span>문서 미리보기 · 첨부 파일 <b id="lg-pdfname">' + esc(docPdfName(d)) + '</b></span><button type="button" class="lg-link" data-send="pdf">PDF 파일 받기</button></div>'
       + '<div class="lg-sendpv" id="lg-sendpv"><iframe title="문서 미리보기" sandbox="" tabindex="-1"></iframe></div>'
       + '<p class="lg-err wide" hidden></p>'
-      + '<p class="lg-mute wide">Gmail·메일 앱에서 마지막으로 보내기를 누르면 발송됩니다. 문서 파일을 붙이려면 "PDF로 저장" 후 메일에 첨부하세요. 도구박스는 문서를 대신 보내거나 보관하지 않습니다.</p>'
+      + '<p class="lg-mute wide" id="lg-send-how">' + (MOBILE ? '"PDF 첨부해서 보내기"를 누르고 Gmail(또는 메일·카카오톡)을 고르면 PDF가 붙은 채로 열립니다.' : '"Gmail로 보내기"를 누르면 PDF 파일을 내려받고 Gmail 작성 창이 열립니다. 화면 아래·오른쪽 위에 뜬 PDF 파일을 Gmail 창에 끌어다 놓거나 클립(첨부) 단추로 붙인 뒤 보내기를 누르세요.') + ' 도구박스는 문서를 대신 보내거나 보관하지 않습니다.</p>'
       + '<div class="lg-fa lg-sendbtns"><button type="button" class="lg-btn" data-act="close">닫기</button>'
       + '<button type="button" class="lg-btn" data-send="copy">내용 복사</button>'
       + (tel ? '<button type="button" class="lg-btn" data-send="sms">문자로</button>' : '')
-      + (navigator.share ? '<button type="button" class="lg-btn" data-send="share">다른 앱으로</button>' : '')
-      + (MOBILE ? '<button type="button" class="lg-btn pri" data-send="mailto">메일 앱으로 보내기 (Gmail 등)</button>' // 휴대폰 브라우저는 Gmail 웹 작성 창 주소를 받은편지함으로 돌림 → 메일 앱
-        : '<button type="button" class="lg-btn" data-send="mailto">메일 앱으로</button><button type="button" class="lg-btn pri" data-send="gmail">Gmail로 보내기</button>') + '</div></form>', true);
+      + (MOBILE ? (canShareFile() ? '<button type="button" class="lg-btn" data-send="mailto">메일 앱(본문만)</button><button type="button" class="lg-btn pri" data-send="share">PDF 첨부해서 보내기 (Gmail 등)</button>' : '<button type="button" class="lg-btn pri" data-send="mailto">메일 앱으로 보내기 (Gmail 등)</button>') // 휴대폰: 파일 공유로 Gmail 앱에 PDF 첨부
+        : (canShareFile() ? '<button type="button" class="lg-btn" data-send="share">다른 앱으로(PDF)</button>' : '') + '<button type="button" class="lg-btn" data-send="mailto">메일 앱으로</button><button type="button" class="lg-btn pri" data-send="gmail">Gmail로 보내기 (PDF 받기)</button>') + '</div></form>', true);
+    var pdfP = null, pdfFile = null, pdfName = docPdfName(d);
+    function getPdf() { if (!pdfP) pdfP = docPdf(d).then(function (b) { pdfFile = new File([b], pdfName, {type: 'application/pdf'}); return pdfFile; }, function (e) { pdfP = null; throw e; }); return pdfP; }
+    getPdf().catch(function () {}); // 창을 여는 동안 미리 만들어 둠(누르면 바로 첨부·공유)
     var form = $('#lg-send'), pv = $('#lg-sendpv'), fr = pv && pv.querySelector('iframe');
     if (fr) { fr.srcdoc = docHtml(d); var fit = function () { var w = pv.clientWidth || 600, k = Math.min(1, w / 794); fr.style.transform = 'translateX(' + Math.max(0, (w - 794 * k) / 2) + 'px) scale(' + k + ')'; }; fit(); setTimeout(fit, 50); }
     var keep = $('#lg-send-keep');
@@ -894,11 +930,25 @@
       err.hidden = true;
       if ((how === 'gmail' || how === 'mailto') && !EMAIL_RE.test(to)) { err.textContent = '받는 사람 이메일을 확인해 주세요. 예) name@company.com'; err.hidden = false; form.to.focus(); return; }
       if (to && EMAIL_RE.test(to) && pt.id && keep && !keep.hidden && form.keep && form.keep.checked && to !== pt.email) { pt.email = to; touch('partners', pt); commit(); }
+      var pdfFail = function () { toast('PDF 파일을 만들지 못했습니다. 인터넷 연결을 확인하거나 "PDF로 저장(인쇄)"를 써 주세요.', true); };
+      if (how === 'pdf') { getPdf().then(function (fl) { saveBlob(fl, pdfName); toast(pdfName + ' 파일을 내려받았습니다.'); }, pdfFail); return; }
+      if (how === 'share') {
+        var sh = function (fl) { return navigator.share(fl ? {files: [fl], title: su, text: body} : {title: su, text: text}).then(function () { toast('보내는 창을 열었습니다. 받는 사람을 고르고 보내기를 눌러 주세요.'); }, function (e) { if (e && e.name !== 'AbortError') toast('공유 창을 열지 못했습니다. "PDF 파일 받기" 뒤 메일에 붙여 주세요.', true); }); };
+        if (pdfFile && canShareFile(pdfFile)) { sh(pdfFile); return; } // 미리 만든 파일 → 누른 즉시 공유(휴대폰은 바로 눌러야 공유가 허용됨)
+        getPdf().then(function (fl) { if (canShareFile(fl)) sh(fl); else { saveBlob(fl, pdfName); toast('이 기기에서는 파일 공유가 안 되어 PDF를 내려받았습니다. 메일에 붙여 주세요.'); } }, pdfFail); return;
+      }
       if (how === 'gmail') {
         var gu = function (b) { return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(su) + '&body=' + encodeURIComponent(b); };
-        var blocked = '새 탭을 열지 못했습니다. 주소창 오른쪽의 팝업 차단을 "허용"으로 바꾼 뒤 다시 눌러 주세요.';
-        if (gu(body).length > 7000) { var gw = window.open('about:blank', '_blank'); if (!gw) { toast(blocked, true); return; } try { gw.opener = null; } catch (e) {} copyText(body, function (copied) { gw.location.href = gu('(내용이 길어 복사해 두었습니다. 여기에 붙여 넣어 주세요.)'); toast('Gmail 작성 창을 열었습니다. ' + (copied ? '내용이 길어 복사해 두었으니' : '복사한 내용을') + ' 본문에 붙여 넣어 주세요.'); }); return; }
-        if (openTab(gu(body))) toast('Gmail 작성 창을 열었습니다. 확인 후 보내기를 눌러 주세요.'); else toast(blocked, true);
+        var gw = window.open('about:blank', '_blank'); // 누른 순간 탭을 열어 둠(나중에 열면 팝업 차단)
+        if (!gw) { toast('새 탭을 열지 못했습니다. 주소창 오른쪽의 팝업 차단을 "허용"으로 바꾼 뒤 다시 눌러 주세요.', true); return; }
+        try { gw.opener = null; } catch (e) {}
+        var long = gu(body).length > 7000;
+        var copied = long ? new Promise(function (r) { copyText(body, r); }) : Promise.resolve(null);
+        var pdf = getPdf().then(function (fl) { saveBlob(fl, pdfName); return true; }, function () { return false; });
+        Promise.all([copied, pdf]).then(function (r) {
+          gw.location.href = gu(long ? '(내용이 길어 복사해 두었습니다. 여기에 붙여 넣어 주세요.)' : body);
+          toast((r[1] ? 'PDF(' + pdfName + ')를 내려받고 ' : 'PDF를 만들지 못해 본문만 넣어 ') + 'Gmail 작성 창을 열었습니다.' + (long ? (r[0] ? ' 내용이 길어 복사해 두었으니 본문에 붙여 넣고,' : ' 복사한 내용을 본문에 붙여 넣고,') : '') + (r[1] ? ' PDF를 Gmail 창에 끌어다 놓거나 클립 단추로 붙인 뒤 보내기를 눌러 주세요.' : ' 확인 후 보내기를 눌러 주세요.'), !r[1]);
+        });
         return;
       }
       if (how === 'mailto') {
@@ -907,7 +957,6 @@
         openOut(mu(body)); toast('메일 창을 열었습니다. 앱에서 보내기를 눌러 주세요.'); return;
       }
       if (how === 'sms') { openOut('sms:' + tel + '?&body=' + encodeURIComponent(text)); toast('문자 창을 열었습니다. 앱에서 보내기를 눌러 주세요.'); return; }
-      if (how === 'share') { navigator.share({title: su, text: text}).catch(function () {}); return; }
       copyText(text, function (copied) { if (copied) toast('내용을 복사했습니다. 카카오톡 등에 붙여 넣으세요.'); });
     }; });
   }
@@ -1124,7 +1173,7 @@
 
   // ---------- 사업자등록증 읽기 (PDF 글자층 → 없으면 브라우저 OCR, 서버 전송 없음) ----------
   var OCRCDN = {tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', tworker: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js', tcore: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1', tlang: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/kor@1.0.0/4.0.0_best_int', pdfjs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', pdfw: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'};
-  CDN.tess = OCRCDN.tess; CDN.pdfjs = OCRCDN.pdfjs;
+  CDN.tess = OCRCDN.tess; CDN.pdfjs = OCRCDN.pdfjs; CDN.h2c = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; CDN.jspdf = 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';
   var BRC_LBL = {no: ['등록번호'], name: ['법인명(단체명)', '법인명', '단체명', '상호'], ceo: ['대표자', '성명'], addr: ['사업장소재지', '본점소재지', '사업장주소', '소재지'], biz: ['업태'], item: ['종목']};
   var BRC_STOP = ['등록번호', '법인등록번호', '상호', '법인명', '성명', '대표자', '생년월일', '개업연월일', '법인등록', '사업장소재지', '본점소재지', '사업의종류', '업태', '종목', '발급사유', '공동사업자', '사업자단위', '전자세금계산서', '교부', '국세청', '세무서장', '주민등록번호'];
   function lre(label) { return new RegExp(Array.from(label).map(function (c) { return c.replace(/[()]/g, '\\$&'); }).join('\\s*')); }
