@@ -57,9 +57,9 @@
 
 ## 4. 최근 기록 (최신이 위)
 
-### 2026-11-10 — Grok (구현, 내부 AI 초안)
+### 2026-11-10 — Grok (구현, 내부 AI 초안, PR #65 열림)
 
-운영자 전용 Workers AI 초안. `/admin/ai/`, `/api/admin/ai/*`. 번역·블로그·Q&A·실시간 요약·SEO는 초안만 만들고 장부·공개 글은 건드리지 않음. 비밀값 `ADMIN_TOKEN`은 커밋하지 않음. 시험 `node --test --test-concurrency=1 tests/internal-ai.mjs`. 문서 `docs/INTERNAL_AI.md`. 머지·배포 안 함.
+운영자 전용 Workers AI 초안. `/admin/ai/`, `/api/admin/ai/*`. 번역·블로그·Q&A·실시간 요약·SEO는 초안만 만들고 장부·공개 글은 건드리지 않음. 비밀값 `ADMIN_TOKEN`은 커밋하지 않음. 시험 `node --test --test-concurrency=1 tests/internal-ai.mjs`. 문서 `docs/INTERNAL_AI.md`. [PR #65](https://github.com/natook1004-png/dogubox/pull/65). 머지·배포 안 함.
 
 ### 2026-11-10 — Grok (리서치, 이슈 #59, PR #60 열림)
 
