@@ -48,6 +48,21 @@ invocation_logs = true
 #   npx wrangler secret put ADMIN_TOKEN
 # 실시간 요약 크론은 기본 꺼짐. 켜려면 대시보드 변수 ADMIN_AI_CRON = "1" (이 파일에는 넣지 않음).
 # 사이트 점검 크론은 기본 꺼짐. 켜려면 대시보드 변수 ADMIN_AI_HEALTH_CRON = "1" (이 파일에는 넣지 않음).
-# 알림은 기본 꺼짐. ADMIN_AI_NOTIFY = "1" 이어도 구현된 채널이 없으면 보내지 않는다. 웹훅 주소는 넣지 않음.
+# 알림은 기본 꺼짐. ADMIN_AI_NOTIFY = "1" 이고 ADMIN_AI_NOTIFY_CHANNEL = "email" 일 때만
+# 아래 메일 바인딩으로 보낸다. 슬랙·웹훅 주소는 넣지 않음.
+# 자동화(src/admin/internal-workflows.mjs)도 기본 꺼짐.
+# 켜려면 대시보드 변수만 둔다. 이 파일에 넣지 않는다.
+#   ADMIN_WORKFLOWS = "1"
+#   ADMIN_WF_HEALTH / ADMIN_WF_QNA / ADMIN_WF_ERRORS / ADMIN_WF_WEEKLY / ADMIN_WF_BLOG = "1"
+#   ADMIN_NOTIFY_EMAIL, ADMIN_NOTIFY_FROM (검증된 주소. 여기에 적지 않음)
+#   선택: RESEND_API_KEY (send_email 바인딩이 없을 때만)
+# 기존 크론 "15 22,1,4,8 * * *" = UTC 22:15·01:15·04:15·08:15 = KST 07:15·10:15·13:15·17:15.
+# 월요일 주간 보고는 KST 월요일 12시 이전(KST 07:15·10:15)에만 보내고, 그 주는 한 번이다.
+# Email Routing 을 dogubox.kr 에 연결하고 받는 주소를 검증한 뒤에만 주석을 푼다. 주소는 적지 않는다.
+# [[send_email]]
+# name = "EMAIL"
+# 상태 저장은 기본으로 BLOG KV 의 iai:wf: 키다. 분리하려면 대시보드에서 KV 를 만든 뒤 주석을 푼다.
+# [[kv_namespaces]]
+# binding = "WORKFLOWS"
 [ai]
 binding = "AI"

@@ -1,4 +1,5 @@
 import { iaiExtraHtml, iaiExtraScript, iaiRouteExtra, iaiReadHealth } from './internal-ai-ext.mjs';
+import { iaiWorkflowHtml, iaiWorkflowScript, iaiRouteWorkflows, iaiWorkflowStatus } from './internal-workflows.mjs';
 // 운영자 전용 Workers AI 초안 (2026-11-10).
 // 공개 페이지·블로그 게시·Q&A 등록·삭제를 하지 않는다. 장부(ledger)·구글 시트·USERS 는 읽지도 쓰지도 않는다.
 // 모델 아이디는 이 파일의 IAI_MODELS 만 본다.
@@ -506,10 +507,11 @@ export function iaiAdminPage(tools) {
     + "document.getElementById('seo-go').onclick=function(){api('/api/admin/ai/seo',{suggest:true}).then(function(j){if(j)show('seo-out',j);});};"
     + "document.getElementById('use').onclick=function(){api('/api/admin/ai/usage').then(function(j){if(j)show('use-out',j);});};"
     + iaiExtraScript()
+    + iaiWorkflowScript()
     + "})();";
   return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>내부 AI 초안 · 도구박스 운영자</title><style>' + css + '</style></head><body><main>'
     + '<p><a href="/admin/">← 방문 통계</a></p><h1>내부 AI 초안</h1>'
-    + '<p class="note">운영자만 씁니다. 결과는 모두 초안이며 블로그 게시, Q&amp;A 등록·삭제, 번역 반영, 공개 페이지 수정, 알림 발송을 하지 않습니다. 장부 데이터는 읽지 않습니다. 토큰은 이 탭의 sessionStorage에만 둡니다.</p>'
+    + '<p class="note">운영자만 씁니다. 번역·블로그·Q&amp;A·점검 결과는 초안이며 블로그 게시, Q&amp;A 등록·삭제, 번역 반영, 공개 페이지 수정은 하지 않습니다. 자동화 탭은 대시보드에서 켠 뒤에만 운영자 메일로 알리고, 승인해도 올리지 않습니다. 장부 데이터는 읽지 않습니다. 토큰은 이 탭의 sessionStorage에만 둡니다.</p>'
     + '<div class="tabbar" role="tablist">'
     + '<button type="button" class="tab on" data-tab="tr" role="tab" aria-selected="true">번역</button>'
     + '<button type="button" class="tab" data-tab="bl" role="tab" aria-selected="false">블로그</button>'
@@ -523,6 +525,7 @@ export function iaiAdminPage(tools) {
     + '<button type="button" class="tab" data-tab="tc" role="tab" aria-selected="false">도구 문구</button>'
     + '<button type="button" class="tab" data-tab="fm" role="tab" aria-selected="false">서식 검수</button>'
     + '<button type="button" class="tab" data-tab="al" role="tab" aria-selected="false">대체 텍스트</button>'
+    + '<button type="button" class="tab" data-tab="wf" role="tab" aria-selected="false">자동화</button>'
     + '</div>'
     + '<section data-panel="tok"><h2>토큰</h2><label for="tok">ADMIN_TOKEN</label><input id="tok" type="password" autocomplete="off" data-store="sessionStorage"><button id="save" type="button">이 탭에만 기억</button><p id="status" class="note" role="status"></p><button id="use" class="alt" type="button">오늘 호출 횟수</button><div id="use-out"></div></section>'
     + '<section data-panel="tr"><h2>다국어 번역 초안</h2><p class="note">i18n 원문 형식의 JSON 배열입니다. 예: [{"id":"pdf-merge.order","ko":"끌어서 순서를 바꿉니다"}]</p><label for="tr-json">한국어 문구</label><textarea id="tr-json" placeholder=\'[{"id":"pdf-merge.order","ko":"..."}]\'></textarea><button id="tr-go" type="button">번역 초안</button><button id="tr-scan" class="alt" type="button">남은 한국어 검사</button><div id="tr-out"></div></section>'
@@ -531,6 +534,7 @@ export function iaiAdminPage(tools) {
     + '<section data-panel="rt" hidden><h2>실시간·유튜브 요약 초안</h2><p class="note">비우면 오늘 유튜브 스냅샷을 읽습니다. 크론 요약은 ADMIN_AI_CRON=1 일 때만 저장되며 기본은 꺼져 있습니다. 공개 페이지는 바꾸지 않습니다.</p><label for="rt-json">순위 JSON (선택)</label><textarea id="rt-json" placeholder="items 배열. 비우면 오늘 스냅샷"></textarea><button id="rt-go" type="button">요약 초안</button><button id="rt-saved" class="alt" type="button">저장된 크론 초안</button><div id="rt-out"></div></section>'
     + '<section data-panel="seo" hidden><h2>SEO 점검</h2><p class="note">사이트맵에 해당하는 페이지의 title, description, h1, hreflang을 보고 고칠 초안만 제안합니다.</p><button id="seo-go" type="button">점검하고 초안 받기</button><div id="seo-out"></div></section>'
     + iaiExtraHtml()
+    + iaiWorkflowHtml()
     + '</main><script>' + script + '</script></body></html>';
 }
 
@@ -583,6 +587,7 @@ export async function handleInternalAi(request, env, url, deps) {
   }
   try {
     if (request.method === 'GET' && path === '/api/admin/ai/usage') return iaiJson(await iaiUsage(env || {}));
+    if (request.method === 'GET' && path === '/api/admin/ai/workflows') return iaiJson(await iaiWorkflowStatus(env || {}));
     if (request.method === 'GET' && path === '/api/admin/ai/health') {
       const saved = await iaiReadHealth(env || {});
       const dl = iaiDownload(url, saved && saved.saved);
@@ -706,6 +711,11 @@ export async function handleInternalAi(request, env, url, deps) {
       merged.file = { name: 'seo-draft.json', type: 'application/json; charset=utf-8', body: JSON.stringify({ draft: true, published: false, issues: merged.issues, suggestions: merged.suggestions }, null, 2) };
       const dl = iaiDownload(url, merged);
       return dl || iaiJson(merged);
+    }
+    const wf = await iaiRouteWorkflows({ path, env: env || {}, url, body, d, request });
+    if (wf) {
+      if (wf.response) return wf.response;
+      return iaiJson(wf.data);
     }
     const extra = await iaiRouteExtra({ path, env: env || {}, url, body, d, request });
     if (extra) {

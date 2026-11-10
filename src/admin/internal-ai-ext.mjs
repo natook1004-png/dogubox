@@ -6,10 +6,15 @@ import { esc, IAI_MODELS, IAI_TITLE_MAX, IAI_DESC_MAX, iaiClean, iaiJson, iaiFai
 export const IAI_HEALTH_PATHS = ['/', '/pdf-merge/', '/pdf-compress/', '/ledger/', '/quotation/', '/forms/', '/keyword/', '/keyword/rank/', '/keyword/blog-rank/', '/realtime/youtube/', '/resignation-letter/', '/employment-certificate/', '/career-certificate/', '/blog/', '/qna/'];
 export const IAI_HEALTH_KEY = 'iai:report:health';
 export const IAI_KW_CACHE_PREFIX = 'iai:cache:kwgap:';
-/** 알림 채널. 비어 있다. Slack·웹훅은 나중에 함수를 넣되, 주소는 비밀값으로만 둔다. */
+/** 고정 채널 목록. 비어 있다. 메일(email)은 IAI_NOTIFIERS 에 넣지 않고 iaiSetNotifyExtra 로만 연결한다. */
 export const IAI_NOTIFIERS = Object.freeze({});
 const IAI_KW_CATS = ['it', 'life', 'money'];
+const iaiNotifyExtra = { email: null };
 
+export function iaiSetNotifyExtra(map) {
+  if (!map || typeof map.email !== 'function') return;
+  iaiNotifyExtra.email = map.email;
+}
 export function iaiNotifyConfig(env) {
   return {
     enabled: String(env && env.ADMIN_AI_NOTIFY || '') === '1',
@@ -20,9 +25,11 @@ export async function iaiNotify(env, report) {
   const cfg = iaiNotifyConfig(env);
   const implemented = Object.keys(IAI_NOTIFIERS);
   if (!cfg.enabled) return { sent: false, reason: 'off', channel: '', implemented };
-  const fn = IAI_NOTIFIERS[cfg.channel];
+  const extra = cfg.channel === 'email' ? iaiNotifyExtra.email : null;
+  const fn = IAI_NOTIFIERS[cfg.channel] || extra;
   if (typeof fn !== 'function') return { sent: false, reason: 'no-channel', channel: cfg.channel, implemented };
-  await fn(report, env);
+  const result = await fn(report, env);
+  if (result && result.sent === false) return { sent: false, reason: result.reason || 'skip', channel: cfg.channel, implemented };
   return { sent: true, reason: '', channel: cfg.channel, implemented };
 }
 
@@ -315,7 +322,7 @@ function iaiKstDays() {
   const now = Date.now();
   return [0, 1].map(d => new Date(now + 9 * 3600e3 - d * 86400000).toISOString().slice(0, 10));
 }
-async function iaiLoadKeywordRows(env) {
+export async function iaiLoadKeywordRows(env) {
   const rows = [];
   if (!env || !env.BLOG || !env.BLOG.get) return rows;
   const days = iaiKstDays();
@@ -629,7 +636,7 @@ export async function iaiRouteExtra(ctx) {
 }
 
 export function iaiExtraHtml() {
-  return '<section data-panel="hl" hidden><h2>사이트 자동 점검</h2><p class="note">사이트맵에 있는 주요 주소를 읽어 HTTP 상태와 title·h1·main, 홈 유튜브 TOP 5 스켈레톤(이슈 #62)을 봅니다. 브라우저는 실행하지 않습니다. 결과는 KV에만 남고, 알림 채널은 아직 없어 보내지 않습니다. 크론은 ADMIN_AI_HEALTH_CRON=1 일 때만 돌며 기본은 꺼져 있습니다.</p><label for="hl-paths">주소 (비우면 기본 목록, 쉼표·줄바꿈)</label><textarea id="hl-paths" placeholder="/ 와 /pdf-merge/"></textarea><label class="ck"><input id="hl-seen" type="checkbox"> 화면에서 유튜브 TOP 5가 빈 칸으로 남았습니다</label><button id="hl-go" type="button">점검하고 요약</button><button id="hl-saved" class="alt" type="button">저장된 보고서</button><div id="hl-out"></div></section>'
+  return '<section data-panel="hl" hidden><h2>사이트 자동 점검</h2><p class="note">사이트맵에 있는 주요 주소를 읽어 HTTP 상태와 title·h1·main, 홈 유튜브 TOP 5 스켈레톤(이슈 #62)을 봅니다. 브라우저는 실행하지 않습니다. 결과는 KV에 남습니다. 메일은 자동화의 매일 점검이 켜져 있거나, ADMIN_AI_NOTIFY=1 이고 채널이 email 일 때만 운영자에게 갑니다. 점검 크론 ADMIN_AI_HEALTH_CRON 은 기본 꺼짐입니다.</p><label for="hl-paths">주소 (비우면 기본 목록, 쉼표·줄바꿈)</label><textarea id="hl-paths" placeholder="/ 와 /pdf-merge/"></textarea><label class="ck"><input id="hl-seen" type="checkbox"> 화면에서 유튜브 TOP 5가 빈 칸으로 남았습니다</label><button id="hl-go" type="button">점검하고 요약</button><button id="hl-saved" class="alt" type="button">저장된 보고서</button><div id="hl-out"></div></section>'
     + '<section data-panel="er" hidden><h2>오류 로그 분석</h2><p class="note">Cloudflare 오류 로그나 JSON을 붙여 넣으면 원인 후보와 고칠 파일을 묶습니다. Cloudflare API는 호출하지 않고, 저장소의 오류 전용 저장소도 없습니다.</p><label for="er-text">로그</label><textarea id="er-text" placeholder="붙여 넣은 로그"></textarea><button id="er-go" type="button">원인 후보</button><div id="er-out"></div></section>'
     + '<section data-panel="st" hidden><h2>이용 통계 해석</h2><p class="note">관리 화면이 모으는 방문·도구·퍼널 숫자로 주간 초안을 씁니다. 비우면 그 통계를 읽습니다. 숫자를 새로 만들지 않고, 전환율로 단정하지 않습니다.</p><label for="st-json">통계 JSON (선택)</label><textarea id="st-json" placeholder="비우면 관리 통계"></textarea><button id="st-go" type="button">주간 해석</button><div id="st-out"></div></section>'
     + '<section data-panel="kw" hidden><h2>키워드 기회</h2><p class="note">이미 저장한 블로그·유튜브 스냅샷과 사이트맵을 비교합니다. 네이버 API를 새로 부르지 않고, 하루 동안 결과를 캐시합니다. 글을 올리지 않습니다.</p><label for="kw-json">키워드 JSON (선택)</label><textarea id="kw-json" placeholder="[{&quot;kw&quot;:&quot;주민등록등본&quot;,&quot;total&quot;:12000}]"></textarea><button id="kw-go" type="button">기회 찾기</button><div id="kw-out"></div></section>'

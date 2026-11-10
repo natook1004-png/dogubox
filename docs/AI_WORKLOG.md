@@ -57,6 +57,10 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-10 — Grok (구현, 운영자 자동화 메일, PR 번호는 생성 직후 이 줄에 적음)
+
+운영자 전용 자동화 다섯 가지(매일 점검, 새 질문 초안, 오류 급증, 월요일 주간 보고, 새 글 초안). 기본 꺼짐. 메일은 Email Routing `send_email`(주석) 또는 `RESEND_API_KEY`. 승인해도 공개·답변하지 않음. 시험 `node --test --test-concurrency=1 tests/internal-ai.mjs tests/internal-ai-ext.mjs tests/internal-workflows.mjs`. 브랜치 `cursor-internal-workflows-email-690e`. 베이스는 #66 브랜치. Claude가 머지할 순서: **#65 → #66 → 이 PR**. 그 다음 운영자가 Email Routing·받는 주소 검증·`ADMIN_NOTIFY_EMAIL`/`ADMIN_NOTIFY_FROM`·`ADMIN_WORKFLOWS=1`과 워크플로별 변수를 넣어야 메일이 나간다. 머지·배포 안 함.
+
 ### 2026-11-10 — Grok (구현, 내부 AI 7기능, PR #66 열림, #65 위에 쌓음)
 
 운영자 전용 AI에 사이트 점검·오류 로그·이용 통계·키워드 기회·도구 문구·서식 검수·이미지 대체 텍스트 탭을 추가. 초안만 만들고 공개·발송하지 않음. 점검 크론 `ADMIN_AI_HEALTH_CRON`과 알림 `ADMIN_AI_NOTIFY`는 기본 꺼짐. 알림 채널은 아직 없음. 장부·공개 글은 건드리지 않음. 시험 `node --test --test-concurrency=1 tests/internal-ai.mjs tests/internal-ai-ext.mjs`. 문서 `docs/INTERNAL_AI.md`. [PR #66](https://github.com/natook1004-png/dogubox/pull/66). #65 뒤에 머지. 머지·배포 안 함.
@@ -98,6 +102,7 @@
 
 ## 5. 열린 일
 
+- **운영자 자동화 메일** (grok, `cursor-internal-workflows-email-690e`, #66 위에 쌓음): `src/admin/internal-ai.mjs`, `internal-ai-ext.mjs`, `internal-workflows.mjs`, `build.py`, `wrangler.toml`, `docs/INTERNAL_AI.md`. 머지 순서는 #65 → #66 → 이 PR. 머지·배포 안 함. 메일 발송 전에 운영자 설정(8절)이 필요하다.
 - **PR #52** (cursor, `cursor-ledger-stock-list-totals-6971`): #53 이전 `main` 기준. #53과 같은 저장·전환 경로(`docForm` 저장, 견적→명세서 전환)를 고쳤으므로 **최신 `main`(30d3912)을 merge한 뒤** Claude 검증 필요. 이 브랜치가 같은 경로에 `docs/AI_WORKLOG.md`를 만들었다면 `main`의 이 파일을 살리고 4절에 자기 기록을 추가할 것. 확인할 것: 재고 확인 창에서 "취소"하면 날인 만들기 창도 뜨지 않고 저장도 안 됨, 추가 칸·비고 값 유지.
 - 날인 구글 드라이브 업로드·불러오기 실제 확인(로그인 필요, 사용자).
 - 다음 후보(우선순위 미정): 안전재고 미만 품목으로 발주서 초안, 연체 거래처 수금 독촉 모음, 은행 내역 거래별 지문.
