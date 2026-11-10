@@ -257,12 +257,23 @@ async function handleQnaAdmin(request, env, url) {
   return new Response(html, {headers: {...qH, 'x-robots-tag': 'noindex'}});
 }
 
-async function qnaSitemapXml(env, o) {
-  if (!env.QNA) return '';
-  try { const db = await qDb(env);
+async function qnaIndexEntries(env, o) {
+  if (!env || !env.QNA) return [];
+  try {
+    const db = await qDb(env);
     const rows = (await db.prepare('SELECT id, created FROM q WHERE hidden = 0 AND ncom > 0 ORDER BY created DESC LIMIT 1000').all()).results || [];
-    return '<url><loc>' + o + '/qna/</loc></url>' + rows.map(r => '<url><loc>' + o + '/qna/' + r.id + '/</loc><lastmod>' + new Date(r.created).toISOString().slice(0, 10) + '</lastmod></url>').join('');
-  } catch (e) { return ''; }
+    const list = [{loc: o + '/qna/', lastmod: ''}];
+    for (const r of rows) {
+      const id = Number(r.id);
+      if (!id) continue;
+      list.push({loc: o + '/qna/' + id + '/', lastmod: new Date(r.created).toISOString().slice(0, 10)});
+    }
+    return list;
+  } catch (e) { return []; }
+}
+async function qnaSitemapXml(env, o) {
+  const rows = await qnaIndexEntries(env, o);
+  return rows.map(e => '<url><loc>' + xmlEsc(e.loc) + '</loc>' + (e.lastmod ? '<lastmod>' + xmlEsc(e.lastmod) + '</lastmod>' : '') + '</url>').join('');
 }
 async function qnaCron(env) {
   if (!env.QNA) return;

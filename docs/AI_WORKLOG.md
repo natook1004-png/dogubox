@@ -57,6 +57,10 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-10 — Grok (검색 자동 등록·AI 검색 노출, PR 열림)
+
+IndexNow 키를 저장소에서 빼고 Worker 변수 `INDEXNOW_KEY`로만 읽게 했다. 키가 없으면 알림은 꺼진다. 바뀐 주소만 `https://api.indexnow.org/indexnow` 로 보내고, 블로그 공개·수정과 기존 하루 4번 일정이 그 일을 한다. 사이트맵에 번역 페이지를 넣고 수정일은 원본 파일을 고친 날로 둔다. robots.txt에 AI 크롤러 허용, `/llms.txt`·`/llms-full.txt`, 키워드 화면의 짧은 질문·답을 넣었다. 구글 Indexing API는 쓰지 않는다. 운영자가 할 일은 `docs/INDEXING.md`. 시험: `node --test tests/indexing.test.mjs`, `python3 tests/llms_txt_test.py`, `python3 tests/jsonld_check.py`(빌드 후). 머지·배포 안 함.
+
 ### 2026-11-10 — Grok (리서치, 이슈 #59, PR #60 열림)
 
 코드 변경·머지·배포 없음. 다음에 넣을 ERP 기능은 새 메뉴를 늘리기보다, 매달 손으로 반복하는 일을 버튼 하나로 줄이는 쪽을 권함. [이슈 #59](https://github.com/natook1004-png/dogubox/issues/59).
