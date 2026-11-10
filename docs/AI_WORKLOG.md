@@ -57,6 +57,10 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-10 — Grok (구현, 내부 AI 7기능, #65 위에 쌓음)
+
+운영자 전용 AI에 사이트 점검·오류 로그·이용 통계·키워드 기회·도구 문구·서식 검수·이미지 대체 텍스트 탭을 추가. 초안만 만들고 공개·발송하지 않음. 점검 크론 `ADMIN_AI_HEALTH_CRON`과 알림 `ADMIN_AI_NOTIFY`는 기본 꺼짐. 알림 채널은 아직 없음. 장부·공개 글은 건드리지 않음. 시험 `node --test --test-concurrency=1 tests/internal-ai.mjs tests/internal-ai-ext.mjs`. 문서 `docs/INTERNAL_AI.md`. #65 뒤에 머지. 머지·배포 안 함.
+
 ### 2026-11-10 — Grok (구현, 내부 AI 초안, PR #65 열림)
 
 운영자 전용 Workers AI 초안. `/admin/ai/`, `/api/admin/ai/*`. 번역·블로그·Q&A·실시간 요약·SEO는 초안만 만들고 장부·공개 글은 건드리지 않음. 비밀값 `ADMIN_TOKEN`은 커밋하지 않음. 시험 `node --test --test-concurrency=1 tests/internal-ai.mjs`. 문서 `docs/INTERNAL_AI.md`. [PR #65](https://github.com/natook1004-png/dogubox/pull/65). 머지·배포 안 함.

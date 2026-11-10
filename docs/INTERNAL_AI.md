@@ -1,6 +1,6 @@
 # 내부 AI (운영자 전용)
 
-도구박스 운영자만 쓰는 초안 도구다. 방문자 화면이 아니고, 장부·구글 시트·회원(`USERS`) 데이터는 읽지도 쓰지도 않는다. 번역·블로그·Q&A·실시간 요약·SEO 제안은 **초안**만 만든다. 파일을 고치거나, 글을 올리거나, 질문을 지우거나, 공개 페이지를 바꾸지 않는다.
+도구박스 운영자만 쓰는 초안 도구다. 방문자 화면이 아니고, 장부·구글 시트·회원(`USERS`) 데이터는 읽지도 쓰지도 않는다. 번역·블로그·Q&A·실시간 요약·SEO, 그리고 사이트 점검·오류 로그·이용 통계·키워드 기회·도구 문구·서식 검수·대체 텍스트는 **초안**만 만든다. 파일을 고치거나, 글을 올리거나, 질문을 지우거나, 알림을 보내거나, 공개 페이지를 바꾸지 않는다.
 
 화면: `/admin/ai/` (검색 제외, `noindex`, `robots.txt`의 `Disallow: /admin/`에 포함, 사이트맵에서 `/admin`으로 시작하는 주소를 뺀다).  
 API: `/api/admin/ai/*`. 토큰이 설정되지 않았으면 404, 토큰이 없거나 틀리면 401.
@@ -23,7 +23,10 @@ API: `/api/admin/ai/*`. 토큰이 설정되지 않았으면 404, 토큰이 없�
    ```
 
 3. 실시간 요약 크론은 **기본 꺼짐**이다. 하루 한 번 초안을 KV에만 남기려면 대시보드 변수로 `ADMIN_AI_CRON` = `1`을 넣는다. `wrangler.toml`에는 넣지 않는다. 공개 페이지는 그대로다.
-4. 호출 상한을 바꾸려면 변수 `ADMIN_AI_DAY_CAP`(1~200, 기본 40)을 대시보드에만 둔다.
+4. 사이트 점검 크론도 **기본 꺼짐**이다. 기존 크론 시각에 주요 페이지를 읽어 KV에만 남기려면 대시보드 변수 `ADMIN_AI_HEALTH_CRON` = `1`을 넣는다. 이 파일에는 넣지 않는다. `ADMIN_AI_CRON`과 따로 끈다.
+5. 알림은 **기본 꺼짐**이다. `ADMIN_AI_NOTIFY` = `1`과 `ADMIN_AI_NOTIFY_CHANNEL`을 대시보드에 두어도, 코드의 `IAI_NOTIFIERS`가 비어 있으면 아무것도 보내지 않는다. Slack·웹훅 주소는 비밀값으로만 두고 이 저장소에는 적지 않는다. 채널을 넣을 때는 `src/admin/internal-ai-ext.mjs`의 `IAI_NOTIFIERS`에 함수를 추가한다.
+6. 호출 상한을 바꾸려면 변수 `ADMIN_AI_DAY_CAP`(1~200, 기본 40)을 대시보드에만 둔다.
+7. 점검 주소만 바꾸려면 대시보드 변수 `ADMIN_AI_HEALTH_PATHS`(쉼표로 구분한 경로, 최대 16개)를 둔다. 없으면 코드의 기본 목록을 쓴다. `/admin`은 빼 둔다.
 
 `/admin/ai/`를 열고 토큰을 입력한 뒤 **이 탭에만 기억**을 누른다. 값은 그 탭의 `sessionStorage`(`dgb-admin-ai-token`)에만 있고 서버로 다시 저장하지 않는다. 요청은 `Authorization: Bearer`로만 나간다.
 
@@ -34,9 +37,12 @@ API: `/api/admin/ai/*`. 토큰이 설정되지 않았으면 404, 토큰이 없�
 | 용도 | 상수 | 모델 | 문서에 적힌 단가 |
 |---|---|---|---|
 | 번역, 요약, SEO 문장, 분류에 가까운 짧은 JSON | `IAI_MODELS.fast` | `@cf/ibm-granite/granite-4.0-h-micro` | 입력 100만 토큰당 $0.017, 출력 $0.112 |
-| 블로그 글, Q&A 답변 초안. 실패하면 위 모델로 한 번 더 | `IAI_MODELS.draft` | `@cf/mistralai/mistral-small-3.1-24b-instruct` | 입력 100만 토큰당 $0.351, 출력 $0.555 |
+| 블로그 글, Q&A 답변 초안, 새 도구 문구. 실패하면 위 모델로 한 번 더 | `IAI_MODELS.draft` | `@cf/mistralai/mistral-small-3.1-24b-instruct` | 입력 100만 토큰당 $0.351, 출력 $0.555 |
+| 이미지 대체 텍스트. 요청에 이미지 바이트가 있을 때만. 실패하면 빠른 모델로 주변 문장을 쓴다 | `IAI_MODELS.vision` | `@cf/meta/llama-3.2-11b-vision-instruct` | 입력 100만 토큰당 $0.049, 출력 $0.676 |
 
-바인딩 호출은 `env.AI.run(model, { messages, max_tokens, temperature })`다.
+`@cf/llava-hf/llava-1.5-7b-hf`는 2026-11-20 폐기 목록에 있어 쓰지 않는다. 비전 모델은 계정에서 한 번 `{"prompt":"agree"}`로 Meta 라이선스에 동의한 뒤에 응답한다. 그 동의 호출은 이 코드가 대신하지 않는다. 바이트가 없거나 비전 호출이 실패하면 주변 제목·캡션으로 초안을 만든다.
+
+바인딩 호출은 `env.AI.run(model, { messages, max_tokens, temperature })`다. 비전은 같은 바인딩에 `image`(data URL)를 더한다.
 
 ## 3. 한도
 
@@ -60,7 +66,23 @@ API: `/api/admin/ai/*`. 토큰이 설정되지 않았으면 404, 토큰이 없�
 ## 5. 시험
 
 ```bash
-node --test --test-concurrency=1 tests/internal-ai.mjs
+node --test --test-concurrency=1 tests/internal-ai.mjs tests/internal-ai-ext.mjs
 ```
 
-AI 바인딩은 가짜다. 인증(토큰 없음 404·401), 하루 상한, 이스케이프, `noindex`, 사이트맵에서 `/admin` 제외를 포함한다.
+AI 바인딩은 가짜다. 인증(토큰 없음 404·401), 하루 상한, 이스케이프, `noindex`, 사이트맵에서 `/admin` 제외, 점검 크론·알림이 기본으로 꺼져 있는지를 포함한다.
+
+## 6. 추가 초안 (탭)
+
+모두 `/admin/ai/`의 탭이고 `/api/admin/ai/*`다. 초안만 만들고 파일·공개 글·알림을 바꾸지 않는다. 장부와 `USERS`는 읽지 않는다.
+
+1. **사이트 자동 점검.** `POST /api/admin/ai/health`. 기본 주소(홈, PDF 합치기, 장부, 견적, 서식, 키워드, 블로그·쇼핑·유튜브 랭킹, 사직서·재직·경력증명, 블로그, Q&A)를 `https://dogubox.kr` 또는 허용된 미리보기 주소에서만 읽는다. 다른 호스트는 무시한다. HTTP 상태, title, h1, main을 본다. 홈 `#yt-o`가 `hm-rsk` 스켈레톤만 있고 오늘 KV `yt:snap:0:<KST날짜>`가 비어 있으면 이슈 #62(홈 유튜브 TOP 5가 빈 칸)로 적는다. 스냅샷은 있는데 원본 HTML만 스켈레톤이면 지켜볼 항목이다. 이 점검은 브라우저를 실행하지 않으므로, 화면에서 빈 칸을 봤으면 요청에 `seenEmpty: true`를 보낸다. `/api/yt-rank`나 네이버·유튜브 API는 호출하지 않는다. 최신 보고서는 KV `iai:report:health`에만 둔다. `GET /api/admin/ai/health`로 다시 읽는다. 모델 바인딩이 없어도 점검 결과만 200으로 남기고 요약은 비운다. 다른 초안 API는 바인딩이 없으면 503이다.
+2. **오류 로그 분석.** `POST /api/admin/ai/errors`. 붙여 넣은 텍스트나 JSON만 묶는다. 저장소에는 오류 로그 저장소가 없고, Analytics Engine `EV`는 익명 사용 횟수라 읽지 않는다. Cloudflare API용 비밀값은 쓰지 않는다. 원인 후보의 파일은 로그에 실제로 나온 `src/`, `assets/`, `tools/`, `build.py`만 남긴다.
+3. **이용 통계 해석.** `POST /api/admin/ai/stats`. 방문 통계 화면과 같은 읽기(`read`) 또는 요청에 붙인 통계 JSON으로 주간 초안을 쓴다. 최근 7일 하루평균과 그 앞(30일−7일)을 비교해 오른 도구·내린 도구를 고르고, 방문 → 도구 조회 → 파일 선택 → 시작 → 성공 → 다운로드에서 숫자가 60% 밑으로 줄어든 지점을 적는다. 단위가 달라 전환율로 쓰지 않는다. 통계 토큰은 모델에 넘기지 않는다.
+4. **키워드 기회.** `POST /api/admin/ai/keywords`. KV에 이미 있는 `br2:snap:<주제>:<날짜>`(it·life·money)와 `yt:snap:0:<날짜>`의 검색수만 읽고, 사이트맵 제목·도구 이름에 없는 말을 고른다. 월 검색수 100 미만은 빼 둔다. 네이버 검색광고·데이터랩은 새로 호출하지 않는다. 결과는 `iai:cache:kwgap:<KST날짜>`에 하루 캐시한다. 요청에 `keywords`를 넣으면 그 목록만 쓰고 캐시하지 않는다.
+5. **새 도구 페이지 문구.** `POST /api/admin/ai/tool-copy`. 이름과 설명으로 `title`, `desc`, `lead`, `tools/<slug>.after.html`과 같은 `h2#howto` 단계와 `h2#faq` 질문 초안을 만든다. 파일로 저장하지 않는다.
+6. **서식 문구 검수.** `POST /api/admin/ai/forms`. `assets/docsimple.js`와 사직서·재직·경력증명 등 `tools/*.after.html`에서 한국어 줄을 골라, 맞춤법·어색한 표현을 파일 이름과 줄 번호로 제안한다. 입력에 없는 줄은 버린다. 원본은 고치지 않는다.
+7. **이미지 대체 텍스트.** `POST /api/admin/ai/alt`. 빌드된 페이지의 `img` 가운데 alt가 없거나 빈 것과, 공개 블로그 목록·글의 빈 alt를 찾는다. 글은 읽기만 한다. 요청에 이미지 data URL이 있으면 비전 모델로, 없으면 주변 제목으로 초안을 만든다. 외부 사진 주소는 받아서 다시 받지 않는다. 페이지에 넣지 않는다.
+
+## 7. 알림 인터페이스
+
+`iaiNotify(env, report)`가 유일한 출구다. `ADMIN_AI_NOTIFY`가 `1`이 아니면 `{ sent: false, reason: 'off' }`를 반환한다. `1`이어도 `IAI_NOTIFIERS`에 그 채널 함수가 없으면 `{ sent: false, reason: 'no-channel' }`이다. 지금 등록된 채널은 없다. 보고서를 KV에 남기는 것과 사람에게 보내는 것은 별개다.
