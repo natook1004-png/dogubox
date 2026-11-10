@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,6 +28,35 @@ function unzip(buf) {
   return files;
 }
 async function blobBuf(blob) { return Buffer.from(await blob.arrayBuffer()); }
+function assertXml(files) {
+  const payload = {};
+  Object.keys(files).forEach((name) => {
+    if (/\.(xml|rels)$/.test(name)) payload[name] = files[name].toString('utf8');
+  });
+  const py = [
+    'import json, sys, xml.etree.ElementTree as ET',
+    'files = json.load(sys.stdin)',
+    'for name, text in files.items():',
+    '    try:',
+    '        ET.fromstring(text)',
+    '    except ET.ParseError as e:',
+    '        sys.stderr.write(name + ": " + str(e) + "\\n")',
+    '        sys.exit(1)',
+    'styles = files.get("xl/styles.xml")',
+    'if styles:',
+    '    root = ET.fromstring(styles)',
+    '    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}',
+    '    xfs = root.find("m:cellXfs", ns)',
+    '    kids = list(xfs)',
+    '    count = int(xfs.get("count") or "0")',
+    '    if len(kids) != count:',
+    '        sys.stderr.write("cellXfs count %s != %s\\n" % (count, len(kids)))',
+    '        sys.exit(1)',
+    'print("ok")'
+  ].join('\n');
+  const r = spawnSync('python3', ['-c', py], {input: JSON.stringify(payload), encoding: 'utf8'});
+  if (r.status !== 0) fail((r.stderr || r.stdout || 'xml').trim());
+}
 
 function boot() {
   const listeners = [];
@@ -147,8 +177,9 @@ S.lines[1].tax = 31920; S.docs[0].tax = 1481513388;
 const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
 assert(!/\.ceo-td\{[^}]*overflow:\s*hidden/.test(css), '대표 칸이 overflow:hidden 으로 날인을 자르지 않음');
 assert(/\.inseal\{[^}]*width:50px/.test(css) && /\.inseal\{[^}]*height:50px/.test(css), '날인 칸은 50px');
-assert(/\.sealimg\{[^}]*width:46px/.test(css) && /\.sealimg\{[^}]*left:2px/.test(css) && /\.sealimg\{[^}]*top:2px/.test(css), '도장 그림은 (인) 칸 안');
-assert(html.includes('class="inseal">(인)<img class="sealimg"'), '(인)과 도장이 한 칸');
+assert(/\.sealimg\{[^}]*width:46px/.test(css) && /\.sealimg\{[^}]*z-index:1/.test(css) && !/\.sealimg\{[^}]*mix-blend-mode/.test(css), '도장은 (인) 위에');
+assert(/\.inmark\{[^}]*color:#c8c8c8/.test(css), '(인)은 옅은 회색');
+assert(html.includes('class="inmark">(인)</span><img class="sealimg"'), '이름 옆 (인) 위에 도장');
 assert(html.includes('홍길동') && html.includes('class="ceo-td"'), '대표 이름');
 const long = api.docHtml(Object.assign({}, S.docs[0], {type: 'po'}));
 assert(long.includes('발주자') && long.includes('수신') && /class="ceo-td"[\s\S]*홍길동/.test(long), '발주서도 같은 날인 칸');
@@ -168,7 +199,8 @@ const docxFiles = unzip(await blobBuf(await api.docDocx(S.docs[0])));
 const wx = docxFiles['word/document.xml'].toString('utf8');
 assert(wx.includes('맑은 고딕'), '워드 글꼴');
 assert(docxFiles['word/media/seal.png'] && docxFiles['word/_rels/document.xml.rels'].toString('utf8').includes('rIdSeal'), '워드에 날인 그림');
-assert(wx.includes('(인)') && wx.includes('r:embed="rIdSeal"'), '대표 칸에 (인)과 그림');
+assert(wx.includes('(인)') && wx.includes('r:embed="rIdSeal"') && wx.includes('C8C8C8') && wx.includes('behindDoc="0"'), '워드도 옅은 (인) 위에 도장');
+assertXml(docxFiles);
 assert((wx.match(/등록번호/g) || []).length >= 2, '당사자 표가 둘');
 assert(wx.includes('공급받는자') && wx.includes('공급자'), '나란한 공급받는자·공급자');
 assert(wx.includes('14,814,814,680') && wx.includes('w:noWrap'), '큰 금액은 한 덩어리이고 줄바꿈 없음');
@@ -211,11 +243,47 @@ function colOf(label) {
   let n = 0; for (const ch of ref[1]) n = n * 26 + (ch.charCodeAt(0) - 64);
   return n;
 }
+function spanWidth(label) {
+  const ref = new RegExp('<c r="([A-Z]+)(\\d+)"[^>]*>\\s*<is><t[^>]*>' + label + '</t>').exec(sheet);
+  assert(ref, label + ' 칸');
+  let col = 0;
+  for (const ch of ref[1]) col = col * 26 + (ch.charCodeAt(0) - 64);
+  const row = +ref[2];
+  let end = col;
+  const merges = [...sheet.matchAll(/<mergeCell ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g)];
+  merges.forEach((m) => {
+    let a = 0, b = 0;
+    for (const ch of m[1]) a = a * 26 + (ch.charCodeAt(0) - 64);
+    for (const ch of m[3]) b = b * 26 + (ch.charCodeAt(0) - 64);
+    if (+m[2] === row && a === col && +m[4] === row) end = b;
+  });
+  let w = 0;
+  for (let c = col; c <= end; c++) w += cols.find((x) => x[0] === c)[1];
+  return w;
+}
 ['단가', '공급가액', '세액'].forEach((label) => {
-  const n = colOf(label);
-  const w = cols.find((c) => c[0] === n);
-  assert(w && w[1] >= 18, label + ' 열 너비 ' + (w && w[1]));
+  const w = spanWidth(label);
+  assert(w >= 18, label + ' 표시 너비 ' + w);
 });
+assert(spanWidth('공급받는자') === spanWidth('공급자') && spanWidth('공급받는자') <= 5, '공급자 세로 칸은 공급받는자와 같이 좁다 ' + spanWidth('공급받는자') + '/' + spanWidth('공급자'));
+const mergeList = [...sheet.matchAll(/<mergeCell ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g)].map((m) => {
+  const colN = (letters) => { let n = 0; for (const ch of letters) n = n * 26 + (ch.charCodeAt(0) - 64); return n; };
+  return {c1: colN(m[1]), r1: +m[2], c2: colN(m[3]), r2: +m[4]};
+});
+const byRow = {};
+mergeList.forEach((m) => { for (let rr = m.r1; rr <= m.r2; rr++) (byRow[rr] = byRow[rr] || []).push(m); });
+Object.keys(byRow).forEach((rr) => {
+  const list = byRow[rr].slice().sort((a, b) => a.c1 - b.c1 || a.c2 - b.c2);
+  for (let i = 1; i < list.length; i++) assert(list[i].c1 > list[i - 1].c2, '엑셀 병합이 겹침 행 ' + rr);
+});
+assert(!styles.includes('applyFont="1"/></xf>'), 'xf가 스스로 닫힌 뒤 다시 닫히지 않음');
+assertXml(xFiles);
+for (const type of ['quote', 'po', 'rcpt']) {
+  S.docs[0].type = type;
+  assertXml(unzip(await blobBuf(await api.docXlsx(S.docs[0]))));
+  assertXml(unzip(await blobBuf(await api.docDocx(S.docs[0]))));
+}
+S.docs[0].type = 'stmt';
 assert(sheet.includes('mergeCell'), '엑셀 병합');
 
 // 입고도 파일 받기. 보내기는 견적·명세서·발주만.

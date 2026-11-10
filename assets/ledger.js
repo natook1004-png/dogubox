@@ -1352,7 +1352,7 @@
     var safe = sealSafeDataUrl(sealDataUrl);
     var name = '<span class="ceo-nm">' + esc(ceo || '') + '</span>';
     if (!sealWant() || !safe) return name;
-    return '<span class="ceo-seal">' + name + '<span class="inseal">(인)<img class="sealimg" src="' + safe + '" alt=""></span></span>';
+    return '<span class="ceo-seal">' + name + '<span class="inseal"><span class="inmark">(인)</span><img class="sealimg" src="' + safe + '" alt=""></span></span>';
   }
   function docNumCls(v) {
     var d = String(won(v)).replace(/,/g, '').length;
@@ -1478,8 +1478,9 @@
       + '.pt{table-layout:fixed}.pt th{font-size:11px;white-space:nowrap;padding:4px}.pt td{font-size:12px;word-break:keep-all;overflow-wrap:anywhere}'
       + '.ceo-td{min-height:58px;height:auto;padding:4px 6px;vertical-align:middle;overflow:visible}.ceo-col{width:136px}'
       + '.ceo-seal{display:block;min-height:50px;line-height:1.35;overflow:visible}.ceo-nm{display:inline;word-break:keep-all;overflow-wrap:anywhere;vertical-align:middle}'
-      + '.inseal{display:inline-block;position:relative;width:50px;height:50px;line-height:50px;text-align:center;vertical-align:middle;margin:0 0 0 4px;overflow:visible}'
-      + '.sealimg{position:absolute;left:2px;top:2px;width:46px;height:46px;margin:0;opacity:.88;mix-blend-mode:multiply;pointer-events:none}'
+      + '.inseal{display:inline-block;position:relative;width:50px;height:50px;vertical-align:middle;margin:0 0 0 4px;overflow:visible}'
+      + '.inmark{position:absolute;left:0;top:0;width:50px;height:50px;line-height:50px;text-align:center;color:#c8c8c8;font-size:11px;z-index:0;letter-spacing:0}'
+      + '.sealimg{position:absolute;left:2px;top:2px;width:46px;height:46px;margin:0;z-index:1;opacity:.92;pointer-events:none}'
       + '.sum{margin:8px 0;border:2px solid #111;background:#f7f5f0;padding:8px 12px;font-size:14px;display:flex;justify-content:space-between;gap:8px 16px;align-items:center;flex-wrap:wrap}'
       + '.sum b{font-size:15px;font-variant-numeric:tabular-nums}.items{table-layout:fixed}.items th{font-size:11px;text-align:center;white-space:normal;line-height:1.25}'
       + '.items td{font-size:11.5px}.wrap{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.c{text-align:center}'
@@ -1586,7 +1587,8 @@
       return out || ('<w:r>' + wRPr(o) + '<w:t></w:t></w:r>');
     }
     function sealRun() {
-      return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + emu + '" cy="' + emu + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="1" name="seal"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="seal.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdSeal"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + emu + '" cy="' + emu + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+      var pic = '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="seal.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdSeal"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + emu + '" cy="' + emu + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>';
+      return '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="character"><wp:posOffset>-280000</wp:posOffset></wp:positionH><wp:positionV relativeFrom="line"><wp:posOffset>-140000</wp:posOffset></wp:positionV><wp:extent cx="' + emu + '" cy="' + emu + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="1" name="seal"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>' + pic + '</wp:anchor></w:drawing></w:r>';
     }
     function wCell(o) {
       o = o || {};
@@ -1622,7 +1624,7 @@
       var cols = [400, 860, 1500, 520, 1986]; // 5266
       var spanW = cols[2] + cols[3] + cols[4];
       var ceoRuns = runsOf(o.ceo || '', {});
-      if (p.seal && sealWant() && sealUrl) ceoRuns += runsOf(' (인)', {});
+      if (p.seal && sealWant() && sealUrl) ceoRuns += runsOf('(인)', {color: 'C8C8C8'});
       if (p.seal && wantSeal) ceoRuns += sealRun();
       var vOpt = {w: cols[0], fill: 'F1F3F6', bold: true, align: 'center', valign: 'center', dir: 'tbRl', sz: 18};
       function vCell(mode) { return wCell(Object.assign({vMerge: mode, t: mode === 'restart' ? p.t : ''}, vOpt)); }
@@ -1713,19 +1715,35 @@
   }
   function docXlsx(d) {
     var B = docBundle(d), T = B.T, me = B.me, plan = B.plan, L = B.L, xc = B.xc;
-    var nItem = plan.length, n = Math.max(nItem, 10);
-    var widths = [];
-    for (var i = 0; i < n; i++) {
-      var wch = 12, side = i < 5 ? i : (i < 10 ? i - 5 : -1);
-      if (side === 0) wch = 5; else if (side === 1) wch = 12; else if (side === 2) wch = 16; else if (side === 3) wch = 8; else if (side === 4) wch = 18;
-      if (i < nItem) {
-        var c = plan[i], need = 12;
-        if (c.key === 'name') need = 24; else if (c.key === 'spec') need = 14; else if (c.kind === 'x') need = 12; else if (c.key === 'no') need = 6;
-        else if (c.key === 'qty') need = 10; else if (c.key === 'note') need = 14; else if (c.key === 'price' || c.key === 'sup' || c.key === 'tax') need = 20;
-        if (need > wch) wch = need;
-      }
-      widths.push(wch);
+    var nItem = plan.length;
+    var halfW = [4, 8, 8, 8, 8, 8, 8, 8, 8, 14];
+    var widths = halfW.concat(halfW), n = widths.length, half = halfW.length;
+    function itemNeed(c) {
+      if (c.key === 'no') return 5;
+      if (c.key === 'name') return 16;
+      if (c.key === 'spec') return 12;
+      if (c.kind === 'x') return 10;
+      if (c.key === 'qty') return 8;
+      if (c.key === 'note') return 12;
+      if (c.key === 'price' || c.key === 'sup' || c.key === 'tax') return 18;
+      return 10;
     }
+    function packSpans(needs) {
+      var m = widths.length, cnt = needs.length, spans = [], at = 0;
+      for (var k = 0; k < cnt; k++) {
+        var start = at, acc = 0, remain = cnt - k - 1;
+        if (k === cnt - 1) { spans.push([start, m - 1]); break; }
+        while (at < m - remain) {
+          acc += widths[at];
+          at++;
+          if (acc >= needs[k]) break;
+        }
+        if (at === start) at++;
+        spans.push([start, at - 1]);
+      }
+      return spans;
+    }
+    var spans = packSpans(plan.map(itemNeed));
     var grid = [], merges = [], heights = {};
     function ensure(r) { while (grid.length <= r) grid.push([]); return grid[r]; }
     function put(r, c, v, s, num) { ensure(r)[c] = {v: v == null ? '' : v, s: s, num: !!num}; }
@@ -1733,6 +1751,10 @@
       for (var r = r1; r <= r2; r++) for (var c = c1; c <= c2; c++) { var row = ensure(r); if (!row[c]) row[c] = {v: '', s: s, num: false}; }
     }
     function merge(r1, c1, r2, c2) { if (r1 !== r2 || c1 !== c2) merges.push([r1, c1, r2, c2]); }
+    function putSpan(row, span, v, s, num) {
+      put(row, span[0], v, s, num);
+      if (span[1] > span[0]) { merge(row, span[0], row, span[1]); fill(row, span[0], row, span[1], s); }
+    }
     var r = 0;
     put(r, 0, T.title, 1); merge(r, 0, r, n - 1); fill(r, 0, r, n - 1, 1); heights[r] = 32; r++;
     if (d.sub) { put(r, 0, d.sub, 2); merge(r, 0, r, n - 1); fill(r, 0, r, n - 1, 2); heights[r] = 20; r++; }
@@ -1743,27 +1765,30 @@
     if (d.title) { put(r, 0, '제목: ' + d.title, 3); merge(r, 0, r, n - 1); heights[r] = 18; r++; }
     if (d.rname || d.rtel || d.wname || d.wtel) {
       if (d.rname || d.rtel) put(r, 0, '받는분: ' + [d.rname, d.rtel].filter(Boolean).join(' · '), 3);
-      if (d.wname || d.wtel) { var wc = Math.min(5, n - 1); put(r, wc, '작성: ' + [d.wname, d.wtel].filter(Boolean).join(' · '), 3); if (wc < n - 1) merge(r, wc, r, n - 1); }
+      if (d.wname || d.wtel) { put(r, half, '작성: ' + [d.wname, d.wtel].filter(Boolean).join(' · '), 3); if (half < n - 1) merge(r, half, r, n - 1); }
       heights[r] = 18; r++;
     }
     var pr = r;
     function party(base, p) {
       var o = p.o || {};
       var ceo = (o.ceo || '') + (p.seal && sealWant() && sealSafeDataUrl(sealDataUrl) ? ' (인)' : '');
+      var last = base + half - 1;
       put(pr, base, p.t, 13);
-      put(pr, base + 1, '등록번호', 9); put(pr, base + 2, o.brn || '', 12); merge(pr, base + 2, pr, base + 4);
-      put(pr + 1, base + 1, '상호', 9); put(pr + 1, base + 2, o.name || '', 12); put(pr + 1, base + 3, '대표', 9); put(pr + 1, base + 4, ceo, 12);
-      put(pr + 2, base + 1, '주소', 9); put(pr + 2, base + 2, o.addr || '', 12); merge(pr + 2, base + 2, pr + 2, base + 4);
-      put(pr + 3, base + 1, '업태', 9); put(pr + 3, base + 2, o.biz || '', 12); put(pr + 3, base + 3, '종목', 9); put(pr + 3, base + 4, o.item || '', 12);
+      put(pr, base + 1, '등록번호', 9); put(pr, base + 2, o.brn || '', 12); merge(pr, base + 2, pr, last);
+      put(pr + 1, base + 1, '상호', 9); put(pr + 1, base + 2, o.name || '', 12); merge(pr + 1, base + 2, pr + 1, base + 6);
+      put(pr + 1, base + 7, '대표', 9); put(pr + 1, base + 8, ceo, 12); merge(pr + 1, base + 8, pr + 1, last);
+      put(pr + 2, base + 1, '주소', 9); put(pr + 2, base + 2, o.addr || '', 12); merge(pr + 2, base + 2, pr + 2, last);
+      put(pr + 3, base + 1, '업태', 9); put(pr + 3, base + 2, o.biz || '', 12); merge(pr + 3, base + 2, pr + 3, base + 5);
+      put(pr + 3, base + 6, '종목', 9); put(pr + 3, base + 7, o.item || '', 12); merge(pr + 3, base + 7, pr + 3, last);
       merge(pr, base, pr + 3, base);
-      fill(pr, base, pr + 3, base + 4, 12);
+      fill(pr, base, pr + 3, last, 12);
     }
-    party(0, B.left); party(5, B.right);
+    party(0, B.left); party(half, B.right);
     heights[pr] = 20; heights[pr + 1] = 36; heights[pr + 2] = 22; heights[pr + 3] = 20;
     r = pr + 4;
     r++;
     put(r, 0, docSumText(d, T), 8); merge(r, 0, r, n - 1); fill(r, 0, r, n - 1, 8); heights[r] = 36; r++;
-    plan.forEach(function (c, i) { put(r, i, c.label, 4); });
+    plan.forEach(function (c, i) { putSpan(r, spans[i], c.label, 4); });
     heights[r] = 22; r++;
     function isMoneyKey(k) { return k === 'qty' || k === 'price' || k === 'sup' || k === 'tax'; }
     var showN = Math.max(L.length, 12);
@@ -1773,24 +1798,25 @@
         plan.forEach(function (c, i) {
           if (isMoneyKey(c.key)) {
             var raw = c.key === 'qty' ? l.qty : c.key === 'price' ? l.price : c.key === 'sup' ? l.sup : l.tax;
-            put(r, i, Math.round(num(raw)), 6, true);
-          } else if (c.key === 'no') put(r, i, String(li + 1), 11);
-          else if (c.key === 'name') put(r, i, l.name || '', 5);
-          else if (c.key === 'spec') put(r, i, l.spec || '', 5);
-          else if (c.key === 'note') put(r, i, l.note || '', 5);
-          else if (c.kind === 'x') put(r, i, xv[+c.key.slice(1)] || '', 5);
-          else put(r, i, '', 5);
+            putSpan(r, spans[i], Math.round(num(raw)), 6, true);
+          } else if (c.key === 'no') putSpan(r, spans[i], String(li + 1), 11);
+          else if (c.key === 'name') putSpan(r, spans[i], l.name || '', 5);
+          else if (c.key === 'spec') putSpan(r, spans[i], l.spec || '', 5);
+          else if (c.key === 'note') putSpan(r, spans[i], l.note || '', 5);
+          else if (c.kind === 'x') putSpan(r, spans[i], xv[+c.key.slice(1)] || '', 5);
+          else putSpan(r, spans[i], '', 5);
         });
-      } else plan.forEach(function (c, i) { put(r, i, '', 5); });
+      } else plan.forEach(function (c, i) { putSpan(r, spans[i], '', 5); });
       heights[r] = 18; r++;
     }
     var supAt = 0; plan.forEach(function (c, i) { if (c.key === 'sup') supAt = i; });
+    var labelEnd = spans[supAt][0] - 1;
     put(r, 0, '합 계 (부가세 ' + (ENC.docs.vat[d.vat] || '') + ')', 4);
-    if (supAt > 1) merge(r, 0, r, supAt - 1);
-    fill(r, 0, r, Math.max(0, supAt - 1), 4);
-    if (supAt < nItem) put(r, supAt, Math.round(num(d.sup)), 7, true);
-    if (supAt + 1 < nItem) put(r, supAt + 1, Math.round(num(d.tax)), 7, true);
-    for (var ti = supAt + 2; ti < nItem; ti++) if (!grid[r][ti]) put(r, ti, '', 5);
+    if (labelEnd > 0) merge(r, 0, r, labelEnd);
+    fill(r, 0, r, Math.max(0, labelEnd), 4);
+    putSpan(r, spans[supAt], Math.round(num(d.sup)), 7, true);
+    putSpan(r, spans[supAt + 1], Math.round(num(d.tax)), 7, true);
+    for (var ti = supAt + 2; ti < nItem; ti++) putSpan(r, spans[ti], '', 5);
     heights[r] = 22; r++;
     B.xrows.forEach(function (p) { put(r, 0, p[0] + ': ' + p[1], 3); merge(r, 0, r, n - 1); heights[r] = 18; r++; });
     var memo = docMemoText(d, me);
@@ -1833,7 +1859,7 @@
       + '<xf numFmtId="3" fontId="2" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
       + '<xf numFmtId="0" fontId="3" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
       + '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
-      + '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/></xf>'
+      + '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
       + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
       + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
       + '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
