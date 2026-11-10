@@ -42,8 +42,14 @@ function admPage(body, status = 200, extra = {}) {
 function admLogin(msg, status = 200) {
   return admPage('<main class="adm-login"><h1 style="font-size:22px;margin:0 0 6px">운영자 로그인</h1><p class="dogubox-note">도구박스 방문 통계는 운영자만 볼 수 있습니다.</p>' + (msg ? '<p class="adm-err" role="alert">' + msg + '</p>' : '') + '<form method="post" action="/admin/login"><label for="pw">비밀번호</label><input id="pw" name="password" type="password" autocomplete="current-password" required autofocus><button type="submit">로그인</button></form></main>', status);
 }
-function admDash() {
-  return admPage('<main class="dogubox-shell"><header class="dogubox-heading"><div><a href="/">← 도구박스</a><p class="dogubox-eyebrow">운영자 전용 · 무료도구.kr / dogubox.kr</p><h1>방문 통계</h1><p><a href="/admin/blog/">블로그 관리 →</a></p><p>Cloudflare Web Analytics · 봇 제외 · 이 페이지 방문은 집계되지 않습니다</p></div><div><button type="button" data-dogubox-refresh>새로고침</button> <form class="adm-out" method="post" action="/admin/logout"><button type="submit">로그아웃</button></form></div></header><section id="doguboxMetrics" data-dogubox-detail aria-label="도구박스 통계"><p role="status">통계 조회 중…</p></section><footer><p>읽기 전용 화면입니다. 사이트 설정·배포를 바꾸지 않습니다.</p></footer></main><script>' + ADMIN_UI_FUNNEL + '</script><script>' + ADMIN_UI_ANALYTICS + '</script>');
+function admEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function admDash(request, env) {
+  const cookie=request.headers.get('cookie');
+  const ip=safeClientIp(request.headers.get('cf-connecting-ip'));
+  const label=optOutButtonLabel(cookie);
+  const status=optOutStatusText(cookie, request.headers.get('cf-connecting-ip'), env&&env.ANALYTICS_EXCLUDE_IPS);
+  const ipLine=ip?'<p class="dogubox-note">이 접속 주소: '+admEsc(ip)+'. QA에 쓰는 컴퓨터의 주소를 빼려면 Cloudflare 대시보드 변수 ANALYTICS_EXCLUDE_IPS에 넣습니다. 저장소에는 적지 않습니다.</p>':'';
+  return admPage('<main class="dogubox-shell"><header class="dogubox-heading"><div><a href="/">← 도구박스</a><p class="dogubox-eyebrow">운영자 전용 · 무료도구.kr / dogubox.kr</p><h1>방문 통계</h1><p><a href="/admin/blog/">블로그 관리 →</a></p><p>Cloudflare Web Analytics · 봇 제외 · 이 페이지 방문은 집계되지 않습니다</p><p class="dogubox-note">'+admEsc(status)+'</p>'+ipLine+'</div><div><form class="adm-out" method="post" action="/admin/analytics-optout"><button type="submit">'+admEsc(label)+'</button></form> <button type="button" data-dogubox-refresh>새로고침</button> <form class="adm-out" method="post" action="/admin/logout"><button type="submit">로그아웃</button></form></div></header><section id="doguboxMetrics" data-dogubox-detail aria-label="도구박스 통계"><p role="status">통계 조회 중…</p></section><footer><p>읽기 전용 화면입니다. 사이트 설정·배포를 바꾸지 않습니다. 방문 횟수는 고유 방문자 수가 아닙니다.</p></footer></main><script>' + ADMIN_UI_FUNNEL + '</script><script>' + ADMIN_UI_ANALYTICS + '</script>');
 }
 // 브라우저가 보내는 Sec-Fetch-Site를 우선 사용한다. 없으면 Origin으로 판단한다.
 // (referrer-policy가 no-referrer면 Chrome이 폼 POST에 Origin: null을 보내므로 same-origin 정책을 쓴다)
@@ -84,12 +90,18 @@ async function handleAdmin(request, env, url) {
     return new Response(null, {status: 303, headers: {location: '/admin/', ...ADMIN_H, 'set-cookie': 'dgb_admin=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict'}});
   }
   const authed = await admSessionOk(request, pw);
+  if (p === '/admin/analytics-optout') {
+    if (request.method !== 'POST' || !admSameOrigin(request, url)) return Response.redirect(url.origin + '/admin/', 303);
+    if (!authed) return Response.redirect(url.origin + '/admin/', 303);
+    const on = readCookie(request.headers.get('cookie'), 'dg_noanalytics') === '1';
+    return new Response(null, {status: 303, headers: {location: '/admin/', ...ADMIN_H, 'set-cookie': optOutCookie(!on), 'clear-site-data': '"cache"'}});
+  }
   if (p === '/admin/api/stats') {
     if (!authed) return Response.json({error: 'LOGIN_REQUIRED'}, {status: 401, headers: ADMIN_H});
     if (request.method !== 'GET') return Response.json({error: 'METHOD_NOT_ALLOWED'}, {status: 405, headers: {...ADMIN_H, allow: 'GET'}});
     return Response.json(await read(env), {headers: ADMIN_H});
   }
-  if (p === '/admin/') return authed ? admDash() : admLogin('');
+  if (p === '/admin/') return authed ? admDash(request, env) : admLogin('');
   if (p === '/admin/blog' || p.startsWith('/admin/blog/')) return p === '/admin/blog' ? Response.redirect(url.origin + '/admin/blog/', 301) : handleBlogAdmin(request, env, url, authed);
   return admPage('<main class="adm-login"><p>없는 페이지입니다. <a href="/admin/">통계로 이동</a></p></main>', 404);
 }

@@ -11,6 +11,11 @@ async function handleEv(request, env) {
   try { const t = await request.text(); if (t.length > 300) throw new Error('BIG'); b = JSON.parse(t); } catch (e) { return new Response('', {status: 400, headers: h}); }
   const t = String((b && b.t) || ''), e = String((b && b.e) || ''), k = String((b && b.k) || '');
   if (!EV_ALLOW[t] || !EV_ALLOW[t].includes(e) || !/^[a-z0-9]{0,20}$/.test(k)) return new Response('', {status: 400, headers: h});
-  try { if (env && env.EV) env.EV.writeDataPoint({blobs: [t, e, k], doubles: [1], indexes: [t]}); } catch (x) {}
+  let skip = false;
+  try {
+    const d = decideAnalyticsOptOut({cookieHeader: request.headers.get('cookie'), search: new URL(request.url).searchParams, ip: request.headers.get('cf-connecting-ip'), excludeIps: env && env.ANALYTICS_EXCLUDE_IPS});
+    skip = d.suppress;
+  } catch (x) {}
+  try { if (!skip && env && env.EV) env.EV.writeDataPoint({blobs: [t, e, k], doubles: [1], indexes: [t]}); } catch (x) {}
   return new Response(null, {status: 204, headers: h});
 }
