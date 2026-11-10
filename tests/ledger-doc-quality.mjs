@@ -175,10 +175,11 @@ S.lines[1].tax = 31920; S.docs[0].tax = 1481513388;
 
 // --- 날인: 칸 안에 잘리지 않게 ---
 const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
-assert(!/\.ceo-td\{[^}]*overflow:\s*hidden/.test(css), '대표 칸이 overflow:hidden 으로 날인을 자르지 않음');
-assert(/\.inseal\{[^}]*width:50px/.test(css) && /\.inseal\{[^}]*height:50px/.test(css), '날인 칸은 50px');
-assert(/\.sealimg\{[^}]*width:46px/.test(css) && /\.sealimg\{[^}]*z-index:1/.test(css) && !/\.sealimg\{[^}]*mix-blend-mode/.test(css), '도장은 (인) 위에');
-assert(/\.inmark\{[^}]*color:#c8c8c8/.test(css), '(인)은 옅은 회색');
+assert(!/\.ceo-td\{[^}]*overflow:\s*hidden/.test(css) && !/\.ceo-td\{[^}]*min-height/.test(css), '대표 칸은 도장 높이로 커지지 않고 잘리지 않음');
+assert(!/\.inseal\{[^}]*width:50px/.test(css) && !/\.ceo-seal\{[^}]*min-height/.test(css), '도장 상자 때문에 행이 커지지 않음');
+assert(/overflow:visible/.test(css), '문서에 overflow:visible');
+assert(/\.sealimg\{[^}]*width:46px/.test(css) && /\.sealimg\{[^}]*margin:-23px 0 0 -23px/.test(css) && /\.sealimg\{[^}]*mix-blend-mode:multiply/.test(css) && /\.sealimg\{[^}]*opacity:\.85/.test(css), '도장은 (인) 중앙에서 칸 밖으로 반투명');
+assert(/\.inmark\{[^}]*color:#555/.test(css), '(인)이 도장 아래 보임');
 assert(html.includes('class="inmark">(인)</span><img class="sealimg"'), '이름 옆 (인) 위에 도장');
 assert(html.includes('홍길동') && html.includes('class="ceo-td"'), '대표 이름');
 const long = api.docHtml(Object.assign({}, S.docs[0], {type: 'po'}));
@@ -199,7 +200,8 @@ const docxFiles = unzip(await blobBuf(await api.docDocx(S.docs[0])));
 const wx = docxFiles['word/document.xml'].toString('utf8');
 assert(wx.includes('맑은 고딕'), '워드 글꼴');
 assert(docxFiles['word/media/seal.png'] && docxFiles['word/_rels/document.xml.rels'].toString('utf8').includes('rIdSeal'), '워드에 날인 그림');
-assert(wx.includes('(인)') && wx.includes('r:embed="rIdSeal"') && wx.includes('C8C8C8') && wx.includes('behindDoc="0"'), '워드도 옅은 (인) 위에 도장');
+assert(wx.includes('(인)') && wx.includes('r:embed="rIdSeal"') && wx.includes('555555') && wx.includes('behindDoc="0"') && wx.includes('layoutInCell="0"') && wx.includes('wp:anchor'), '워드는 행을 키우지 않는 떠 있는 도장');
+assert(!wx.includes('w:trHeight'), '워드 대표 행 높이를 도장에 맞추지 않음');
 assertXml(docxFiles);
 assert((wx.match(/등록번호/g) || []).length >= 2, '당사자 표가 둘');
 assert(wx.includes('공급받는자') && wx.includes('공급자'), '나란한 공급받는자·공급자');

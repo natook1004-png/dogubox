@@ -1352,7 +1352,7 @@
     var safe = sealSafeDataUrl(sealDataUrl);
     var name = '<span class="ceo-nm">' + esc(ceo || '') + '</span>';
     if (!sealWant() || !safe) return name;
-    return '<span class="ceo-seal">' + name + '<span class="inseal"><span class="inmark">(인)</span><img class="sealimg" src="' + safe + '" alt=""></span></span>';
+    return '<span class="ceo-seal">' + name + ' <span class="inseal"><span class="inmark">(인)</span><img class="sealimg" src="' + safe + '" alt=""></span></span>';
   }
   function docNumCls(v) {
     var d = String(won(v)).replace(/,/g, '').length;
@@ -1470,17 +1470,18 @@
     tot += '</tr>';
     var who = (d.wname || d.wtel || d.rname || d.rtel) ? '<div class="who"><span>' + ((d.rname || d.rtel) ? '받는분: ' + esc([d.rname, d.rtel].filter(Boolean).join(' · ')) : '') + '</span><span>' + ((d.wname || d.wtel) ? '작성: ' + esc([d.wname, d.wtel].filter(Boolean).join(' · ')) : '') + '</span></div>' : '';
     var xrowHtml = B.xrows.length ? '<div class="xrows">' + B.xrows.map(function (p) { return '<p><b>' + esc(p[0]) + '</b>: ' + esc(p[1]) + '</p>'; }).join('') + '</div>' : '';
-    var css = '@page{size:A4;margin:12mm}body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;font-size:12px;line-height:1.45;margin:0}'
+    var css = '@page{size:A4;margin:12mm}html,body{overflow:visible}body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;font-size:12px;line-height:1.45;margin:0;padding:8px 28px 8px 12px}'
       + 'h1{text-align:center;font-size:26px;letter-spacing:8px;font-weight:800;margin:0 0 4px}.docsu{margin:0 0 10px;text-align:center;font-size:13px;font-weight:700}'
       + '.dt{margin:0 0 6px;font-size:13px;font-weight:700}.meta,.who{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;font-size:12px}'
-      + '.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}table{border-collapse:collapse;width:100%}th,td{border:1px solid #222;padding:4px 6px;vertical-align:middle}'
+      + '.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;overflow:visible}table{border-collapse:collapse;width:100%;overflow:visible}.pt{overflow:visible}'
+      + 'th,td{border:1px solid #222;padding:4px 6px;vertical-align:middle;overflow:visible}'
       + 'th{background:#f1f3f6;font-weight:700}.v{width:24px;text-align:center;letter-spacing:2px;line-height:1.25;background:#f1f3f6;writing-mode:vertical-rl}'
       + '.pt{table-layout:fixed}.pt th{font-size:11px;white-space:nowrap;padding:4px}.pt td{font-size:12px;word-break:keep-all;overflow-wrap:anywhere}'
-      + '.ceo-td{min-height:58px;height:auto;padding:4px 6px;vertical-align:middle;overflow:visible}.ceo-col{width:136px}'
-      + '.ceo-seal{display:block;min-height:50px;line-height:1.35;overflow:visible}.ceo-nm{display:inline;word-break:keep-all;overflow-wrap:anywhere;vertical-align:middle}'
-      + '.inseal{display:inline-block;position:relative;width:50px;height:50px;vertical-align:middle;margin:0 0 0 4px;overflow:visible}'
-      + '.inmark{position:absolute;left:0;top:0;width:50px;height:50px;line-height:50px;text-align:center;color:#c8c8c8;font-size:11px;z-index:0;letter-spacing:0}'
-      + '.sealimg{position:absolute;left:2px;top:2px;width:46px;height:46px;margin:0;z-index:1;opacity:.92;pointer-events:none}'
+      + '.ceo-td{padding:4px 6px;vertical-align:middle;overflow:visible}.ceo-col{width:136px}'
+      + '.ceo-seal{display:inline;line-height:1.35;overflow:visible}.ceo-nm{display:inline;word-break:keep-all;overflow-wrap:anywhere;vertical-align:baseline}'
+      + '.inseal{position:relative;display:inline-block;line-height:inherit;vertical-align:baseline;overflow:visible;z-index:3}'
+      + '.inmark{position:relative;z-index:1;color:#555}'
+      + '.sealimg{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;z-index:2;opacity:.85;mix-blend-mode:multiply;pointer-events:none}'
       + '.sum{margin:8px 0;border:2px solid #111;background:#f7f5f0;padding:8px 12px;font-size:14px;display:flex;justify-content:space-between;gap:8px 16px;align-items:center;flex-wrap:wrap}'
       + '.sum b{font-size:15px;font-variant-numeric:tabular-nums}.items{table-layout:fixed}.items th{font-size:11px;text-align:center;white-space:normal;line-height:1.25}'
       + '.items td{font-size:11.5px}.wrap{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.c{text-align:center}'
@@ -1499,6 +1500,24 @@
       + (d.type === 'quote' ? '<p class="foot">견적 유효기간: 견적일로부터 30일</p>' : '')
       + '<p class="foot">도구박스 장부(dogubox.kr/ledger/)로 작성</p></body></html>';
   }
+  function placeSealsForCanvas(dd) { // 표 칸은 html2canvas가 잘라 내므로, 찍기 직전에 도장을 문서 위로 올려 넘친 부분까지 그린다.
+    var body = dd.body;
+    body.style.position = 'relative';
+    body.style.overflow = 'visible';
+    var origin = body.getBoundingClientRect();
+    Array.prototype.forEach.call(dd.querySelectorAll('img.sealimg'), function (img) {
+      var r = img.getBoundingClientRect();
+      if (!(r.width > 0)) return;
+      img.style.position = 'absolute';
+      img.style.left = (r.left - origin.left) + 'px';
+      img.style.top = (r.top - origin.top) + 'px';
+      img.style.width = r.width + 'px';
+      img.style.height = r.height + 'px';
+      img.style.margin = '0';
+      img.style.zIndex = '30';
+      body.appendChild(img);
+    });
+  }
   function docCanvas(d) { // 문서 HTML → 캔버스 (PDF·JPG·클립보드 공용). docHtml과 같은 날인·칸 순서를 그린다.
     return load('h2c').then(function () {
       return new Promise(function (res, rej) {
@@ -1508,9 +1527,12 @@
         var done = false, fin = function (e, cv) { if (done) return; done = true; setTimeout(function () { f.remove(); }, 0); if (e) rej(e); else res(cv); };
         f.onload = function () {
           var dd = f.contentDocument, st = dd.createElement('style');
-          st.textContent = 'body{padding:48px 46px;background:#fff}.v{writing-mode:horizontal-tb!important;white-space:normal!important;width:14px;max-width:14px;letter-spacing:0!important;line-height:1.3;word-break:break-all;text-align:center;padding:4px 5px}';
+          st.textContent = 'html,body,.two,.pt,table,th,td,.ceo-td,.ceo-seal,.inseal{overflow:visible!important}body{padding:48px 46px;background:#fff;position:relative}.v{writing-mode:horizontal-tb!important;white-space:normal!important;width:14px;max-width:14px;letter-spacing:0!important;line-height:1.3;word-break:break-all;text-align:center;padding:4px 5px}';
           dd.head.appendChild(st);
-          var go = function () { window.html2canvas(dd.body, {scale: 2, backgroundColor: '#ffffff', width: 794, windowWidth: 794, logging: false, useCORS: false}).then(function (cv) { fin(null, cv); }).catch(fin); };
+          var go = function () {
+            placeSealsForCanvas(dd);
+            window.html2canvas(dd.body, {scale: 2, backgroundColor: '#ffffff', width: 794, windowWidth: 794, logging: false, useCORS: false}).then(function (cv) { fin(null, cv); }).catch(fin);
+          };
           if (dd.fonts && dd.fonts.ready) dd.fonts.ready.then(go, go); else go();
         };
         f.srcdoc = docHtml(d);
@@ -1588,7 +1610,7 @@
     }
     function sealRun() {
       var pic = '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="seal.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdSeal"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + emu + '" cy="' + emu + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>';
-      return '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="character"><wp:posOffset>-280000</wp:posOffset></wp:positionH><wp:positionV relativeFrom="line"><wp:posOffset>-140000</wp:posOffset></wp:positionV><wp:extent cx="' + emu + '" cy="' + emu + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="1" name="seal"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>' + pic + '</wp:anchor></w:drawing></w:r>';
+      return '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240" behindDoc="0" locked="0" layoutInCell="0" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="character"><wp:posOffset>-400000</wp:posOffset></wp:positionH><wp:positionV relativeFrom="line"><wp:posOffset>-160000</wp:posOffset></wp:positionV><wp:extent cx="' + emu + '" cy="' + emu + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="1" name="seal"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>' + pic + '</wp:anchor></w:drawing></w:r>';
     }
     function wCell(o) {
       o = o || {};
@@ -1605,7 +1627,7 @@
     }
     function wRow(cells, opt) {
       opt = opt || {};
-      var tr = opt.h ? '<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>' : (opt.tall ? '<w:trPr><w:trHeight w:val="780" w:hRule="atLeast"/><w:cantSplit/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>');
+      var tr = opt.h ? '<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>';
       return '<w:tr>' + tr + cells.join('') + '</w:tr>';
     }
     function tblOpen(cols, opt) {
@@ -1624,7 +1646,7 @@
       var cols = [400, 860, 1500, 520, 1986]; // 5266
       var spanW = cols[2] + cols[3] + cols[4];
       var ceoRuns = runsOf(o.ceo || '', {});
-      if (p.seal && sealWant() && sealUrl) ceoRuns += runsOf('(인)', {color: 'C8C8C8'});
+      if (p.seal && sealWant() && sealUrl) ceoRuns += runsOf('(인)', {color: '555555'});
       if (p.seal && wantSeal) ceoRuns += sealRun();
       var vOpt = {w: cols[0], fill: 'F1F3F6', bold: true, align: 'center', valign: 'center', dir: 'tbRl', sz: 18};
       function vCell(mode) { return wCell(Object.assign({vMerge: mode, t: mode === 'restart' ? p.t : ''}, vOpt)); }
@@ -1633,7 +1655,7 @@
       ]) + wRow([
         vCell('cont'), wCell({t: '상호', w: cols[1], fill: 'F1F3F6', bold: true, align: 'center', sz: 18}), wCell({t: o.name || '', w: cols[2], sz: 20}),
         wCell({t: '대표', w: cols[3], fill: 'F1F3F6', bold: true, align: 'center', sz: 18}), wCell({w: cols[4], runs: ceoRuns, valign: 'center'})
-      ], {tall: true}) + wRow([
+      ]) + wRow([
         vCell('cont'), wCell({t: '주소', w: cols[1], fill: 'F1F3F6', bold: true, align: 'center', sz: 18}), wCell({t: o.addr || '', w: spanW, span: 3, sz: 20})
       ]) + wRow([
         vCell('cont'), wCell({t: '업태', w: cols[1], fill: 'F1F3F6', bold: true, align: 'center', sz: 18}), wCell({t: o.biz || '', w: cols[2], sz: 20}),
@@ -3413,7 +3435,7 @@
   window.addEventListener('focus', function () { if (mode === 'sheet' && pendingCount() && saveState !== 'auth') flush(); });
 
   // 시험용 훅 (화면 동작에는 영향 없음)
-  window.__dgbLedger = {state: function () { return S; }, sm: function () { return SM; }, smHeadInfo: smHeadInfo, smReceipt: smReceipt, smTextLines: smTextLines, smSheet: smSheet, rawText: function (file) { var isPdf = /\.pdf$/i.test(file.name); return isPdf ? pdfText(file) : imgCanvas(file).then(function (c) { return ocr(deline(c), null, '4'); }).then(function (t) { return {text: t}; }); }, balances: balances, report: report, costing: costing, parseBank: parseBank, bankMatch: bankMatch, parseBRC: parseBRC, rowsToPartners: rowsToPartners, toDate: toDate, stockOf: stockOf, calcLine: calcLine, parsePaste: parsePaste, pending: pendingCount, mode: function () { return mode; }, save: function () { return saveState; }, flush: flush, docHtml: docHtml, docDocx: docDocx, docXlsx: docXlsx, docColPlan: docColPlan, docXorder: docXorder, docXcols: docXcols, normalizeColOrder: normalizeColOrder, moveColKey: moveColKey, moveColKeyBy: moveColKeyBy, defaultColOrder: defaultColOrder, docItemColWidths: docItemColWidths, docExportable: docExportable, docSendable: docSendable, setSeal: function (u) { sealDataUrl = u; }, sheetFields: function () { return {docs: TABS.docs.f.slice(), docsH: TABS.docs.h.slice(), info: INFO.map(function (p) { return p[0]; })}; }, DOC_W: DOC_W};
+  window.__dgbLedger = {state: function () { return S; }, sm: function () { return SM; }, smHeadInfo: smHeadInfo, smReceipt: smReceipt, smTextLines: smTextLines, smSheet: smSheet, rawText: function (file) { var isPdf = /\.pdf$/i.test(file.name); return isPdf ? pdfText(file) : imgCanvas(file).then(function (c) { return ocr(deline(c), null, '4'); }).then(function (t) { return {text: t}; }); }, balances: balances, report: report, costing: costing, parseBank: parseBank, bankMatch: bankMatch, parseBRC: parseBRC, rowsToPartners: rowsToPartners, toDate: toDate, stockOf: stockOf, calcLine: calcLine, parsePaste: parsePaste, pending: pendingCount, mode: function () { return mode; }, save: function () { return saveState; }, flush: flush, docHtml: docHtml, docCanvas: docCanvas, docDocx: docDocx, docXlsx: docXlsx, docColPlan: docColPlan, docXorder: docXorder, docXcols: docXcols, normalizeColOrder: normalizeColOrder, moveColKey: moveColKey, moveColKeyBy: moveColKeyBy, defaultColOrder: defaultColOrder, docItemColWidths: docItemColWidths, docExportable: docExportable, docSendable: docSendable, setSeal: function (u) { sealDataUrl = u; }, sheetFields: function () { return {docs: TABS.docs.f.slice(), docsH: TABS.docs.h.slice(), info: INFO.map(function (p) { return p[0]; })}; }, DOC_W: DOC_W};
   // 새로고침·다시 방문 시 이어서 열기: 체험 장부, 또는 마지막 구글 시트 장부
   function resumeCached(id) {
     var c = null; try { c = JSON.parse(lsGet(CACHE_PRE + id) || 'null'); } catch (e) {}
