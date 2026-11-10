@@ -43,3 +43,9 @@ head_sampling_rate = 1
 [observability.logs]
 enabled = true
 invocation_logs = true
+
+# 운영자 전용 Workers AI (src/admin/internal-ai.mjs). 비밀값 ADMIN_TOKEN 은 여기 넣지 않는다.
+#   npx wrangler secret put ADMIN_TOKEN
+# 실시간 요약 크론은 기본 꺼짐. 켜려면 대시보드 변수 ADMIN_AI_CRON = "1" (이 파일에는 넣지 않음).
+[ai]
+binding = "AI"
