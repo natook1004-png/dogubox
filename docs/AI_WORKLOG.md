@@ -57,7 +57,7 @@
 
 ## 4. 최근 기록 (최신이 위)
 
-### 2026-11-10 — Grok (방문 통계 수정, PR 열림)
+### 2026-11-10 — Grok (방문 통계 수정, PR #69 열림)
 
 30일 일별 방문이 시간 합으로 두 번 세이던 것을 한국시간 하루 단위로 고침. 제외 쿠키 `dg_noanalytics`·`?noanalytics=1`·환경 변수 `ANALYTICS_EXCLUDE_IPS`로 운영자·QA 방문을 이후부터 빼도록 함. 관리 화면에 숫자 검증 칸을 넣음. 시험 `node --test tests/analytics-stats.mjs` 15개 통과. 머지·배포 안 함. 설명은 `docs/ANALYTICS.md`.
 
