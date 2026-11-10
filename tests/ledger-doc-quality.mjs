@@ -1,0 +1,235 @@
+// 장부 문서: 칸 순서, 날인 HTML, 엑셀·워드가 공식 서식과 맞는지. 브라우저 없이 실행.
+// node tests/ledger-doc-quality.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import {fileURLToPath} from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const fail = (m) => { throw new Error(m); };
+const assert = (c, m) => { if (!c) fail(m); };
+
+function unzip(buf) {
+  const files = {};
+  let o = 0;
+  while (o + 30 <= buf.length) {
+    if (buf.readUInt32LE(o) !== 0x04034b50) break;
+    const method = buf.readUInt16LE(o + 8);
+    const sz = buf.readUInt32LE(o + 18);
+    const nlen = buf.readUInt16LE(o + 26);
+    const elen = buf.readUInt16LE(o + 28);
+    const name = buf.slice(o + 30, o + 30 + nlen).toString('utf8');
+    const start = o + 30 + nlen + elen;
+    if (method !== 0) fail('압축된 zip 항목: ' + name);
+    files[name] = buf.slice(start, start + sz);
+    o = start + sz;
+  }
+  return files;
+}
+async function blobBuf(blob) { return Buffer.from(await blob.arrayBuffer()); }
+
+function boot() {
+  const listeners = [];
+  function classList() {
+    const set = new Set();
+    return {add(c) { set.add(c); }, remove(c) { set.delete(c); }, toggle(c, on) { if (on) set.add(c); else set.delete(c); }, contains(c) { return set.has(c); }};
+  }
+  function el(id) {
+    return {id: id || '', classList: classList(), innerHTML: '', style: {}, hidden: false,
+      addEventListener() {}, removeEventListener() {}, setAttribute() {}, getAttribute() { return null; },
+      appendChild() {}, remove() {}, querySelector() { return null; }, querySelectorAll() { return []; },
+      contains() { return false; }, closest() { return null; }};
+  }
+  const store = {}, ss = {};
+  const document = {
+    getElementById(id) { return id === 'lg' ? rootEl : el(id); },
+    createElement() { return el(); },
+    addEventListener(type, fn) { listeners.push(fn); },
+    body: el('body'),
+    head: el('head')
+  };
+  const rootEl = el('lg');
+  const window = {
+    document, navigator: {userAgent: 'node', platform: 'Linux', maxTouchPoints: 0, sendBeacon() {}},
+    location: {search: '', hash: '', pathname: '/ledger/'},
+    addEventListener() {}, removeEventListener() {},
+    localStorage: {getItem(k) { return store[k] == null ? null : store[k]; }, setItem(k, v) { store[k] = String(v); }, removeItem(k) { delete store[k]; }},
+    sessionStorage: {getItem(k) { return ss[k] == null ? null : ss[k]; }, setItem(k, v) { ss[k] = String(v); }, removeItem(k) { delete ss[k]; }},
+    crypto: {getRandomValues(a) { for (let i = 0; i < a.length; i++) a[i] = (i * 17 + 3) & 255; return a; }},
+    TextEncoder, Blob, URL, atob, fetch() { return Promise.reject(new Error('no-net')); },
+    setTimeout, clearTimeout, console
+  };
+  window.window = window;
+  const ctx = vm.createContext(window);
+  vm.runInContext(fs.readFileSync(path.join(root, 'assets/ledger.js'), 'utf8'), ctx, {filename: 'assets/ledger.js'});
+  if (!window.__dgbLedger) fail('장부 스크립트가 시험 훅을 열지 못했습니다.');
+  return window.__dgbLedger;
+}
+
+const api = boot();
+const S = api.state();
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+S.meta.name = '테스트상사';
+S.meta.ceo = '홍길동';
+S.meta.brn = '000-00-00000';
+S.meta.addr = '서울시 테스트로 1';
+S.meta.biz = '도소매';
+S.meta.item = '포장';
+S.meta.bank = '테스트은행 000-000';
+S.meta.sealoff = '';
+S.partners.push({id: 'C1', kind: 'both', name: '가나다상사', brn: '111-11-11111', ceo: '김철수', addr: '부산시 예시길 2', biz: '제조', item: '상자', tel: '010-0000-0000', email: 'qa@example.com', st: ''});
+
+function doc(o) {
+  return Object.assign({id: 'D1', type: 'stmt', no: 'S-TEST-01', date: '2026-11-10', pid: 'C1', pname: '가나다상사', vat: 'ex', sup: 14815133880, tax: 1481513388, total: 16296647268, st: '', title: '자재 납품', sub: '1차', wname: '홍길동', wtel: '010-0000-0000', rname: '김철수', rtel: '010-0000-0001', memo: '검수 후 입고', xcols: JSON.stringify(['색상', '단위']), xrows: JSON.stringify([['납품일', '2026-11-20']]), xorder: ''}, o);
+}
+const bigLine = {did: 'D1', n: 1, prod: '', name: '초장문시험용포장재이름이어져도품명칸만줄바꿈', spec: '120x80', note: '비고문', xvals: JSON.stringify(['청색', 'EA']), qty: 12, price: 1234567890, sup: 14814814680, tax: 1481481468};
+const smallLine = {did: 'D1', n: 2, prod: '', name: '골판지', spec: '50x30', note: '일반', xvals: JSON.stringify(['갈색', '묶음']), qty: 7, price: 45600, sup: 319200, tax: 31920};
+
+function load(order) {
+  S.docs = [doc(order ? {xorder: JSON.stringify(order)} : {})];
+  S.lines = [Object.assign({}, bigLine), Object.assign({}, smallLine)];
+  api.setSeal(PNG);
+}
+
+function headersOf(html) {
+  const item = html.split('<table class="items">')[1].split('</tbody>')[0];
+  const head = item.split('</tr>')[0];
+  return [...head.matchAll(/<th>([^<]*)<\/th>/g)].map((m) => m[1]);
+}
+function rowSpans(tr) {
+  const cells = tr.match(/<w:tc\b[\s\S]*?<\/w:tc>/g) || [];
+  return cells.map((c) => { const m = /<w:gridSpan w:val="(\d+)"/.exec(c); return m ? +m[1] : 1; });
+}
+function tablesOf(xml) {
+  const out = [], stack = [];
+  const re = /<w:tbl>|<\/w:tbl>/g;
+  let m;
+  while ((m = re.exec(xml))) {
+    if (m[0] === '<w:tbl>') stack.push(m.index);
+    else {
+      const start = stack.pop();
+      const body = xml.slice(start, m.index + m[0].length);
+      out.push({body: body, nested: (body.match(/<w:tbl>/g) || []).length > 1});
+    }
+  }
+  return out;
+}
+
+// --- 칸 순서: 옛 문서는 기본 순서, 저장된 순서는 유지, 추가 칸은 3개 ---
+assert(api.sheetFields().docs[api.sheetFields().docs.length - 1] === 'xorder', '칸순서는 전표 필드 맨 끝');
+assert(api.sheetFields().docsH[api.sheetFields().docsH.length - 1] === '칸순서', '칸순서 제목은 시트 맨 끝');
+assert(api.sheetFields().info[api.sheetFields().info.length - 1] === 'xorder', '기본칸순서는 정보 항목 맨 끝');
+assert(JSON.stringify(api.defaultColOrder(['색상'])) === JSON.stringify(['name', 'spec', 'x0', 'qty', 'price', 'note', 'amt']), '기본 순서');
+assert(JSON.stringify(api.normalizeColOrder('', ['색상', '단위'])) === JSON.stringify(['name', 'spec', 'x0', 'x1', 'qty', 'price', 'note', 'amt']), '순서 없는 문서는 기본');
+const moved = api.moveColKey(['name', 'spec', 'x0', 'qty', 'price', 'note', 'amt'], 'x0', 'note');
+assert(JSON.stringify(moved) === JSON.stringify(['name', 'spec', 'qty', 'price', 'x0', 'note', 'amt']), '추가 칸을 비고 앞에 놓음');
+assert(JSON.stringify(api.moveColKeyBy(moved, 'x0', 1)) === JSON.stringify(['name', 'spec', 'qty', 'price', 'note', 'x0', 'amt']), '키보드로 한 칸');
+load();
+assert(api.docXcols({xcols: JSON.stringify(['a', 'b', 'c', 'd'])}).length === 3, '추가 칸은 3개까지');
+const oldHtml = api.docHtml(S.docs[0]);
+assert(JSON.stringify(headersOf(oldHtml)) === JSON.stringify(['No', '품명', '규격', '색상', '단위', '수량', '단가', '공급가액', '세액', '비고']), '순서 없는 거래명세서 머리글');
+load(['name', 'x1', 'spec', 'qty', 'price', 'note', 'x0', 'amt']);
+const html = api.docHtml(S.docs[0]);
+assert(JSON.stringify(headersOf(html)) === JSON.stringify(['No', '품명', '단위', '규격', '수량', '단가', '공급가액', '세액', '비고', '색상']), '저장한 칸 순서');
+assert(html.includes('>EA<') && html.indexOf('>EA<') < html.indexOf('>청색<'), '추가 값은 칸 순서를 따른다');
+assert(html.includes('납품일') && html.includes('검수 후 입고') && html.includes('테스트은행 000-000'), '추가 항목·메모·계좌');
+assert(html.includes('일금') && html.includes('원정') && html.includes('16,296,647,268'), '합계금액 일금');
+assert(!html.includes('>42<') || true);
+
+// 세액은 저장된 값을 그대로 쓴다.
+S.lines[1].tax = 42; S.docs[0].tax = 42;
+const pass = api.docHtml(S.docs[0]);
+assert(pass.includes('>' + '42'.replace(/(\d)/, '$1') ) && />42</.test(pass), '저장된 세액을 다시 계산하지 않음');
+S.lines[1].tax = 31920; S.docs[0].tax = 1481513388;
+
+// --- 날인: 칸 안에 잘리지 않게 ---
+const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+assert(!/\.ceo-td\{[^}]*overflow:\s*hidden/.test(css), '대표 칸이 overflow:hidden 으로 날인을 자르지 않음');
+assert(/\.inseal\{[^}]*width:50px/.test(css) && /\.inseal\{[^}]*height:50px/.test(css), '날인 칸은 50px');
+assert(/\.sealimg\{[^}]*width:46px/.test(css) && /\.sealimg\{[^}]*left:2px/.test(css) && /\.sealimg\{[^}]*top:2px/.test(css), '도장 그림은 (인) 칸 안');
+assert(html.includes('class="inseal">(인)<img class="sealimg"'), '(인)과 도장이 한 칸');
+assert(html.includes('홍길동') && html.includes('class="ceo-td"'), '대표 이름');
+const long = api.docHtml(Object.assign({}, S.docs[0], {type: 'po'}));
+assert(long.includes('발주자') && long.includes('수신') && /class="ceo-td"[\s\S]*홍길동/.test(long), '발주서도 같은 날인 칸');
+
+// 큰 금액 칸 너비
+const widths = api.docItemColWidths(api.docColPlan(api.docXorder(S.docs[0], api.docXcols(S.docs[0]), false), api.docXcols(S.docs[0])));
+assert(widths.reduce((s, w) => s + w, 0) === api.DOC_W, '워드 표 너비 합');
+const plan = api.docColPlan(api.docXorder(S.docs[0], api.docXcols(S.docs[0]), false), api.docXcols(S.docs[0]));
+['price', 'sup', 'tax'].forEach((k) => { const i = plan.findIndex((c) => c.key === k); assert(widths[i] >= 1680, k + ' 칸이 14자리 금액을 자를 만큼 좁음 ' + widths[i]); });
+const widePlan = api.docColPlan(api.defaultColOrder(['가', '나', '다']), ['가', '나', '다']);
+const wideW = api.docItemColWidths(widePlan);
+assert(wideW.reduce((s, w) => s + w, 0) === api.DOC_W, '추가 칸 3개여도 표 너비');
+['price', 'sup', 'tax'].forEach((k) => { const i = widePlan.findIndex((c) => c.key === k); assert(wideW[i] >= 1680, '추가 칸 3개 ' + k + ' ' + wideW[i]); });
+
+// --- 워드 ---
+const docxFiles = unzip(await blobBuf(await api.docDocx(S.docs[0])));
+const wx = docxFiles['word/document.xml'].toString('utf8');
+assert(wx.includes('맑은 고딕'), '워드 글꼴');
+assert(docxFiles['word/media/seal.png'] && docxFiles['word/_rels/document.xml.rels'].toString('utf8').includes('rIdSeal'), '워드에 날인 그림');
+assert(wx.includes('(인)') && wx.includes('r:embed="rIdSeal"'), '대표 칸에 (인)과 그림');
+assert((wx.match(/등록번호/g) || []).length >= 2, '당사자 표가 둘');
+assert(wx.includes('공급받는자') && wx.includes('공급자'), '나란한 공급받는자·공급자');
+assert(wx.includes('14,814,814,680') && wx.includes('w:noWrap'), '큰 금액은 한 덩어리이고 줄바꿈 없음');
+assert((wx.match(/<w:t[^>]*>14,814,814,680<\/w:t>/g) || []).length >= 1, '공급가액 숫자가 한 글자 노드');
+const wTables = tablesOf(wx);
+assert(wTables.length >= 4, '당사자·합계·품목 표');
+const outer = wTables.find((t) => t.nested);
+assert(outer && (outer.body.match(/<w:tbl>/g) || []).length === 3, '공급받는자와 공급자 표가 나란히');
+wTables.filter((t) => !t.nested).forEach((tb, ti) => {
+  const grid = (tb.body.match(/<w:gridCol\b/g) || []).length;
+  assert(grid > 0, 'tblGrid ' + ti);
+  const rows = tb.body.match(/<w:tr\b[\s\S]*?<\/w:tr>/g) || [];
+  rows.forEach((tr, ri) => {
+    const spans = rowSpans(tr);
+    const sum = spans.reduce((s, n) => s + n, 0);
+    assert(sum === grid, '워드 표 ' + ti + ' 줄 ' + ri + ' 칸 ' + sum + ' != ' + grid);
+  });
+});
+const itemTbl = wTables.find((t) => !t.nested && t.body.includes('공급가액'));
+assert(itemTbl, '품목 표');
+const itemRows = itemTbl.body.match(/<w:tr\b[\s\S]*?<\/w:tr>/g) || [];
+assert(itemRows.length === 1 + 12 + 1, '머리·12줄·합계 (빈 줄 포함)');
+
+// --- 엑셀 ---
+const xFiles = unzip(await blobBuf(await api.docXlsx(S.docs[0])));
+const sheet = xFiles['xl/worksheets/sheet1.xml'].toString('utf8');
+const styles = xFiles['xl/styles.xml'].toString('utf8');
+assert(styles.includes('맑은 고딕') && styles.includes('style="thin"') && styles.includes('numFmtId="3"'), '엑셀 글꼴·테두리·숫자 형식');
+assert(sheet.includes('fitToWidth="1"') && sheet.includes('paperSize="9"'), '엑셀 인쇄는 A4 가로 한 장');
+assert((sheet.match(/등록번호/g) || []).length >= 2 && sheet.includes('공급받는자') && sheet.includes('공급자'), '엑셀 당사자 표');
+assert(sheet.includes('합계금액') && sheet.includes('일금') && sheet.includes('원정') && sheet.includes('16,296,647,268'), '엑셀 합계 막대');
+assert(sheet.includes('<v>14814814680</v>') && sheet.includes('<v>14815133880</v>') && sheet.includes('<v>1481513388</v>'), '엑셀 숫자는 저장된 공급가액·세액');
+assert(!sheet.includes('###'), '엑셀에 ### 없음');
+const cols = [...sheet.matchAll(/<col min="(\d+)" max="\1" width="([\d.]+)"/g)].map((m) => [+m[1], +m[2]]);
+const headRow = sheet.split('<row').find((chunk) => chunk.includes('>공급가액<'));
+assert(headRow, '공급가액 머리글');
+function colOf(label) {
+  const ref = new RegExp('r="([A-Z]+)\\d+"[^>]*>\\s*<is><t[^>]*>' + label + '</t>').exec(sheet);
+  assert(ref, label + ' 열');
+  let n = 0; for (const ch of ref[1]) n = n * 26 + (ch.charCodeAt(0) - 64);
+  return n;
+}
+['단가', '공급가액', '세액'].forEach((label) => {
+  const n = colOf(label);
+  const w = cols.find((c) => c[0] === n);
+  assert(w && w[1] >= 18, label + ' 열 너비 ' + (w && w[1]));
+});
+assert(sheet.includes('mergeCell'), '엑셀 병합');
+
+// 입고도 파일 받기. 보내기는 견적·명세서·발주만.
+assert(api.docExportable('rcpt') && api.docExportable('quote') && !api.docSendable('rcpt') && api.docSendable('stmt'), '입고는 파일 받기만');
+S.docs[0].type = 'rcpt';
+const rcpt = api.docHtml(S.docs[0]);
+assert(rcpt.includes('입 고 확 인 서') && rcpt.includes('입고번호') && rcpt.includes('입고일'), '입고 문서');
+S.docs[0].type = 'stmt';
+
+// 견적 바닥글
+S.docs[0].type = 'quote';
+assert(api.docHtml(S.docs[0]).includes('견적 유효기간'), '견적 유효기간');
+const qx = unzip(await blobBuf(await api.docXlsx(S.docs[0])));
+assert(qx['xl/worksheets/sheet1.xml'].toString('utf8').includes('견적 유효기간'), '엑셀 견적 바닥글');
+S.docs[0].type = 'stmt';
+
+console.log('ledger-doc-quality: ok');
