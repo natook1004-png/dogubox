@@ -284,7 +284,13 @@ async function collectIndexEntries(env) {
   let bp = [];
   try { bp = await blogPublicIndex(env || {}); } catch (e) { bp = []; }
   for (const e of blogIndexEntries(o, bp)) entries.push({loc: e.loc, lastmod: e.lastmod || '', alternates: []});
-  try { for (const e of await qnaIndexEntries(env || {}, o)) entries.push({loc: e.loc, lastmod: e.lastmod || '', alternates: []}); } catch (e) {}
+  try {
+    for (const e of await qnaIndexEntries(env || {}, o)) {
+      let lm = e.lastmod || '';
+      if (!lm && e.loc === o + '/qna/') lm = pickLastmod(PAGE_LASTMOD && PAGE_LASTMOD['/qna/'], '', typeof LASTMOD !== 'undefined' ? LASTMOD : '');
+      entries.push({loc: e.loc, lastmod: lm, alternates: []});
+    }
+  } catch (e) {}
   const seen = new Set(), out = [];
   for (const e of entries) { if (!e.loc || seen.has(e.loc)) continue; seen.add(e.loc); out.push(e); }
   return out;

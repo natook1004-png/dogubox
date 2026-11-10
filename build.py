@@ -968,6 +968,7 @@ for _path in pages:
     else:
         _rels = ['tools.json', 'seo.json']
     PAGE_LASTMOD[_path] = gdate(*_rels) or site.get('lastmod') or ''
+PAGE_LASTMOD['/qna/'] = gdate('src/qna/qna.js') or site.get('lastmod') or ''
 SITEMAP_ALT = {}
 for _ko in L10N_PATHS:
     _alts = [['ko', ORIGIN + _ko]]

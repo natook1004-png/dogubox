@@ -263,11 +263,15 @@ async function qnaIndexEntries(env, o) {
     const db = await qDb(env);
     const rows = (await db.prepare('SELECT id, created FROM q WHERE hidden = 0 AND ncom > 0 ORDER BY created DESC LIMIT 1000').all()).results || [];
     const list = [{loc: o + '/qna/', lastmod: ''}];
+    let latest = '';
     for (const r of rows) {
       const id = Number(r.id);
       if (!id) continue;
-      list.push({loc: o + '/qna/' + id + '/', lastmod: new Date(r.created).toISOString().slice(0, 10)});
+      const day = new Date(r.created).toISOString().slice(0, 10);
+      if (day > latest) latest = day;
+      list.push({loc: o + '/qna/' + id + '/', lastmod: day});
     }
+    list[0].lastmod = latest;
     return list;
   } catch (e) { return []; }
 }
