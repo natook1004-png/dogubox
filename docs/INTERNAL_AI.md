@@ -24,9 +24,10 @@ API: `/api/admin/ai/*`. 토큰이 설정되지 않았으면 404, 토큰이 없�
 
 3. 실시간 요약 크론은 **기본 꺼짐**이다. 하루 한 번 초안을 KV에만 남기려면 대시보드 변수로 `ADMIN_AI_CRON` = `1`을 넣는다. `wrangler.toml`에는 넣지 않는다. 공개 페이지는 그대로다.
 4. 사이트 점검 크론도 **기본 꺼짐**이다. 기존 크론 시각에 주요 페이지를 읽어 KV에만 남기려면 대시보드 변수 `ADMIN_AI_HEALTH_CRON` = `1`을 넣는다. 이 파일에는 넣지 않는다. `ADMIN_AI_CRON`과 따로 끈다.
-5. 알림은 **기본 꺼짐**이다. `ADMIN_AI_NOTIFY` = `1`과 `ADMIN_AI_NOTIFY_CHANNEL`을 대시보드에 두어도, 코드의 `IAI_NOTIFIERS`가 비어 있으면 아무것도 보내지 않는다. Slack·웹훅 주소는 비밀값으로만 두고 이 저장소에는 적지 않는다. 채널을 넣을 때는 `src/admin/internal-ai-ext.mjs`의 `IAI_NOTIFIERS`에 함수를 추가한다.
+5. 알림은 **기본 꺼짐**이다. `ADMIN_AI_NOTIFY` = `1`이어도 채널이 없으면 보내지 않는다. `IAI_NOTIFIERS`는 비어 있다. 메일만 `ADMIN_AI_NOTIFY_CHANNEL` = `email`일 때 `src/admin/internal-workflows.mjs`가 연결한다. Slack·웹훅 주소는 이 저장소에 적지 않는다.
 6. 호출 상한을 바꾸려면 변수 `ADMIN_AI_DAY_CAP`(1~200, 기본 40)을 대시보드에만 둔다.
 7. 점검 주소만 바꾸려면 대시보드 변수 `ADMIN_AI_HEALTH_PATHS`(쉼표로 구분한 경로, 최대 16개)를 둔다. 없으면 코드의 기본 목록을 쓴다. `/admin`은 빼 둔다.
+8. 자동화 메일을 쓰려면 아래 8절을 따른다. 변수를 이 파일이나 `wrangler.toml`에 넣지 않는다.
 
 `/admin/ai/`를 열고 토큰을 입력한 뒤 **이 탭에만 기억**을 누른다. 값은 그 탭의 `sessionStorage`(`dgb-admin-ai-token`)에만 있고 서버로 다시 저장하지 않는다. 요청은 `Authorization: Bearer`로만 나간다.
 
@@ -66,7 +67,7 @@ API: `/api/admin/ai/*`. 토큰이 설정되지 않았으면 404, 토큰이 없�
 ## 5. 시험
 
 ```bash
-node --test --test-concurrency=1 tests/internal-ai.mjs tests/internal-ai-ext.mjs
+node --test --test-concurrency=1 tests/internal-ai.mjs tests/internal-ai-ext.mjs tests/internal-workflows.mjs
 ```
 
 AI 바인딩은 가짜다. 인증(토큰 없음 404·401), 하루 상한, 이스케이프, `noindex`, 사이트맵에서 `/admin` 제외, 점검 크론·알림이 기본으로 꺼져 있는지를 포함한다.
@@ -85,4 +86,52 @@ AI 바인딩은 가짜다. 인증(토큰 없음 404·401), 하루 상한, 이스
 
 ## 7. 알림 인터페이스
 
-`iaiNotify(env, report)`가 유일한 출구다. `ADMIN_AI_NOTIFY`가 `1`이 아니면 `{ sent: false, reason: 'off' }`를 반환한다. `1`이어도 `IAI_NOTIFIERS`에 그 채널 함수가 없으면 `{ sent: false, reason: 'no-channel' }`이다. 지금 등록된 채널은 없다. 보고서를 KV에 남기는 것과 사람에게 보내는 것은 별개다.
+`iaiNotify(env, report)`가 점검 보고서의 출구다. `ADMIN_AI_NOTIFY`가 `1`이 아니면 `{ sent: false, reason: 'off' }`를 반환한다. `IAI_NOTIFIERS`는 여전히 비어 있다. `ADMIN_AI_NOTIFY_CHANNEL`이 `email`이고 8절의 주소·전송 수단이 있을 때만 메일을 보낸다. 그 외 채널은 `{ sent: false, reason: 'no-channel' }`이다. 문제를 찾지 못한 점검(지켜볼 항목만 있는 경우 포함)은 메일을 보내지 않는다. 보고서를 KV에 남기는 것과 사람에게 보내는 것은 별개다.
+
+## 8. 자동화 (운영자 메일)
+
+화면은 `/admin/ai/`의 **자동화** 탭이다. API는 `GET /api/admin/ai/workflows`, `POST /api/admin/ai/workflows/run`, `POST /api/admin/ai/workflows/test-email`, `POST /api/admin/ai/workflows/queue`다. 토큰이 없으면 404, 틀리면 401이다. 공개 글·Q&A 답변·번역 파일을 바꾸지 않는다. 승인해도 복사할 초안만 보여 주고 올리지 않는다. 장부와 `USERS`는 읽지 않는다.
+
+전체 스위치와 워크플로별 스위치는 **기본 꺼짐**이다. 크론은 `ADMIN_WORKFLOWS`가 `1`일 때만 들어간다.
+
+| 아이디 | 변수 | 하는 일 |
+|---|---|---|
+| `daily-health` | `ADMIN_WF_HEALTH` | 기존 사이트 점검. 실패·누락이 있으면 원인 요약을 메일로 보낸다. 지켜볼 항목만 있으면 보내지 않는다. |
+| `new-qna` | `ADMIN_WF_QNA` | D1 `QNA`의 질문 표 `q`에서 새 글을 찾는다. 제목·본문·분류만 읽고 비밀번호·접속값은 읽지 않는다. 분류와 답변 초안을 메일로 보낸다. |
+| `error-spike` | `ADMIN_WF_ERRORS` | 같은 오류가 기준(기본 5건, `ADMIN_WF_ERROR_THRESHOLD`는 2~100) 이상이면 고칠 요약을 보낸다. |
+| `weekly-report` | `ADMIN_WF_WEEKLY` | 월요일 오전(KST)에 이용 통계와 키워드 격차를 보낸다. |
+| `new-blog-post` | `ADMIN_WF_BLOG` | 새 블로그 글의 8개 언어 번역, 이미지 대체 텍스트, SEO 초안을 만들고 준비되었다고 알린다. |
+
+처음 실행은 지금 있는 질문 번호와 글 목록만 기록하고 메일을 보내지 않는다. 그 다음부터 새 항목만 다룬다. 같은 알림은 냉각 시간 동안 다시 보내지 않는다. 지금 실행은 요일 조건을 건너뛰지만, 직전 1분 안에 같은 알림을 다시 보내지는 않는다. 모델 호출은 기존 하루 상한을 같이 쓴다.
+
+### 운영자가 메일을 켜는 순서
+
+1. Cloudflare에서 dogubox.kr **Email Routing**을 켠다. 받는 주소를 목적지 주소로 검증한다. 그 주소만 받을 수 있다.
+2. `wrangler.toml`의 `[[send_email]]` / `name = "EMAIL"` 주석을 푼 뒤 배포한다. Email Routing이 아직이면 주석을 그대로 둔다. 빌드가 그 바인딩 없이 깨지지 않게 주석으로 두었다.
+3. 대시보드 변수 `ADMIN_NOTIFY_EMAIL`(검증된 받는 주소), `ADMIN_NOTIFY_FROM`(dogubox.kr에서 보내는 주소)을 넣는다. 저장소·채팅·커밋에 적지 않는다.
+4. `send_email` 바인딩이 없으면 비밀값 `RESEND_API_KEY`가 있을 때만 Resend로 보낸다. 바인딩이 있으면 Resend는 쓰지 않는다.
+5. 대시보드 변수 `ADMIN_WORKFLOWS` = `1`과, 쓸 워크플로만 `ADMIN_WF_HEALTH`, `ADMIN_WF_QNA`, `ADMIN_WF_ERRORS`, `ADMIN_WF_WEEKLY`, `ADMIN_WF_BLOG` = `1`을 넣는다.
+6. `/admin/ai/` 자동화 탭에서 **시험 메일 보내기**로 도착을 확인한다. 메일의 링크는 `https://dogubox.kr/admin/ai/` 뿐이고 `ADMIN_TOKEN`은 넣지 않는다.
+7. 점검 훅만 메일을 받게 하려면 `ADMIN_AI_NOTIFY` = `1`, `ADMIN_AI_NOTIFY_CHANNEL` = `email`도 둔다. 자동화 스위치와 별개다.
+
+상태 저장은 `WORKFLOWS` KV가 있으면 그 바인딩, 없으면 `BLOG`의 `iai:wf:` 키다. 둘 다 없으면 그 실행 안의 메모리만 쓰고 격리 환경이 끝나면 사라진다. `wrangler.toml`의 `WORKFLOWS` 바인딩은 주석이다. 호출 횟수 키 `iai:calls:`는 그대로 `BLOG`에 둔다.
+
+### 크론 (KST와 UTC)
+
+기존 크론 `15 22,1,4,8 * * *`만 쓴다. 새 크론은 넣지 않았다.
+
+| UTC | KST | 월요일 주간 보고 |
+|---|---|---|
+| 22:15 | 다음날 07:15 | 월요일 07:15 KST = 일요일 22:15 UTC. 보낸다. |
+| 01:15 | 10:15 | 월요일 10:15 KST. 같은 주면 냉각으로 한 번만 보낸다. |
+| 04:15 | 13:15 | 보내지 않는다. |
+| 08:15 | 17:15 | 보내지 않는다. |
+
+월요일 오전은 KST 요일=월요일이고 KST 시각이 12시 미만일 때다. 지금 실행은 이 시각이 아니어도 주간 보고를 만들 수 있다.
+
+### 데이터 한계
+
+- 새 질문: Worker에 `QNA` 바인딩이 있을 때만 질문 표에서 찾는다. 바인딩이 없으면 메일을 보내지 않고 그 이유를 자동화 탭에 남긴다.
+- 오류: 오류 전용 저장소는 없다. Analytics Engine `EV`와 Cloudflare API는 읽지 않는다. 크론은 블로그 운영 로그(KV `log`)의 오류 문구만 본다. 탭의 입력칸이나 지금 실행의 `logs`는 그 글만 분석한다.
+- 새 글: KV `idx`와 `post:<id>`를 읽기만 한다. 글을 고치거나 공개하지 않는다. 대체 텍스트는 주변 제목으로 쓰고, 사진 주소를 다시 받지 않는다.
+- 키워드: 이미 있는 `br2:snap`·`yt:snap`만 읽는다. 네이버 API를 새로 부르지 않는다.
