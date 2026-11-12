@@ -57,9 +57,13 @@
 
 ## 4. 최근 기록 (최신이 위)
 
-### 2026-11-10 — Grok (방문 통계 수정, PR #69 열림)
+### 2026-11-09 — Grok (PR #57, 열림, `cursor-ledger-doc-detail-extras-739c`)
 
-30일 일별 방문이 시간 합으로 두 번 세이던 것을 한국시간 하루 단위로 고침. 제외 쿠키 `dg_noanalytics`·`?noanalytics=1`·환경 변수 `ANALYTICS_EXCLUDE_IPS`로 운영자·QA 방문을 이후부터 빼도록 함. 관리 화면에 숫자 검증 칸을 넣음. 시험 `node --test tests/analytics-stats.mjs` 15개 통과. 머지·배포 안 함. 설명은 `docs/ANALYTICS.md`.
+이슈 #56 문제 1. 판매·구매 목록에서 연 견적서·거래명세서·발주서 상세에 PR #53의 추가 칸 값·추가 항목·행별 비고가 안 보였다. 인쇄(`docHtml`)는 이미 보여 줬다. 체험 모드 `window.__dgbLedger.state()`로 보니 `xcols`·`xrows`·행 `note`·`xvals`는 저장되고 있어 저장·전환 경로는 그대로 두었다. 시트 열도 안 바꿨다. 상세는 값이 있는 추가 칸·비고를 품명 아래에, 값이 있는 추가 항목을 표 아래·메모 위에 `esc()`로 보여 준다. 10자리 이상 금액은 글자를 줄이고, 추가 글을 품명 칸에서 줄바꿈해 금액이 서랍 밖으로 밀리지 않게 했다. 모바일 CSS는 기본 규칙 뒤에 두었다.
+
+문제 2. 로그인하지 않은 `/keyword/saved/`가 `/api/user/kw`를 불러 콘솔에 401이 남았다. `dgb_li` 쿠키가 없으면 호출하지 않는다. 서버 코드는 안 바꿨다.
+
+PR #52(`cursor-ledger-stock-list-totals-6971`)와 `assets/ledger.js`가 겹친다. 이번 변경은 `docView` 표시와 상세 CSS뿐이고 저장·전환·목록 합계는 건드리지 않았다. 머지·배포 안 함. 문제 3(재고 경고)은 PR #52.
 
 ### 2026-11-10 — Grok (리서치, 이슈 #59, PR #60 열림)
 
