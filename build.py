@@ -345,6 +345,8 @@ FLOWS = [('서류 제출 한 번에', ['dojang', 'pdf-sign', 'pdf-compress']),
          ('휴대폰 사진 정리', ['heic-to-jpg', 'image-resize', 'exif-remove']),
          ('한글·워드 문서 보내기', ['hwp-to-pdf', 'pdf-merge', 'pdf-protect'])]
 RANK_CATS = [('50000003', '디지털/가전'), ('50000000', '패션의류'), ('50000001', '패션잡화'), ('50000002', '화장품/미용'), ('50000004', '가구/인테리어'), ('50000005', '출산/육아'), ('50000006', '식품'), ('50000007', '스포츠/레저'), ('50000008', '생활/건강'), ('50000009', '여가/생활편의'), ('50005542', '도서')]
+YT_CATS = [('0', '전체'), ('10', '음악'), ('20', '게임'), ('24', '엔터테인먼트'), ('17', '스포츠'), ('25', '뉴스·정치'), ('22', '인물·블로그'), ('23', '코미디'), ('26', '노하우·스타일'), ('27', '교육'), ('28', '과학기술'), ('1', '영화·애니'), ('2', '자동차'), ('15', '동물')]
+BLOG_CATS = [('life', '생활·살림'), ('food', '맛집·요리'), ('travel', '여행'), ('health', '건강·운동'), ('parent', '육아·교육'), ('beauty', '뷰티·패션'), ('it', 'IT·디지털'), ('money', '재테크·경제'), ('car', '자동차'), ('pet', '반려동물')]
 EXKW = ['캠핑의자', '가습기', '텀블러', '다이어트 도시락', '전기요금']
 # ---- 2026-11-05 홈 개편 (사용자: 상단 검색창·왼쪽 카테고리 바·장부 가로 카드·4대 분류·픽토그램·쇼핑 TOP5, Grok 느낌) ----
 PICTO = {
@@ -425,31 +427,35 @@ HOME_CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link re
     '.hm-cat .pick{font:inherit;font-size:13px;font-weight:600;color:var(--hp);height:34px;flex:0 1 128px;min-width:112px;border:1px solid #d9d5cb;border-radius:10px;padding:0 6px 0 10px;background:#fbfaf7;cursor:pointer}.hm-cat .pick:hover,.hm-cat .pick:focus{border-color:var(--hp);outline:none}'
     '.hm-cat p.d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3em}'
     '.hm-cat .go{margin-top:auto;display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--hp);text-decoration:none}.hm-cat .go .pi{width:16px;height:16px}'
-    # 쇼핑 TOP5
-    '.hm-rank{background:var(--hc);border:1px solid var(--hl);border-radius:18px;padding:18px 20px;box-shadow:var(--sh)}'
-    '.hm-rank .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}.hm-rank h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0;letter-spacing:-.4px}'
-    '.hm-rank h2 .pi{color:var(--hr)}.hm-rank h2 small{font-size:12.5px;color:var(--hm);font-weight:500}.hm-rank h2 .more{font-size:13px;font-weight:600;color:var(--hbl);text-decoration:none;border:1px solid #d6e0fb;background:#f3f6ff;border-radius:999px;padding:4px 11px;margin-left:2px}.hm-rank h2 .more:hover{border-color:var(--hbl)}'
-    '.hm-r5 .mv:empty{display:none}'
-    '.hm-rank .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hm-rank select{font:inherit;font-size:14px;height:38px;border:1px solid #d9d5cb;border-radius:10px;padding:0 10px;background:#fff}'
-    '.hm-seg{display:flex;background:#ebe8e0;border-radius:11px;padding:3px}.hm-seg button{font:inherit;font-size:13.5px;border:0;background:none;border-radius:8px;padding:6px 12px;cursor:pointer;color:#3d4452;min-height:32px}.hm-seg button[aria-selected=true]{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(17,24,39,.12)}'
-    '.hm-r5{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}'
-    '.hm-r5 a{display:flex;flex-direction:column;gap:6px;height:100%;border:1px solid var(--hl);border-radius:14px;padding:13px 14px;text-decoration:none;color:var(--hi);background:#fbfaf7;transition:border-color .15s,background .15s}'
-    '.hm-r5 a:hover{border-color:var(--hp);background:#fff}.hm-r5 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--hp);color:#fff;font-weight:700;font-size:13.5px}'
-    '.hm-r5 li:nth-child(n+4) .n{background:#e3e0d7;color:var(--hi)}.hm-r5 .kw{font-weight:700;font-size:15.5px;line-height:1.35;word-break:keep-all}.hm-r5 .mv{font-size:12.5px;color:var(--hm)}'
-    '.hm-r5 .bar{height:5px;border-radius:3px;background:#ebe8e0;overflow:hidden}.hm-r5 .bar i{display:block;height:100%;background:#e0a083}.hm-r5 .go{margin-top:auto;font-size:12.5px;font-weight:600;color:var(--hbl)}'
-    '.hm-r5 .sk{height:132px;border-radius:14px;background:linear-gradient(90deg,#efede7,#f7f6f2,#efede7);background-size:200% 100%;animation:hmsk 1.2s infinite}@keyframes hmsk{to{background-position:-200% 0}}'
-    '.hm-rank .note{font-size:12.5px;color:var(--hm);margin:12px 0 0}.hm-rank .note a{color:var(--hbl);font-weight:600;text-decoration:none}'
+    # 키워드 랭킹 3열
+    '.hm-r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-width:0}'
+    '.hm-rbox{background:var(--hc);border:1px solid var(--hl);border-radius:18px;padding:16px 18px;box-shadow:var(--sh);min-width:0;display:flex;flex-direction:column;gap:10px}'
+    '.hm-rbox-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.35px;line-height:1.3}'
+    '.hm-rbox-h .more{font-size:12px;font-weight:600;color:var(--hbl);text-decoration:none;border:1px solid #d6e0fb;background:#f3f6ff;border-radius:999px;padding:3px 9px;white-space:nowrap}.hm-rbox-h .more:hover{border-color:var(--hbl)}'
+    '.hm-rbox-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hm-rbox select{font:inherit;font-size:13px;height:36px;flex:1 1 120px;min-width:0;max-width:100%;border:1px solid #d9d5cb;border-radius:10px;padding:0 8px;background:#fff}'
+    '.hm-seg{display:flex;background:#ebe8e0;border-radius:11px;padding:3px;flex:0 0 auto}.hm-seg button{font:inherit;font-size:12.5px;border:0;background:none;border-radius:8px;padding:5px 10px;cursor:pointer;color:#3d4452;min-height:30px}.hm-seg button[aria-selected=true]{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(17,24,39,.12)}'
+    '.hm-rmeta{margin:0;font-size:11.5px;color:var(--hm);min-height:1.25em;line-height:1.45}'
+    '.hm-rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-width:0}'
+    '.hm-rlist a{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:7px 10px;border:1px solid var(--hl);border-radius:10px;text-decoration:none;color:var(--hi);background:#fbfaf7;font-size:13.5px;transition:border-color .15s,background .15s}'
+    '.hm-rlist a:hover{border-color:var(--hp);background:#fff}.hm-rlist .n{font-weight:800;color:var(--hp);text-align:center;font-size:13px}'
+    '.hm-rlist li:nth-child(n+4) .n{color:var(--hm)}.hm-rlist .kw{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    '.hm-rlist .mv{font-size:12px;color:var(--hm);white-space:nowrap}.hm-rlist .mv .kx-up,.hm-rlist .mv .kx-down,.hm-rlist .mv .kx-new,.hm-rlist .mv .kx-flat{font-size:12px}'
+    '.hm-rsk{height:38px;border-radius:10px;background:linear-gradient(90deg,#efede7,#f7f6f2,#efede7);background-size:200% 100%;animation:hmsk 1.2s infinite}@keyframes hmsk{to{background-position:-200% 0}}'
+    '.hm-rlist .hm-rerr{color:var(--hm);font-size:13.5px;padding:10px 4px;line-height:1.5}'
+    '.hm-rnote{font-size:12.5px;color:var(--hm);margin:12px 0 0;line-height:1.55}'
     # 아래 영역 카드 톤 맞춤
     'body.pg-home .yh-card{border-color:#e8e5dd;border-radius:14px}body.pg-home .yh-card i{background:#f3f1ea;color:#16213a}body.pg-home .yh-card i .pi{width:20px;height:20px}'
     'body.pg-home .yh-cat{font-family:"IBM Plex Sans KR",sans-serif;letter-spacing:-.4px}body.pg-home .kx-panel{border-color:#e8e5dd;border-radius:18px}'
-    '@media(max-width:1100px){.hm-r5{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto;padding-bottom:4px}.hm-erp{grid-template-columns:1fr}.hm-mini{max-width:560px}}'
+    '@media(max-width:1100px){.hm-erp{grid-template-columns:1fr}.hm-mini{max-width:560px}.hm-r3{gap:10px}.hm-rbox{padding:14px 12px}}'
+    '@media(min-width:700px) and (max-width:1099px){.hm-r3{grid-template-columns:repeat(3,minmax(0,1fr))}.hm-rbox-h{font-size:14.5px}.hm-seg button{padding:5px 8px;font-size:12px}}'
+    '@media(max-width:699px){.hm-r3{grid-template-columns:1fr}}'
     '@media(max-width:900px){.hm{grid-template-columns:1fr;gap:14px}.hm-side{position:static;max-height:none;flex-direction:row;overflow-x:auto;padding:8px;border-radius:14px;scrollbar-width:none}'
     '.hm-side::-webkit-scrollbar{display:none}.hm-side .lab,.hm-side .sub,.hm-side .ft{display:none}.hm-side .grp{display:contents}.hm-side a{flex:0 0 auto;padding:8px 12px;font-size:14px;white-space:nowrap}.hm-cats{grid-template-columns:1fr}}'
     '@media(max-width:600px){.hm-erp{padding:20px 18px;border-radius:18px}.hm-erp h2{font-size:23px}.hm-mini{display:none}.hm-hi h1{font-size:20px}.hm-hi h1 em{display:block;margin:2px 0 0;font-size:14.5px}'
-    '.hm-rank{padding:14px}.hm-r5{grid-template-columns:repeat(5,minmax(132px,1fr))}.hm-cat{padding:15px}'
+    '.hm-cat{padding:15px}'
     '#all .yh-cards{grid-template-columns:1fr 1fr;gap:8px}#all .yh-card{padding:10px;gap:8px;align-items:center}#all .yh-card span{display:none}#all .yh-card b{font-size:14px;line-height:1.3}#all .yh-card i{flex:0 0 32px;height:32px}'
     '.kx-flow{gap:8px}.kx-flow .f{padding:12px 14px}}'
-    '@media(prefers-reduced-motion:reduce){.hm-r5 .sk{animation:none}}'
+    '@media(prefers-reduced-motion:reduce){.hm-rsk{animation:none}}'
     '</style>')
 def _cx(x):
     if isinstance(x, tuple): return f'<a href="{x[1]}">{html.escape(x[0])}</a>'
@@ -496,14 +502,22 @@ HOME_CATS = ('<section class="hm-cats" aria-label="분류">' + ''.join(
     f'<p class="d">{html.escape(d)}</p>'
     f'<p class="x">{"".join(_cx(x) for x in ex)}</p><a class="go" href="{u}">{go} {picto("arrow")}</a></div>' for k, u, n, cnt, d, ex, go in HCATS) + '</section>'
     '<script>[].forEach.call(document.querySelectorAll("select[data-go]"),function(s){s.addEventListener("change",function(){if(s.value)location.href=s.value;});});</script>')
-HOME_RANK = ('<section class="hm-rank" aria-labelledby="rk-h"><div class="hd"><h2 id="rk-h">' + picto('fire') + '쇼핑 키워드 TOP 5 <small id="rk-m">분야별 클릭 순위</small><a href="/keyword/rank/" id="rk-more" class="more">30위까지 보기 →</a></h2>'
-    '<div class="ctl"><select id="rk-c" aria-label="쇼핑 분야">' + ''.join(f'<option value="{c}">{n}</option>' for c, n in RANK_CATS) + '</select>'
-    '<div class="hm-seg" role="tablist" aria-label="랭킹 기간"><button type="button" role="tab" aria-selected="true" data-r="d">일간</button><button type="button" role="tab" aria-selected="false" data-r="w">주간</button><button type="button" role="tab" aria-selected="false" data-r="m">월별</button></div></div></div>'
-    '<ol class="hm-r5" id="rk-o">' + '<li class="sk" aria-hidden="true"></li>' * 5 + '</ol>'
-    '<p class="note">키워드를 누르면 쇼핑 랭킹 분석으로 이동합니다 · 네이버 쇼핑인사이트 분야 내 클릭 추이를 도구박스가 집계(네이버 공식 순위 아님)</p></section>')
+_HM_RSK = '<li class="hm-rsk" aria-hidden="true"></li>'
+HOME_RANK = ('<section class="hm-ranks" aria-label="키워드 랭킹 TOP 5"><div class="hm-r3">'
+    '<article class="hm-rbox hm-rshop"><p class="hm-rbox-h">쇼핑 키워드 TOP 5<a href="/keyword/rank/" id="sh-more" class="more">30위까지 보기 →</a></p>'
+    '<div class="hm-rbox-ctl"><select id="sh-c" aria-label="쇼핑 분야">' + ''.join(f'<option value="{c}">{html.escape(n)}</option>' for c, n in RANK_CATS) + '</select>'
+    '<div class="hm-seg" id="sh-p" role="tablist" aria-label="쇼핑 랭킹 기간"><button type="button" role="tab" aria-selected="true" data-r="d">일간</button><button type="button" role="tab" aria-selected="false" data-r="w">주간</button><button type="button" role="tab" aria-selected="false" data-r="m">월별</button></div></div>'
+    '<p class="hm-rmeta" id="sh-m">분야별 클릭 순위</p><ol class="hm-rlist" id="sh-o">' + _HM_RSK * 5 + '</ol></article>'
+    '<article class="hm-rbox hm-ryt"><p class="hm-rbox-h">유튜브 키워드 TOP 5<a href="/realtime/youtube/" id="yt-more" class="more">30위까지 보기 →</a></p>'
+    '<div class="hm-rbox-ctl"><select id="yt-c" aria-label="유튜브 분야">' + ''.join(f'<option value="{c}">{html.escape(n)}</option>' for c, n in YT_CATS) + '</select></div>'
+    '<p class="hm-rmeta" id="yt-m"></p><ol class="hm-rlist" id="yt-o">' + _HM_RSK * 5 + '</ol></article>'
+    '<article class="hm-rbox hm-rblog"><p class="hm-rbox-h">블로그 키워드 TOP 5<a href="/keyword/blog-rank/" id="bl-more" class="more">30위까지 보기 →</a></p>'
+    '<div class="hm-rbox-ctl"><select id="bl-c" aria-label="블로그 주제">' + ''.join(f'<option value="{c}">{html.escape(n)}</option>' for c, n in BLOG_CATS) + '</select></div>'
+    '<p class="hm-rmeta" id="bl-m"></p><ol class="hm-rlist" id="bl-o">' + _HM_RSK * 5 + '</ol></article>'
+    '</div><p class="hm-rnote">쇼핑은 네이버 쇼핑인사이트 분야별 클릭 추이(공식 순위 아님) · 유튜브·블로그는 도구박스가 검색·영상·글 수를 모아 집계한 순위(각 플랫폼 공식 순위 아님)</p></section>')
 home_body = (HOME_CSS + '<link rel="stylesheet" href="__KXCSS__"><div class="hm">' + HOME_SIDE + '<div class="hm-main">'
     '<div class="hm-hi"><h1>도구박스 <em>무료 장부 · 업무 서식 · 문서 도구 · 키워드 분석</em></h1><p>가입·설치 없이 브라우저에서 바로 씁니다. 파일은 서버로 보내지 않습니다.</p></div>'
-    + HOME_ERP + HOME_CATS + HOME_RANK +
+    + HOME_ERP + HOME_RANK + HOME_CATS +
     '<section class="kx-panel kx-cmpbox" aria-labelledby="cm-h" id="hc-box" hidden><h2 id="cm-h">키워드 비교 <small><b id="hc-n">0</b>/10 · 이 기기에 저장</small></h2>'
     '<div class="chips" id="hc-l"><span class="kx-empty">아직 담은 키워드가 없습니다.</span></div>'
     '<div class="kx-row"><a class="kx-btn sm" href="/keyword/compare/">비교하기</a><a class="kx-btn2" href="/keyword/saved/">☆ 관심 목록</a></div></section>'
@@ -516,18 +530,29 @@ home_body = (HOME_CSS + '<link rel="stylesheet" href="__KXCSS__"><div class="hm"
     '</div></div>')
 home_body = kxsub(home_body)
 HOME_KX_JS = ('<script src="__KXJS__"></script><script>(function(){'
-  'var K=window.KX,RC={},rp="d",rs=document.getElementById("rk-c"),ro=document.getElementById("rk-o");'
-  'function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[c];});}'
-  'function msg(t){ro.innerHTML="<li style=\\"grid-column:1/-1;color:#6b7280;font-size:14px;padding:14px 4px\\">"+t+"</li>";}'
-  'function draw(){var j=RC[rs.value];if(!j)return;var rows=(j[K.PER[rp][0]]||[]).slice(0,5);'
-  'if(!rows.length){msg("집계된 키워드가 없습니다.");return;}'
-  'ro.innerHTML=rows.map(function(r){return "<li><a href=\\"/keyword/rank/?view=kw&q="+encodeURIComponent(r.kw)+"\\"><span class=n>"+r.rank+"</span><span class=kw>"+esc(r.kw)+"</span><span class=mv>"+(r.prevRank!=null&&r.prevRank===r.rank?"순위 유지":K.move(r))+"</span><span class=bar><i style=\\"width:"+Math.max(4,r.idx)+"%\\"></i></span><span class=go>랭킹 분석 →</span></a></li>";}).join("");'
-  'document.getElementById("rk-m").textContent=j.name+" · "+K.PER[rp][1]+" · 기준일 "+j.asOf;document.getElementById("rk-more").href="/keyword/rank/?cid="+rs.value+"&p="+rp;}'
-  'function load(){if(RC[rs.value])return draw();ro.innerHTML=new Array(6).join("<li class=sk aria-hidden=true></li>");'
-  'fetch("/api/rank?cid="+rs.value).then(function(r){return r.json()}).then(function(j){if(j.state!=="OK"){msg("순위를 가져오지 못했습니다. 잠시 후 다시 시도하세요.");return;}RC[j.cid]=j;draw();}).catch(function(){msg("순위를 가져오지 못했습니다.");});}'
-  'if(K){rs.onchange=load;[].forEach.call(document.querySelectorAll(".hm-seg [data-r]"),function(b){b.onclick=function(){rp=b.getAttribute("data-r");[].forEach.call(document.querySelectorAll(".hm-seg [data-r]"),function(x){x.setAttribute("aria-selected",x===b)});draw();};});load();'
-  'var a=K.cmp();document.getElementById("hc-n").textContent=a.length;if(a.length){document.getElementById("hc-box").hidden=false;document.getElementById("hc-l").innerHTML=a.map(function(k){return \'<span class="kx-chip"><a style="text-decoration:none;color:inherit" href="/keyword/?q=\'+encodeURIComponent(k)+\'">\'+K.esc(k)+"</a></span>"}).join("");}}'
-  'else msg("순위 도구를 불러오지 못했습니다.");'
+  'var K=window.KX;if(!K)return;'
+  'var SK=new Array(6).join("<li class=hm-rsk aria-hidden=true></li>");'
+  'function sk(el){el.innerHTML=SK;}function err(el){el.innerHTML="<li class=hm-rerr>순위를 가져오지 못했습니다</li>";}'
+  'function empty(el){el.innerHTML="<li class=hm-rerr>집계된 키워드가 없습니다</li>";}'
+  'function mv(r){if(r.prevRank!=null&&r.prevRank===r.rank)return "순위 유지";return K.move(r);}'
+  'function mvy(r){return r.prevRank===undefined?"<span class=kx-flat title=\\"비교 기록 없음\\">·</span>":K.move(r);}'
+  'function rows(el,href,list,mf){if(!list.length){empty(el);return;}el.innerHTML=list.map(function(r){return "<li><a href=\\""+href(r)+"\\"><span class=n>"+r.rank+"</span><span class=kw>"+K.esc(r.kw)+"</span><span class=mv>"+mf(r)+"</span></a></li>";}).join("");}'
+  'var shC=document.getElementById("sh-c"),shO=document.getElementById("sh-o"),shM=document.getElementById("sh-m"),RC={},rp="d";'
+  'function drawSh(){var j=RC[shC.value];if(!j)return;var list=(j[K.PER[rp][0]]||[]).slice(0,5);rows(shO,function(r){return "/keyword/rank/?view=kw&q="+encodeURIComponent(r.kw);},list,mv);'
+  'shM.textContent=j.name+" · "+K.PER[rp][1]+" · 기준일 "+j.asOf;document.getElementById("sh-more").href="/keyword/rank/?cid="+shC.value+"&p="+rp;}'
+  'function loadSh(){if(RC[shC.value])return drawSh();sk(shO);fetch("/api/rank?cid="+encodeURIComponent(shC.value)).then(function(r){return r.json()}).then(function(j){if(j.state!=="OK"){err(shO);return;}RC[j.cid]=j;drawSh();}).catch(function(){err(shO);});}'
+  'shC.onchange=loadSh;[].forEach.call(document.querySelectorAll("#sh-p [data-r]"),function(b){b.onclick=function(){rp=b.getAttribute("data-r");[].forEach.call(document.querySelectorAll("#sh-p [data-r]"),function(x){x.setAttribute("aria-selected",x===b);});drawSh();};});'
+  'var ytC=document.getElementById("yt-c"),ytO=document.getElementById("yt-o"),ytM=document.getElementById("yt-m"),YC={};'
+  'function drawYt(){var j=YC[ytC.value];if(!j)return;var list=((j.all||{}).daily||[]).slice(0,5);rows(ytO,function(r){return "/realtime/youtube/?tab=kw&q="+encodeURIComponent(r.kw);},list,mvy);'
+  'ytM.textContent=j.name+" · 오늘 · 전체 · 기준 "+j.asOf;document.getElementById("yt-more").href="/realtime/youtube/?cat="+encodeURIComponent(ytC.value);}'
+  'function loadYt(){if(YC[ytC.value])return drawYt();sk(ytO);fetch("/api/yt-rank?cat="+encodeURIComponent(ytC.value)).then(function(r){return r.json()}).then(function(j){if(j.state!=="OK"){err(ytO);return;}YC[j.cat||ytC.value]=j;drawYt();}).catch(function(){err(ytO);});}'
+  'ytC.onchange=loadYt;'
+  'var blC=document.getElementById("bl-c"),blO=document.getElementById("bl-o"),blM=document.getElementById("bl-m"),BC={};'
+  'function drawBl(){var j=BC[blC.value];if(!j)return;var list=j.rows.slice(0,5);rows(blO,function(r){return "/keyword/?q="+encodeURIComponent(r.kw);},list,mv);'
+  'blM.textContent=j.name+" · 기회순 · 기준일 "+j.asOf+(j.prevAsOf?" (변동: "+j.prevAsOf+" 대비)":"");document.getElementById("bl-more").href="/keyword/blog-rank/?cat="+encodeURIComponent(blC.value);}'
+  'function loadBl(){if(BC[blC.value])return drawBl();sk(blO);fetch("/api/blog-rank?cat="+encodeURIComponent(blC.value)).then(function(r){return r.json()}).then(function(j){if(j.state!=="OK"){err(blO);return;}BC[j.cat]=j;drawBl();}).catch(function(){err(blO);});}'
+  'blC.onchange=loadBl;loadSh();loadYt();loadBl();'
+  'var a=K.cmp();document.getElementById("hc-n").textContent=a.length;if(a.length){document.getElementById("hc-box").hidden=false;document.getElementById("hc-l").innerHTML=a.map(function(k){return \'<span class="kx-chip"><a style="text-decoration:none;color:inherit" href="/keyword/?q=\'+encodeURIComponent(k)+\'">\'+K.esc(k)+"</a></span>"}).join("");}'
   '})();</script>')
 HOME_KX_JS = kxsub(HOME_KX_JS)
 pages['/'] = page(H['title'], H['desc'], home_body, '/', kind='home', tail=HOME_JS + HOME_KX_JS)

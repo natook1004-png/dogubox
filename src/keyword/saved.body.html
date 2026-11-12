@@ -64,7 +64,8 @@ function track(){if(!K.me)return;$('tst').textContent='검색수 불러오는 �
 draw();
 K.onSync.push(function(){draw();});
 K.syncP.then(function(j){if(j){acct();track();draw();return;}
- fetch('/api/user/kw',{cache:'no-store'}).then(function(r){ON=r.status!==503;draw();}).catch(function(){ON=false;draw();});});
+ if(!K.li()){draw();return;}
+ fetch('/api/user/kw',{cache:'no-store'}).then(function(r){if(r.status===401){draw();return;}ON=r.status!==503;draw();}).catch(function(){ON=false;draw();});});
 $('tocmp').onclick=function(){var s=[].map.call(document.querySelectorAll('[data-c]:checked'),function(x){return x.getAttribute('data-c')});if(!s.length){K.toast('비교할 키워드를 체크하세요');return;}
  var a=K.cmp();s.forEach(function(k){if(a.indexOf(k)<0&&a.length<K.CMP_MAX)a.push(k);});K.cmpSet(a);location.href='/keyword/compare/';};
 $('csv').onclick=function(){var R=[['키워드','월 검색수','저장 뒤 기준 검색수','기준일','최근 4주 변화(%)','메모','저장일']];K.fav().forEach(function(x){var t=TR&&TR[x.k]||{};R.push([x.k,t.vol==='MEASURED'?t.total:'',x.v0==null?'':x.v0,x.v0at||'',t.chg==null?'':t.chg,x.memo||'',x.at||''])});K.download('관심키워드_'+new Date().toISOString().slice(0,10)+'.csv',R);};
