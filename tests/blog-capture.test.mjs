@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bParseCaptureTargets, bPiiHit, bRunSteps, bCapture, bCaptureHold, bCountsMatch,
-  bShotFig, bCapEsc, xmlEsc, BLOG_LOGIN_NOTE, bBodyNumberCount, B_PRIVACY_CSS_TEST, bCdpSession
+  bShotFig, bCapEsc, BLOG_LOGIN_NOTE, bBodyNumberCount, B_PRIVACY_CSS_TEST, bCdpSession
 } from '../src/blog/capture.mjs';
 
 const HOSTS = ['gov.kr', 'go.kr', 'nhis.or.kr'];
@@ -90,7 +90,7 @@ test('성공한 캡처는 한 세션에서 저장하고 글자를 이스케이�
   assert.equal(html.includes('<script>'), false);
   assert.equal(html.includes('&lt;script&gt;'), true);
   assert.equal(html.includes('&lt;정부24&gt;'), true);
-  assert.equal(xmlEsc('"&'), '&quot;&amp;');
+  assert.equal(bCapEsc('"&'), '&quot;&amp;');
   assert.equal(B_PRIVACY_CSS_TEST.includes('blur(8px)'), true);
 });
 

@@ -11,7 +11,6 @@ const B_PRIVACY_CSS = 'input,textarea,select,[type="password"],[autocomplete*="n
 export function bCapEsc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 }
-export const xmlEsc = bCapEsc;
 
 export function bCirc(n) {
   const i = Number(n) - 1;

@@ -500,5 +500,5 @@ test('저장소에 주소·비밀·질문 변경 SQL을 넣지 않는다', async
   assert.match(build, /iaiWorkflowsScheduled/);
   assert.match(build, /internal-workflows\.mjs/);
   assert.match(build, /ADMIN_WORKFLOWS/);
-  assert.match(build, /!k\.startsWith\('\/admin'\)/);
+  assert.match(fs.readFileSync(new URL('./src/seo/indexnow.mjs', root), 'utf8'), /path\.startsWith\('\/admin'\)/); // 사이트맵 제외는 #70부터 sitemapIncludeStatic
 });

@@ -1,4 +1,5 @@
 dist/
+scripts/.indexnow-state.json
 /worker.js
 __pycache__/
 node_modules/
