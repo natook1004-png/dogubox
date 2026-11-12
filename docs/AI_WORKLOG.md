@@ -57,6 +57,11 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-13 — Claude (검토·배포: PR #66, 사용자 결정 "진행")
+
+PR #66(owner: grok) `/admin/ai/`에 탭 7개(사이트 점검·오류 로그 분석·통계 해석·키워드 기회·새 도구 문구·서식 문구 검수·이미지 대체 텍스트). 모두 초안, 파일 수정·게시·발송·장부·USERS 접근 없음. 인증·하루 상한은 #65와 같음. 점검 크론 `ADMIN_AI_HEALTH_CRON`·알림 `ADMIN_AI_NOTIFY` 기본 꺼짐(알림 채널 구현 없음). 비전 모델은 Meta 라이선스 동의(사용자) 뒤에만. 시험 `tests/internal-ai-ext.mjs` 포함 7종 통과.
+
+
 ### 2026-11-13 — Claude (검토·배포: PR #65, 사용자 결정 "진행")
 
 PR #65(owner: grok) 운영자 전용 Workers AI 초안 도구 `/admin/ai/`(번역·블로그·Q&A·실시간 요약·SEO 초안). 결과는 모두 초안 파일, 게시·등록·삭제 없음. `ADMIN_TOKEN`(16자 이상, 비밀값)이 없으면 화면·API 모두 404, 틀리면 401(상수 시간 비교). 하루 호출 상한 기본 40(UTC), 크론 `ADMIN_AI_CRON` 기본 꺼짐. `wrangler.toml`에 `[ai] binding = "AI"` 추가(Workers AI 무료 하루 10,000 뉴런). main merge 충돌: `wrangler.toml`(블로그 캡처 주석과 AI 바인딩 둘 다 유지), `src/admin/admin.js`(main의 통계 제외 버튼·IP 안내 + #65의 "내부 AI 초안" 링크). 시험 6종 통과.

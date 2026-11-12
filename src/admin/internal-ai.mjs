@@ -1,3 +1,4 @@
+import { iaiExtraHtml, iaiExtraScript, iaiRouteExtra, iaiReadHealth } from './internal-ai-ext.mjs';
 // 운영자 전용 Workers AI 초안 (2026-11-10).
 // 공개 페이지·블로그 게시·Q&A 등록·삭제를 하지 않는다. 장부(ledger)·구글 시트·USERS 는 읽지도 쓰지도 않는다.
 // 모델 아이디는 이 파일의 IAI_MODELS 만 본다.
@@ -12,7 +13,9 @@ export const IAI_DAY_CAP_DEFAULT = 40;
 export const IAI_LOCALES = ['en', 'es', 'hi', 'id', 'ja', 'pt', 'zh-cn', 'zh-tw'];
 export const IAI_MODELS = {
   fast: '@cf/ibm-granite/granite-4.0-h-micro',
-  draft: '@cf/mistralai/mistral-small-3.1-24b-instruct'
+  draft: '@cf/mistralai/mistral-small-3.1-24b-instruct',
+  // 대체 텍스트용. 2026-11-05 폐기 목록에 없는 비전 모델. llava-1.5 는 그 목록에 있어 쓰지 않는다.
+  vision: '@cf/meta/llama-3.2-11b-vision-instruct'
 };
 const IAI_CHAIN = {
   fast: [IAI_MODELS.fast, IAI_MODELS.draft],
@@ -53,14 +56,14 @@ function iaiCap(env) {
   if (!n || n < 1) return IAI_DAY_CAP_DEFAULT;
   return Math.min(n, 200);
 }
-function iaiClean(s, n) {
+export function iaiClean(s, n) {
   return String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 }
 function iaiSlug(s) {
   const t = String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
   return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t) ? t : 'draft';
 }
-function iaiJson(data, status, extra) {
+export function iaiJson(data, status, extra) {
   const body = JSON.stringify(data).replace(/</g, '\\u003c');
   return new Response(body, { status: status || 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8' }, IAI_H, extra || {}) });
 }
@@ -105,7 +108,13 @@ async function iaiUsage(env) {
   if (env && env.BLOG && env.BLOG.get) {
     try { n = Math.max(n, parseInt(await env.BLOG.get(key), 10) || 0); } catch (e) {}
   }
-  return { day, cap, used: n, neuronFreePerDay: IAI_NEURON_FREE_PER_DAY, reset: IAI_NEURON_RESET, cron: String(env && env.ADMIN_AI_CRON || '') === '1', models: IAI_MODELS };
+  return {
+    day, cap, used: n, neuronFreePerDay: IAI_NEURON_FREE_PER_DAY, reset: IAI_NEURON_RESET,
+    cron: String(env && env.ADMIN_AI_CRON || '') === '1',
+    healthCron: String(env && env.ADMIN_AI_HEALTH_CRON || '') === '1',
+    notify: String(env && env.ADMIN_AI_NOTIFY || '') === '1',
+    models: IAI_MODELS
+  };
 }
 
 export function iaiExtractText(out) {
@@ -156,13 +165,13 @@ export async function iaiRun(env, tier, messages, maxTokens) {
   }
   const e = new Error(last); e.code = 'MODEL'; throw e;
 }
-function iaiFail(e) {
+export function iaiFail(e) {
   if (e && e.code === 'BAD') return iaiJson({ error: 'BAD_REQUEST', message: e.message || '요청을 확인해 주세요.' }, 400);
   if (e && e.code === 'QUOTA') return iaiJson({ error: 'QUOTA', message: '오늘 Workers AI 무료 한도(하루 ' + IAI_NEURON_FREE_PER_DAY + ' 뉴런, ' + IAI_NEURON_RESET + ' 초기화)에 닿았습니다. 내일 다시 시도하세요.' }, 429);
   if (e && e.code === 'AI_NOT_CONFIGURED') return iaiJson({ error: 'AI_NOT_CONFIGURED', message: 'Workers AI 바인딩(AI)이 없습니다. wrangler.toml 의 [ai] binding 이 배포에 들어갔는지 확인하세요.' }, 503);
   return iaiJson({ error: 'MODEL', message: '모델을 부르지 못했습니다. 잠시 뒤 다시 시도하세요. 초안은 저장하지 않았습니다.' }, 502);
 }
-async function iaiUseModel(env) {
+export async function iaiUseModel(env) {
   if (!env || !env.AI || typeof env.AI.run !== 'function') return { error: iaiFail({ code: 'AI_NOT_CONFIGURED' }) };
   const cap = await iaiTake(env);
   if (!cap.ok) return { error: iaiJson({ error: 'DAY_CAP', message: '오늘 내부 AI 호출 상한(' + cap.cap + '회)에 닿았습니다. ' + IAI_NEURON_RESET + ' 에 초기화됩니다.', used: cap.n, cap: cap.cap }, 429) };
@@ -175,7 +184,7 @@ async function iaiBody(request) {
   if (!t.trim()) return {};
   try { return JSON.parse(t); } catch (err) { const e = new Error('JSON 형식이 아닙니다.'); e.code = 'BAD'; throw e; }
 }
-function iaiMsgs(system, user) { return [{ role: 'system', content: system }, { role: 'user', content: user }]; }
+export function iaiMsgs(system, user) { return [{ role: 'system', content: system }, { role: 'user', content: user }]; }
 
 function iaiOneUrl(u, slugs) {
   try {
@@ -472,13 +481,16 @@ function iaiDeps(over) {
     tools: typeof BLOG_TOOLS !== 'undefined' ? BLOG_TOOLS : [],
     assets: typeof ASSETS !== 'undefined' ? ASSETS : {},
     editSrc: typeof IAI_EDIT_SRC !== 'undefined' ? IAI_EDIT_SRC : {},
-    hreflangPaths: IAI_HREFLANG_PATHS
+    hreflangPaths: IAI_HREFLANG_PATHS,
+    fetch: null,
+    formSrc: null,
+    readStats: null
   }, over || {});
 }
 
 export function iaiAdminPage(tools) {
   const opts = (tools || []).map(t => '<option value="' + esc(t.slug) + '">' + esc(t.short || t.slug) + '</option>').join('');
-  const css = 'body{margin:0;background:#f6f7f8;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,Apple SD Gothic Neo,Malgun Gothic,sans-serif;line-height:1.5}main{max-width:880px;margin:0 auto;padding:20px 16px 48px}h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:22px 0 8px}section{background:#fff;border:1px solid #e3e6ea;border-radius:14px;padding:14px 16px;margin:12px 0}label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}input,textarea,select,button{font:inherit}input,textarea,select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d0d5dd;border-radius:8px}textarea{min-height:90px}button{background:#193e3a;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;margin:8px 8px 0 0}button.alt{background:#5b6f6c}.note{color:#5d6570;font-size:13px}.err{color:#b42318}.out{white-space:pre-wrap;background:#f8fafc;border-radius:8px;padding:10px;font-size:13px}code{font-size:12px}';
+  const css = 'body{margin:0;background:#f6f7f8;color:#1f2328;font-family:-apple-system,BlinkMacSystemFont,Apple SD Gothic Neo,Malgun Gothic,sans-serif;line-height:1.5}main{max-width:880px;margin:0 auto;padding:20px 16px 48px}h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:22px 0 8px}section{background:#fff;border:1px solid #e3e6ea;border-radius:14px;padding:14px 16px;margin:12px 0}section[hidden]{display:none}label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}input,textarea,select,button{font:inherit}input,textarea,select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d0d5dd;border-radius:8px}textarea{min-height:90px}button{background:#193e3a;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;margin:8px 8px 0 0}button.alt{background:#5b6f6c}.tabbar{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}button.tab{background:#e6eeec;color:#193e3a;margin:0}button.tab.on{background:#193e3a;color:#fff}.note{color:#5d6570;font-size:13px}.err{color:#b42318}.out{white-space:pre-wrap;background:#f8fafc;border-radius:8px;padding:10px;font-size:13px}code{font-size:12px}label.ck{font-weight:500}';
   const script = "(function(){var KEY='dgb-admin-ai-token';function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c];});}"
     + "var tokenEl=document.getElementById('tok');function token(){return sessionStorage.getItem(KEY)||'';}function remember(){sessionStorage.setItem(KEY,tokenEl.value.trim());tokenEl.value='';say('이 탭의 sessionStorage에만 저장했습니다.','');}"
     + "function say(msg,kind){var p=document.getElementById('status');p.className=kind==='err'?'err':'note';p.innerHTML=esc(msg);}"
@@ -492,16 +504,33 @@ export function iaiAdminPage(tools) {
     + "document.getElementById('rt-go').onclick=function(){var raw=document.getElementById('rt-json').value.trim();var body={};if(raw){try{body=JSON.parse(raw);}catch(e){say('순위 JSON을 확인해 주세요.','err');return;}}api('/api/admin/ai/realtime',body).then(function(j){if(j)show('rt-out',j);});};"
     + "document.getElementById('rt-saved').onclick=function(){api('/api/admin/ai/realtime').then(function(j){if(j)show('rt-out',j);});};"
     + "document.getElementById('seo-go').onclick=function(){api('/api/admin/ai/seo',{suggest:true}).then(function(j){if(j)show('seo-out',j);});};"
-    + "document.getElementById('use').onclick=function(){api('/api/admin/ai/usage').then(function(j){if(j)show('use-out',j);});};})();";
+    + "document.getElementById('use').onclick=function(){api('/api/admin/ai/usage').then(function(j){if(j)show('use-out',j);});};"
+    + iaiExtraScript()
+    + "})();";
   return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>내부 AI 초안 · 도구박스 운영자</title><style>' + css + '</style></head><body><main>'
     + '<p><a href="/admin/">← 방문 통계</a></p><h1>내부 AI 초안</h1>'
-    + '<p class="note">운영자만 씁니다. 결과는 모두 초안이며 블로그 게시, Q&amp;A 등록·삭제, 번역 반영, 공개 페이지 수정을 하지 않습니다. 장부 데이터는 읽지 않습니다. 토큰은 이 탭의 sessionStorage에만 둡니다.</p>'
-    + '<section><h2>토큰</h2><label for="tok">ADMIN_TOKEN</label><input id="tok" type="password" autocomplete="off" data-store="sessionStorage"><button id="save" type="button">이 탭에만 기억</button><p id="status" class="note" role="status"></p><button id="use" class="alt" type="button">오늘 호출 횟수</button><div id="use-out"></div></section>'
-    + '<section><h2>다국어 번역 초안</h2><p class="note">i18n 원문 형식의 JSON 배열입니다. 예: [{"id":"pdf-merge.order","ko":"끌어서 순서를 바꿉니다"}]</p><label for="tr-json">한국어 문구</label><textarea id="tr-json" placeholder=\'[{"id":"pdf-merge.order","ko":"..."}]\'></textarea><button id="tr-go" type="button">번역 초안</button><button id="tr-scan" class="alt" type="button">남은 한국어 검사</button><div id="tr-out"></div></section>'
-    + '<section><h2>블로그 초안</h2><label for="bl-kw">키워드</label><input id="bl-kw" maxlength="40"><label for="bl-vol">월간 검색수 (있으면)</label><input id="bl-vol" inputmode="numeric"><label for="bl-tool">도구 슬러그</label><input id="bl-tool" list="tool-list" placeholder="pdf-merge"><datalist id="tool-list">' + opts + '</datalist><button id="bl-go" type="button">블로그 초안</button><div id="bl-out"></div></section>'
-    + '<section><h2>Q&amp;A 분류·답변 초안</h2><p class="note">번호가 있으면 질문만 읽습니다. 답변을 올리지 않고 지우지도 않습니다.</p><label for="qn-id">질문 번호 (선택)</label><input id="qn-id" inputmode="numeric"><label for="qn-cat">분류</label><select id="qn-cat"><option value="pdf">PDF</option><option value="image">이미지</option><option value="convert">변환</option><option value="stamp">도장·서명</option><option value="write">글쓰기</option><option value="keyword">키워드</option><option value="etc">기타</option></select><label for="qn-title">제목</label><input id="qn-title"><label for="qn-body">내용</label><textarea id="qn-body"></textarea><button id="qn-go" type="button">분류·답변 초안</button><div id="qn-out"></div></section>'
-    + '<section><h2>실시간·유튜브 요약 초안</h2><p class="note">비우면 오늘 유튜브 스냅샷을 읽습니다. 크론 요약은 ADMIN_AI_CRON=1 일 때만 저장되며 기본은 꺼져 있습니다. 공개 페이지는 바꾸지 않습니다.</p><label for="rt-json">순위 JSON (선택)</label><textarea id="rt-json" placeholder="items 배열. 비우면 오늘 스냅샷"></textarea><button id="rt-go" type="button">요약 초안</button><button id="rt-saved" class="alt" type="button">저장된 크론 초안</button><div id="rt-out"></div></section>'
-    + '<section><h2>SEO 점검</h2><p class="note">사이트맵에 해당하는 페이지의 title, description, h1, hreflang을 보고 고칠 초안만 제안합니다.</p><button id="seo-go" type="button">점검하고 초안 받기</button><div id="seo-out"></div></section>'
+    + '<p class="note">운영자만 씁니다. 결과는 모두 초안이며 블로그 게시, Q&amp;A 등록·삭제, 번역 반영, 공개 페이지 수정, 알림 발송을 하지 않습니다. 장부 데이터는 읽지 않습니다. 토큰은 이 탭의 sessionStorage에만 둡니다.</p>'
+    + '<div class="tabbar" role="tablist">'
+    + '<button type="button" class="tab on" data-tab="tr" role="tab" aria-selected="true">번역</button>'
+    + '<button type="button" class="tab" data-tab="bl" role="tab" aria-selected="false">블로그</button>'
+    + '<button type="button" class="tab" data-tab="qn" role="tab" aria-selected="false">Q&amp;A</button>'
+    + '<button type="button" class="tab" data-tab="rt" role="tab" aria-selected="false">실시간</button>'
+    + '<button type="button" class="tab" data-tab="seo" role="tab" aria-selected="false">SEO</button>'
+    + '<button type="button" class="tab" data-tab="hl" role="tab" aria-selected="false">사이트 점검</button>'
+    + '<button type="button" class="tab" data-tab="er" role="tab" aria-selected="false">오류 로그</button>'
+    + '<button type="button" class="tab" data-tab="st" role="tab" aria-selected="false">이용 통계</button>'
+    + '<button type="button" class="tab" data-tab="kw" role="tab" aria-selected="false">키워드 기회</button>'
+    + '<button type="button" class="tab" data-tab="tc" role="tab" aria-selected="false">도구 문구</button>'
+    + '<button type="button" class="tab" data-tab="fm" role="tab" aria-selected="false">서식 검수</button>'
+    + '<button type="button" class="tab" data-tab="al" role="tab" aria-selected="false">대체 텍스트</button>'
+    + '</div>'
+    + '<section data-panel="tok"><h2>토큰</h2><label for="tok">ADMIN_TOKEN</label><input id="tok" type="password" autocomplete="off" data-store="sessionStorage"><button id="save" type="button">이 탭에만 기억</button><p id="status" class="note" role="status"></p><button id="use" class="alt" type="button">오늘 호출 횟수</button><div id="use-out"></div></section>'
+    + '<section data-panel="tr"><h2>다국어 번역 초안</h2><p class="note">i18n 원문 형식의 JSON 배열입니다. 예: [{"id":"pdf-merge.order","ko":"끌어서 순서를 바꿉니다"}]</p><label for="tr-json">한국어 문구</label><textarea id="tr-json" placeholder=\'[{"id":"pdf-merge.order","ko":"..."}]\'></textarea><button id="tr-go" type="button">번역 초안</button><button id="tr-scan" class="alt" type="button">남은 한국어 검사</button><div id="tr-out"></div></section>'
+    + '<section data-panel="bl" hidden><h2>블로그 초안</h2><label for="bl-kw">키워드</label><input id="bl-kw" maxlength="40"><label for="bl-vol">월간 검색수 (있으면)</label><input id="bl-vol" inputmode="numeric"><label for="bl-tool">도구 슬러그</label><input id="bl-tool" list="tool-list" placeholder="pdf-merge"><datalist id="tool-list">' + opts + '</datalist><button id="bl-go" type="button">블로그 초안</button><div id="bl-out"></div></section>'
+    + '<section data-panel="qn" hidden><h2>Q&amp;A 분류·답변 초안</h2><p class="note">번호가 있으면 질문만 읽습니다. 답변을 올리지 않고 지우지도 않습니다.</p><label for="qn-id">질문 번호 (선택)</label><input id="qn-id" inputmode="numeric"><label for="qn-cat">분류</label><select id="qn-cat"><option value="pdf">PDF</option><option value="image">이미지</option><option value="convert">변환</option><option value="stamp">도장·서명</option><option value="write">글쓰기</option><option value="keyword">키워드</option><option value="etc">기타</option></select><label for="qn-title">제목</label><input id="qn-title"><label for="qn-body">내용</label><textarea id="qn-body"></textarea><button id="qn-go" type="button">분류·답변 초안</button><div id="qn-out"></div></section>'
+    + '<section data-panel="rt" hidden><h2>실시간·유튜브 요약 초안</h2><p class="note">비우면 오늘 유튜브 스냅샷을 읽습니다. 크론 요약은 ADMIN_AI_CRON=1 일 때만 저장되며 기본은 꺼져 있습니다. 공개 페이지는 바꾸지 않습니다.</p><label for="rt-json">순위 JSON (선택)</label><textarea id="rt-json" placeholder="items 배열. 비우면 오늘 스냅샷"></textarea><button id="rt-go" type="button">요약 초안</button><button id="rt-saved" class="alt" type="button">저장된 크론 초안</button><div id="rt-out"></div></section>'
+    + '<section data-panel="seo" hidden><h2>SEO 점검</h2><p class="note">사이트맵에 해당하는 페이지의 title, description, h1, hreflang을 보고 고칠 초안만 제안합니다.</p><button id="seo-go" type="button">점검하고 초안 받기</button><div id="seo-out"></div></section>'
+    + iaiExtraHtml()
     + '</main><script>' + script + '</script></body></html>';
 }
 
@@ -554,6 +583,11 @@ export async function handleInternalAi(request, env, url, deps) {
   }
   try {
     if (request.method === 'GET' && path === '/api/admin/ai/usage') return iaiJson(await iaiUsage(env || {}));
+    if (request.method === 'GET' && path === '/api/admin/ai/health') {
+      const saved = await iaiReadHealth(env || {});
+      const dl = iaiDownload(url, saved && saved.saved);
+      return dl || iaiJson(saved);
+    }
     if (request.method === 'GET' && path === '/api/admin/ai/realtime') {
       let saved = null;
       if (env && env.BLOG && env.BLOG.get) {
@@ -672,6 +706,12 @@ export async function handleInternalAi(request, env, url, deps) {
       merged.file = { name: 'seo-draft.json', type: 'application/json; charset=utf-8', body: JSON.stringify({ draft: true, published: false, issues: merged.issues, suggestions: merged.suggestions }, null, 2) };
       const dl = iaiDownload(url, merged);
       return dl || iaiJson(merged);
+    }
+    const extra = await iaiRouteExtra({ path, env: env || {}, url, body, d, request });
+    if (extra) {
+      if (extra.response) return extra.response;
+      const dl = iaiDownload(url, extra.data);
+      return dl || iaiJson(extra.data);
     }
     return iaiJson({ error: 'NOT_FOUND' }, 404);
   } catch (e) { return iaiFail(e); }
