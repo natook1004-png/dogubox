@@ -43,3 +43,7 @@ head_sampling_rate = 1
 [observability.logs]
 enabled = true
 invocation_logs = true
+
+# 블로그 품질 파이프라인은 기본 꺼짐. 대시보드 변수로만 켠다.
+#   BLOG_QUALITY = "1"       검색의도→개요→초안→자기검토→재작성→점수. 미달이면 보류하고 알림
+#   BLOG_DAILY_POSTS = "2"   하루 편수 1~4. 비우면 2. 관리 화면 값이 우선
