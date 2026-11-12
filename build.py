@@ -972,6 +972,7 @@ ADMIN_BUNDLE = '\n'.join([
     'const BLOG_TOOLS = ' + json.dumps(BLOG_TOOLS, ensure_ascii=False) + ';',
     'const BLOG_EXIST = ' + json.dumps(BLOG_EXIST, ensure_ascii=False) + ';',
     'const BLOG_IDXN_KEY = ' + json.dumps(BLOG_IDXN_KEY) + ';',
+    '// ---- blog editor: src/blog/editor.mjs ----', _mod('src/blog/editor.mjs'),
     '// ---- blog capture: src/blog/capture.mjs ----', _mod('src/blog/capture.mjs'),
     '// ---- blog quality: src/blog/quality.mjs ----', _mod('src/blog/quality.mjs'),
     (ROOT / 'src/blog/blog.js').read_text(encoding='utf-8'),

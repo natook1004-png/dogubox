@@ -1758,6 +1758,212 @@ const QNA_SHELL = "<!doctype html>\n<html lang=\"ko\"><head><meta charset=\"utf-
 const BLOG_TOOLS = [{"slug": "dojang", "short": "도장 만들기", "desc": "이름만 넣으면 원형·사각·타원 도장 이미지를 투명 PNG로 만듭니다. 글자 배치, 문서에 넣는 법, 인감도장과의 차이까지 정리했습니다. 가입·워터마크 없음.", "icon": "印", "card": "이름만 넣으면 투명 PNG 도장 완성"}, {"slug": "business-nameplate", "short": "사업자 명판", "desc": "사업자등록번호·상호·대표자·주소·업태·종목을 넣으면 직인까지 합성한 사업자 명판 이미지를 투명 PNG로 만듭니다. 등록번호 오타 확인, 견적서·거래명세서에 넣는 법까지. 가입·워터마크 없음.", "icon": "牌", "card": "등록번호·상호·직인을 한 장의 명판 PNG로"}, {"slug": "quotation", "short": "견적서 만들기", "desc": "우리 회사·거래처 사업자등록증(PDF·사진)을 올리면 글자를 읽어 견적서 양식을 자동으로 채웁니다. 품목·부가세·한글 금액 자동 계산, 직인 합성, PDF·엑셀 다운로드와 구글 드라이브 저장까지 무료.", "icon": "見", "card": "사업자등록증 올리면 견적서 자동 작성"}, {"slug": "transaction-statement", "short": "거래명세서 만들기", "desc": "우리 회사·거래처 사업자등록증(PDF·사진)을 올리면 거래명세서 양식을 자동으로 채웁니다. 품목·부가세·한글 금액 자동 계산, 직인·인수자 서명 칸, PDF·엑셀 다운로드와 구글 드라이브 저장까지 무료.", "icon": "去", "card": "납품 내역을 거래명세서로 바로 작성"}, {"slug": "purchase-order", "short": "발주서 만들기", "desc": "우리 회사·공급업체 사업자등록증(PDF·사진)을 올리면 발주서 양식을 자동으로 채웁니다. 품목·납기일·납품 장소·결제 조건, 부가세·한글 금액 자동 계산, 직인 합성, PDF·엑셀·구글 드라이브 저장까지 무료.", "icon": "發", "card": "품목·납기·납품 장소를 담은 주문서"}, {"slug": "resignation-letter", "short": "사직서 쓰기", "desc": "사직서 양식을 무료로 바로 작성하세요. 소속·입사일·퇴사 희망일·사직 사유를 넣으면 A4 사직서가 완성되고 PDF·한글(HWPX)·워드·엑셀로 저장됩니다. 회원가입 없음.", "icon": "辭", "card": "사직서를 PDF·워드로 바로 작성"}, {"slug": "leave-request", "short": "휴가신청서 쓰기", "desc": "연차·반차·병가·경조사 휴가신청서 양식을 무료로 작성하세요. 기간을 넣으면 주말을 뺀 일수가 자동 계산되고, 결재란 포함 A4로 PDF·한글·워드·엑셀 저장.", "icon": "休", "card": "연차·반차·병가 신청서, 일수 자동 계산"}, {"slug": "incident-report", "short": "경위서 쓰기", "desc": "경위서 양식을 무료로 작성하세요. 건명·발생 일시·장소·경위·원인·앞으로의 대책 순서로 채우면 A4 경위서가 완성되고 PDF·한글·워드·엑셀로 저장됩니다.", "icon": "由", "card": "사고·지연 경위를 서식에 맞춰 정리"}, {"slug": "employment-certificate", "short": "재직증명서 만들기", "desc": "회사 담당자가 재직증명서를 바로 만들 수 있는 무료 양식. 직원 정보·재직 기간(자동 계산)·용도와 회사 정보를 넣고 직인까지 넣어 PDF·한글·워드·엑셀로 저장합니다.", "icon": "在", "card": "재직 기간 자동 계산, 직인 포함"}, {"slug": "career-certificate", "short": "경력증명서 만들기", "desc": "경력증명서 양식을 무료로 작성하세요. 근무 기간(자동 계산)·소속·직위·담당 업무와 회사 정보를 넣고 직인까지 넣어 PDF·한글·워드·엑셀로 저장합니다.", "icon": "歷", "card": "근무 기간·담당 업무, 직인 포함"}, {"slug": "loan-agreement", "short": "차용증 쓰기", "desc": "차용증 양식을 무료로 작성하세요. 빌린 금액은 한글 금액(금 ○○원정)으로 자동 변환되고, 변제기일·이자·갚을 계좌·특약을 조항으로 정리해 PDF·한글·워드·엑셀로 저장합니다.", "icon": "借", "card": "금액 한글 변환, 조항 자동 정리"}, {"slug": "power-of-attorney", "short": "위임장 쓰기", "desc": "위임장 양식을 무료로 작성하세요. 위임인·대리인 정보와 위임 내용, 제출처를 넣으면 A4 위임장이 완성되고 PDF·한글·워드·엑셀로 저장됩니다.", "icon": "委", "card": "대리인에게 맡길 때 쓰는 위임장"}, {"slug": "written-apology", "short": "시말서 쓰기", "desc": "시말서 양식을 무료로 작성하세요. 건명·일시·잘못한 내용·사정·반성과 재발 방지 약속을 채우면 A4 시말서가 완성되고 PDF·한글·워드·엑셀로 저장됩니다.", "icon": "省", "card": "잘못·사정·재발 방지 약속을 서식에 맞춰"}, {"slug": "certified-letter", "short": "내용증명 쓰기", "desc": "내용증명 양식을 무료로 작성하세요. 발신인·수신인·제목·내용을 넣으면 우체국에 낼 수 있는 A4 내용증명이 완성되고 PDF·한글·워드·엑셀로 저장됩니다. 보내는 방법도 안내합니다.", "icon": "證", "card": "우체국 발송용 내용증명 바로 작성"}, {"slug": "char-count", "short": "글자수 세기", "desc": "글자수 세기: 붙여 넣는 즉시 공백 포함·제외 글자수, 바이트, 원고지 매수를 셉니다. 자소서 문항별 목표 분량·자동 저장, 무료, 설치 없이, 글은 서버로 전송되지 않습니다.", "icon": "가", "card": "공백 포함·제외, 바이트, 원고지 매수"}, {"slug": "sign", "short": "전자서명 만들기", "desc": "전자서명 만들기: 마우스·손가락으로 그리거나 이름만 넣으면 투명 PNG 서명 완성. 무료, 설치 없이 휴대폰에서도 되고 서명은 서버로 전송되지 않습니다.", "icon": "✍", "card": "그리거나 이름 입력 → 투명 PNG 서명"}, {"slug": "pdf-merge", "short": "PDF 합치기", "desc": "PDF 합치기를 무료로, 설치·가입 없이 브라우저에서 바로 하세요. 여러 PDF와 사진(JPG·PNG)을 순서대로 하나로 병합하고, 파일마다 필요한 쪽만 고를 수 있습니다. 파일은 서버로 전송되지 않습니다.", "icon": "合", "card": "여러 PDF를 순서대로 하나로"}, {"slug": "pdf-split", "short": "PDF 나누기", "desc": "PDF 나누기를 무료로, 설치·가입 없이 하세요. 원하는 페이지만 뽑거나 범위별·낱장·N쪽씩 분할해 ZIP으로 받습니다. 파일은 서버로 전송되지 않습니다.", "icon": "分", "card": "원하는 페이지만 뽑기·여러 파일로 나누기"}, {"slug": "pdf-organize", "short": "PDF 페이지 편집", "desc": "PDF 페이지 편집을 무료로, 설치·가입 없이 하세요. 미리보기를 보며 페이지를 회전·삭제하고 순서를 바꿔 저장합니다. 화질 그대로, 파일은 서버로 전송되지 않습니다.", "icon": "↻", "card": "회전·삭제·순서 바꾸기"}, {"slug": "pdf-compress", "short": "PDF 용량 줄이기", "desc": "PDF 용량 줄이기를 무료로, 설치·가입 없이 하세요. 글자는 그대로 두고 사진만 압축해 검색·복사가 되고, 스캔본은 사진 방식으로 더 줄입니다. 파일은 서버로 전송되지 않습니다.", "icon": "↓", "card": "글자 그대로, 사진만 압축"}, {"slug": "pdf-sign", "short": "PDF에 서명하기", "desc": "PDF 서명 넣기를 무료로, 설치·가입 없이 하세요. 손으로 그린 사인, 날짜, 도장을 원하는 자리에 넣습니다. 파일은 서버로 전송되지 않고 휴대폰에서도 됩니다.", "icon": "✎", "card": "서명·날짜·도장을 원하는 위치에"}, {"slug": "pdf-watermark", "short": "PDF 페이지 번호·워터마크", "desc": "PDF 페이지 번호 넣기를 무료로, 설치·가입 없이 하세요. 1 / 10쪽 쪽번호와 대외비·사본 워터마크를 미리보기로 확인하고 넣습니다. 파일은 서버로 가지 않습니다.", "icon": "#", "card": "쪽번호·대외비 워터마크"}, {"slug": "image-to-pdf", "short": "이미지를 PDF로", "desc": "JPG PDF 변환을 무료로, 설치·가입 없이 하세요. 휴대폰 사진·PNG 여러 장을 순서대로 A4 PDF 하나로 만듭니다. 사진은 서버로 전송되지 않습니다.", "icon": "⇪", "card": "사진 여러 장을 A4 PDF로"}, {"slug": "pdf-to-image", "short": "PDF를 이미지로", "desc": "PDF JPG 변환을 무료로, 설치·가입 없이 하세요. 페이지를 해상도를 골라 JPG·PNG로 바꾸고 여러 장은 ZIP으로 받습니다. 파일은 서버로 전송되지 않습니다.", "icon": "▣", "card": "페이지를 JPG·PNG로"}, {"slug": "pdf-to-text", "short": "PDF 텍스트 추출", "desc": "PDF 텍스트 추출을 무료로, 설치 없이 하세요. 모든 쪽의 글자를 쪽 구분과 함께 뽑아 복사하거나 TXT로 저장합니다. 파일은 서버로 전송되지 않습니다.", "icon": "T", "card": "PDF 글자를 뽑아 복사·TXT 저장"}, {"slug": "pdf-unlock", "short": "PDF 비밀번호 해제", "desc": "PDF 비밀번호 해제를 무료로, 설치 없이 하세요. 알고 있는 비밀번호로 열기 암호와 인쇄·복사·편집 제한을 풉니다. 파일과 비밀번호는 서버로 가지 않습니다.", "icon": "🔓", "card": "암호·편집 제한 풀기"}, {"slug": "pdf-protect", "short": "PDF 비밀번호 걸기", "desc": "PDF 비밀번호 설정을 무료로, 설치 없이 하세요. AES-256 열기 암호와 인쇄·복사·편집 제한을 겁니다. 휴대폰에서도 되고 파일과 비밀번호는 서버로 가지 않습니다.", "icon": "🔒", "card": "열기 암호·편집 제한 걸기"}, {"slug": "pdf-to-word", "short": "PDF를 워드로", "desc": "PDF 워드 변환을 무료로, 설치 없이 하세요. 글자 편집용·모양 그대로 중 골라 DOCX로 저장하고 한글에서도 엽니다. 파일은 서버로 전송되지 않습니다.", "icon": "W", "card": "PDF를 고칠 수 있는 DOCX로"}, {"slug": "word-to-pdf", "short": "워드를 PDF로", "desc": "워드 PDF 변환을 무료로, 워드 없이 하세요. DOCX를 미리 보고 A4 PDF로 저장하거나 글자 선택되는 PDF로 인쇄합니다. 파일은 서버로 전송되지 않습니다.", "icon": "⇢", "card": "DOCX 문서를 PDF로"}, {"slug": "pdf-to-ppt", "short": "PDF를 PPT로", "desc": "PDF PPT 변환을 무료로, 설치 없이 하세요. PDF 한 쪽이 슬라이드 한 장인 PPTX로 바뀌고 쪽 글자는 슬라이드 노트에 들어갑니다. 서버 전송 없음.", "icon": "P", "card": "PDF 페이지를 PPTX 슬라이드로"}, {"slug": "hwp-to-pdf", "short": "한글(HWP) 변환", "desc": "HWP PDF 변환 무료, 설치 없이 하세요. 한글 프로그램 없이 HWP·HWPX를 PDF·워드·텍스트로 저장합니다. 파일은 서버로 전송되지 않고 휴대폰에서도 됩니다.", "icon": "한", "card": "HWP·HWPX를 PDF·워드로"}, {"slug": "pdf-to-excel", "short": "PDF를 엑셀로", "desc": "PDF 엑셀 변환을 무료로, 설치 없이 하세요. 표의 병합·테두리·배경색과 숫자·날짜를 계산되는 XLSX로 옮깁니다. 파일은 서버로 전송되지 않습니다.", "icon": "X", "card": "PDF 표를 XLSX 시트로"}, {"slug": "excel-to-pdf", "short": "엑셀을 PDF로", "desc": "엑셀 PDF 변환을 무료로, 엑셀 없이 하세요. XLSX·XLS·CSV에서 시트를 골라 A4 PDF로 저장하고 휴대폰에서도 됩니다. 파일은 서버로 전송되지 않습니다.", "icon": "⊞", "card": "시트를 골라 PDF로"}, {"slug": "stamp-transparent", "short": "도장 배경 지우기", "desc": "종이에 찍은 도장·서명 사진의 배경을 지워 투명 PNG로 만듭니다. 사진 잘 찍는 요령, 한글·워드·PDF에 넣는 법, 흰 테두리가 남을 때 해결법까지. 무료·설치 없음, 사진은 서버로 전송되지 않습니다.", "icon": "◎", "card": "종이에 찍은 도장을 투명 PNG로"}, {"slug": "remove-background-color", "short": "배경색 지우기", "desc": "사진 배경 지우기를 무료로, 설치·가입 없이 하세요. 흰 배경 상품 사진·로고의 배경을 눌러 투명 PNG로 만들거나 색을 바꿉니다. 사진은 서버로 전송되지 않습니다.", "icon": "✂", "card": "누른 색을 투명하게, 흰 배경 제거"}, {"slug": "image-convert", "short": "이미지 변환", "desc": "이미지 확장자 변환을 무료로, 설치·가입 없이 하세요. PNG·WebP·BMP·HEIC를 JPG·PNG·WebP로 여러 장 한 번에 바꾸고, 사진은 서버로 가지 않습니다.", "icon": "⇄", "card": "JPG·PNG·WebP·HEIC·GIF 변환"}, {"slug": "heic-to-jpg", "short": "HEIC → JPG", "desc": "HEIC JPG 변환을 무료로, 설치·가입 없이 하세요. 아이폰 사진 여러 장을 한 번에 JPG로 바꿔 ZIP으로 받습니다. 사진은 서버로 전송되지 않습니다.", "icon": "H", "card": "아이폰 HEIC 사진을 JPG로"}, {"slug": "image-viewer", "short": "이미지 뷰어", "desc": "온라인 이미지 뷰어로 HEIC·WebP·AVIF 사진을 무료로, 설치 없이 열어 확대하고 해상도·촬영 정보를 확인하세요. 사진은 서버로 전송되지 않습니다.", "icon": "👁", "card": "HEIC·WebP·SVG까지 바로 보기"}, {"slug": "image-compress", "short": "사진 용량 줄이기", "desc": "사진 용량 줄이기를 무료로, 설치·가입 없이 하세요. 100KB·200KB·500KB 같은 목표 용량에 맞춰 주고, 여러 장을 한 번에 줄이며 원본과 비교할 수 있습니다. 사진은 서버로 전송되지 않습니다.", "icon": "↓", "card": "화질은 살리고 용량만 줄이기"}, {"slug": "image-resize", "short": "사진 크기 변경", "desc": "사진 크기 줄이기를 무료로, 설치·가입 없이 하세요. 긴 변·가로·비율·1080×1080 정확한 크기로 여러 장을 한 번에 바꿉니다. 사진은 서버로 전송되지 않습니다.", "icon": "⤡", "card": "px·%·긴 변 기준으로 크기 조절"}, {"slug": "image-crop", "short": "사진 자르기", "desc": "사진 자르기를 무료로, 설치·가입 없이 하세요. 1:1·증명 3×4·여권 비율로 자르고 원형 투명 PNG 프로필도 만듭니다. 사진은 서버로 전송되지 않습니다.", "icon": "⌗", "card": "비율·증명사진·원형으로 자르기"}, {"slug": "image-dpi", "short": "사진 DPI 변경", "desc": "사진 DPI 변경: JPG·PNG를 300DPI 등으로 바꾸고 인쇄 크기(cm)도 바로 확인. 화질 그대로, 무료, 설치 없이 휴대폰에서도 되고 서버로 전송되지 않습니다.", "icon": "D", "card": "화질 그대로 300DPI로"}, {"slug": "image-watermark", "short": "사진 워터마크", "desc": "사진 워터마크 넣기: 글자나 투명 PNG 로고를 9곳 또는 바둑판 반복으로 여러 장에 한 번에. 무료, 설치 없이 휴대폰에서도 되고 사진은 서버로 전송되지 않습니다.", "icon": "©", "card": "글자·로고 워터마크 한 번에"}, {"slug": "exif-remove", "short": "사진 정보 삭제", "desc": "사진 위치정보 삭제: GPS 좌표·촬영 날짜·기기 정보를 표로 확인하고 화질 그대로 지웁니다. 무료, 설치 없이 휴대폰에서도 되고 사진은 서버로 전송되지 않습니다.", "icon": "⌖", "card": "사진 속 위치·기기 정보 지우기"}, {"slug": "svg-to-png", "short": "SVG → PNG", "desc": "SVG PNG 변환: 로고·아이콘을 2배·4배나 원하는 픽셀 크기로 선명하게, 투명 배경 그대로. 무료, 설치 없이 휴대폰에서도 되고 파일은 서버로 전송되지 않습니다.", "icon": "S", "card": "SVG를 선명한 PNG·JPG로"}, {"slug": "gif-maker", "short": "GIF 만들기", "desc": "GIF 만들기: 사진 여러 장으로 움짤을 만들고 순서·속도·반복·크기를 고릅니다. 워터마크 없이 무료, 설치 없이 휴대폰에서도 되고 사진은 서버로 전송되지 않습니다.", "icon": "G", "card": "사진 여러 장을 움짤로"}, {"slug": "ledger", "short": "무료 장부", "desc": "거래처·품목·재고·받을 돈을 한 화면에서 관리하는 무료 장부 프로그램(웹 ERP). 견적서를 거래명세서로 한 번에 바꾸고 수금·연체를 자동 계산합니다. 장부는 내 구글 드라이브 시트에 저장되고 엑셀로 내려받을 수 있습니다.", "icon": "帳", "card": "거래처·재고·받을 돈을 한 화면에"}];
 const BLOG_EXIST = ["Add page numbers &amp; watermark to PDF online free", "Add watermark to photos online free — Text or logo, batch", "Alterar DPI de imagem para 300 online grátis — JPG, PNG", "Assinar PDF — Adicionar assinatura em PDF online grátis, sem upload", "Atur halaman PDF — Putar, hapus, dan urutkan halaman PDF gratis", "Buat GIF — Bikin GIF animasi dari gambar online gratis", "Buka password PDF — Hapus kata sandi PDF online gratis", "Cambiar DPI de una imagen a 300 online gratis — JPG, PNG", "Change image DPI to 300 online free — JPG, PNG", "Colocar marca d&#x27;água em fotos online grátis — Texto ou logo, em lote", "Compress Image — Reduce JPG, PNG size online free", "Compress PDF — Reduce PDF file size online free", "Comprimir PDF — Reducir el tamaño de un PDF online gratis", "Comprimir PDF — Reduzir o tamanho de PDF online grátis", "Comprimir imagem — Reduzir o tamanho de JPG e PNG online grátis", "Comprimir imagen — Reducir el peso de JPG y PNG online gratis", "Conversor de SVG para PNG online grátis — 2x, 4x, qualquer tamanho", "Conversor de imagem — Converter PNG, WebP, HEIC em JPG online grátis", "Converter PDF em JPG / PNG — PDF para imagem grátis", "Convertidor de imágenes — Convertir PNG, WebP, HEIC a JPG online gratis", "Convertir SVG a PNG online gratis — 2x, 4x, cualquier tamaño", "Cortar imagem online grátis — Recorte quadrado, foto de passaporte e circular", "Crear GIF — Hacer un GIF animado con imágenes online gratis", "Criar GIF — Fazer GIF animado com imagens online grátis", "Crop image online free — Square, passport photo, circle crop", "Desbloquear PDF — Quitar contraseña de un PDF online gratis", "Desbloquear PDF — Remover senha de PDF online grátis", "Dividir PDF — Extraer páginas de un PDF online gratis", "Dividir PDF — Extrair páginas de PDF online grátis", "DoguBox — Alat PDF &amp; gambar online gratis, tanpa unggah, tanpa daftar", "DoguBox — Ferramentas grátis de PDF e imagem online, sem upload e sem cadastro", "DoguBox — Free online PDF &amp; image tools, no upload, no sign-up", "DoguBox — Herramientas PDF e imagen gratis online, sin subir archivos ni registrarte", "DoguBox — फ़्री ऑनलाइन PDF और इमेज टूल, बिना अपलोड, बिना साइन-अप", "DoguBox — 免費線上 PDF 與圖片工具，免上傳、免註冊", "DoguBox — 免费在线 PDF 和图片工具，无需上传，无需注册", "DoguBox — 無料のPDF・画像ツール｜アップロード不要・登録不要", "Eliminar datos EXIF y ubicación GPS de fotos online gratis", "Excel PDF 変換 — XLSXをPDFに無料でオンライン変換", "Excel a PDF — Convertir XLSX a PDF online gratis", "Excel ke PDF — Ubah XLSX ke PDF online gratis", "Excel para PDF — Converter XLSX em PDF online grátis", "Excel to PDF — Convert XLSX to PDF online free", "Excel को PDF में बदलें (Excel to PDF) — XLSX से PDF ऑनलाइन फ़्री", "Excel轉PDF — 免費線上將 XLSX 轉成 PDF", "Excel转PDF — 免费在线将XLSX转换为PDF", "Exif 削除 — 写真の位置情報（GPS）を無料でオンライン削除", "Firmar PDF — Añadir firma a un PDF online gratis, sin subirlo", "GIF maker — Make animated GIF from images online free", "GIF बनाएँ (GIF maker) — इमेज से एनिमेटेड GIF ऑनलाइन फ़्री", "GIF 作成 — 画像からアニメーションGIFを無料でオンライン作成", "GIF 만들기 무료 — 사진으로 움짤 만들기", "GIF制作 — 免费在线用图片制作GIF动图", "GIF製作 — 免費線上用圖片製作 GIF 動畫", "Gabung PDF — Gabungkan file PDF online gratis, tanpa unggah", "Gambar ke PDF — Ubah JPG, PNG ke PDF online gratis", "HEIC JPG 変換 — iPhoneの写真をJPGにする無料オンラインツール", "HEIC JPG 변환 무료 — 아이폰 사진 여러 장 한 번에", "HEIC a JPG — Convertir fotos del iPhone a JPG online gratis", "HEIC ke JPG — Ubah foto iPhone ke JPG online gratis", "HEIC para JPG — Converter fotos do iPhone em JPG online grátis", "HEIC to JPG — Convert iPhone photos to JPG online free", "HEIC से JPG (HEIC to JPG) — iPhone फ़ोटो को ऑनलाइन फ़्री में JPG बनाएँ", "HEIC ビューアー — HEIC・WebP・AVIFを開ける無料オンライン画像ビューアー", "HEIC轉JPG — 免費線上將 iPhone 照片轉成 JPG", "HEIC转JPG — 免费在线将iPhone照片转换为JPG", "HWP PDF 변환 무료 — 한글 파일 PDF·워드로", "Hapus EXIF &amp; lokasi GPS dari foto online gratis", "Hapus background tanda tangan — Tanda tangan PNG transparan gratis", "Hapus warna background — Buat latar gambar transparan gratis", "Image converter — Convert PNG, WebP, HEIC to JPG online free", "Image to PDF — Convert JPG, PNG to PDF online free", "Imagem para PDF — Converter JPG e PNG em PDF online grátis", "Imagen a PDF — Convertir JPG y PNG a PDF online gratis", "JPG PDF 변환 무료 — 사진 여러 장을 PDF 하나로", "Juntar PDF — Unir arquivos PDF online grátis, sem upload", "Kompres Foto — Perkecil ukuran JPG, PNG online gratis", "Kompres PDF — Perkecil ukuran file PDF online gratis", "Konversi SVG ke PNG online gratis — 2x, 4x, ukuran bebas", "Konversi gambar — Ubah PNG, WebP, HEIC ke JPG online gratis", "Kunci PDF — Beri password PDF online gratis (AES-256)", "Merge PDF — Combine PDF files online free, no upload", "Nomor halaman PDF &amp; watermark — Tambahkan online gratis", "Numerar páginas PDF e adicionar marca d&#x27;água online grátis", "Numerar páginas PDF y añadir marca de agua online gratis", "Online image viewer — Open HEIC, WebP, AVIF files free", "Organizar PDF — Girar, eliminar y reordenar páginas PDF gratis", "Organizar PDF — Girar, excluir e reordenar páginas de PDF grátis", "Organize PDF — Rotate, delete and reorder PDF pages free", "PDF Excel 変換 — PDFの表をXLSXに無料でオンライン変換", "PDF JPG 変換 / PDF PNG 変換 — PDFのページを画像にする無料ツール", "PDF JPG 변환 무료 — PDF를 이미지·PNG로", "PDF PPT 변환 무료 — PDF를 파워포인트로", "PDF Word 変換 — PDFをDOCXに無料でオンライン変換", "PDF a Excel — Convertir tablas PDF a XLSX online gratis", "PDF a JPG / PNG — Convertir páginas de PDF a imagen gratis", "PDF a PPT — Convertir PDF a PowerPoint online gratis", "PDF a Word — Convertir PDF a DOCX online gratis", "PDF a texto — Extraer texto de un PDF online gratis", "PDF ke Excel — Ubah tabel PDF ke XLSX online gratis", "PDF ke JPG / PNG — Ubah halaman PDF menjadi gambar gratis", "PDF ke PPT — Ubah PDF ke PowerPoint online gratis", "PDF ke Word — Ubah PDF ke DOCX online gratis", "PDF ke teks — Ambil teks dari PDF online gratis", "PDF para Excel — Converter tabelas de PDF em XLSX online grátis", "PDF para PPT — Converter PDF em PowerPoint online grátis", "PDF para Word — Converter PDF em DOCX online grátis", "PDF para texto — Extrair texto de PDF online grátis", "PDF to Excel — Convert PDF tables to XLSX online free", "PDF to JPG / PNG — Convert PDF pages to images free", "PDF to PPT — Convert PDF to PowerPoint online free", "PDF to Text — Extract text from PDF online free", "PDF to Word — Convert PDF to DOCX online free", "PDF अलग करें (Split PDF) — PDF से पेज ऑनलाइन फ़्री में निकालें", "PDF का साइज़ कम करें (Compress PDF) — ऑनलाइन फ़्री", "PDF को Excel में बदलें (PDF to Excel) — PDF टेबल से XLSX ऑनलाइन फ़्री", "PDF को PPT में बदलें (PDF to PowerPoint) — ऑनलाइन फ़्री", "PDF को Word में बदलें (PDF to Word) — PDF से DOCX ऑनलाइन फ़्री", "PDF जोड़ें (Merge PDF) — PDF फ़ाइलें ऑनलाइन फ़्री में जोड़ें, बिना अपलोड", "PDF पर पासवर्ड लगाएँ (Protect PDF) — ऑनलाइन फ़्री (AES-256)", "PDF पर साइन करें (Sign PDF) — PDF में ऑनलाइन फ़्री साइन जोड़ें, बिना अपलोड", "PDF पासवर्ड हटाएँ (Unlock PDF) — ऑनलाइन फ़्री", "PDF पेज एडिट करें (Organize PDF) — PDF पेज फ़्री में घुमाएँ, हटाएँ और क्रम बदलें", "PDF में पेज नंबर और वॉटरमार्क जोड़ें (Add page numbers &amp; watermark) — ऑनलाइन फ़्री", "PDF से JPG / PNG (PDF to JPG) — PDF पेज को फ़्री में इमेज बनाएँ", "PDF से टेक्स्ट निकालें (PDF to Text) — ऑनलाइन फ़्री", "PDF テキスト抽出 — PDFから文字を抜き出す無料オンラインツール", "PDF パスワード 解除 — PDFのパスワードを無料で外す", "PDF パスワード 設定 — PDFにパスワードをかける無料ツール（AES-256）", "PDF パワーポイント 変換 — PDFをPPTXに無料でオンライン変換", "PDF ページ 整理 — PDFのページを回転・削除・並べ替え 無料", "PDF ページ番号・透かし 追加 — 無料オンラインツール", "PDF 分割 — PDFからページを抽出する無料オンラインツール", "PDF 圧縮 — PDFのファイルサイズを小さくする無料オンラインツール", "PDF 結合 — 複数のPDFを1つにまとめる無料オンラインツール｜アップロード不要", "PDF 署名 — PDFにサインを無料で追加｜アップロード不要", "PDF 나누기 무료 — 페이지 추출·분할, 설치 없이", "PDF 비밀번호 설정 무료 — PDF 암호 걸기", "PDF 비밀번호 해제 — 암호·편집 제한 풀기", "PDF 서명 넣기 무료 — 사인·도장·날짜 추가, 설치 없이", "PDF 엑셀 변환 무료 — 표 그대로 XLSX로", "PDF 용량 줄이기 무료 — 글자 그대로 압축, 설치 없이", "PDF 워드 변환 무료 — PDF를 DOCX로", "PDF 텍스트 추출 무료 — PDF 글자 복사", "PDF 페이지 번호 넣기 무료 — 쪽번호·워터마크 한번에", "PDF 페이지 편집 무료 — 회전·삭제·순서 변경", "PDF 합치기 무료 — 여러 PDF·사진 하나로 병합, 설치 없이", "PDF分割 — 免費線上擷取 PDF 頁面", "PDF加密 — 免費線上為 PDF 設定密碼（AES-256）", "PDF加密 — 免费在线给PDF设置密码（AES-256）", "PDF加頁碼、加浮水印 — 免費線上工具", "PDF加页码、加水印 — 免费在线给PDF添加页码和水印", "PDF压缩 — 免费在线减小PDF文件大小", "PDF合併 — 免費線上合併 PDF 檔案，免上傳", "PDF合并 — 免费在线合并PDF文件，无需上传", "PDF壓縮 — 免費線上縮小 PDF 檔案大小", "PDF拆分 — 免费在线提取PDF页面", "PDF提取文字 — 免费在线PDF转TXT文本", "PDF签名 — 免费在线给PDF添加签名，无需上传", "PDF簽名 — 免費線上在 PDF 加入簽名，免上傳", "PDF解密 — 免費線上移除 PDF 密碼", "PDF解密 — 免费在线移除PDF密码", "PDF轉Excel — 免費線上將 PDF 表格轉成 XLSX", "PDF轉JPG / PNG — 免費將 PDF 頁面轉成圖片", "PDF轉PPT — 免費線上將 PDF 轉成 PowerPoint", "PDF轉Word — 免費線上將 PDF 轉成 DOCX", "PDF轉文字 — 免費線上擷取 PDF 文字", "PDF转Excel — 免费在线将PDF表格转换为XLSX", "PDF转JPG / PNG — 免费将PDF页面转换为图片", "PDF转PPT — 免费在线将PDF转换为PowerPoint", "PDF转Word — 免费在线将PDF转换为DOCX", "PDF頁面編輯 — 免費線上旋轉、刪除、重新排列 PDF 頁面", "PDF页面编辑 — 免费在线旋转、删除、调整PDF页面顺序", "Penampil gambar online — Buka file HEIC, WebP, AVIF gratis", "Pisah PDF — Ambil halaman dari PDF online gratis", "Poner marca de agua a fotos online gratis — Texto o logotipo, en lote", "Potong foto online gratis — Persegi, pas foto, potong lingkaran", "Protect PDF — Add password to PDF online free (AES-256)", "Proteger PDF com senha — Colocar senha em PDF online grátis (AES-256)", "Proteger PDF con contraseña online gratis (AES-256)", "Quitar color de fondo — Hacer transparente el fondo de una imagen gratis", "Quitar fondo de firma — Firma en PNG transparente gratis", "Recortar imagen online gratis — Cuadrada, foto carnet, recorte circular", "Redimensionar imagem — Mudar o tamanho em pixels online grátis", "Redimensionar imagen — Cambiar tamaño en píxeles online gratis", "Remove EXIF &amp; GPS location from photos online free", "Remove background color — Make image background transparent free", "Remove signature background — Transparent PNG signature free", "Remover EXIF e localização GPS de fotos online grátis", "Remover cor de fundo — Deixar o fundo da imagem transparente grátis", "Remover fundo de assinatura — Assinatura em PNG transparente grátis", "Resize Image — Change image size in pixels online free", "SVG PNG 変換 — 2倍・4倍・任意サイズで無料オンライン変換", "SVG PNG 변환 무료 — 고해상도·투명 배경 유지", "SVG to PNG converter online free — 2x, 4x, any size", "SVG को PNG में बदलें (SVG to PNG) — ऑनलाइन फ़्री, 2x, 4x, कोई भी साइज़", "SVG轉PNG — 免費線上轉換，支援 2x、4x 與任意尺寸", "SVG转PNG — 免费在线转换，支持2倍、4倍及任意尺寸", "Sign PDF — Add signature to PDF online free, no upload", "Split PDF — Extract pages from a PDF online free", "Tambah watermark foto online gratis — Teks atau logo, sekaligus banyak", "Tanda tangan PDF — Tambah tanda tangan ke PDF online gratis, tanpa unggah", "Ubah DPI gambar jadi 300 online gratis — JPG, PNG", "Ubah Ukuran Foto — Ubah ukuran gambar dalam piksel online gratis", "Unir PDF — Juntar archivos PDF online gratis, sin subirlos", "Unlock PDF — Remove PDF password online free", "Visor de imágenes online — Abrir archivos HEIC, WebP, AVIF gratis", "Visualizador de imagens online — Abrir arquivos HEIC, WebP, AVIF grátis", "Word PDF 変換 — DOCXをPDFに無料でオンライン変換", "Word a PDF — Convertir DOCX a PDF online gratis", "Word ke PDF — Ubah DOCX ke PDF online gratis", "Word para PDF — Converter DOCX em PDF online grátis", "Word to PDF — Convert DOCX to PDF online free", "Word को PDF में बदलें (Word to PDF) — DOCX से PDF ऑनलाइन फ़्री", "Word轉PDF — 免費線上將 DOCX 轉成 PDF", "Word转PDF — 免费在线将DOCX转换为PDF", "इमेज कन्वर्टर (Image converter) — PNG, WebP, HEIC को JPG में ऑनलाइन फ़्री बदलें", "इमेज का DPI 300 करें (Change DPI) — JPG, PNG ऑनलाइन फ़्री", "इमेज से PDF (JPG to PDF) — JPG, PNG को ऑनलाइन फ़्री में PDF बनाएँ", "ऑनलाइन इमेज व्यूअर (Image viewer) — HEIC, WebP, AVIF फ़ाइलें फ़्री में खोलें", "फ़ोटो का साइज़ कम करें (Compress Image) — JPG, PNG ऑनलाइन फ़्री", "फ़ोटो का साइज़ बदलें (Resize Image) — पिक्सल में ऑनलाइन फ़्री", "फ़ोटो क्रॉप करें (Crop image) — ऑनलाइन फ़्री, स्क्वेयर, पासपोर्ट फ़ोटो, गोल क्रॉप", "फ़ोटो पर वॉटरमार्क लगाएँ (Add watermark) — टेक्स्ट या लोगो, एक साथ कई फ़ोटो, ऑनलाइन फ़्री", "फ़ोटो से EXIF और GPS लोकेशन हटाएँ (Remove EXIF) — ऑनलाइन फ़्री", "बैकग्राउंड का रंग हटाएँ (Remove background color) — इमेज बैकग्राउंड फ़्री में ट्रांसपेरेंट बनाएँ", "साइन का बैकग्राउंड हटाएँ (Remove signature background) — ट्रांसपेरेंट PNG साइन फ़्री", "サイン 背景 透過 — 印鑑・署名を透明PNGにする無料ツール", "修改图片DPI — 免费在线将JPG、PNG改为300 DPI", "删除照片EXIF — 免费在线清除照片GPS位置信息", "刪除照片EXIF — 免費線上移除 GPS 位置資訊", "去除背景色 — 免费在线把图片背景变透明", "图片加水印 — 免费在线批量添加文字或Logo水印", "图片压缩 — 免费在线减小JPG、PNG图片大小", "图片尺寸修改 — 免费在线按像素调整图片大小", "图片格式转换 — 免费在线将PNG、WebP、HEIC转JPG", "图片裁剪 — 免费在线裁剪正方形、证件照、圆形头像", "图片转PDF — 免费在线将JPG、PNG转换为PDF", "圖片DPI修改 — 免費線上將 JPG、PNG 改成 300 DPI", "圖片去背 — 免費線上去除背景顏色，製作透明背景", "圖片壓縮 — 免費線上縮小 JPG、PNG 檔案大小", "圖片尺寸調整 — 免費線上以像素調整圖片大小", "圖片格式轉換 — 免費線上將 PNG、WebP、HEIC 轉 JPG", "圖片裁切 — 免費線上裁切正方形、證件照、圓形大頭貼", "圖片轉PDF — 免費線上將 JPG、PNG 轉成 PDF", "在线图片查看器 — 免费打开HEIC、WebP、AVIF文件", "照片加浮水印 — 免費線上批次加入文字或 Logo 浮水印", "画像 DPI 変更 — JPG・PNGを300dpiに無料でオンライン変更", "画像 PDF 変換 — JPG・PNGをPDFに変換する無料オンラインツール", "画像 リサイズ — 画像サイズをピクセルで変更する無料オンラインツール", "画像 切り抜き — 正方形・証明写真・丸型トリミング 無料オンライン", "画像 圧縮 — JPG・PNGの容量を小さくする無料オンラインツール", "画像 変換 — PNG・WebP・HEICをJPGに無料でオンライン変換", "画像 背景 透過 — 背景色を消して透明にする無料ツール", "画像 透かし 入れ — 写真にテキスト・ロゴを一括で無料追加", "签名去背景 — 免费制作透明PNG电子签名、印章", "簽名去背 — 免費製作透明背景 PNG 簽名檔", "線上圖片檢視器 — 免費開啟 HEIC、WebP、AVIF 檔案", "개인정보처리방침", "거래명세서 양식 무료 — 사업자등록증 올리면 자동 작성, PDF·엑셀·구글 드라이브 저장", "견적서 양식 무료 — 사업자등록증 올리면 자동 작성, PDF·엑셀·구글 드라이브 저장", "경력증명서 양식 무료 — 근무 기간 자동 계산, 직인·한글·PDF·워드", "경위서 양식 무료 — 쓰는 법·예시, 한글·한글·PDF·워드 저장", "관심 키워드 목록", "글자수 세기 — 공백 포함·제외, 바이트 계산", "내용증명 양식 무료 — 쓰는 법·보내는 법, PDF·한글·워드 저장", "도구박스 — 무료 키워드 분석·PDF 변환·이미지 편집·도장 만들기", "도구박스 소개", "도장 만들기 무료 — 이름 도장 이미지 투명 PNG 만드는 법", "도장 배경 투명하게 만드는 법 — 무료 투명 PNG 도장 만들기", "도장·서명 만들기 무료 — 전자도장·투명 PNG 서명", "무료 PDF 편집 도구 모음 — 합치기·나누기·압축·암호", "무료 문서 도구 모음 — PDF·사진·한글 변환·글자수", "무료 사진 편집 도구 — 용량 줄이기·배경 지우기·자르기", "무료 업무 서식 — 견적서·사직서·재직증명서·차용증 작성, PDF·워드 저장", "무료 장부 프로그램 · 웹 ERP — 거래처·재고·미수금 관리, 구글 시트 저장", "무료 파일 변환 — PDF 워드·엑셀·한글·JPG 변환 모음", "발주서 양식 무료 — 사업자등록증 올리면 자동 작성, PDF·엑셀·구글 드라이브 저장", "블로그 키워드 분석·랭킹 — 주제별 키워드 순위와 검색수·경쟁률 분석 무료", "사업자 명판 만들기 무료 — 직인 합성 명판 이미지 투명 PNG", "사직서 양식 무료 — 바로 작성해 한글·한글·PDF·워드 저장, 작성법·예시", "사진 DPI 변경 무료 — 300DPI 만들기, 화질 그대로", "사진 배경 지우기 무료 — 흰 배경 투명 PNG 만들기", "사진 용량 줄이기 무료 — JPG·PNG 압축, 목표 KB", "사진 워터마크 넣기 무료 — 글자·로고 여러 장 한 번에", "사진 위치정보 삭제 — EXIF 확인·제거 무료", "사진 자르기 무료 — 증명사진 비율·원형 프로필", "사진 크기 줄이기 무료 — 해상도·픽셀 변경, 여러 장", "서식 자료실 — 빈 양식 무료 다운로드 (한글·PDF·워드·엑셀)", "선택 키워드 비교·랭킹 — 최대 20개 블로그·쇼핑·유튜브 지표 비교", "쇼핑 키워드 분석·랭킹 — 분야별 클릭 순위와 상품 키워드 분석 무료", "시말서 양식 무료 — 쓰는 법·예시, PDF·한글·워드·엑셀 저장", "실시간 분석 — 키워드·트렌드 데이터", "엑셀 PDF 변환 무료 — XLSX를 PDF로", "오픈소스 고지", "온라인 이미지 뷰어 — HEIC·WebP 열기, 사진 정보", "워드 PDF 변환 무료 — DOCX를 PDF로", "위임장 양식 무료 — 대리인 위임장 작성, 한글·한글·PDF·워드 저장", "유튜브 키워드 분석·랭킹 — 급상승 키워드·쇼츠·구독자 대비 성과 무료", "이미지 확장자 변환 무료 — PNG·WebP를 JPG로", "이용약관", "재직증명서 양식 무료 — 직인 넣어 바로 발급, 한글·한글·PDF·워드 저장", "전자서명 만들기 무료 — 손글씨 서명 투명 PNG", "전체 메뉴·사이트 검색 — 장부·업무 서식·문서 도구·키워드 분석", "정부 서식 찾는 법 — 정부24·고용노동부·고용24·국세청 공식 양식", "차용증 양식 무료 — 쓰는 법, 이자·변제기일 조항 자동 정리, 한글·PDF·워드", "휴가신청서 양식 무료 — 연차·반차·병가 신청서 작성, 일수 자동 계산"];
 const BLOG_IDXN_KEY = "60de6820f1dc308838f2d3179741607e";
+// ---- blog editor: src/blog/editor.mjs ----
+// 운영자 블로그 편집. 관리 화면 CSP가 외부 스크립트를 막아서 Quill·Tiptap을 올리지 않는다.
+// contenteditable 도구막대와 허용 태그 정리를 쓴다. 저장·출력 모두 같은 정리 함수를 거친다.
+
+const B_TAGS = new Set(['p','br','h2','h3','strong','b','em','i','u','span','ul','ol','li','blockquote','hr','a','table','thead','tbody','tr','th','td','pre','code','figure','figcaption','img','div']);
+
+function bEdEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}
+
+function bSanText(t) {
+  return String(t || '').replace(/&(?!(?:amp|lt|gt|quot|#39|#x[0-9a-f]+|#\d+);)/gi, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function bAttr(s) {
+  return bEdEsc(s).replace(/`/g, '&#96;');
+}
+function bSanStyle(v) {
+  const parts = [];
+  const color = String(v || '').match(/(?:^|;)\s*color\s*:\s*(#[0-9a-f]{3,8}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\))/i);
+  if (color) parts.push('color:' + color[1].replace(/\s/g, ''));
+  const align = String(v || '').match(/(?:^|;)\s*text-align\s*:\s*(left|center|right)/i);
+  if (align) parts.push('text-align:' + align[1].toLowerCase());
+  return parts.join(';');
+}
+function bSanAttrs(tag, raw) {
+  const out = [];
+  const re = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*("([^"]*)"|'([^']*)'|([^\s"'>]+))/g;
+  let m, alt = false;
+  while ((m = re.exec(raw || ''))) {
+    const name = m[1].toLowerCase();
+    const val = m[3] != null ? m[3] : (m[4] != null ? m[4] : m[5] || '');
+    if (name.startsWith('on') || name === 'srcdoc' || name === 'style' && /url\s*\(|expression|javascript/i.test(val)) {
+      if (name !== 'style') continue;
+    }
+    if (name.startsWith('on')) continue;
+    if (name === 'href' && tag === 'a') {
+      if (!/^(https?:\/\/|\/(?!\/)|#)/i.test(val) || /^\s*javascript:/i.test(val)) continue;
+      out.push('href="' + bAttr(val) + '"');
+    } else if (name === 'src' && tag === 'img') {
+      if (!/^(https:\/\/|\/blog\/|\/admin\/blog\/)/i.test(val)) continue;
+      out.push('src="' + bAttr(val) + '"');
+    } else if (name === 'alt' && tag === 'img') {
+      alt = true;
+      out.push('alt="' + bAttr(val.slice(0, 180)) + '"');
+    } else if ((name === 'colspan' || name === 'rowspan') && /^\d{1,2}$/.test(val)) {
+      out.push(name + '="' + val + '"');
+    } else if (name === 'data-step' && /^[1-9]$/.test(val)) {
+      out.push('data-step="' + val + '"');
+    } else if (name === 'style') {
+      const safe = bSanStyle(val);
+      if (safe) out.push('style="' + bAttr(safe) + '"');
+    }
+  }
+  if (tag === 'img' && !alt) out.push('alt=""');
+  return out.length ? ' ' + out.join(' ') : '';
+}
+function bSanitizeHtml(input) {
+  let s = String(input == null ? '' : input);
+  s = s.replace(/<!--[\s\S]*?-->/g, '');
+  s = s.replace(/<\s*(script|style|iframe|object|embed|link|meta|form|svg|math)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
+  s = s.replace(/<\s*(script|style|iframe|object|embed|link|meta|form|svg|math)\b[^>]*\/?\s*>/gi, '');
+  let out = '', i = 0;
+  while (i < s.length) {
+    const lt = s.indexOf('<', i);
+    if (lt < 0) { out += bSanText(s.slice(i)); break; }
+    out += bSanText(s.slice(i, lt));
+    let j = lt + 1, q = '';
+    while (j < s.length) {
+      const c = s[j];
+      if (q) { if (c === q) q = ''; j++; continue; }
+      if (c === '"' || c === "'") { q = c; j++; continue; }
+      if (c === '>') break;
+      j++;
+    }
+    if (j >= s.length || s[j] !== '>') { out += bSanText(s.slice(lt)); break; }
+    const raw = s.slice(lt + 1, j);
+    i = j + 1;
+    const tm = raw.match(/^\s*(\/?)([a-zA-Z][\w:-]*)([\s\S]*)$/);
+    if (!tm) continue;
+    const tag = tm[2].toLowerCase();
+    if (!B_TAGS.has(tag)) continue;
+    if (tm[1] === '/') { out += '</' + tag + '>'; continue; }
+    if (tag === 'br' || tag === 'hr') { out += '<' + tag + '>'; continue; }
+    out += '<' + tag + bSanAttrs(tag, tm[3]) + '>';
+  }
+  return out;
+}
+
+function bSectionsToHtml(art) {
+  const chunks = [];
+  for (const s of art.sections || []) {
+    chunks.push('<h2>' + bEdEsc(s.h2 || '') + '</h2>');
+    for (const p of s.p || []) chunks.push('<p>' + bEdEsc(p) + '</p>');
+    if (s.steps && s.steps.length) {
+      chunks.push('<ol>' + s.steps.map(x => '<li>' + bEdEsc(x) + '</li>').join('') + '</ol>');
+    }
+  }
+  for (const sh of art.stepShots || []) {
+    chunks.push('<figure data-step="' + String(sh.n || '') + '"><img src="' + bEdEsc(sh.src || '') + '" alt="' + bEdEsc(sh.alt || '') + '"><figcaption>' + bEdEsc(sh.caption || '') + '</figcaption></figure>');
+  }
+  return bSanitizeHtml(chunks.join(''));
+}
+
+function bStepCheck(html, shots) {
+  const src = String(html || '');
+  const marked = (src.match(/data-step="([1-9])"/g) || []).map(x => Number(x.replace(/\D/g, '')));
+  const nums = (src.match(/[①②③④⑤⑥⑦⑧⑨⑩]/g) || []).length;
+  const photos = (shots || []).filter(s => s && s.src).length;
+  const steps = marked.length;
+  if (!photos && !steps && !nums) return {ok: true, steps: 0, photos: 0, nums: 0};
+  const orderOk = marked.every((n, i) => n === i + 1);
+  return {ok: orderOk && steps === photos && photos === nums, steps, photos, nums, orderOk};
+}
+
+const B_STATUS = new Set(['draft', 'sched', 'pub', 'hold']);
+function bParseEditorPost(raw) {
+  const o = raw && typeof raw === 'object' ? raw : {};
+  const tags = String(o.tags || '').split(',').map(x => x.trim().slice(0, 24)).filter(Boolean).slice(0, 8);
+  const html = bSanitizeHtml(o.html || '');
+  const shots = Array.isArray(o.shots) ? o.shots.slice(0, 3).map((s, i) => ({
+    n: i + 1,
+    src: String(s.src || '').slice(0, 300),
+    alt: String(s.alt || '').slice(0, 180),
+    caption: String(s.caption || '').slice(0, 180)
+  })).filter(s => /^(https:\/\/|\/blog\/)/.test(s.src)) : null;
+  return {
+    id: /^[a-f0-9]{16}$/.test(o.id || '') ? o.id : '',
+    title: String(o.title || '').replace(/\s+/g, ' ').trim().slice(0, 70),
+    desc: String(o.desc || '').replace(/\s+/g, ' ').trim().slice(0, 170),
+    slug: String(o.slug || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '').slice(0, 80),
+    cat: String(o.cat || '').slice(0, 20),
+    tags,
+    tool: String(o.tool || '').replace(/[^a-z0-9-]/g, '').slice(0, 40),
+    hero: String(o.hero || '').slice(0, 300),
+    status: B_STATUS.has(o.status) ? o.status : '',
+    schedule: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.schedule || '') ? o.schedule : '',
+    html,
+    shots,
+    instruction: String(o.instruction || '').slice(0, 500)
+  };
+}
+
+function bApplyEditor(art, meta, state, cats) {
+  const next = Object.assign({}, art);
+  const m = Object.assign({}, meta);
+  next.bodyHtml = state.html;
+  if (state.title) { next.title = state.title; m.title = state.title; }
+  if (state.desc) { next.desc = state.desc; m.desc = state.desc; }
+  if (state.slug && /^[a-z0-9]+(-[a-z0-9]+){1,9}$/.test(state.slug)) m.slug = state.slug;
+  if (state.cat && (cats || []).includes(state.cat)) { next.cat = state.cat; m.cat = state.cat; }
+  next.tags = state.tags;
+  if (state.tool) next.tools = [state.tool];
+  if (state.hero && /^(https:\/\/|\/blog\/)/.test(state.hero)) {
+    const photos = (next.photos || []).slice();
+    if (photos[0]) photos[0] = Object.assign({}, photos[0], {src: state.hero, tiny: photos[0].tiny || state.hero});
+    else photos.unshift({id: 'hero', src: state.hero, tiny: state.hero, alt: state.title || '', by: '운영자', byUrl: 'https://dogubox.kr/', url: 'https://dogubox.kr/', site: '도구박스', siteUrl: 'https://dogubox.kr/'});
+    next.photos = photos;
+    m.img = photos[0].tiny || '';
+  }
+  if (state.shots) next.stepShots = state.shots;
+  if (state.status) m.status = state.status;
+  m.schedule = state.schedule || '';
+  if (m.status === 'sched' && !m.schedule) m.status = 'draft';
+  const step = bStepCheck(next.bodyHtml, next.stepShots);
+  return {art: next, meta: m, step};
+}
+
+function bEditorClientJs() {
+  return [
+    '(function(){',
+    'var ed=document.getElementById("b-ed"); if(!ed) return;',
+    'var src=document.getElementById("b-src");',
+    'var key="dgb-blog-edit-"+(document.getElementById("b-id")||{}).value;',
+    'function cmd(c,v){ed.focus(); if(c==="h2"||c==="h3") document.execCommand("formatBlock",false,c.toUpperCase());',
+    'else if(c==="ol") document.execCommand("insertOrderedList");',
+    'else if(c==="ul") document.execCommand("insertUnorderedList");',
+    'else if(c==="quote") document.execCommand("formatBlock",false,"BLOCKQUOTE");',
+    'else if(c==="hr") document.execCommand("insertHorizontalRule");',
+    'else if(c==="link"){var u=prompt("https 주소"); if(u&&/^https?:\\/\\//.test(u)) document.execCommand("createLink",false,u);}',
+    'else if(c==="table") document.execCommand("insertHTML",false,"<table><tbody><tr><td>칸</td><td>칸</td></tr></tbody></table>");',
+    'else if(c==="code") document.execCommand("insertHTML",false,"<pre><code>코드</code></pre>");',
+    'else if(c==="left"||c==="center"||c==="right") document.execCommand("justify"+c.charAt(0).toUpperCase()+c.slice(1));',
+    'else document.execCommand(c,false,v||null);}',
+    'document.querySelectorAll("[data-cmd]").forEach(function(b){b.addEventListener("click",function(){cmd(b.getAttribute("data-cmd"), b.getAttribute("data-val"));});});',
+    'var color=document.getElementById("b-color"); if(color) color.addEventListener("input",function(){cmd("foreColor", color.value);});',
+    'function sync(from){if(from==="src") ed.innerHTML=src.value; else if(src) src.value=ed.innerHTML;}',
+    'var tog=document.getElementById("b-source"); if(tog) tog.addEventListener("click",function(){var on=src.style.display!=="block"; sync(on?"ed":"src"); src.style.display=on?"block":"none"; ed.style.display=on?"none":"block";});',
+    'if(src) src.addEventListener("input",function(){sync("src");});',
+    'function payload(){sync("ed"); return {id:(document.getElementById("b-id")||{}).value||"", html:ed.innerHTML, title:(document.getElementById("b-title")||{}).value||"", desc:(document.getElementById("b-desc")||{}).value||"", slug:(document.getElementById("b-slug")||{}).value||"", cat:(document.getElementById("b-cat")||{}).value||"", tags:(document.getElementById("b-tags")||{}).value||"", tool:(document.getElementById("b-tool")||{}).value||"", hero:(document.getElementById("b-hero")||{}).value||"", status:(document.getElementById("b-status")||{}).value||"", schedule:(document.getElementById("b-when")||{}).value||""};}',
+    'function saveLocal(){try{localStorage.setItem(key, JSON.stringify(payload()));}catch(e){}}',
+    'try{var old=localStorage.getItem(key); if(old){var j=JSON.parse(old); if(j&&j.html&&!ed.dataset.fresh){ed.innerHTML=j.html; if(src) src.value=j.html;}}}catch(e){}',
+    'ed.dataset.fresh="1";',
+    'setInterval(function(){saveLocal(); var body=JSON.stringify(payload()); fetch("/admin/blog/autosave",{method:"POST",headers:{"content-type":"application/json"},body:body}).catch(function(){});}, 20000);',
+    'function upload(file){if(!file) return; var r=new FileReader(); r.onload=function(){var b64=String(r.result||"").split(",")[1]||""; fetch("/admin/blog/upload",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:(document.getElementById("b-id")||{}).value, slug:(document.getElementById("b-slug")||{}).value, name:file.name, b64:b64, alt:"", caption:""})}).then(function(res){return res.json();}).then(function(j){if(!j||!j.src) return; var alt=prompt("대체 텍스트", j.alt||"")||""; var cap=prompt("캡션", j.caption||"")||""; document.execCommand("insertHTML",false,"<figure><img src=\\""+j.src+"\\" alt=\\""+alt.replace(/"/g,"")+"\\"><figcaption>"+cap.replace(/</g,"")+"</figcaption></figure>");});}; r.readAsDataURL(file);}',
+    'ed.addEventListener("paste",function(e){var f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0]; if(f&&/^image\\//.test(f.type)){e.preventDefault(); upload(f);}});',
+    'ed.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f&&/^image\\//.test(f.type)){e.preventDefault(); upload(f);}});',
+    'var prev=document.getElementById("b-prev"); var wide=document.getElementById("b-wide");',
+    'function showPrev(w){if(!prev) return; prev.style.maxWidth=w; fetch("/admin/blog/preview",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload())}).then(function(r){return r.text();}).then(function(t){prev.innerHTML=t;});}',
+    'var pd=document.getElementById("b-prev-d"); if(pd) pd.addEventListener("click",function(){showPrev("960px");});',
+    'var pm=document.getElementById("b-prev-m"); if(pm) pm.addEventListener("click",function(){showPrev("390px");});',
+    'var form=document.getElementById("b-form"); if(form) form.addEventListener("submit",function(){sync("ed"); var h=document.getElementById("b-html"); if(h) h.value=ed.innerHTML;});',
+    'var ai=document.getElementById("b-ai"); if(ai) ai.addEventListener("click",function(){var ins=(document.getElementById("b-ins")||{}).value||""; fetch("/admin/blog/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({html:ed.innerHTML, instruction:ins})}).then(function(r){return r.json();}).then(function(j){if(j&&j.html) ed.innerHTML=j.html; else alert((j&&j.error)||"실패");});});',
+    '})();'
+  ].join('');
+}
+
 // ---- blog capture: src/blog/capture.mjs ----
 // 공식 사이트 단계 캡처. BLOG_CAPTURE=1 이고 BROWSER·R2 가 있을 때만 실행한다.
 // 배포는 wrangler --no-bundle 이라 @cloudflare/puppeteer(puppeteer-core)를 워커에 넣지 않는다.
@@ -2974,6 +3180,21 @@ async function bStorePost(env, idx, v, tp, extra) {
   if (extra.status === 'pub') extra.log.push(await bIndexNow(env, [slug]));
   return {id, slug, meta};
 }
+async function bPublishDue(env, idx) {
+  const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16);
+  let n = 0;
+  for (const m of idx) {
+    if (m.status !== 'sched' || !m.schedule || m.schedule > now) continue;
+    const d = await bJSON(env, 'post:' + m.id, null);
+    if (!d) continue;
+    m.status = 'pub'; d.meta.status = 'pub';
+    if (!m.published) { m.published = bKST(); d.meta.published = m.published; }
+    await bPut(env, 'post:' + m.id, d);
+    n++;
+  }
+  if (n) await bPut(env, 'idx', idx);
+  return n;
+}
 async function bQualityBody(env, opt, idx, today, daily, log) {
   let q = await bJSON(env, 'topics', []);
   const month = Number(today.slice(5, 7));
@@ -3020,6 +3241,7 @@ async function blogRun(env, opt = {}) {
   const idx = await bJSON(env, 'idx', []);
   const today = bKST();
   const cfg = await bJSON(env, 'cfg', {auto: false});
+  try { await bPublishDue(env, idx); } catch (e) {}
   const daily = bDailyCap(env, cfg);
   const qualityOn = String(env.BLOG_QUALITY || '') === '1';
   const todayN = bTodayCount(idx, today, qualityOn);
@@ -3241,6 +3463,7 @@ function bArticleHtml(o, meta, art, others, preview) {
     const t = bTool(s.tool); if (t) h += '<p><a class="g-cta" href="/' + t.slug + '/">' + bEsc(t.short) + ' 바로 쓰기 →</a></p>';
     return h;
   }).join('');
+  if (art.bodyHtml) secs = bSanitizeHtml(art.bodyHtml);
   const faq = '<h2 id="faq">자주 묻는 질문</h2>' + art.faq.map(f => '<p><b>' + bEsc(f.q) + '</b><br>' + bEsc(f.a) + '</p>').join('');
   const src = '<h2>확인한 공식 안내</h2><ul>' + art.sources.map(s => '<li><a href="' + bEsc(s.url) + '" rel="nofollow noopener" target="_blank">' + bEsc(s.name) + '</a></li>').join('') + '</ul>' +
     '<p class="warn">기준일 ' + bEsc(meta.updated || date) + '. 제도·수수료·화면 구성은 바뀔 수 있습니다. 신청·제출 전에 공식 사이트에서 최신 안내를 확인하세요.</p>';
@@ -3317,6 +3540,13 @@ async function handleBlog(request, env, url) {
     const body = '<div class="yh-head"><h1>검토 대기 글</h1><p class="lead">공개 전 검토용 목록입니다. 공개는 운영자 화면(/admin/blog/)에서 합니다.</p></div><div class="yh-after"><ol>' +
       rows.map(x => '<li><a href="/blog/draft/' + x.id + '/">' + bEsc(x.title) + '</a> — ' + bEsc(x.status) + ' · ' + bEsc(x.created) + (x.issues.length ? ' · 미달: ' + bEsc(x.issues.join(', ')) : '') + (x.flags.length ? ' · 확인: ' + bEsc(x.flags.join(', ')) : '') + '</li>').join('') + '</ol>' + (rows.length ? '' : '<p>대기 중인 글이 없습니다.</p>') + '</div>';
     return new Response(bShell(o, p, '검토 대기 글 | 도구박스', '검토용', body, true), {headers: {...B_H, 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow'}});
+  }
+  let mu = p.match(/^\/blog\/img\/(up[a-f0-9]{8,32})\.webp$/);
+  if (mu) {
+    if (!ready) return new Response('not found', {status: 404});
+    const v = await env.BLOG.getWithMetadata('img:' + mu[1], {type: 'arrayBuffer'}).catch(() => null);
+    if (!v || !v.value) return new Response('not found', {status: 404});
+    return new Response(v.value, {headers: {'content-type': 'image/webp', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff'}});
   }
   let mi = p.match(/^\/blog\/img\/(pb\d{1,12})\.jpg$/);
   if (mi) {
@@ -3452,6 +3682,27 @@ async function handleBlogAdmin(request, env, url, authed) {
         msg = '거절했습니다. 다음 글 프롬프트에 이유를 넣습니다.';
       }
     }
+    else if (a === 'dup' && /^[a-f0-9]{16}$/.test(id)) {
+      const idx = await bJSON(env, 'idx', []), m = idx.find(x => x.id === id), d = await bJSON(env, 'post:' + id, null);
+      if (!m || !d) msg = '글을 찾지 못했습니다';
+      else {
+        const nid = bRid();
+        const copy = JSON.parse(JSON.stringify(d));
+        copy.meta = Object.assign({}, m, {id: nid, status: 'draft', slug: (m.slug || 'post') + '-copy', title: m.title + ' (복사)', published: '', created: bKST() + ' 00:00'});
+        copy.art.title = copy.meta.title;
+        idx.unshift(copy.meta);
+        await bPut(env, 'post:' + nid, copy); await bPut(env, 'idx', idx);
+        msg = '복사했습니다. 초안으로 열립니다.';
+      }
+    }
+    else if (a === 'del' && /^[a-f0-9]{16}$/.test(id)) {
+      if (f.get('confirm') !== '1') msg = '삭제 확인을 켜야 지울 수 있습니다.';
+      else {
+        const idx = await bJSON(env, 'idx', []), m = idx.find(x => x.id === id);
+        if (!m) msg = '글을 찾지 못했습니다';
+        else { m.status = 'trash'; const d = await bJSON(env, 'post:' + id, null); if (d) { d.meta.status = 'trash'; await bPut(env, 'post:' + id, d); } await bPut(env, 'idx', idx); msg = '숨겼습니다: ' + m.title; }
+      }
+    }
     else if (a === 'photos' && /^[a-f0-9]{16}$/.test(id)) {
       const idx = await bJSON(env, 'idx', []), m = idx.find(x => x.id === id), d = await bJSON(env, 'post:' + id, null);
       if (m && d) { const pr = await bPhotos(env, d.art); if (pr.photos.length) { d.art.photos = pr.photos; m.img = pr.photos[0].tiny; d.meta.img = m.img; m.updated = d.meta.updated = bKST(); await bPut(env, 'post:' + id, d); await bPut(env, 'idx', idx); } msg = '사진 넣기: ' + pr.note; }
@@ -3476,12 +3727,102 @@ async function handleBlogAdmin(request, env, url, authed) {
     } else msg = '알 수 없는 동작';
     return new Response(null, {status: 303, headers: {location: '/admin/blog/?m=' + encodeURIComponent(msg.slice(0, 200)), ...ADMIN_H}});
   }
-  if (p === '/admin/blog/edit/') {
-    const id = url.searchParams.get('id') || '', d = /^[a-f0-9]{16}$/.test(id) ? await bJSON(env, 'post:' + id, null) : null;
+  if (p === '/admin/blog/autosave' || p === '/admin/blog/ai' || p === '/admin/blog/upload' || p === '/admin/blog/preview' || p === '/admin/blog/editor-save') {
+    if (request.method !== 'POST' || !admSameOrigin(request, url)) return admPage('<main class="adm-login"><p>잘못된 요청입니다.</p></main>', 403);
+    const raw = await request.text();
+    let body = {};
+    try { body = raw.trim().startsWith('{') ? JSON.parse(raw.slice(0, 200000)) : Object.fromEntries(new URLSearchParams(raw.slice(0, 200000))); } catch (e) { body = {}; }
+    const state = bParseEditorPost(body);
+    if (p === '/admin/blog/ai') {
+      if (!env.GEMINI_API_KEY) return Response.json({error: 'Gemini 키 없음'}, {headers: ADMIN_H});
+      try {
+        const r = await bGemini(env, '다음 HTML 조각을 운영자 지시대로 한국어로 다듬어 허용 태그만 써 돌려라. 지시: ' + state.instruction + '\n' + state.html.slice(0, 6000), []);
+        return Response.json({html: bSanitizeHtml(r.text)}, {headers: ADMIN_H});
+      } catch (e) { return Response.json({error: '다듬기 실패'}, {headers: ADMIN_H}); }
+    }
+    if (p === '/admin/blog/upload') {
+      const slug = /^[a-z0-9-]{3,90}$/.test(state.slug) ? state.slug : 'draft';
+      let bytes;
+      try { bytes = Uint8Array.from(atob(String(body.b64 || '')), c => c.charCodeAt(0)); } catch (e) { return Response.json({error: '파일 형식'}, {headers: ADMIN_H}); }
+      if (!bytes.length || bytes.length > 1500000) return Response.json({error: '1.5MB 이하만'}, {headers: ADMIN_H});
+      const name = 'up' + bRid().slice(0, 12);
+      let src = '';
+      if (env.BLOG_IMAGES && bPublicBase(env)) {
+        const key = 'blog/' + slug + '/' + name + '.webp';
+        await env.BLOG_IMAGES.put(key, bytes, {httpMetadata: {contentType: 'image/webp'}});
+        src = bPublicBase(env) + '/' + key;
+      } else {
+        await env.BLOG.put('img:' + name, bytes, {metadata: {ct: 'image/webp'}});
+        src = '/blog/img/' + name + '.webp';
+      }
+      return Response.json({src, alt: '', caption: ''}, {headers: ADMIN_H});
+    }
+    if (p === '/admin/blog/preview') {
+      const fake = {title: state.title || '제목', desc: state.desc || '설명', slug: state.slug || 'preview', cat: state.cat || 'PDF·문서', status: 'draft', issues: [], flags: [], published: '', updated: bKST(), chars: state.html.length};
+      const art = {title: fake.title, desc: fake.desc, summary: [], sections: [{h2: '본문', p: [''], steps: []}], faq: [], tools: state.tool ? [state.tool] : [], sources: [], photos: [], bodyHtml: state.html, stepShots: state.shots || []};
+      return new Response(bArticleHtml(url.origin, fake, art, [], true), {headers: {'content-type': 'text/html; charset=utf-8', ...ADMIN_H}});
+    }
+    const id = state.id;
+    const idx = await bJSON(env, 'idx', []), m = idx.find(x => x.id === id), d = id ? await bJSON(env, 'post:' + id, null) : null;
+    if (!m || !d) return p === '/admin/blog/autosave' ? Response.json({ok: false}, {headers: ADMIN_H}) : admPage('<main class="adm-login"><p>글을 찾지 못했습니다.</p></main>', 404);
+    const applied = bApplyEditor(d.art, d.meta, state, BLOG_CATS);
+    if (p === '/admin/blog/autosave') {
+      if (m.status === 'pub') d.art.autosave = applied.art.bodyHtml;
+      else d.art.bodyHtml = applied.art.bodyHtml;
+      await bPut(env, 'post:' + id, d);
+      return Response.json({ok: true}, {headers: ADMIN_H});
+    }
+    if (d.art.aiText) {
+      const diff = bDiffFeedback(d.art.aiText, applied.art.bodyHtml);
+      if (diff.rule) {
+        const learned = await bJSON(env, 'learned', []);
+        learned.unshift({at: bKST(), kind: 'edit', rule: diff.rule});
+        await bPut(env, 'learned', learned.slice(0, 30));
+      }
+    }
+    d.art = applied.art; if (d.art.aiText == null && m) {}
+    Object.assign(m, {title: applied.meta.title, desc: applied.meta.desc, slug: applied.meta.slug, cat: applied.meta.cat, status: applied.meta.status, schedule: applied.meta.schedule, img: applied.meta.img || m.img, updated: bKST()});
+    Object.assign(d.meta, m);
+    if (!applied.step.ok && m.status === 'pub') { m.status = 'hold'; d.meta.status = 'hold'; m.holdReasons = ['단계·사진·본문 번호 불일치']; d.meta.holdReasons = m.holdReasons; }
+    await bPut(env, 'post:' + id, d); await bPut(env, 'idx', idx);
+    const note = applied.step.ok ? '저장했습니다.' : '저장했지만 단계 번호가 맞지 않아 공개하지 않습니다.';
+    return new Response(null, {status: 303, headers: {location: '/admin/blog/edit/?id=' + id + '&m=' + encodeURIComponent(note), ...ADMIN_H}});
+  }
+  if (p === '/admin/blog/edit/' || p === '/admin/blog/write/') {
+    let d = null;
+    if (p === '/admin/blog/write/') {
+      if (request.method !== 'POST' || !admSameOrigin(request, url)) return admPage('<main class="adm-login"><p>잘못된 요청입니다.</p></main>', 403);
+      const id = bRid();
+      d = {meta: {id, slug: 'post-' + bKST().replace(/-/g, ''), title: '새 글', desc: '설명을 입력하세요. 여든 자 이상이면 품질 기준에 맞습니다. 운영자가 직접 쓴 초안입니다.', cat: 'PDF·문서', status: 'draft', schedule: '', score: 0, breakdown: [], issues: [], flags: [], created: bKST()}, art: {title: '새 글', desc: '설명을 입력하세요. 여든 자 이상이면 품질 기준에 맞습니다. 운영자가 직접 쓴 초안입니다.', summary: [], sections: [{h2: '본문', p: [''], steps: []}], faq: [], tools: [], sources: [], photos: []}};
+      const idx = await bJSON(env, 'idx', []); idx.unshift(d.meta); await bPut(env, 'idx', idx); await bPut(env, 'post:' + id, d);
+      return Response.redirect(url.origin + '/admin/blog/edit/?id=' + id, 303);
+    }
+    const id = url.searchParams.get('id') || '';
+    d = /^[a-f0-9]{16}$/.test(id) ? await bJSON(env, 'post:' + id, null) : null;
     if (!d) return Response.redirect(url.origin + '/admin/blog/?m=' + encodeURIComponent('글을 찾지 못했습니다'), 303);
-    const help = '형식: "제목:", "설명:", "요약:"(- 줄), "## 섹션 제목", 빈 줄로 문단 구분, "1. 단계", "팁:", "도구: slug", "## 자주 묻는 질문"(Q:/A:), "## 출처"(- 이름 | 주소). 저장하면 품질 기준을 다시 검사합니다. 주소(slug)는 바뀌지 않습니다.';
-    return admPage('<main class="dogubox-shell"><p><a href="/admin/blog/">← 블로그 관리</a> · <a href="' + (d.meta.status === 'pub' ? '/blog/' + d.meta.slug + '/' : '/blog/draft/' + d.meta.id + '/') + '" target="_blank" rel="noopener">미리보기</a></p><h1 style="font-size:22px">본문 수정</h1><p class="dogubox-note">' + bEsc(help) + '</p>' +
-      '<form method="post" action="/admin/blog/save"><input type="hidden" name="id" value="' + d.meta.id + '"><textarea name="body" style="width:100%;height:70vh;font:14px/1.6 monospace;padding:10px;box-sizing:border-box">' + bEsc(bToText(d.art)) + '</textarea><p><button type="submit">저장 (공개 상태는 그대로)</button></p></form></main>');
+    const html = bSanitizeHtml(d.art.autosave || d.art.bodyHtml || bSectionsToHtml(d.art));
+    const cats = BLOG_CATS.map(c => '<option value="' + bEsc(c) + '"' + (c === d.meta.cat ? ' selected' : '') + '>' + bEsc(c) + '</option>').join('');
+    const tools = (typeof BLOG_TOOLS !== 'undefined' ? BLOG_TOOLS : []).map(t => '<option value="' + bEsc(t.slug) + '"' + ((d.art.tools || [])[0] === t.slug ? ' selected' : '') + '>' + bEsc(t.short) + '</option>').join('');
+    const score = (d.meta.breakdown || []).map(c => '<li>' + bEsc(c.id) + ' ' + (c.pass ? c.points : 0) + '/' + c.max + (c.reason ? ' · ' + bEsc(c.reason) : '') + '</li>').join('') || '<li>아직 점수 없음</li>';
+    const cmds = [['bold','굵게'],['italic','기울임'],['underline','밑줄'],['h2','H2'],['h3','H3'],['ul','목록'],['ol','번호'],['quote','인용'],['hr','구분선'],['link','링크'],['table','표'],['code','코드'],['left','왼쪽'],['center','가운데'],['right','오른쪽'],['undo','실행취소'],['redo','다시실행']];
+    const bar = cmds.map(c => '<button type="button" data-cmd="' + c[0] + '">' + c[1] + '</button>').join(' ');
+    const page = '<main class="dogubox-shell"><p><a href="/admin/blog/">← 블로그 관리</a></p><h1 style="font-size:22px">글 편집</h1>' +
+      '<form id="b-form" method="post" action="/admin/blog/editor-save"><input type="hidden" id="b-id" name="id" value="' + bEsc(d.meta.id) + '"><input type="hidden" id="b-html" name="html" value="">' +
+      '<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:280px"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">' + bar + ' <input id="b-color" type="color" value="#d0281c" aria-label="글자색"> <button type="button" id="b-source">HTML</button></div>' +
+      '<div id="b-ed" contenteditable="true" style="min-height:360px;border:1px solid #ccc;border-radius:8px;padding:12px;background:#fff">' + html + '</div>' +
+      '<textarea id="b-src" style="display:none;width:100%;min-height:360px;font:13px monospace"></textarea>' +
+      '<p><button type="submit">저장</button> <button type="button" id="b-prev-d">데스크톱 미리보기</button> <button type="button" id="b-prev-m">휴대폰 미리보기</button></p>' +
+      '<div id="b-prev" style="border:1px dashed #ccc;padding:8px"></div></div>' +
+      '<aside style="width:260px"><label>제목<br><input id="b-title" name="title" value="' + bEsc(d.art.title || '') + '" style="width:100%"></label><label>설명<br><textarea id="b-desc" name="desc" style="width:100%">' + bEsc(d.art.desc || '') + '</textarea></label>' +
+      '<label>주소<br><input id="b-slug" name="slug" value="' + bEsc(d.meta.slug || '') + '" style="width:100%"></label><label>분류<br><select id="b-cat" name="cat">' + cats + '</select></label>' +
+      '<label>태그<br><input id="b-tags" name="tags" value="' + bEsc((d.art.tags || []).join(', ')) + '" style="width:100%"></label><label>도구<br><select id="b-tool" name="tool"><option value="">없음</option>' + tools + '</select></label>' +
+      '<label>대표 이미지 주소<br><input id="b-hero" name="hero" value="' + bEsc(((d.art.photos || [])[0] || {}).src || '') + '" style="width:100%"></label>' +
+      '<label>상태<br><select id="b-status" name="status">' + ['draft','sched','pub','hold'].map(s => '<option value="' + s + '"' + (d.meta.status === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></label>' +
+      '<label>예약<br><input id="b-when" name="schedule" value="' + bEsc(d.meta.schedule || '') + '" placeholder="2026-11-12T09:00"></label>' +
+      '<p>점수 ' + bEsc(String(d.meta.score || '없음')) + '</p><ul>' + score + '</ul>' +
+      '<label>AI에게 수정 지시<br><textarea id="b-ins" style="width:100%"></textarea></label><p><button type="button" id="b-ai">AI로 다시 다듬기</button></p>' +
+      '<p class="dogubox-note">그림은 끌어 놓거나 붙여 넣습니다. R2가 없으면 이 사이트 주소로 저장합니다. 단계 사진의 번호가 본문 ①②③과 다르면 공개하지 않습니다.</p></aside></div></form><script>' + bEditorClientJs() + '</script></main>';
+    return admPage(page);
   }
   if (p === '/admin/blog/save') {
     if (request.method !== 'POST' || !admSameOrigin(request, url)) return admPage('<main class="adm-login"><p>잘못된 요청입니다.</p></main>', 403);
@@ -3544,8 +3885,13 @@ async function handleBlogAdmin(request, env, url, authed) {
   const btn = (a, id, label, extra) => '<form method="post" action="/admin/blog/act" style="display:inline"><input type="hidden" name="a" value="' + a + '">' + (id ? '<input type="hidden" name="id" value="' + id + '">' : '') + '<button type="submit"' + (extra || '') + '>' + label + '</button></form>';
   const st = {pub: '공개', draft: '승인 대기', hold: '보류', trash: '숨김'};
   const rej = id => '<form method="post" action="/admin/blog/act" style="display:inline"><input type="hidden" name="a" value="reject"><input type="hidden" name="id" value="' + id + '"><input name="note" placeholder="거절 이유" maxlength="160" style="width:8em"> <button type="submit">거절</button></form>';
-  const rows = idx.filter(x => x.status !== 'trash').slice(0, 60).map(x => '<tr><td>' + bEsc(st[x.status] || x.status) + (x.score ? '<br>' + bEsc(String(x.score)) + '점' : '') + '</td><td><a href="' + (x.status === 'pub' ? '/blog/' + x.slug + '/' : '/blog/draft/' + x.id + '/') + '" target="_blank" rel="noopener">' + bEsc(x.title) + '</a><br><small>' + bEsc(x.created) + ' · ' + bEsc(x.cat) + ' · ' + (x.chars || 0) + '자 · ' + bEsc(x.model || '') + ((x.issues || []).length ? ' · <b style="color:#b42318">미달: ' + bEsc(x.issues.join(', ')) + '</b>' : '') + ((x.flags || []).length ? ' · <b style="color:#b45309">확인: ' + bEsc(x.flags.join(', ')) + '</b>' : '') + ((x.holdReasons || []).length ? ' · <b style="color:#b42318">보류: ' + bEsc(x.holdReasons.join(' / ')) + '</b>' : '') + (x.breakdown ? '<br>점수: ' + x.breakdown.map(c => bEsc(c.id) + ' ' + (c.pass ? c.points : 0) + '/' + c.max).join(' · ') : '') + '</small></td><td style="white-space:nowrap">' +
-    (x.status !== 'pub' && !(x.issues || []).length ? btn('pub', x.id, '승인') + ' ' : '') + (x.status === 'pub' ? btn('draft', x.id, '비공개로') + ' ' : '') + rej(x.id) + ' <a href="/admin/blog/edit/?id=' + x.id + '">수정</a> ' + btn('photos', x.id, '사진 다시 찾기') + ' ' + btn('capture', x.id, '화면 캡처 시험') + ' ' + btn('trash', x.id, '숨기기') + '</td></tr>').join('');
+  const qf = (url.searchParams.get('q') || '').trim();
+  const fst = url.searchParams.get('st') || '';
+  let shown = idx.filter(x => fst === 'trash' ? x.status === 'trash' : x.status !== 'trash');
+  if (fst && fst !== 'trash' && fst !== 'all') shown = shown.filter(x => x.status === fst);
+  if (qf) shown = shown.filter(x => (x.title + ' ' + (x.slug || '') + ' ' + (x.cat || '')).includes(qf));
+  const rows = shown.slice(0, 60).map(x => '<tr><td>' + bEsc(st[x.status] || x.status) + (x.score ? '<br>' + bEsc(String(x.score)) + '점' : '') + '</td><td><a href="' + (x.status === 'pub' ? '/blog/' + x.slug + '/' : '/blog/draft/' + x.id + '/') + '" target="_blank" rel="noopener">' + bEsc(x.title) + '</a><br><small>' + bEsc(x.created) + ' · ' + bEsc(x.cat) + ' · ' + (x.chars || 0) + '자 · ' + bEsc(x.model || '') + ((x.issues || []).length ? ' · <b style="color:#b42318">미달: ' + bEsc(x.issues.join(', ')) + '</b>' : '') + ((x.flags || []).length ? ' · <b style="color:#b45309">확인: ' + bEsc(x.flags.join(', ')) + '</b>' : '') + ((x.holdReasons || []).length ? ' · <b style="color:#b42318">보류: ' + bEsc(x.holdReasons.join(' / ')) + '</b>' : '') + (x.breakdown ? '<br>점수: ' + x.breakdown.map(c => bEsc(c.id) + ' ' + (c.pass ? c.points : 0) + '/' + c.max).join(' · ') : '') + '</small></td><td style="white-space:nowrap">' +
+    (x.status !== 'pub' && !(x.issues || []).length ? btn('pub', x.id, '승인') + ' ' : '') + (x.status === 'pub' ? btn('draft', x.id, '비공개로') + ' ' : '') + rej(x.id) + ' <a href="/admin/blog/edit/?id=' + x.id + '">수정</a> ' + btn('dup', x.id, '복제') + ' <form method="post" action="/admin/blog/act" style="display:inline"><input type="hidden" name="a" value="del"><input type="hidden" name="id" value="' + x.id + '"><label><input type="checkbox" name="confirm" value="1"> 삭제 확인</label> <button type="submit">삭제</button></form> ' + btn('photos', x.id, '사진 다시 찾기') + ' ' + btn('capture', x.id, '화면 캡처 시험') + '</td></tr>').join('');
   const m = url.searchParams.get('m');
   const dailyNow = bDailyCap(env, cfg);
   const usage = bUsageEstimate(dailyNow, {quality: String(env.BLOG_QUALITY || '') === '1', capture: String(env.BLOG_CAPTURE || '') === '1'});
@@ -3553,9 +3899,10 @@ async function handleBlogAdmin(request, env, url, authed) {
   const conf = 'KV 연결됨 · Gemini 키 ' + (env.GEMINI_API_KEY ? '등록됨' : '<b style="color:#b42318">없음</b>') + ' · 사진 키 ' + ([['Pexels', env.PEXELS_API_KEY], ['Unsplash', env.UNSPLASH_ACCESS_KEY], ['Pixabay', env.PIXABAY_API_KEY]].filter(x => x[1]).map(x => x[0]).join('·') || '<b style="color:#b45309">없음 — 사진 없이 작성</b>') + ' · 기본 모델 ' + bEsc(env.GEMINI_MODEL || BLOG_DEFAULT_MODEL) + ' · 품질 ' + (String(env.BLOG_QUALITY || '') === '1' ? '켜짐' : '꺼짐') + ' · 캡처 ' + (String(env.BLOG_CAPTURE || '') === '1' ? '켜짐' : '꺼짐');
   const body = '<main class="dogubox-shell"><header class="dogubox-heading"><div><a href="/admin/">← 통계</a><p class="dogubox-eyebrow">운영자 전용</p><h1>블로그 관리</h1><p>' + conf + ' · 오늘 ' + bTodayCount(idx, bKST(), String(env.BLOG_QUALITY || '') === '1') + '편</p></div></header>' +
     (m ? '<p class="dogubox-note" style="background:#eef8f1;padding:10px 12px;border-radius:10px">' + bEsc(m) + '</p>' : '') +
-    '<section style="margin:12px 0">' + btn('gen', '', '지금 초안 만들기 (1~3분)') + ' ' + (cfg.auto ? btn('auto_off', '', '자동 공개 끄기') + ' <b>자동 공개 켜짐</b> (숫자 포함·미달 글은 승인 대기)' : btn('auto_on', '', '자동 공개 켜기') + ' 자동 공개 꺼짐 — 초안은 승인 후 공개') + '<form method="post" action="/admin/blog/act" style="margin-top:8px">하루 발행 <input name="daily" type="number" min="1" max="4" value="' + dailyNow + '" style="width:4em"> 편 <input type="hidden" name="a" value="daily"><button type="submit">저장</button> <small>' + bEsc(bUsageText(usage)) + '</small></form></section>' +
+    '<section style="margin:12px 0">' + '<form method="post" action="/admin/blog/write/" style="display:inline"><button type="submit">새 글</button></form> ' + btn('gen', '', '지금 초안 만들기 (1~3분)') + ' ' + (cfg.auto ? btn('auto_off', '', '자동 공개 끄기') + ' <b>자동 공개 켜짐</b> (숫자 포함·미달 글은 승인 대기)' : btn('auto_on', '', '자동 공개 켜기') + ' 자동 공개 꺼짐 — 초안은 승인 후 공개') + '<form method="post" action="/admin/blog/act" style="margin-top:8px">하루 발행 <input name="daily" type="number" min="1" max="4" value="' + dailyNow + '" style="width:4em"> 편 <input type="hidden" name="a" value="daily"><button type="submit">저장</button> <small>' + bEsc(bUsageText(usage)) + '</small></form></section>' +
     '<section style="margin:12px 0;padding:10px 12px;background:#f6f8fc;border-radius:10px"><b>검색엔진 알림 (IndexNow · Bing·네이버)</b> 사이트 페이지 ' + Object.keys(PAGES).filter(k => !k.startsWith('/admin')).length + '개 · 보낸 주소 ' + B_IDXN_ENDS.map(e => e[0] + ' ' + ((ixs.eng || {})[e[0]] || []).length).join(' · ') + (ixs.last ? '<br><small>마지막: ' + bEsc(ixs.at || '') + ' · ' + bEsc(ixs.last) + '</small>' : '') + '<br>' + btn('idxn_new', '', '새 주소만 보내기') + ' ' + btn('idxn_all', '', '전체 다시 보내기') + ' <small>cron(하루 4번)이 엔진별로 안 보낸 주소를 자동으로 보냅니다 · Bing은 한 번에 50개씩</small></section>' +
     seoSec +
+    '<form method="get" action="/admin/blog/" style="margin:8px 0"><input name="q" value="' + bEsc(qf) + '" placeholder="제목·주소 검색" aria-label="글 검색"> <select name="st" aria-label="상태"><option value="">숨김 제외</option>' + ['draft','sched','pub','hold','trash'].map(s => '<option value="' + s + '"' + (fst === s ? ' selected' : '') + '>' + bEsc(s) + '</option>').join('') + '</select> <button type="submit">보기</button></form>' +
     '<table style="width:100%;border-collapse:collapse;font-size:14px" border="1" cellpadding="6"><thead><tr><th>상태</th><th>글</th><th>동작</th></tr></thead><tbody>' + (rows || '<tr><td colspan="3">아직 글이 없습니다.</td></tr>') + '</tbody></table>' +
     '<h2 style="font-size:17px;margin-top:22px">주제 대기열 ' + topics.length + '개 ' + btn('topics_clear', '', '비우기') + '</h2><ol>' + topics.map(t => '<li>' + bEsc(t.t) + ' <small>(' + bEsc(t.cat || '') + ' · ' + bEsc((t.tools || []).join(',')) + (t.vol ? ' · 검색량 ' + bEsc(String(t.vol)) : '') + ')</small></li>').join('') + '</ol>' +
     '<h2 style="font-size:17px;margin-top:22px">운영자 수정에서 배운 규칙 ' + learned.length + '개</h2><ol>' + bLearnedAdminHtml(learned, bEsc) + '</ol>' +
