@@ -254,7 +254,7 @@ async function bStorePost(env, idx, v, tp, extra) {
   if (extra.status === 'pub') extra.log.push(await bIndexNow(env, [slug]));
   return {id, slug, meta};
 }
-async function bQualityBody(env, opt, idx, today, daily, log) {
+async function bQualityBody(env, opt, idx, today, daily, log, cfg) {
   let q = await bJSON(env, 'topics', []);
   const month = Number(today.slice(5, 7));
   const existing = idx.filter(x => x.status !== 'trash').map(x => x.title).concat(idx.map(x => x.kw || ''));
@@ -285,9 +285,11 @@ async function bQualityBody(env, opt, idx, today, daily, log) {
   const cap = await bAttachCapture(env, v.art, pre, log);
   const score = bScorePost(v.art, {topic: tp, intent, verify, hosts: BLOG_OFFICIAL, capture: cap ? {attempted: true, fallback: !!cap.fallback, stepCount: cap.stepCount || 0, photoCount: cap.photoCount || 0, bodyCount: cap.bodyCount || 0, mismatch: !!cap.mismatch, shots: cap.shots || []} : {attempted: false}});
   const decision = bQualityStatus(score, verify, v.issues);
+  // 관리 화면 '자동 공개'(Kill Switch)가 꺼져 있으면 기준을 넘어도 공개하지 않고 승인 대기로 둔다.
+  if (decision.status === 'pub' && !(cfg && cfg.auto)) { decision.status = 'draft'; decision.reasons = ['자동 공개 꺼짐 — 승인 대기']; }
   v.flags = v.flags.concat(decision.reasons);
   const saved = await bStorePost(env, idx, v, tp, {today, log, status: decision.status, model: 'quality', topics: q.slice(1), score: score.score, reasons: decision.reasons, breakdown: score.checks.map(c => ({id: c.id, pass: c.pass, points: c.points, max: c.max, reason: c.reason})), photos});
-  log.push('점수 ' + score.score + (decision.pass ? ' 공개' : ' 보류'));
+  log.push('점수 ' + score.score + (decision.status === 'pub' ? ' 공개' : decision.pass ? ' 승인 대기(자동 공개 꺼짐)' : ' 보류'));
   if (!decision.pass) {
     const note = await bNotifyHold(env, {title: v.art.title, slug: saved.slug, id: saved.id, reasons: decision.reasons}, {log: row => bLog(env, {at: new Date().toISOString(), kind: 'hold', state: 'HOLD', msg: row.title, log: row.reasons.concat(row.sent ? ['메일 보냄'] : ['알림: ' + row.mailReason])})});
     log.push(note.sent ? '보류 메일 보냄' : ('보류 기록: ' + note.mailReason));
@@ -308,7 +310,7 @@ async function blogRun(env, opt = {}) {
   let res;
   try {
     if (qualityOn) {
-      res = await bQualityBody(env, opt, idx, today, daily, log);
+      res = await bQualityBody(env, opt, idx, today, daily, log, cfg);
     } else {
     const q = await bFillTopics(env, idx, log, daily);
     if (!q.length) throw new Error('쓸 주제가 없습니다');
