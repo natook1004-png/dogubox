@@ -450,9 +450,10 @@ export function bDraftPrompt(tp, outline, learned, today, tools) {
     '3. 계산이 있으면 examples에 검산 가능한 숫자를 넣는다. 부가세 포함은 총액을 1.1로 나눠 반올림한 공급가, 차액이 세액.',
     '4. FAQ 3개 이상. tools는 아래 목록의 slug만. 맞는 도구가 없으면 tools는 []이고 cta는 /견적서 같은 내부 경로 하나.',
     '5. 상위 검색 결과를 베끼지 않는다. 유튜브 주소·임베드 금지.',
-    '6. steps에는 ①을 넣지 않는다.',
+    '6. 공개 화면 안내는 capture_targets 2~3개. 각 항목 url, site, click, expect, highlight, desc. 로그인 주소 금지. 첫 url에서 클릭으로 이어 간다. 절차가 없으면 [].',
+    '7. steps에는 ①을 넣지 않는다.',
     '[도구]', bToolLines(tools),
-    '출력 JSON: {"title":"","desc":"","slug":"","summary":[],"sections":[{"h2":"","p":[],"steps":[]}],"faq":[{"q":"","a":""}],"tools":[],"sources":[{"name":"","url":""}],"photo_queries":[],"examples":[],"cta":""}'
+    '출력 JSON: {"title":"","desc":"","slug":"","summary":[],"sections":[{"h2":"","p":[],"steps":[]}],"faq":[{"q":"","a":""}],"tools":[],"sources":[{"name":"","url":""}],"photo_queries":[],"examples":[],"cta":"","capture_targets":[]}'
   ].filter(Boolean).join('\n');
 }
 export function bReviewPrompt(tp, art, score) {
