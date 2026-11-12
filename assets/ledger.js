@@ -717,9 +717,10 @@
   function go(v) { if (location.hash !== '#' + v) location.hash = v; else { view = v; render(); } }
   window.addEventListener('hashchange', function () { var v = location.hash.slice(1); if (mode && NAV.some(function (n) { return n[0] === v; })) { view = v; filter.q = ''; closeModal(); closeMenu(); render(); var b = $('#lg-body'); if (b) b.scrollTop = 0; } });
   function closeMenu() { var m = $('#lg-newmenu'); if (m && !m.hidden) { m.hidden = true; var b = $('[data-act=new-menu]'); if (b) b.setAttribute('aria-expanded', 'false'); } }
-  function wipeLocal() { // 공용 PC용: 이 브라우저의 장부 사본·마지막 장부·토큰 지우기 (체험 장부는 그대로)
+  function wipeLocal() { // 공용 PC용: 이 브라우저의 장부 사본·마지막 장부·토큰·AI 키 지우기 (체험 장부는 그대로)
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(CACHE_PRE) === 0) lsDel(k); }); } catch (e) {}
     lsDel(LAST_KEY); tok = null; ssDel(TOK_KEY);
+    if (window.DgbLedgerAi) window.DgbLedgerAi.forgetKey(lsDel);
   }
   function exitApp() {
     if (mode === 'sheet' && (saving || pendingCount())) { toast('아직 저장 중입니다. 저장됨 표시가 뜬 뒤 나가 주세요.', true); return; }
@@ -874,7 +875,53 @@
       + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="seal-change">바꾸기</button>' + (sealHave() ? '<button type="button" class="lg-btn danger" data-act="seal-del">지우기</button>' : '') + '</div></section>'
       + '<section class="lg-card"><div class="lg-ch"><h3>저장 위치와 내보내기</h3></div>' + (mode === 'sheet'
         ? '<div class="lg-where">' + ico('sheet', 'big') + '<div><b>' + esc(sheetName) + '</b><p>내 구글 드라이브 "' + FOLDER + '" 폴더의 구글 시트. 도구박스 서버에는 장부 내용이 저장되지 않습니다.</p></div></div><div class="lg-acts col"><a class="lg-btn" href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">구글 시트 열기 ↗</a><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn" data-act="switch">다른 장부 열기</button><button type="button" class="lg-btn" data-act="wipe">이 브라우저에서 지우고 나가기</button></div><p class="lg-mute">시트에서 직접 고쳐도 됩니다. 단, 1행 제목 줄과 ID 열은 바꾸지 마세요.</p><p class="lg-mute">빠른 화면 표시를 위해 장부 사본과 구글 연결 정보가 이 브라우저에 남습니다. 공용 PC라면 다 쓴 뒤 "이 브라우저에서 지우고 나가기"를 누르세요(구글 시트 장부는 그대로 남습니다).</p>'
-        : '<div class="lg-where warn">' + ico('alert', 'big') + '<div><b>체험 모드</b><p>이 브라우저에만 저장됩니다. 다른 기기에서는 보이지 않고, 브라우저 기록을 지우면 사라집니다.</p></div></div><div class="lg-acts col"><button type="button" class="lg-btn pri" data-act="migrate">구글 시트로 옮기기 (추천)</button><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn danger" data-act="demo-reset">체험 데이터 지우기</button></div>') + '</section></div>';
+        : '<div class="lg-where warn">' + ico('alert', 'big') + '<div><b>체험 모드</b><p>이 브라우저에만 저장됩니다. 다른 기기에서는 보이지 않고, 브라우저 기록을 지우면 사라집니다.</p></div></div><div class="lg-acts col"><button type="button" class="lg-btn pri" data-act="migrate">구글 시트로 옮기기 (추천)</button><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn danger" data-act="demo-reset">체험 데이터 지우기</button></div>') + '</section>' + aiSettingsHtml() + '</div>';
+  }
+  function aiSettingsHtml() {
+    var AI = window.DgbLedgerAi, has = AI && AI.hasKey(lsGet);
+    var notice = AI ? AI.NOTICE : '';
+    var limit = AI ? AI.LIMIT_NOTE : '';
+    return '<section class="lg-card lg-ai-set"><div class="lg-ch"><h3>AI 자동 입력 (선택)</h3><span class="lg-mute">사진·PDF로 전표 초안 · 키는 이 브라우저에만</span></div>'
+      + '<p class="lg-ai-note">' + esc(notice) + '</p>'
+      + '<p class="lg-mute">' + esc(limit) + ' <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">무료 등급 한도 ↗</a> · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio에서 무료 키 발급 ↗</a></p>'
+      + '<p class="lg-mute">전표 화면의 "AI로 채우기"는 JPG·PNG·HEIC·PDF만 읽습니다. 엑셀·워드는 판매·구매의 "파일로 등록"을 쓰세요. 키를 넣지 않아도 장부는 지금과 같이 동작합니다.</p>'
+      + '<form id="lg-ai-form" class="lg-form" autocomplete="off">'
+      + '<label class="wide"><span>Gemini API 키</span><input name="aikey" type="password" maxlength="200" autocomplete="off" spellcheck="false" placeholder="' + (has ? '저장됨 — 바꾸려면 새 키를 붙여 넣으세요' : 'AIza… 키를 붙여 넣기') + '"></label>'
+      + '<p id="lg-ai-keyst" class="lg-mute wide">' + (has ? '이 브라우저에 키가 있습니다. 구글 시트와 도구박스 서버에는 저장하지 않습니다.' : '키가 없습니다. 없어도 직접 입력·저장은 그대로입니다.') + '</p>'
+      + '<div class="lg-acts wide"><button type="submit" class="lg-btn pri">키 저장</button><button type="button" class="lg-btn" data-act="ai-test">연결 확인</button>'
+      + (has ? '<button type="button" class="lg-btn danger" data-act="ai-del">키 지우기</button>' : '')
+      + '</div></form></section>';
+  }
+  function aiKeyStatus(t, bad) { var el = $('#lg-ai-keyst'); if (!el) { toast(t, bad); return; } el.textContent = t; el.className = bad ? 'lg-mute bad' : 'lg-mute ok'; }
+  function aiSaveKey(form) {
+    var AI = window.DgbLedgerAi; if (!AI) return;
+    var v = (form.aikey && form.aikey.value || '').trim();
+    if (!v) return aiKeyStatus('키를 붙여 넣은 뒤 저장하세요.', true);
+    var bad = AI.keyProblem(v); if (bad) return aiKeyStatus(bad, true);
+    if (!AI.saveKey(lsSet, v)) return aiKeyStatus('이 브라우저에 키를 저장하지 못했습니다. 저장 공간을 확인해 주세요.', true);
+    form.aikey.value = '';
+    render();
+    toast('AI 키를 이 브라우저에만 저장했습니다.');
+  }
+  function aiTestKey() {
+    var AI = window.DgbLedgerAi; if (!AI) return;
+    var input = $('#lg-ai-form') && $('#lg-ai-form').elements.aikey;
+    var typed = input && input.value.trim();
+    var key = typed || AI.readKey(lsGet);
+    if (!key) return aiKeyStatus(AI.NOKEY_MSG, true);
+    var problem = AI.keyProblem(key); if (problem) return aiKeyStatus(problem, true);
+    aiKeyStatus('Google Gemini에 연결 확인 중…', false);
+    AI.ping(key, fetch).then(function (r) {
+      var tail = typed && typed !== AI.readKey(lsGet) ? ' 이 키는 아직 저장 전입니다. "키 저장"을 눌러야 남습니다.' : '';
+      aiKeyStatus((r.message || '') + tail, !r.ok);
+    });
+  }
+  function aiDeleteKey() {
+    var AI = window.DgbLedgerAi; if (!AI || !AI.hasKey(lsGet)) return;
+    if (!confirm('이 브라우저에 저장된 Gemini 키를 지울까요? 구글 시트의 장부는 그대로입니다.')) return;
+    AI.forgetKey(lsDel);
+    render();
+    toast('AI 키를 지웠습니다.');
   }
   function fld(k, label, v, attr, cls) { return '<label class="' + (cls || '') + '"><span>' + label + '</span><input name="' + k + '" value="' + esc(v) + '" ' + (attr || '') + '></label>'; }
 
@@ -1002,7 +1049,9 @@
     var xcolBar = isBizDoc ? '<div class="wide lg-xcolbar"><button type="button" class="lg-link" data-act="xcol-add"' + (xcols.length >= XCOL_MAX ? ' disabled' : '') + '>+ 칸 추가</button><span class="lg-xchips">' + xcols.map(function (n, i) { return '<span class="lg-xchip">' + esc(n) + ' <button type="button" class="lg-x sm" data-act="xcol-del" data-i="' + i + '" aria-label="칸 삭제">×</button></span>'; }).join('') + '</span></div>' : '';
     var xrowBox = isBizDoc ? '<div class="wide lg-xrows" id="lg-xrows">' + xrows.map(xrowRow).join('') + '</div><div class="wide"><button type="button" class="lg-link" data-act="xrow-add"' + (xrows.length >= XROW_MAX ? ' disabled' : '') + '>+ 항목 추가</button><span class="lg-mute"> 합계 아래·메모 위에 표시 (납품일·결제조건 등)</span></div>' : '';
     var sealChk = isBizDoc ? '<label class="wide lg-chk sm"><input type="checkbox" name="sealon" id="lg-sealon"' + (sealWant() ? ' checked' : '') + '> 날인 찍기 (설정은 전체에 적용)</label>' : '';
+    var aiBar = '<div class="wide lg-aibar" id="lg-ai-bar"><button type="button" class="lg-btn" id="lg-ai-btn">AI로 채우기</button><input type="file" id="lg-ai-file" accept="image/jpeg,image/png,image/heic,image/heif,.jpg,.jpeg,.png,.heic,.heif,application/pdf,.pdf" hidden><span id="lg-ai-st" class="lg-mute">사진·PDF를 읽어 초안만 채웁니다. 저장은 아래 저장을 누를 때입니다.</span><a class="lg-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">무료 키 발급 ↗</a></div><p id="lg-ai-warn" class="wide lg-ai-warn" hidden></p>';
     openModal(dlgHead((isNew ? '새 ' : '') + T.nm + (d.no ? ' <small>' + esc(d.no) + '</small>' : '')) + '<form id="lg-df" class="lg-form">'
+      + aiBar
       + '<datalist id="lg-pl">' + S.products.filter(live).map(function (p) { return '<option value="' + esc(p.name) + '">' + esc((p.spec ? p.spec + ' · ' : '') + won(T.side === 'sale' ? p.price : p.cost) + '원') + '</option>'; }).join('') + '</datalist>'
       + '<label class="wide2"><span>거래처 *</span><select name="pid" required autofocus>' + partnerOptions(T.side, d.pid) + '</select></label>'
       + docWho
@@ -1111,6 +1160,93 @@
       if (then === 'print') ensureSealThen(function () { printDoc(rec); }); else if (then === 'send') ensureSealThen(function () { sendDoc(rec); }); else docView(rec.id);
     };
     bindLineTas(form); sums();
+    wireDocAi(form, type);
+  }
+  function wireDocAi(form, type) {
+    var AI = window.DgbLedgerAi, btn = $('#lg-ai-btn', form), fileEl = $('#lg-ai-file', form), st = $('#lg-ai-st', form);
+    if (!AI || !btn || !fileEl) return;
+    var pending = null;
+    btn.onclick = function () {
+      if (!AI.readKey(lsGet)) { if (st) st.textContent = AI.NOKEY_MSG; var w0 = $('#lg-ai-warn', form); if (w0) { w0.hidden = true; w0.textContent = ''; } return; }
+      fileEl.click();
+    };
+    fileEl.onchange = function () {
+      var file = fileEl.files && fileEl.files[0];
+      fileEl.value = '';
+      if (!file) return;
+      var key = AI.readKey(lsGet);
+      if (!key) { if (st) st.textContent = AI.NOKEY_MSG; return; }
+      var mime = AI.mimeOf(file);
+      if (!mime) { if (st) st.textContent = AI.MSG.type; return; }
+      if (file.size > AI.MAX_BYTES) { if (st) st.textContent = AI.MSG.size; return; }
+      btn.disabled = true;
+      if (st) st.textContent = 'Gemini에 보내는 중… 저장하지 않습니다.';
+      file.arrayBuffer().then(function (buf) {
+        return AI.runFill({key: key, mime: mime, dataB64: AI.bufToB64(buf), docType: type, ourName: (S.meta && S.meta.name) || '', masters: {partners: S.partners, products: S.products}, fetchFn: fetch});
+      }).then(function (res) {
+        if (!res || !res.ok) { if (st) st.textContent = (res && res.error && res.error.message) || AI.MSG.other; return; }
+        applyAiDraft(form, res.draft);
+      }).catch(function () { if (st) st.textContent = AI.MSG.net; }).then(function () { btn.disabled = false; });
+    };
+    function applyAiDraft(f, draft) {
+      pending = null;
+      $$('.ai', f).forEach(function (el) { el.classList.remove('ai', 'ai-new'); });
+      var old = f.pid && f.pid.querySelector('option[value="__ainew"]'); if (old) old.remove();
+      if (draft.date && f.date) { f.date.value = draft.date; f.date.classList.add('ai'); }
+      if (draft.vat && f.vat && (draft.vat === 'ex' || draft.vat === 'in' || draft.vat === 'none')) { f.vat.value = draft.vat; f.vat.classList.add('ai'); }
+      if (draft.partner && draft.partner.match && f.pid) {
+        f.pid.value = draft.partner.match.id;
+        f.pid.classList.add('ai');
+        f.dispatchEvent(new Event('change', {bubbles: true}));
+      } else if (draft.partner && draft.partner.isNew && f.pid) {
+        var opt = document.createElement('option');
+        opt.value = '__ainew';
+        opt.textContent = '새 거래처: ' + draft.partner.name + ' (저장할 때 추가)';
+        f.pid.appendChild(opt);
+        f.pid.value = '__ainew';
+        f.pid.classList.add('ai', 'ai-new');
+        pending = draft.partner;
+      }
+      var rows = draft.lines && draft.lines.length ? draft.lines : null;
+      if (rows) {
+        var xc = formXcols();
+        $('#lg-lb').innerHTML = rows.map(function (l) { return lineRow({name: l.name, spec: l.spec, qty: l.qty || '', price: l.price || '', prod: l.product && l.product.match ? l.product.match.id : ''}, xc); }).join('');
+        $$('#lg-lb tr').forEach(function (tr, i) {
+          var l = rows[i]; if (!l) return;
+          ['.l-name', '.l-spec', '.l-qty', '.l-price'].forEach(function (sel) { var el = $(sel, tr); if (el && String(el.value)) el.classList.add('ai'); });
+          if (l.product && l.product.isNew) { var nm = $('.l-name', tr); if (nm) { nm.classList.add('ai-new'); nm.title = '장부에 없는 품목입니다. 저장해도 품목 대장은 만들지 않고 이 전표에만 적힙니다.'; } }
+        });
+        bindLineTas(f);
+      }
+      f.dispatchEvent(new Event('input', {bubbles: true}));
+      var msgs = (draft.warnings || []).slice();
+      if (draft.partner && draft.partner.isNew) msgs.unshift('거래처 "' + draft.partner.name + '"은 장부에 없습니다. 저장을 누르면 새 거래처로 추가됩니다. 아직 저장되지 않았습니다.');
+      var news = (draft.lines || []).filter(function (l) { return l.product && l.product.isNew; }).map(function (l) { return l.name; });
+      if (news.length) msgs.push('새 품목: ' + news.join(', ') + '. 품목 대장은 만들지 않습니다.');
+      var warn = $('#lg-ai-warn', f);
+      if (warn) { warn.hidden = !msgs.length; warn.textContent = msgs.join(' '); }
+      if (st) st.textContent = '초안만 채웠습니다. 노란 칸을 확인한 뒤 저장을 누르세요. 아직 저장되지 않았습니다.';
+    }
+    var prevSubmit = form.onsubmit;
+    form.onsubmit = function (e) {
+      var created = null;
+      if (fPidNew()) {
+        created = {id: uid('C'), st: '', at: today(), kind: DOCT[type].side === 'buy' ? 'buy' : 'sale', name: pending.name, brn: pending.brnOk ? pending.brn : '', ceo: '', contact: '', tel: '', email: '', term: 30, addr: '', memo: '', biz: '', item: ''};
+        S.partners.push(created); touch('partners', created);
+        var opt2 = document.createElement('option'); opt2.value = created.id; opt2.textContent = created.name; form.pid.appendChild(opt2); form.pid.value = created.id;
+      }
+      var r = prevSubmit ? prevSubmit.call(form, e) : undefined;
+      // 저장 성공 여부는 모달 상태가 아니라 '이 거래처를 쓰는 전표가 실제로 생겼는지'로 판단한다.
+      // (저장에 성공하면 같은 모달에 문서 상세가 열려 modal.hidden 이 false 이므로 모달로는 알 수 없다.)
+      var saved = created && S.docs.some(function (d) { return d.pid === created.id; });
+      if (created && !saved) {
+        S.partners = S.partners.filter(function (p) { return p.id !== created.id; });
+        if (dirty.partners) delete dirty.partners[created.id];
+        if (form.pid) form.pid.value = '__ainew';
+      }
+      return r;
+      function fPidNew() { return pending && form.pid && form.pid.value === '__ainew' && pending.name; }
+    };
   }
   function captureDoc() {
     var f = $('#lg-df'); if (!f) return null;
@@ -2964,6 +3100,8 @@
     var b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
     var a = b.getAttribute('data-act'), id = b.getAttribute('data-id');
     if (b.tagName === 'INPUT') return;
+    if (a === 'ai-test') { aiTestKey(); return; }
+    if (a === 'ai-del') { aiDeleteKey(); return; }
     switch (a) {
       case 'g-start': sheetPicker(); break;
       case 'exit': closeModal(); exitApp(); break;
@@ -3043,7 +3181,7 @@
       case 'switch': if (pendingCount()) { toast('저장이 끝난 뒤 다시 눌러 주세요.', true); break; } startScreen(); sheetPicker(); break;
       case 'migrate': migrate(); break;
       case 'wipe': if (saving || pendingCount()) { toast('아직 시트에 저장하지 않은 내용이 있습니다. "저장됨" 표시가 뜬 뒤 다시 눌러 주세요.', true); break; }
-        if (confirm('이 브라우저에 남은 장부 사본과 구글 연결 정보를 지울까요? 구글 시트의 장부는 그대로 남습니다.')) { wipeLocal(); exitApp(); toast('이 브라우저에서 장부 사본을 지웠습니다.'); } break;
+        if (confirm('이 브라우저에 남은 장부 사본, 구글 연결 정보, AI 키를 지울까요? 구글 시트의 장부는 그대로 남습니다.')) { wipeLocal(); exitApp(); toast('이 브라우저에서 장부 사본을 지웠습니다.'); } break;
       case 'demo-reset': if (confirm('체험 데이터를 모두 지울까요? 되돌릴 수 없습니다.')) { lsDel(DEMO_KEY); openDemo(); toast('체험 데이터를 지웠습니다.'); } break;
       case 'reauth': tok = null; tokSave(); getToken().then(function () { if (stale) openSheet(sheetId, sheetName); else flush(); }).catch(function (x) { toast(gErr(x), true); }); break;
       case 'retry': fails = 0; flush(); break;
@@ -3055,6 +3193,7 @@
     if (e.target.form && e.target.form.id === 'lg-co-form' && e.target.name === 'brn') { var v = brnFmt(e.target.value); if (v !== e.target.value) e.target.value = v; }
   });
   root.addEventListener('submit', function (e) {
+    if (e.target.id === 'lg-ai-form') { e.preventDefault(); aiSaveKey(e.target); return; }
     if (e.target.id !== 'lg-co-form') return; e.preventDefault();
     var v = formVals(e.target); if (!v.name) return toast('상호를 입력하세요.', true);
     if (v.brn && !brnOk(v.brn)) return toast('사업자등록번호가 맞지 않습니다. 숫자 10자리를 확인하세요.', true);
