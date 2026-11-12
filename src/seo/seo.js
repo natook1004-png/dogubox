@@ -1,5 +1,5 @@
 /* 검색 정비 매일 작업 (seoDaily) — cron이 하루 1번(17:15 KST) 실행. 운영자 화면에서 수동 실행도 가능.
- * 1) 페이지 내용 바뀜 감지: build.py가 넣은 PAGE_HASH와 KV 'seo_pages'를 비교 → 바뀐 페이지는 lastmod를 오늘로, IndexNow 재전송 대기열에 넣음
+ * 1) 페이지 내용 바뀜 감지: build.py가 넣은 PAGE_HASH와 KV 'seo_pages'를 비교 → 바뀐 페이지는 lastmod를 오늘로, IndexNow 기록(idxn_site)에서 빼 다음 실행이 다시 보내게 함
  * 2) 구글 서치 콘솔 수치(선택): 비밀값 GSC_SA(서비스 계정 JSON)가 있을 때만. 읽기 전용 권한. 없으면 "미측정"으로 기록
  *    - 28일 합계(클릭·노출·CTR·순위), 한국어 핵심 페이지 색인 상태를 하루 8개씩 돌아가며 확인
  * 3) 결과를 KV 'seo_log'에 하루 1줄(최근 60일) 기록 → /admin/blog/ 화면에 표로 표시
@@ -48,9 +48,17 @@ async function seoDaily(env) {
   for (const k of Object.keys(map)) if (!PAGE_HASH[k]) delete map[k];
   await bPut(env, 'seo_pages', map);
   row.pages = Object.keys(PAGE_HASH).length; row.changed = changed.length; row.changedList = changed.slice(0, 12); row.first = first;
-  if (changed.length) {   // IndexNow 재전송: 엔진별 '보낸 주소'에서 빼면 이어지는 bIndexNowSite가 다시 보낸다
-    const ix = await bJSON(env, 'idxn_site', {}), set = new Set(changed);
-    if (ix.eng) { for (const n of Object.keys(ix.eng)) ix.eng[n] = ix.eng[n].filter(k => !set.has(k)); await bPut(env, 'idxn_site', ix); }
+  if (changed.length) {   // 같은 날 다시 바뀌면 lastmod 날짜가 같아서, 엔진별 보낸 목록(idxn_site)에서 빼 다음 IndexNow 가 다시 보내게 한다
+    const st = indexnowNormalizeState(await bJSON(env, 'idxn_site', {}));
+    const set = new Set(changed);
+    let n = 0;
+    for (const name of Object.keys(st.eng)) {
+      const before = st.eng[name].length;
+      st.eng[name] = st.eng[name].filter(k => !set.has(k));
+      n += before - st.eng[name].length;
+    }
+    for (const k of changed) if (Object.prototype.hasOwnProperty.call(st.lastmod, k)) { delete st.lastmod[k]; n++; }
+    if (n) await bPut(env, 'idxn_site', st);
   }
   // 2) 구글 서치 콘솔 (선택)
   if (!env.GSC_SA) row.gsc = {state: 'UNMEASURED', why: 'GSC_SA 비밀값 없음'};

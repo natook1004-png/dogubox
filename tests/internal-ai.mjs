@@ -68,8 +68,8 @@ test('사이트맵과 robots 는 /admin/ai/ 를 빼 둔다', () => {
   assert.equal(iaiSitemapKeep('/admin/'), false);
   assert.equal(iaiSitemapKeep('/pdf-merge/'), true);
   const build = fs.readFileSync(new URL('./build.py', root), 'utf8');
-  assert.match(build, /!k\.startsWith\('\/admin'\)/);
-  assert.match(build, /Disallow: \/admin\//);
+  assert.match(fs.readFileSync(new URL('./src/seo/indexnow.mjs', root), 'utf8'), /path\.startsWith\('\/admin'\)/); // 사이트맵 제외는 #70부터 sitemapIncludeStatic
+  assert.match(fs.readFileSync(new URL('./src/seo/indexnow.mjs', root), 'utf8'), /Disallow: \/admin\//); // robots 는 #70부터 robotsTxt
   assert.match(build, /handleInternalAi/);
   const wrangler = fs.readFileSync(new URL('./wrangler.toml', root), 'utf8');
   assert.match(wrangler, /\[ai\]\s+binding = "AI"/);

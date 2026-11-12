@@ -174,23 +174,30 @@ GUIDE_NAV = '<a href="/guide/">가이드</a>' if GUIDES else ''
 exec((ROOT / 'i18n' / 'lang_head.py').read_text(encoding='utf-8'))
 
 
+def ld_dump(obj):
+    return json.dumps(obj, ensure_ascii=False).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
+
+
 def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None, wide=False):
     t = html.escape(title)
     d = html.escape(desc)
     if kind == 'home':
-        ld = json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": site['name'], "alternateName": ["도구박스.kr", "dogubox"], "url": ORIGIN + '/', "inLanguage": "ko", "description": desc}, ensure_ascii=False)
+        lds_obj = [
+            {"@context": "https://schema.org", "@type": "WebSite", "name": site['name'], "alternateName": ["도구박스.kr", "dogubox"], "url": ORIGIN + '/', "inLanguage": "ko", "description": desc},
+            {"@context": "https://schema.org", "@type": "Organization", "name": site['name'], "url": ORIGIN + '/', "logo": OG},
+        ]
     elif kind == 'guide':
-        ld = None
+        lds_obj = []
     elif kind == 'doc':
-        ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc}, ensure_ascii=False)
+        lds_obj = [{"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": ORIGIN + path, "inLanguage": "ko"}]
     else:
-        ld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "name": title, "description": desc,
-                         "url": ORIGIN + path, "inLanguage": "ko", "isAccessibleForFree": True, "browserRequirements": "Requires JavaScript",
-                         "publisher": {"@type": "Organization", "name": site.get('operator') or site['name']},
-                         "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any",
-                         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}, ensure_ascii=False)
-    lds = ([ld] if ld else []) + [json.dumps(x, ensure_ascii=False) for x in (extra_ld or [])]
-    ld_html = ''.join(f'<script type="application/ld+json">{x}</script>' for x in lds)
+        lds_obj = [{"@context": "https://schema.org", "@type": "WebApplication", "name": title, "description": desc,
+                    "url": ORIGIN + path, "inLanguage": "ko", "isAccessibleForFree": True, "browserRequirements": "Requires JavaScript",
+                    "publisher": {"@type": "Organization", "name": site.get('operator') or site['name']},
+                    "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web",
+                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}]
+    lds_obj += [x for x in (extra_ld or []) if x]
+    ld_html = ''.join(f'<script type="application/ld+json">{ld_dump(x)}</script>' for x in lds_obj)
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t}</title>
@@ -712,7 +719,8 @@ body = (DL_CSS + f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>서
         '<p><b>정부 공식 서식도 여기서 받을 수 있나요?</b><br>공식 서식은 위 "원본 받기"로 기관 사이트에서 최신본을 받으세요. 오래된 서식을 내면 반려될 수 있습니다.</p></div></div>'
         f'<script src="/assets/docsimple.js?v={ASSET_VER["docsimple.js"]}" defer></script>')
 il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n} for i, (k, n, sl) in enumerate([x for g, it in DL_GROUPS for x in it])]}
-pages['/forms/download/'] = page(f'서식 자료실 — 빈 양식 무료 다운로드 (한글·PDF·워드·엑셀) | {site["name"]}', '견적서·거래명세서·발주서·영수증, 품의서·지출결의서·회의록, 사직서·휴가신청서·경위서·재직·경력증명서, 차용증·위임장 빈 양식을 한글(HWPX)·PDF·워드·엑셀로 무료 다운로드. 회원가입 없음.', body, '/forms/download/', kind='doc', extra_ld=[bc_ld, il, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "한글 파일(HWPX)은 어떤 버전에서 열리나요?", "acceptedAnswer": {"@type": "Answer", "text": "HWPX는 한글 2014 이후 버전과 한컴오피스 웹·모바일에서 열립니다. 예전 한글이라면 워드(DOCX) 파일을 받아 여세요."}}, {"@type": "Question", "name": "정부 공식 서식도 여기서 받을 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "공식 서식은 기관 사이트에서 최신본을 받으세요. 오래된 서식을 내면 반려될 수 있습니다."}}]}])
+_fd_faq = faq_ld(body)
+pages['/forms/download/'] = page(f'서식 자료실 — 빈 양식 무료 다운로드 (한글·PDF·워드·엑셀) | {site["name"]}', '견적서·거래명세서·발주서·영수증, 품의서·지출결의서·회의록, 사직서·휴가신청서·경위서·재직·경력증명서, 차용증·위임장 빈 양식을 한글(HWPX)·PDF·워드·엑셀로 무료 다운로드. 회원가입 없음.', body, '/forms/download/', kind='doc', extra_ld=[bc_ld, il] + ([_fd_faq] if _fd_faq else []))
 
 for slug, title, desc in LEGAL:
     frag = (ROOT / 'legal' / f'{slug}.html').read_text(encoding='utf-8')
@@ -786,23 +794,52 @@ def kw_page(path, on, h1, small, lead, rank_part_file, mode):
         f'<div id="v-rank" class="kx-view">{rh}</div><div id="v-kw" class="kx-view" hidden>{dh}</div>'
         '<script src="__KXJS__"></script>' + VIEW_JS + rs + ds)
     return kxsub(body)
+def visible_faq(pairs):
+    block = '<div class="yh-after"><h2 id="faq">자주 묻는 질문</h2>' + ''.join(
+        f'<p><b>{html.escape(q)}</b><br>{html.escape(a)}</p>' for q, a in pairs) + '</div>'
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in pairs]}
+    return block, ld
+
+def kw_faq_block(kind):
+    free = ('무료인가요? 가입해야 하나요?', '무료이고 회원가입 없이 바로 봅니다.')
+    if kind == 'yt':
+        up = ('파일을 서버에 올리나요?', '이 화면은 파일을 받지 않습니다. 입력한 키워드는 저장하지 않고, 영상 정보는 YouTube Data API로 조회합니다.')
+        how = ('어떻게 쓰나요?', '분야를 고르거나 키워드를 입력하면 급상승 키워드와 상위 영상 지표가 나옵니다.')
+    elif kind == 'cmp':
+        up = ('파일을 서버에 올리나요?', '이 화면은 파일을 받지 않습니다. 비교에 쓰는 키워드 지표만 조회하고, 고른 목록은 이 브라우저에 남습니다.')
+        how = ('어떻게 쓰나요?', '블로그·쇼핑·유튜브 랭킹에서 키워드를 고르면 최대 20개까지 한 표에서 비교합니다.')
+    else:
+        up = ('파일을 서버에 올리나요?', '이 화면은 파일을 받지 않습니다. 입력한 키워드만 네이버 API 조회에 쓰입니다.')
+        how = ('어떻게 쓰나요?', '주제를 고르거나 키워드를 입력하면 순위와 검색 지표가 나옵니다. 체크한 키워드는 선택 비교로 모입니다.')
+    return visible_faq([free, up, how])
+
+def kw_page_ld(path, name, kind):
+    faq_html, faq_ld_obj = kw_faq_block(kind)
+    _, bc_ld = crumbs([('홈', '/'), ('실시간 분석', '/realtime/'), (name, path)])
+    return faq_html, [bc_ld, faq_ld_obj]
+
+_b_faq, _b_ld = kw_page_ld('/keyword/blog-rank/', '블로그 키워드', 'naver')
 pages['/keyword/blog-rank/'] = page(f'블로그 키워드 분석·랭킹 — 주제별 키워드 순위와 검색수·경쟁률 분석 무료 | {site["name"]}',
     '생활·맛집·여행·건강·육아·뷰티·IT·재테크·자동차·반려동물 10개 주제에서 검색은 많고 블로그 글은 적은 키워드 순위와, 키워드 하나의 월 검색수·블로그 경쟁률·1년 추세·연관 키워드 100개를 한 페이지에서 봅니다.',
     kw_page('/keyword/blog-rank/', 'b', '블로그 키워드 분석·랭킹', '주제 10개 · 검색은 많고 글은 적은 순',
         '위에서 <b>키워드 랭킹</b>(주제별 30위)과 <b>키워드 분석</b>(키워드 하나 자세히)을 바꿔 봅니다. 랭킹에서 체크한 키워드는 <a href="/keyword/compare/">선택 비교</a>에 모입니다.',
-        'src/keyword/blog-rank.part.html', 'blog'), '/keyword/blog-rank/', kind='tool', foot=RT_FOOT, wide=True)
+        'src/keyword/blog-rank.part.html', 'blog') + _b_faq, '/keyword/blog-rank/', kind='tool', extra_ld=_b_ld, foot=RT_FOOT, wide=True)
+_s_faq, _s_ld = kw_page_ld('/keyword/rank/', '쇼핑 키워드', 'naver')
 pages['/keyword/rank/'] = page(f'쇼핑 키워드 분석·랭킹 — 분야별 클릭 순위와 상품 키워드 분석 무료 | {site["name"]}',
     '네이버 쇼핑 11개 분야의 일간·주간·월별 클릭 순위와, 상품 키워드 하나의 검색수·광고 클릭·예상 입찰가·성별·연령 클릭 비율·상품 소싱을 한 페이지에서 봅니다.',
     kw_page('/keyword/rank/', 's', '쇼핑 키워드 분석·랭킹', '분야 11개 · 일간·주간·월별 클릭 순위',
         '위에서 <b>키워드 랭킹</b>(분야별 30위)과 <b>키워드 분석</b>(상품 키워드 하나 자세히)을 바꿔 봅니다. 랭킹에서 체크한 키워드는 <a href="/keyword/compare/">선택 비교</a>에 모입니다.',
-        'src/keyword/shop-rank.part.html', 'shop'), '/keyword/rank/', kind='tool', foot=RT_FOOT, wide=True)
+        'src/keyword/shop-rank.part.html', 'shop') + _s_faq, '/keyword/rank/', kind='tool', extra_ld=_s_ld, foot=RT_FOOT, wide=True)
+_c_faq, _c_ld = kw_page_ld('/keyword/compare/', '선택 비교', 'cmp')
 pages['/keyword/compare/'] = page(f'선택 키워드 비교·랭킹 — 최대 20개 블로그·쇼핑·유튜브 지표 비교 | {site["name"]}',
     '블로그·쇼핑·유튜브 랭킹에서 고른 키워드를 최대 20개까지 모아 월 검색수, 블로그 기회 지수, 광고 클릭, 유튜브 하루 조회수로 순위를 매기고 표와 추세 그래프로 비교합니다.',
-    kxsub((ROOT / 'src/keyword/compare.body.html').read_text(encoding='utf-8').replace('__RNAV__', kw_rnav('c'))), '/keyword/compare/', kind='tool', foot=RT_FOOT, wide=True)
+    kxsub((ROOT / 'src/keyword/compare.body.html').read_text(encoding='utf-8').replace('__RNAV__', kw_rnav('c'))) + _c_faq, '/keyword/compare/', kind='tool', extra_ld=_c_ld, foot=RT_FOOT, wide=True)
 pages['/keyword/saved/'] = page(f'관심 키워드 목록 | {site["name"]}', '저장한 관심 키워드와 메모를 이 기기 브라우저에서 확인하고 비교·분석으로 이어갑니다.',
     kxsub((ROOT / 'src/keyword/saved.body.html').read_text(encoding='utf-8')), '/keyword/saved/', kind='doc', foot=RT_FOOT, wide=True)
+_y_faq, _y_ld = kw_page_ld('/realtime/youtube/', '유튜브 키워드', 'yt')
 pages['/realtime/youtube/'] = page(f'유튜브 키워드 분석·랭킹 — 급상승 키워드·쇼츠·구독자 대비 성과 무료 | {site["name"]}', '한국 유튜브 인기 급상승 영상에서 뽑은 키워드 순위(분야별·일간·주간·쇼츠/롱폼)와, 키워드별 상위 영상 조회수·하루 조회수·구독자 대비 성과·경쟁도·기회 점수, 네이버 월 검색수를 무료로 확인합니다.',
-    kxsub((ROOT / 'src/realtime/youtube.body.html').read_text(encoding='utf-8').replace('__RNAV__', kw_rnav('y'))), '/realtime/youtube/', kind='tool', foot='유튜브 데이터는 YouTube Data API로 조회하며 영상 정보는 30일 안에만 보관합니다. 입력한 키워드는 저장하지 않습니다.', wide=True)
+    kxsub((ROOT / 'src/realtime/youtube.body.html').read_text(encoding='utf-8').replace('__RNAV__', kw_rnav('y'))) + _y_faq, '/realtime/youtube/', kind='tool', extra_ld=_y_ld, foot='유튜브 데이터는 YouTube Data API로 조회하며 영상 정보는 30일 안에만 보관합니다. 입력한 키워드는 저장하지 않습니다.', wide=True)
 
 exec((ROOT / 'i18n' / 'pages_build.py').read_text(encoding='utf-8'))
 
@@ -878,6 +915,69 @@ for f in sorted((ROOT / 'bin').rglob('*')) if (ROOT / 'bin').exists() else []:
     (dist / rel).parent.mkdir(parents=True, exist_ok=True); (dist / rel).write_bytes(f.read_bytes())
 LASTMOD = site.get('lastmod', '')
 
+import subprocess, importlib.util
+_llms_spec = importlib.util.spec_from_file_location('llms_txt', ROOT / 'src' / 'seo' / 'llms_txt.py')
+_llms_mod = importlib.util.module_from_spec(_llms_spec)
+_llms_spec.loader.exec_module(_llms_mod)
+LLMS_TXT, LLMS_FULL = _llms_mod.build_llms(site, tools, LANGS, ORIGIN)
+(dist / 'llms.txt').write_text(LLMS_TXT, encoding='utf-8')
+(dist / 'llms-full.txt').write_text(LLMS_FULL, encoding='utf-8')
+
+def _git_dates():
+    try:
+        out = subprocess.check_output(['git', 'log', '--pretty=format:%cs', '--name-only'], cwd=ROOT, text=True, stderr=subprocess.DEVNULL)
+    except Exception:
+        return {}
+    dates, cur = {}, ''
+    for line in out.splitlines():
+        if re.fullmatch(r'\d{4}-\d{2}-\d{2}', line):
+            cur = line
+        elif line.strip() and cur and line.strip() not in dates:
+            dates[line.strip()] = cur
+    return dates
+GITD = _git_dates()
+def gdate(*rels):
+    ds = [GITD[r] for r in rels if r in GITD]
+    return max(ds) if ds else ''
+_lang_codes = {c for c, *_rest in LANGS}
+PAGE_LASTMOD = {}
+for _path in pages:
+    _parts = [x for x in _path.strip('/').split('/') if x]
+    if _path == '/':
+        _rels = ['seo.json']
+    elif _parts and _parts[0] in _lang_codes:
+        _rels = [f'i18n/pages.{_parts[0]}.json']
+        if len(_parts) > 1:
+            _rels += [f'tools/{_parts[1]}.html', f'tools/{_parts[1]}.after.html']
+    elif _path.startswith('/guide/') and len(_parts) > 1:
+        _rels = [f'guides/{_parts[1]}.html', 'guides.json']
+    elif len(_parts) == 1 and (ROOT / 'tools' / f'{_parts[0]}.html').exists():
+        _rels = [f'tools/{_parts[0]}.html', f'tools/{_parts[0]}.after.html']
+    elif len(_parts) == 1 and (ROOT / 'legal' / f'{_parts[0]}.html').exists():
+        _rels = [f'legal/{_parts[0]}.html']
+    elif _path == '/keyword/blog-rank/':
+        _rels = ['src/keyword/blog-rank.part.html', 'src/keyword/detail.body.html']
+    elif _path == '/keyword/rank/':
+        _rels = ['src/keyword/shop-rank.part.html', 'src/keyword/detail.body.html']
+    elif _path == '/keyword/compare/':
+        _rels = ['src/keyword/compare.body.html']
+    elif _path == '/keyword/saved/':
+        _rels = ['src/keyword/saved.body.html']
+    elif _path == '/realtime/youtube/':
+        _rels = ['src/realtime/youtube.body.html']
+    else:
+        _rels = ['tools.json', 'seo.json']
+    PAGE_LASTMOD[_path] = gdate(*_rels) or site.get('lastmod') or ''
+PAGE_LASTMOD['/qna/'] = gdate('src/qna/qna.js') or site.get('lastmod') or ''
+SITEMAP_ALT = {}
+for _ko in L10N_PATHS:
+    _alts = [['ko', ORIGIN + _ko]]
+    for _code, _name, _hl, *_rest in LANGS:
+        _alts.append([_hl, ORIGIN + lpath(_code, _ko)])
+    _alts.append(['x-default', ORIGIN + lpath('en', _ko)])
+    SITEMAP_ALT[_ko] = _alts
+SITEMAP_LANGS = [c for c, *_rest in LANGS]
+
 # worker.js
 worker = """// %s — 정적 페이지 Worker. 공개 페이지는 저장·로그 없음. 외부 호출은 /api/kw·cmp·img·rank(NAVER API HUB·검색광고 API, 캐시), /admin/(운영자 로그인 후 Cloudflare 통계), 블로그(cron·운영자 요청 때 Gemini·IndexNow, 글은 KV BLOG)뿐. build.py로 생성됨. 직접 수정하지 말 것.
 const PAGES = %s;
@@ -888,6 +988,11 @@ const VERIFY = %s;
 const ASSETS = %s;
 const BIN = %s;
 const LASTMOD = %s;
+const PAGE_LASTMOD = %s;
+const SITEMAP_ALT = %s;
+const SITEMAP_LANGS = %s;
+const LLMS_TXT = %s;
+const LLMS_FULL = %s;
 const REDIR = %s;
 const H = {'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin'};
 const ROUTER = {
@@ -918,13 +1023,31 @@ const ROUTER = {
       return Response.redirect('https://dogubox.kr' + (shop ? '/keyword/rank/' : '/keyword/blog-rank/') + '?view=kw' + (q ? '&q=' + encodeURIComponent(q) : '') + (url.searchParams.get('tab') ? '&tab=' + encodeURIComponent(url.searchParams.get('tab')) : ''), 301);
     }
     if (p === '/blog' || p.startsWith('/blog/')) return handleBlog(request, env || {}, url);
-    if (p === '/' + BLOG_IDXN_KEY + '.txt') return new Response(BLOG_IDXN_KEY, {headers: {'content-type': 'text/plain; charset=utf-8'}});
+    const idxKeyBody = indexnowKeyBody(env || {}, p);
+    if (idxKeyBody) return new Response(idxKeyBody, {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store'}});
+    if (p === '/llms.txt') return new Response(LLMS_TXT, {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600'}});
+    if (p === '/llms-full.txt') return new Response(LLMS_FULL, {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600'}});
     if (ASSETS[p]) return new Response(ASSETS[p][1], {headers: {'content-type': ASSETS[p][0], 'cache-control': 'public, max-age=604800', 'x-content-type-options': 'nosniff'}});
     if (REDIR[p]) return Response.redirect(o + REDIR[p][0], REDIR[p][1]);
     if (BIN[p]) return new Response(Uint8Array.from(atob(BIN[p][1]), c => c.charCodeAt(0)), {headers: {'content-type': BIN[p][0], 'cache-control': 'public, max-age=86400'}});
     if (VERIFY[p]) return new Response(VERIFY[p], {headers: {'content-type': 'text/html; charset=utf-8'}});
-    if (p === '/robots.txt') return new Response('User-agent: *\\nAllow: /\\nDisallow: /admin/\\nDisallow: /blog/draft/\\nDisallow: /blog/_review/\\nSitemap: ' + o + '/sitemap.xml\\n\\n#DaumWebMasterTool:da7d966be04ad9ef85cc54b327536e12e63670ef762ba3b03a69c77a66e83285:rxMAIPpDJGq/yeiwYrtIMA==\\n', {headers: {'content-type': 'text/plain; charset=utf-8'}});
-    if (p === '/sitemap.xml') { const bp = await blogPublicIndex(env || {}); let lm = {}; try { lm = await seoLastmod(env || {}); } catch (e) {} return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(PAGES).filter(k => !['en', 'ja', 'zh-cn', 'zh-tw', 'es', 'pt', 'id', 'hi'].includes(k.split('/')[1])).filter(k => !k.startsWith('/admin')).map(k => '<url><loc>' + o + k + '</loc><lastmod>' + ((lm[k] || [])[1] || LASTMOD) + '</lastmod></url>').join('') + blogSitemapXml(o, bp) + (await qnaSitemapXml(env || {}, o)) + '</urlset>', {headers: {'content-type': 'application/xml; charset=utf-8'}}); }
+    if (p === '/robots.txt') return new Response(robotsTxt('https://' + (PRIMARY || 'dogubox.kr')), {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600'}});
+    if (p === '/sitemap.xml' || /^\\/sitemap-\\d+\\.xml$/.test(p)) {
+      const entries = await collectIndexEntries(env || {});
+      const canon = 'https://' + (PRIMARY || 'dogubox.kr');
+      const doc = sitemapDocument(canon, entries);
+      let xml = '';
+      if (!doc.index) {
+        if (p !== '/sitemap.xml') return new Response('not found', {status: 404, headers: {'content-type': 'text/plain; charset=utf-8'}});
+        xml = doc.xml;
+      } else if (p === '/sitemap.xml') xml = doc.xml;
+      else {
+        const n = Number(p.slice(9, -4)) - 1;
+        xml = (doc.parts && doc.parts[n]) || '';
+        if (!xml) return new Response('not found', {status: 404, headers: {'content-type': 'text/plain; charset=utf-8'}});
+      }
+      return new Response(xml, {headers: {'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=300'}});
+    }
     if (p === '/favicon.svg' || p === '/favicon.ico') return new Response(FAV, {headers: {'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400'}});
     if (p === '/') { let hb = ''; try { hb = await blogHomeSection(env || {}); } catch (e) {} return new Response(PAGES['/'].replace('<!--BLOG_LATEST-->', () => hb).replace('</title>', '</title>\\n<link rel="canonical" href="' + o + '/"><meta property="og:url" content="' + o + '/">'), {headers: H}); }
     if (PAGES[p]) return new Response(PAGES[p].replace('</title>', '</title>\\n<link rel="canonical" href="' + o + p + '"><meta property="og:url" content="' + o + p + '">'), {headers: H});
@@ -932,7 +1055,7 @@ const ROUTER = {
     return new Response(PAGES['/'].replace(/<main[^>]*>/, '$&<p style="max-width:960px;margin:0 auto 12px;color:#b42318">찾는 페이지가 없어 전체 도구 목록을 보여드립니다.</p>'), {status: 404, headers: {...H, 'cache-control': 'no-store'}});
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { await bIndexNowSite(env || {}, false); } catch (e) {} try { await ytCron(env || {}); } catch (e) {} try { await qnaCron(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_CRON || '') === '1') await iaiScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_HEALTH_CRON || '') === '1') await iaiHealthScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_WORKFLOWS || '') === '1') await iaiWorkflowsScheduled(env || {}); } catch (e) {} return r; })());
+    ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { const ix = await indexnowRun(env || {}, {cron: true}); console.log(ix && ix.text); } catch (e) { console.log('indexnow', String(e).slice(0, 160)); } try { await ytCron(env || {}); } catch (e) {} try { await qnaCron(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_CRON || '') === '1') await iaiScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_HEALTH_CRON || '') === '1') await iaiHealthScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_WORKFLOWS || '') === '1') await iaiWorkflowsScheduled(env || {}); } catch (e) {} return r; })());
   }
 };
 // workers.dev(미리보기·기본 주소)는 검색에 안 나오게: 모든 응답에 noindex
@@ -945,12 +1068,13 @@ export default {
   },
   scheduled(event, env, ctx) { return ROUTER.scheduled(event, env, ctx); }
 };
-""" % (site['name'], json.dumps(pages, ensure_ascii=False), json.dumps(FAV, ensure_ascii=False), json.dumps(site.get('primaryHost', '')), json.dumps(site.get('aliasHosts', [])), json.dumps(site.get('verifyFiles', {}), ensure_ascii=False), json.dumps(ASSETS, ensure_ascii=False), json.dumps(BIN), json.dumps(LASTMOD), json.dumps(site.get('redirects', {})))
+""" % (site['name'], json.dumps(pages, ensure_ascii=False), json.dumps(FAV, ensure_ascii=False), json.dumps(site.get('primaryHost', '')), json.dumps(site.get('aliasHosts', [])), json.dumps(site.get('verifyFiles', {}), ensure_ascii=False), json.dumps(ASSETS, ensure_ascii=False), json.dumps(BIN), json.dumps(LASTMOD), json.dumps(PAGE_LASTMOD, ensure_ascii=False), json.dumps(SITEMAP_ALT, ensure_ascii=False), json.dumps(SITEMAP_LANGS, ensure_ascii=False), json.dumps(LLMS_TXT, ensure_ascii=False), json.dumps(LLMS_FULL, ensure_ascii=False), json.dumps(site.get('redirects', {})))
 # 블로그(/blog/) 런타임 템플릿·도구 목록 (글은 Worker KV BLOG, 화면은 blog.js가 채움)
 BLOG_SHELL = page('@@T@@', '@@D@@', '@@B@@', '/blog/', kind='guide')
 QNA_SHELL = page('@@T@@', '@@D@@', '<link rel="stylesheet" href="' + KXCSS + '">@@B@@', '/qna/', kind='doc')
 BLOG_TOOLS = [{k: t.get(k, '') for k in ('slug', 'short', 'desc', 'icon', 'card')} for t in tools]
 BLOG_EXIST = sorted({re.sub(r'\s*\|.*$', '', m) for m in re.findall(r'<title>([^<]+)</title>', '\n'.join(pages.values()))})
+# IndexNow 키 파일로 이미 공개된 값이다. API 비밀값이 아니다. 대시보드 INDEXNOW_KEY 가 있으면 그 값을 쓴다.
 BLOG_IDXN_KEY = '60de6820f1dc308838f2d3179741607e'
 # 운영자 전용 방문 통계(/admin/) 번들: Codex 통계 모듈 2개 + 관리 라우트 + 화면
 def _mod(path):
@@ -977,6 +1101,7 @@ ADMIN_BUNDLE = '\n'.join([
     '// ---- blog editor: src/blog/editor.mjs ----', _mod('src/blog/editor.mjs'),
     '// ---- blog capture: src/blog/capture.mjs ----', _mod('src/blog/capture.mjs'),
     '// ---- blog quality: src/blog/quality.mjs ----', _mod('src/blog/quality.mjs'),
+    '// ---- seo: src/seo/indexnow.mjs ----', _mod('src/seo/indexnow.mjs'),
     (ROOT / 'src/blog/blog.js').read_text(encoding='utf-8'),
     'const PAGE_HASH = ' + json.dumps({k: hashlib.sha1(v.encode('utf-8')).hexdigest()[:12] for k, v in pages.items() if not k.startswith('/admin')}, ensure_ascii=False) + ';',
     (ROOT / 'src/seo/seo.js').read_text(encoding='utf-8'),

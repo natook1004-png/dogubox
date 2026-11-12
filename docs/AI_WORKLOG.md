@@ -57,6 +57,11 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-13 — Claude (검토·배포: PR #70)
+
+PR #70(owner: grok) 검색 자동 등록: IndexNow(Bing·네이버 직접·공용, `INDEXNOW_KEY` 우선 후 공개 키 파일, KV `idxn_site` 중복 방지), 사이트맵 분할·`lastmod`·hreflang(번역 페이지 제외), robots·llms.txt·JSON-LD(AI 검색 노출). 11-12 지적 4가지 반영 확인(번역 페이지 사이트맵 제외, 네이버 직접 엔드포인트, 키 우선순위, `idxn_site` 유지). main merge 충돌 해결: 크론은 #70 `indexnowRun` + main의 내부 AI 크론 3개 유지, 모듈 목록 합침, 블로그 관리 화면은 main의 새 글·하루 발행 칸 + #70의 IndexNow 칸. 번들에서 `xmlEsc`가 두 번 선언돼 `capture.mjs`의 같은 함수 별칭을 뺌(동작 같음). 사이트맵·robots 위치가 `src/seo/indexnow.mjs`로 옮겨져 내부 AI 시험 2곳의 확인 위치를 바꿈. 시험 node 11종·python 2종 통과.
+
+
 ### 2026-11-13 — Claude (편의 개선: /admin/ai/ 관리자 로그인으로 열기)
 
 사용자 요청 "여기서 진행"(ADMIN_TOKEN 비밀값 없이). `/admin/ai/`를 기존 관리자 로그인(`dgb_admin` 쿠키, `ADMIN_PASSWORD`)으로 열리게 함. 쿠키가 `Path=/admin; SameSite=Strict`라 API는 `/admin/ai/api/*`로도 받음(다른 사이트 요청엔 쿠키가 안 실려 CSRF 막힘). 로그인 안 하면 페이지는 `/admin/`으로 303, API 401. `ADMIN_TOKEN` 방식도 그대로(선택). 둘 다 없으면 예전처럼 404. 시험 `tests/internal-ai-session.mjs` 추가, 전체 10종 통과.
