@@ -57,9 +57,13 @@
 
 ## 4. 최근 기록 (최신이 위)
 
-### 2026-11-10 — Grok (검색 자동 등록·AI 검색 노출, PR #70 열림)
+### 2026-11-09 — Grok (PR #57, 열림, `cursor-ledger-doc-detail-extras-739c`)
 
-IndexNow 키를 저장소에서 빼고 Worker 변수 `INDEXNOW_KEY`로만 읽게 했다. 키가 없으면 알림은 꺼진다. 바뀐 주소만 `https://api.indexnow.org/indexnow` 로 보내고, 블로그 공개·수정과 기존 하루 4번 일정이 그 일을 한다. 사이트맵에 번역 페이지를 넣고 수정일은 원본 파일을 고친 날로 둔다. robots.txt에 AI 크롤러 허용, `/llms.txt`·`/llms-full.txt`, 키워드 화면의 짧은 질문·답을 넣었다. 구글 Indexing API는 쓰지 않는다. 운영자가 할 일은 `docs/INDEXING.md`. 시험: `node --test tests/indexing.test.mjs`, `python3 tests/llms_txt_test.py`, `python3 tests/jsonld_check.py`(빌드 후). 머지·배포 안 함.
+이슈 #56 문제 1. 판매·구매 목록에서 연 견적서·거래명세서·발주서 상세에 PR #53의 추가 칸 값·추가 항목·행별 비고가 안 보였다. 인쇄(`docHtml`)는 이미 보여 줬다. 체험 모드 `window.__dgbLedger.state()`로 보니 `xcols`·`xrows`·행 `note`·`xvals`는 저장되고 있어 저장·전환 경로는 그대로 두었다. 시트 열도 안 바꿨다. 상세는 값이 있는 추가 칸·비고를 품명 아래에, 값이 있는 추가 항목을 표 아래·메모 위에 `esc()`로 보여 준다. 10자리 이상 금액은 글자를 줄이고, 추가 글을 품명 칸에서 줄바꿈해 금액이 서랍 밖으로 밀리지 않게 했다. 모바일 CSS는 기본 규칙 뒤에 두었다.
+
+문제 2. 로그인하지 않은 `/keyword/saved/`가 `/api/user/kw`를 불러 콘솔에 401이 남았다. `dgb_li` 쿠키가 없으면 호출하지 않는다. 서버 코드는 안 바꿨다.
+
+PR #52(`cursor-ledger-stock-list-totals-6971`)와 `assets/ledger.js`가 겹친다. 이번 변경은 `docView` 표시와 상세 CSS뿐이고 저장·전환·목록 합계는 건드리지 않았다. 머지·배포 안 함. 문제 3(재고 경고)은 PR #52.
 
 ### 2026-11-10 — Grok (리서치, 이슈 #59, PR #60 열림)
 
