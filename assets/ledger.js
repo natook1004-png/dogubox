@@ -1236,8 +1236,10 @@
         var opt2 = document.createElement('option'); opt2.value = created.id; opt2.textContent = created.name; form.pid.appendChild(opt2); form.pid.value = created.id;
       }
       var r = prevSubmit ? prevSubmit.call(form, e) : undefined;
-      var modal = $('#lg-modal');
-      if (created && modal && !modal.hidden) {
+      // 저장 성공 여부는 모달 상태가 아니라 '이 거래처를 쓰는 전표가 실제로 생겼는지'로 판단한다.
+      // (저장에 성공하면 같은 모달에 문서 상세가 열려 modal.hidden 이 false 이므로 모달로는 알 수 없다.)
+      var saved = created && S.docs.some(function (d) { return d.pid === created.id; });
+      if (created && !saved) {
         S.partners = S.partners.filter(function (p) { return p.id !== created.id; });
         if (dirty.partners) delete dirty.partners[created.id];
         if (form.pid) form.pid.value = '__ainew';
