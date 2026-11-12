@@ -1000,6 +1000,8 @@ const ROUTER = {
     const url = new URL(request.url);
     if (ALIAS.includes(url.hostname)) return Response.redirect('https://' + PRIMARY + url.pathname + url.search, 301);
     const o = url.origin, p = url.pathname;
+    if (p === '/admin/ai' || p.startsWith('/admin/ai/')) return handleInternalAi(request, env || {}, url);
+    if (p === '/api/admin/ai' || p.startsWith('/api/admin/ai/')) return handleInternalAi(request, env || {}, url);
     if (p === '/admin/qna' || p.startsWith('/admin/qna/')) return handleQnaAdmin(request, env || {}, url);
     if (p === '/qna' || p.startsWith('/qna/')) return handleQna(request, env || {}, url, ctx);
     if (p === '/admin' || p.startsWith('/admin/')) return handleAdmin(request, env || {}, url);
@@ -1053,7 +1055,7 @@ const ROUTER = {
     return new Response(PAGES['/'].replace(/<main[^>]*>/, '$&<p style="max-width:960px;margin:0 auto 12px;color:#b42318">찾는 페이지가 없어 전체 도구 목록을 보여드립니다.</p>'), {status: 404, headers: {...H, 'cache-control': 'no-store'}});
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { const ix = await indexnowRun(env || {}, {cron: true}); console.log(ix && ix.text); } catch (e) { console.log('indexnow', String(e).slice(0, 160)); } try { await ytCron(env || {}); } catch (e) {} try { await qnaCron(env || {}); } catch (e) {} return r; })());
+    ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { const ix = await indexnowRun(env || {}, {cron: true}); console.log(ix && ix.text); } catch (e) { console.log('indexnow', String(e).slice(0, 160)); } try { await ytCron(env || {}); } catch (e) {} try { await qnaCron(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_CRON || '') === '1') await iaiScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_HEALTH_CRON || '') === '1') await iaiHealthScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_WORKFLOWS || '') === '1') await iaiWorkflowsScheduled(env || {}); } catch (e) {} return r; })());
   }
 };
 // workers.dev(미리보기·기본 주소)는 검색에 안 나오게: 모든 응답에 noindex
@@ -1096,10 +1098,18 @@ ADMIN_BUNDLE = '\n'.join([
     'const BLOG_TOOLS = ' + json.dumps(BLOG_TOOLS, ensure_ascii=False) + ';',
     'const BLOG_EXIST = ' + json.dumps(BLOG_EXIST, ensure_ascii=False) + ';',
     'const BLOG_IDXN_KEY = ' + json.dumps(BLOG_IDXN_KEY) + ';',
+    '// ---- blog editor: src/blog/editor.mjs ----', _mod('src/blog/editor.mjs'),
+    '// ---- blog capture: src/blog/capture.mjs ----', _mod('src/blog/capture.mjs'),
+    '// ---- blog quality: src/blog/quality.mjs ----', _mod('src/blog/quality.mjs'),
     '// ---- seo: src/seo/indexnow.mjs ----', _mod('src/seo/indexnow.mjs'),
     (ROOT / 'src/blog/blog.js').read_text(encoding='utf-8'),
     'const PAGE_HASH = ' + json.dumps({k: hashlib.sha1(v.encode('utf-8')).hexdigest()[:12] for k, v in pages.items() if not k.startswith('/admin')}, ensure_ascii=False) + ';',
-    (ROOT / 'src/seo/seo.js').read_text(encoding='utf-8'), ''])
+    (ROOT / 'src/seo/seo.js').read_text(encoding='utf-8'),
+    'const IAI_EDIT_SRC = ' + json.dumps({k: [s[1:-1] if len(s) >= 2 and s[:1] == "'" and s[-1:] == "'" else s for s in v] for k, v in json.loads((ROOT / 'i18n' / 'edits_src.json').read_text(encoding='utf-8')).items()}, ensure_ascii=False).replace('</', '<\\/') + ';',
+    'const IAI_FORM_SRC = ' + json.dumps({f'tools/{n}.after.html': (ROOT / 'tools' / f'{n}.after.html').read_text(encoding='utf-8') for n in ['resignation-letter', 'employment-certificate', 'career-certificate', 'leave-request', 'loan-agreement', 'power-of-attorney', 'written-apology', 'incident-report', 'certified-letter', 'quotation', 'transaction-statement', 'purchase-order'] if (ROOT / 'tools' / f'{n}.after.html').exists()}, ensure_ascii=False).replace('</', '<\\/') + ';',
+    '// ---- admin: src/admin/internal-ai.mjs ----', _mod('src/admin/internal-ai.mjs'),
+    '// ---- admin: src/admin/internal-ai-ext.mjs ----', _mod('src/admin/internal-ai-ext.mjs'),
+    '// ---- admin: src/admin/internal-workflows.mjs ----', _mod('src/admin/internal-workflows.mjs'), ''])
 assert worker.count('export default {') == 1
 worker = worker.replace('export default {', ADMIN_BUNDLE + 'export default {', 1)
 I18N_RT = ('const I18N_JS = ' + json.dumps(I18N_JS, ensure_ascii=False) + ';\nconst I18N_CACHE = {};\n'

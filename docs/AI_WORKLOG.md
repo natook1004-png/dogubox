@@ -57,6 +57,58 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-13 — Claude (검토·배포: PR #70)
+
+PR #70(owner: grok) 검색 자동 등록: IndexNow(Bing·네이버 직접·공용, `INDEXNOW_KEY` 우선 후 공개 키 파일, KV `idxn_site` 중복 방지), 사이트맵 분할·`lastmod`·hreflang(번역 페이지 제외), robots·llms.txt·JSON-LD(AI 검색 노출). 11-12 지적 4가지 반영 확인(번역 페이지 사이트맵 제외, 네이버 직접 엔드포인트, 키 우선순위, `idxn_site` 유지). main merge 충돌 해결: 크론은 #70 `indexnowRun` + main의 내부 AI 크론 3개 유지, 모듈 목록 합침, 블로그 관리 화면은 main의 새 글·하루 발행 칸 + #70의 IndexNow 칸. 번들에서 `xmlEsc`가 두 번 선언돼 `capture.mjs`의 같은 함수 별칭을 뺌(동작 같음). 사이트맵·robots 위치가 `src/seo/indexnow.mjs`로 옮겨져 내부 AI 시험 2곳의 확인 위치를 바꿈. 시험 node 11종·python 2종 통과.
+
+
+### 2026-11-13 — Claude (편의 개선: /admin/ai/ 관리자 로그인으로 열기)
+
+사용자 요청 "여기서 진행"(ADMIN_TOKEN 비밀값 없이). `/admin/ai/`를 기존 관리자 로그인(`dgb_admin` 쿠키, `ADMIN_PASSWORD`)으로 열리게 함. 쿠키가 `Path=/admin; SameSite=Strict`라 API는 `/admin/ai/api/*`로도 받음(다른 사이트 요청엔 쿠키가 안 실려 CSRF 막힘). 로그인 안 하면 페이지는 `/admin/`으로 303, API 401. `ADMIN_TOKEN` 방식도 그대로(선택). 둘 다 없으면 예전처럼 404. 시험 `tests/internal-ai-session.mjs` 추가, 전체 10종 통과.
+
+
+### 2026-11-13 — Claude (수정·배포: PR #64, 사용자 결정 "진행")
+
+PR #64(owner: grok) 장부 "AI로 채우기": 사용자가 설정에 넣은 Google AI Studio 키로 브라우저가 사진·PDF를 Gemini에 직접 보내 전표 **초안**만 채움(서버 경유 없음, 키는 `x-goog-api-key` 헤더에만, 시트·서버 이벤트·오류 문구에 키 없음, 공용 PC 지우기 때 삭제). 저장은 사용자가 저장을 눌러야. 개인정보처리방침에 선택 기능 전송 내용 추가.
+
+Claude 수정: 11-12 검토에서 찾은 버그(AI로 채운 새 거래처가 저장되지 않고 전표만 그 ID를 가리킴). 저장 성공 판단을 모달 상태 대신 "이 거래처를 쓰는 전표가 실제로 생겼는지"로 바꿈. 체험 모드 Playwright 확인(Gemini 응답은 가짜): 거래처 5→6, 전표 16→17, 새 전표 pid = 새 거래처, 페이지 오류 0.
+
+### 2026-11-13 — Claude (검토·배포: PR #68, 사용자 결정 "진행")
+
+PR #68(owner: grok) 운영자 자동화: 트리거 → Workers AI 초안 → 운영자 메일 → `/admin/ai/` 자동화 탭에서 승인. 승인해도 공개·답변하지 않음. 받는 사람은 `ADMIN_NOTIFY_EMAIL` 하나로 고정. 모두 기본 꺼짐: `ADMIN_WORKFLOWS`·항목별 `ADMIN_WF_*`, `[[send_email]]` 바인딩은 주석(Email Routing 검증 뒤 사용자), 없으면 `RESEND_API_KEY`가 있을 때만. 냉각 시간·하루 호출 상한 공유. 이 배포로 #74 블로그 보류 메일(`iaiDeliverEmail`)도 설정되면 동작. 시험 8종 통과.
+
+
+### 2026-11-13 — Claude (검토·배포: PR #66, 사용자 결정 "진행")
+
+PR #66(owner: grok) `/admin/ai/`에 탭 7개(사이트 점검·오류 로그 분석·통계 해석·키워드 기회·새 도구 문구·서식 문구 검수·이미지 대체 텍스트). 모두 초안, 파일 수정·게시·발송·장부·USERS 접근 없음. 인증·하루 상한은 #65와 같음. 점검 크론 `ADMIN_AI_HEALTH_CRON`·알림 `ADMIN_AI_NOTIFY` 기본 꺼짐(알림 채널 구현 없음). 비전 모델은 Meta 라이선스 동의(사용자) 뒤에만. 시험 `tests/internal-ai-ext.mjs` 포함 7종 통과.
+
+
+### 2026-11-13 — Claude (검토·배포: PR #65, 사용자 결정 "진행")
+
+PR #65(owner: grok) 운영자 전용 Workers AI 초안 도구 `/admin/ai/`(번역·블로그·Q&A·실시간 요약·SEO 초안). 결과는 모두 초안 파일, 게시·등록·삭제 없음. `ADMIN_TOKEN`(16자 이상, 비밀값)이 없으면 화면·API 모두 404, 틀리면 401(상수 시간 비교). 하루 호출 상한 기본 40(UTC), 크론 `ADMIN_AI_CRON` 기본 꺼짐. `wrangler.toml`에 `[ai] binding = "AI"` 추가(Workers AI 무료 하루 10,000 뉴런). main merge 충돌: `wrangler.toml`(블로그 캡처 주석과 AI 바인딩 둘 다 유지), `src/admin/admin.js`(main의 통계 제외 버튼·IP 안내 + #65의 "내부 AI 초안" 링크). 시험 6종 통과.
+
+켜기(사용자): Cloudflare 대시보드 → dogubox → 설정 → 변수 및 비밀 → `ADMIN_TOKEN` 비밀값 추가.
+
+
+### 2026-11-13 — Claude (검토·배포: Grok PR #77)
+
+PR #77(owner: grok) `/admin/blog/` 편집기를 티스토리식 편집기(contenteditable, CSP 호환)로 바꿈. 저장 HTML은 서버에서 허용 목록 방식으로 다시 씀(`bSanitizeHtml`: 허용 태그·속성만, `on*`·`javascript:`·`//`주소·svg·script·iframe 제거, img는 https·/blog/만). 예약 공개(`sched`) 추가. 시험 `tests/blog-editor.test.mjs`. main merge 때 `bQualityBody` 충돌 → 예약 공개와 자동 공개 스위치 수정 둘 다 살림. Claude가 XSS 11종 입력으로 sanitizer 확인.
+
+
+### 2026-11-13 — Claude (검토·배포: Grok PR #75)
+
+PR #75(owner: grok) 공식 화면 단계 캡처. `BLOG_CAPTURE=1` + `BROWSER`(Browser Rendering)·`BLOG_IMAGES`(R2)·`BLOG_IMAGES_PUBLIC`이 모두 있을 때만 동작하고, 지금은 바인딩이 `wrangler.toml`에 주석이라 꺼져 있음(비용 0). 캡처 주소는 https·공식 도메인 목록만, 로그인·유튜브·계정정보 주소 제외, 입력칸·이름·전화·주민번호 칸은 흐림. 관리 화면에 캡처 다시 하기·보기. 시험 `tests/blog-capture.test.mjs`.
+
+켜기 전 확인(사용자): Browser Rendering 무료 하루 10분, R2 버킷 생성·공개 주소 필요. 공공기관 화면 캡처의 출처 표기는 글에 자동으로 붙음.
+
+
+### 2026-11-13 — Claude (검토·배포: Grok PR #74, 이슈 #78)
+
+PR #74(owner: grok) 블로그 품질 파이프라인. `BLOG_QUALITY=1`일 때만 검색의도→개요→초안→자기검토→재작성→점수(80점·필수 항목) 경로를 타고, 미달이면 보류·이유 기록. `BLOG_DAILY_POSTS` 기본 2(최대 4), 하루 2편은 07:15·17:15 KST 슬롯(플래그가 꺼져도 슬롯은 적용). 관리 화면에 점수·보류 이유·거절(사유는 다음 프롬프트에 반영)·하루 편수. 시험 `tests/blog-quality.test.mjs` 8개.
+
+Claude 검토에서 고침: 품질 경로가 점수만으로 공개해 관리 화면 "자동 공개" 스위치(Kill Switch)를 무시했음 → 스위치가 꺼져 있으면 기준을 넘어도 `draft`(승인 대기)로 저장.
+
+
 ### 2026-11-12 — Claude (검증·배포)
 
 현재 운영 `main` = `523d92a`. 장부 `assets/ledger.js` sha256 앞 8자리 `485d4d26`.
