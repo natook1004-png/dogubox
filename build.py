@@ -939,8 +939,9 @@ const ROUTER = {
 export default {
   async fetch(request, env, ctx) {
     const res = await ROUTER.fetch(request, env, ctx);
-    if (!new URL(request.url).hostname.endsWith('.workers.dev')) return res;
-    const r = new Response(res.body, res); r.headers.set('x-robots-tag', 'noindex, nofollow'); return r;
+    const out = await applyAnalyticsOptOut(request, env, res);
+    if (!new URL(request.url).hostname.endsWith('.workers.dev')) return out;
+    const r = new Response(out.body, out); r.headers.set('x-robots-tag', 'noindex, nofollow'); return r;
   },
   scheduled(event, env, ctx) { return ROUTER.scheduled(event, env, ctx); }
 };
@@ -957,6 +958,7 @@ def _mod(path):
     t = re.sub(r'^import [^\n]*\n', '', t, flags=re.M)
     return re.sub(r'^export (?=(?:async )?(?:const|function) )', '', t, flags=re.M)
 ADMIN_BUNDLE = '\n'.join([
+    '// ---- admin: src/admin/analytics-optout.js ----', _mod('src/admin/analytics-optout.js'),
     '// ---- admin: src/admin/dogubox-funnel.js ----', _mod('src/admin/dogubox-funnel.js'),
     '// ---- admin: src/admin/dogubox-analytics.js ----', _mod('src/admin/dogubox-analytics.js'),
     'const ADMIN_CSS = ' + json.dumps((ROOT / 'src/admin/ui.css').read_text(encoding='utf-8'), ensure_ascii=False) + ';',
@@ -972,6 +974,9 @@ ADMIN_BUNDLE = '\n'.join([
     'const BLOG_TOOLS = ' + json.dumps(BLOG_TOOLS, ensure_ascii=False) + ';',
     'const BLOG_EXIST = ' + json.dumps(BLOG_EXIST, ensure_ascii=False) + ';',
     'const BLOG_IDXN_KEY = ' + json.dumps(BLOG_IDXN_KEY) + ';',
+    '// ---- blog editor: src/blog/editor.mjs ----', _mod('src/blog/editor.mjs'),
+    '// ---- blog capture: src/blog/capture.mjs ----', _mod('src/blog/capture.mjs'),
+    '// ---- blog quality: src/blog/quality.mjs ----', _mod('src/blog/quality.mjs'),
     (ROOT / 'src/blog/blog.js').read_text(encoding='utf-8'),
     'const PAGE_HASH = ' + json.dumps({k: hashlib.sha1(v.encode('utf-8')).hexdigest()[:12] for k, v in pages.items() if not k.startswith('/admin')}, ensure_ascii=False) + ';',
     (ROOT / 'src/seo/seo.js').read_text(encoding='utf-8'),
