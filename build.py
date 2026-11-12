@@ -937,8 +937,9 @@ const ROUTER = {
 export default {
   async fetch(request, env, ctx) {
     const res = await ROUTER.fetch(request, env, ctx);
-    if (!new URL(request.url).hostname.endsWith('.workers.dev')) return res;
-    const r = new Response(res.body, res); r.headers.set('x-robots-tag', 'noindex, nofollow'); return r;
+    const out = await applyAnalyticsOptOut(request, env, res);
+    if (!new URL(request.url).hostname.endsWith('.workers.dev')) return out;
+    const r = new Response(out.body, out); r.headers.set('x-robots-tag', 'noindex, nofollow'); return r;
   },
   scheduled(event, env, ctx) { return ROUTER.scheduled(event, env, ctx); }
 };
@@ -955,6 +956,7 @@ def _mod(path):
     t = re.sub(r'^import [^\n]*\n', '', t, flags=re.M)
     return re.sub(r'^export (?=(?:async )?(?:const|function) )', '', t, flags=re.M)
 ADMIN_BUNDLE = '\n'.join([
+    '// ---- admin: src/admin/analytics-optout.js ----', _mod('src/admin/analytics-optout.js'),
     '// ---- admin: src/admin/dogubox-funnel.js ----', _mod('src/admin/dogubox-funnel.js'),
     '// ---- admin: src/admin/dogubox-analytics.js ----', _mod('src/admin/dogubox-analytics.js'),
     'const ADMIN_CSS = ' + json.dumps((ROOT / 'src/admin/ui.css').read_text(encoding='utf-8'), ensure_ascii=False) + ';',
