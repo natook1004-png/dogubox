@@ -57,6 +57,11 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-13 — Claude (검토·배포: Grok PR #77)
+
+PR #77(owner: grok) `/admin/blog/` 편집기를 티스토리식 편집기(contenteditable, CSP 호환)로 바꿈. 저장 HTML은 서버에서 허용 목록 방식으로 다시 씀(`bSanitizeHtml`: 허용 태그·속성만, `on*`·`javascript:`·`//`주소·svg·script·iframe 제거, img는 https·/blog/만). 예약 공개(`sched`) 추가. 시험 `tests/blog-editor.test.mjs`. main merge 때 `bQualityBody` 충돌 → 예약 공개와 자동 공개 스위치 수정 둘 다 살림. Claude가 XSS 11종 입력으로 sanitizer 확인.
+
+
 ### 2026-11-13 — Claude (검토·배포: Grok PR #75)
 
 PR #75(owner: grok) 공식 화면 단계 캡처. `BLOG_CAPTURE=1` + `BROWSER`(Browser Rendering)·`BLOG_IMAGES`(R2)·`BLOG_IMAGES_PUBLIC`이 모두 있을 때만 동작하고, 지금은 바인딩이 `wrangler.toml`에 주석이라 꺼져 있음(비용 0). 캡처 주소는 https·공식 도메인 목록만, 로그인·유튜브·계정정보 주소 제외, 입력칸·이름·전화·주민번호 칸은 흐림. 관리 화면에 캡처 다시 하기·보기. 시험 `tests/blog-capture.test.mjs`.
