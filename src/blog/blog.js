@@ -4,6 +4,7 @@
 // 일정: Worker Cron (예: "15 22,1,4,8 * * *" = 07:15·10:15·13:15·17:15 KST). 하루 편수는 BLOG_DAILY_POSTS(기본 2, 최대 4) 또는 관리 화면. 슬롯에 나눠 쓰고, 채웠으면 건너뜀.
 // 공개: 기본은 '운영자 승인 후 공개'(/admin/blog/). 자동 공개를 켜도 숫자(금액·요율·기한)가 든 글은 승인 대기.
 // BLOG_QUALITY=1 이면 검색의도→개요→초안→자기검토→재작성→점수. 기준을 넘을 때만 자동 공개하고, 남으면 보류하고 알린다. 끄면 아래 기존 경로 그대로.
+// BLOG_CAPTURE=1 이고 BROWSER·R2·BLOG_IMAGES_PUBLIC 가 있을 때만 공식 화면을 한 세션에서 캡처한다. 없으면 사진·단계 그림 그대로.
 // 사진: Secret PEXELS_API_KEY / UNSPLASH_ACCESS_KEY / PIXABAY_API_KEY 중 있는 것으로 글마다 사진 3장. 작가·출처 표기, 같은 사진 재사용 안 함.
 // 바인딩·키가 없으면 /blog/는 '준비 중'(noindex)만 보여 주고 아무것도 호출하지 않는다.
 const BLOG_MAX_POSTS = 400;
@@ -145,6 +146,12 @@ function bArticlePrompt(tp, today) {
     '', '[도구 목록]', bToolList(),
     '', '[출력] JSON만. 코드펜스 금지. {"title":"","desc":"","slug":"","summary":[],"sections":[],"faq":[],"tools":[],"sources":[],"photo_queries":[]}'].join('\n');
 }
+function bArticlePromptCapture(tp, today) {
+  return bArticlePrompt(tp, today) + '\n\n[화면 캡처 — 공개 페이지만]\n'
+    + 'capture_targets 2~3개. 로그인·인증·유튜브 주소는 넣지 않는다. 첫 url에서 같은 브라우저로 click을 순서대로 누른다. expect는 클릭 직후 화면에 보여야 하는 글자.\n'
+    + '각 항목: {"url":"https://www.gov.kr/","site":"정부24","click":"민원서비스","expect":"발급","highlight":"민원서비스","desc":"이 화면 설명"}\n'
+    + '절차가 없으면 []. steps에는 ①을 쓰지 않는다. JSON에 capture_targets 키를 포함한다.';
+}
 
 /* ---------- 검증 ---------- */
 function bClean(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
@@ -167,6 +174,7 @@ function bValidate(a, tp) {
     pq: (a.photo_queries || []).map(x => String(x || '').toLowerCase().replace(/[^a-z0-9 ,'-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40)).filter(x => x.length >= 3).slice(0, 4),
     photos: Array.isArray(a.photos) ? a.photos : []
   };
+  if (Array.isArray(a.capture_targets) && a.capture_targets.length) art.captures = bParseCaptureTargets(a.capture_targets, BLOG_OFFICIAL);
   if (Array.isArray(a.examples) && a.examples.length) art.examples = bParseExamples(a.examples);
   if (a.cta) art.cta = bClean(a.cta, 80);
   const seen = new Set();
@@ -214,6 +222,17 @@ async function bFillTopics(env, idx, log, daily) {
   await bPut(env, 'topics', q);
   return q;
 }
+async function bAttachCapture(env, art, slug, log) {
+  if (String(env.BLOG_CAPTURE || '') !== '1') return null;
+  const targets = art.captures && art.captures.length ? art.captures : [];
+  if (!targets.length) return null;
+  const cap = await bCapture(env, art, {slug, hosts: BLOG_OFFICIAL});
+  log.push(cap.note);
+  if (!cap.ok) { log.push('화면 캡처 실패 — 기존 사진과 단계 그림으로 발행'); return cap; }
+  bApplyCapture(art, cap);
+  if (cap.hold) log.push('단계 수·사진 수·본문 번호 불일치');
+  return cap;
+}
 function bTodayCount(idx, today, quality) {
   const ok = quality ? {pub: 1, draft: 1, hold: 1} : {pub: 1, draft: 1};
   return idx.filter(x => x.created && x.created.slice(0, 10) === today && ok[x.status]).length;
@@ -257,10 +276,14 @@ async function bQualityBody(env, opt, idx, today, daily, log, cfg) {
   if (v.chars >= (intent === 'calc' ? 900 : intent === 'info' ? 1200 : 1500)) v.issues = v.issues.filter(x => !/^본문 /.test(x));
   v.flags = v.flags.filter(f => !/사람 확인 필요/.test(f) && !/^숫자\(금액/.test(f));
   const verify = bVerifyNumbers(v.art);
-  const score = bScorePost(v.art, {topic: tp, intent, verify, hosts: BLOG_OFFICIAL, capture: {attempted: false}});
   const dupT = bDup(v.art.title, existing, []);
   if (dupT) { await bPut(env, 'topics', q.slice(1)); throw new Error('기존 글과 제목 겹침 → 이 주제 건너뜀 (' + dupT + ')'); }
   const photos = await bPhotos(env, v.art); v.art.photos = photos.photos; log.push(photos.note);
+  let pre = v.art.slug || ('post-' + today.replace(/-/g, '') + '-' + bRid().slice(0, 4));
+  while (idx.some(x => x.slug === pre)) pre += '-x';
+  v.art.slug = pre;
+  const cap = await bAttachCapture(env, v.art, pre, log);
+  const score = bScorePost(v.art, {topic: tp, intent, verify, hosts: BLOG_OFFICIAL, capture: cap ? {attempted: true, fallback: !!cap.fallback, stepCount: cap.stepCount || 0, photoCount: cap.photoCount || 0, bodyCount: cap.bodyCount || 0, mismatch: !!cap.mismatch, shots: cap.shots || []} : {attempted: false}});
   const decision = bQualityStatus(score, verify, v.issues);
   // 관리 화면 '자동 공개'(Kill Switch)가 꺼져 있으면 기준을 넘어도 공개하지 않고 승인 대기로 둔다.
   if (decision.status === 'pub' && !(cfg && cfg.auto)) { decision.status = 'draft'; decision.reasons = ['자동 공개 꺼짐 — 승인 대기']; }
@@ -292,13 +315,14 @@ async function blogRun(env, opt = {}) {
     const q = await bFillTopics(env, idx, log, daily);
     if (!q.length) throw new Error('쓸 주제가 없습니다');
     const tp = q[0];
-    let r = await bGemini(env, bArticlePrompt(tp, today), log);
+    const promptFn = String(env.BLOG_CAPTURE || '') === '1' ? bArticlePromptCapture : bArticlePrompt;
+    let r = await bGemini(env, promptFn(tp, today), log);
     let v = bValidate(bParseJSON(r.text), tp);
     if (v.issues.length) {
       // 기준 미달이면 1번만 다시 쓴다 (미달 항목을 알려 주고). 더 나아졌을 때만 바꾼다
       log.push('1차 미달: ' + v.issues.join(', ') + ' → 다시 씀');
       try {
-        const r2 = await bGemini(env, bArticlePrompt(tp, today) + '\n\n[이전 초안이 기준 미달이었다: ' + v.issues.join(', ') + '. 이 기준을 반드시 채워서 처음부터 다시 작성한다.]', log);
+        const r2 = await bGemini(env, promptFn(tp, today) + '\n\n[이전 초안이 기준 미달이었다: ' + v.issues.join(', ') + '. 이 기준을 반드시 채워서 처음부터 다시 작성한다.]', log);
         const v2 = bValidate(bParseJSON(r2.text), tp);
         if (v2.issues.length < v.issues.length) { r = r2; v = v2; }
       } catch (e) { log.push('재작성 실패: ' + String(e).slice(0, 80)); }
@@ -309,6 +333,9 @@ async function blogRun(env, opt = {}) {
     const id = bRid();
     let slug = v.art.slug || ('post-' + today.replace(/-/g, '') + '-' + id.slice(0, 4));
     while (idx.some(x => x.slug === slug)) slug += '-' + id.slice(0, 3);
+    v.art.slug = slug;
+    const cap = await bAttachCapture(env, v.art, slug, log);
+    if (cap && cap.hold) v.flags.push('단계 수·사진 수·본문 번호 불일치 — 자동 공개 보류');
     // '비공식 출처 N개 제외'는 이미 걸러낸 결과를 알려 주는 표시라 공개를 막지 않는다
     const block = v.flags.filter(f => !/^비공식 출처/.test(f));
     const status = v.issues.length ? 'hold' : (cfg.auto && !block.length ? 'pub' : 'draft');
@@ -474,13 +501,24 @@ function bArticleHtml(o, meta, art, others, preview) {
   const cs = BLOG_CAT_SLUG[meta.cat];
   const bc = '<nav class="yh-bc" aria-label="현재 위치"><a href="/">홈</a><span>›</span><a href="/blog/">블로그</a><span>›</span>' + (cs ? '<a href="/blog/c/' + cs + '/">' + bEsc(meta.cat) + '</a>' : bEsc(meta.cat)) + '</nav>';
   let toc = '<nav class="g-toc"><p>목차</p><ol>' + art.sections.map((s, i) => '<li><a href="#s' + (i + 1) + '">' + bEsc(s.h2) + '</a></li>').join('') + '<li><a href="#faq">자주 묻는 질문</a></li></ol></nav>';
+  const shots = (art.stepShots || []).filter(s => s && s.src);
+  const useShots = shots.length > 0;
   let firstSteps = art.sections.find(s => s.steps.length >= 3);
   let secs = art.sections.map((s, i) => {
     let h = '<h2 id="s' + (i + 1) + '">' + bEsc(s.h2) + '</h2>' + s.p.map(x => '<p>' + bEsc(x) + '</p>').join('');
-    const ph = (art.photos || [])[i === 1 ? 1 : i === 3 ? 2 : -1];
-    if (ph) h += bFig(ph, s.h2, false);
-    if (s === firstSteps) h += bStepsSvg(s.h2, s.steps);
-    if (s.steps.length) h += '<ol>' + s.steps.map(x => '<li>' + bEsc(x) + '</li>').join('') + '</ol>';
+    if (!useShots) {
+      const ph = (art.photos || [])[i === 1 ? 1 : i === 3 ? 2 : -1];
+      if (ph) h += bFig(ph, s.h2, false);
+      if (s === firstSteps) h += bStepsSvg(s.h2, s.steps);
+      if (s.steps.length) h += '<ol>' + s.steps.map(x => '<li>' + bEsc(x) + '</li>').join('') + '</ol>';
+    } else if (s.steps.length && s.steps.some(x => bStepNo(x))) {
+      h += s.steps.map(line => {
+        const no = bStepNo(line);
+        const sh = no ? shots.find(x => x.n === no) : null;
+        return '<p>' + bEsc(line) + '</p>' + (sh ? bShotFig(sh, bEsc) : '');
+      }).join('');
+      if (art.loginNote) h += '<p>' + bEsc(art.loginNote) + '</p>';
+    } else if (s.steps.length) h += '<ol>' + s.steps.map(x => '<li>' + bEsc(x) + '</li>').join('') + '</ol>';
     if (s.tip) h += '<p class="tip">' + bEsc(s.tip) + '</p>';
     const t = bTool(s.tool); if (t) h += '<p><a class="g-cta" href="/' + t.slug + '/">' + bEsc(t.short) + ' 바로 쓰기 →</a></p>';
     return h;
@@ -494,7 +532,7 @@ function bArticleHtml(o, meta, art, others, preview) {
   const banner = preview ? '<p class="warn"><b>검토용 미리보기</b> — 아직 공개되지 않은 글입니다. 상태: ' + bEsc(meta.status) + (meta.issues.length ? ' · 미달: ' + bEsc(meta.issues.join(', ')) : '') + (meta.flags.length ? ' · 확인: ' + bEsc(meta.flags.join(', ')) : '') + '</p>' : '';
   const sum = '<div class="g-sum"><p class="g-sum-t">핵심 요약</p><ol>' + art.summary.map(x => '<li>' + bEsc(x) + '</li>').join('') + '</ol></div>';
   const lds = [{"@context": "https://schema.org", "@type": "BlogPosting", headline: art.title, description: art.desc, datePublished: date, dateModified: meta.updated || date, inLanguage: 'ko', mainEntityOfPage: o + path,
-    image: (art.photos || []).length ? art.photos.map(x => x.src) : [o + '/og.png'], author: {"@type": "Organization", name: '도구박스', url: o + '/'}, publisher: {"@type": "Organization", name: '도구박스'}},
+    image: (art.photos || []).concat(shots).length ? (art.photos || []).map(x => x.src).concat(shots.map(s => s.src)).filter(Boolean) : [o + '/og.png'], author: {"@type": "Organization", name: '도구박스', url: o + '/'}, publisher: {"@type": "Organization", name: '도구박스'}},
     {"@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{"@type": "ListItem", position: 1, name: '홈', item: o + '/'}, {"@type": "ListItem", position: 2, name: '블로그', item: o + '/blog/'}].concat(cs ? [{"@type": "ListItem", position: 3, name: meta.cat, item: o + '/blog/c/' + cs + '/'}] : [], [{"@type": "ListItem", position: cs ? 4 : 3, name: art.title, item: o + path}])},
     {"@context": "https://schema.org", "@type": "FAQPage", mainEntity: art.faq.map(f => ({"@type": "Question", name: f.q, acceptedAnswer: {"@type": "Answer", text: f.a}}))}];
   const body = banner + '<article class="g-art">' + bc + '<h1>' + bEsc(art.title) + '</h1><p class="lead">' + bEsc(art.desc) + '</p><p class="g-meta"><span>도구박스 블로그</span><span>' + bEsc(date) + '</span><span>' + mins + '분 읽기</span><span>' + bEsc(meta.cat) + '</span></p>' +
@@ -666,7 +704,21 @@ async function handleBlogAdmin(request, env, url, authed) {
     let msg = '';
     if (a === 'gen') { const r = await blogRun(env, {force: true}); msg = r.state === 'OK' ? '초안 생성: ' + r.status + (r.issues && r.issues.length ? ' (미달 ' + r.issues.join(', ') + ')' : '') : r.state + ' ' + (r.msg || ''); }
     else if (a === 'auto_on' || a === 'auto_off') { const cfg0 = await bJSON(env, 'cfg', {auto: false}); cfg0.auto = a === 'auto_on'; await bPut(env, 'cfg', cfg0); msg = '자동 공개 ' + (a === 'auto_on' ? '켬' : '끔'); }
-    else if (a === 'daily') { const cfg0 = await bJSON(env, 'cfg', {auto: false}); cfg0.daily = bDailyCap({BLOG_DAILY_POSTS: f.get('daily')}, {}); await bPut(env, 'cfg', cfg0); msg = '하루 ' + cfg0.daily + '편. ' + bUsageText(bUsageEstimate(cfg0.daily, {quality: String(env.BLOG_QUALITY || '') === '1', capture: false})); }
+    else if (a === 'daily') { const cfg0 = await bJSON(env, 'cfg', {auto: false}); cfg0.daily = bDailyCap({BLOG_DAILY_POSTS: f.get('daily')}, {}); await bPut(env, 'cfg', cfg0); msg = '하루 ' + cfg0.daily + '편. ' + bUsageText(bUsageEstimate(cfg0.daily, {quality: String(env.BLOG_QUALITY || '') === '1', capture: String(env.BLOG_CAPTURE || '') === '1'})); }
+    else if (a === 'capture' && /^[a-f0-9]{16}$/.test(id)) {
+      if (String(env.BLOG_CAPTURE || '') !== '1') msg = 'BLOG_CAPTURE가 꺼져 있습니다. 기존 사진·단계 그림을 유지합니다.';
+      else {
+        const d = await bJSON(env, 'post:' + id, null);
+        if (!d) msg = '글을 찾지 못했습니다';
+        else {
+          const art = Object.assign({}, d.art);
+          if (!art.captures || !art.captures.length) art.captures = bParseCaptureTargets(art.capture_targets, BLOG_OFFICIAL);
+          const cap = await bCapture(env, art, {slug: d.meta.slug, hosts: BLOG_OFFICIAL});
+          await bPut(env, 'cappreview:' + id, {at: new Date().toISOString(), note: cap.note, ok: !!cap.ok, fallback: !!cap.fallback, hold: !!cap.hold, loginNote: cap.loginNote || '', lines: cap.lines || [], shots: (cap.shots || []).map(s => ({n: s.n, alt: s.alt, caption: s.caption}))});
+          return new Response(null, {status: 303, headers: {location: '/admin/blog/capture/?id=' + id, ...ADMIN_H}});
+        }
+      }
+    }
     else if (a === 'reject' && /^[a-f0-9]{16}$/.test(id)) {
       const idx = await bJSON(env, 'idx', []), m = idx.find(x => x.id === id), d = await bJSON(env, 'post:' + id, null);
       if (!m || !d) msg = '글을 찾지 못했습니다';
@@ -726,6 +778,9 @@ async function handleBlogAdmin(request, env, url, authed) {
       parsed.photo_queries = d.art.pq || [];
       const v = bValidate(parsed, {tools: d.art.tools, cat: d.art.cat, kw: d.art.kw});
       v.art.slug = d.meta.slug;
+      if (Array.isArray(d.art.captures)) v.art.captures = d.art.captures;
+      if (Array.isArray(d.art.stepShots)) v.art.stepShots = d.art.stepShots;
+      if (d.art.loginNote) v.art.loginNote = d.art.loginNote;
       if (Array.isArray(d.art.examples)) v.art.examples = d.art.examples;
       if (d.art.aiText) {
         const diff = bDiffFeedback(d.art.aiText, bToText(v.art));
@@ -746,6 +801,25 @@ async function handleBlogAdmin(request, env, url, authed) {
     }
     return new Response(null, {status: 303, headers: {location: '/admin/blog/?m=' + encodeURIComponent(msg.slice(0, 200)), ...ADMIN_H}});
   }
+  if (p === '/admin/blog/shot/') {
+    const id = url.searchParams.get('id') || '', n = Number(url.searchParams.get('n') || '');
+    if (!/^[a-f0-9]{16}$/.test(id) || !(n >= 1 && n <= 3)) return new Response('bad', {status: 400, headers: ADMIN_H});
+    const d = await bJSON(env, 'post:' + id, null);
+    if (!d || !env.BLOG_IMAGES || !/^[a-z0-9-]{3,90}$/.test(d.meta.slug || '')) return new Response('no', {status: 404, headers: ADMIN_H});
+    const obj = await env.BLOG_IMAGES.get('blog/' + d.meta.slug + '/step-' + n + '.webp');
+    if (!obj) return new Response('no', {status: 404, headers: ADMIN_H});
+    const buf = await obj.arrayBuffer();
+    return new Response(buf, {headers: {'content-type': 'image/webp', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', ...ADMIN_H}});
+  }
+  if (p === '/admin/blog/capture/') {
+    const id = url.searchParams.get('id') || '';
+    const d = /^[a-f0-9]{16}$/.test(id) ? await bJSON(env, 'post:' + id, null) : null;
+    const prev = d ? await bJSON(env, 'cappreview:' + id, null) : null;
+    if (!d || !prev) return Response.redirect(url.origin + '/admin/blog/?m=' + encodeURIComponent('캡처 미리보기가 없습니다'), 303);
+    const figs = (prev.shots || []).map(s => bShotFig({src: '/admin/blog/shot/?id=' + id + '&n=' + s.n, alt: s.alt, caption: s.caption}, bEsc)).join('');
+    const lines = (prev.lines || []).map(x => '<p>' + bEsc(x) + '</p>').join('');
+    return admPage('<main class="dogubox-shell"><p><a href="/admin/blog/">← 블로그 관리</a></p><h1 style="font-size:22px">화면 캡처 미리보기</h1><p class="dogubox-note">' + bEsc(prev.note || '') + (prev.fallback ? ' 글은 바꾸지 않았습니다. 기존 사진·단계 그림을 유지합니다.' : ' 공개 상태는 바꾸지 않았습니다.') + '</p>' + lines + (prev.loginNote ? '<p>' + bEsc(prev.loginNote) + '</p>' : '') + figs + '</main>');
+  }
   if (p !== '/admin/blog/') return Response.redirect(url.origin + '/admin/blog/', 303);
   const [idx, cfg, log, topics, ixs] = await Promise.all([bJSON(env, 'idx', []), bJSON(env, 'cfg', {auto: false}), bJSON(env, 'log', []), bJSON(env, 'topics', []), bJSON(env, 'idxn_site', {})]);
   let seoSec = ''; try { seoSec = await seoAdminSection(env); } catch (e) { seoSec = ''; }
@@ -753,12 +827,12 @@ async function handleBlogAdmin(request, env, url, authed) {
   const st = {pub: '공개', draft: '승인 대기', hold: '보류', trash: '숨김'};
   const rej = id => '<form method="post" action="/admin/blog/act" style="display:inline"><input type="hidden" name="a" value="reject"><input type="hidden" name="id" value="' + id + '"><input name="note" placeholder="거절 이유" maxlength="160" style="width:8em"> <button type="submit">거절</button></form>';
   const rows = idx.filter(x => x.status !== 'trash').slice(0, 60).map(x => '<tr><td>' + bEsc(st[x.status] || x.status) + (x.score ? '<br>' + bEsc(String(x.score)) + '점' : '') + '</td><td><a href="' + (x.status === 'pub' ? '/blog/' + x.slug + '/' : '/blog/draft/' + x.id + '/') + '" target="_blank" rel="noopener">' + bEsc(x.title) + '</a><br><small>' + bEsc(x.created) + ' · ' + bEsc(x.cat) + ' · ' + (x.chars || 0) + '자 · ' + bEsc(x.model || '') + ((x.issues || []).length ? ' · <b style="color:#b42318">미달: ' + bEsc(x.issues.join(', ')) + '</b>' : '') + ((x.flags || []).length ? ' · <b style="color:#b45309">확인: ' + bEsc(x.flags.join(', ')) + '</b>' : '') + ((x.holdReasons || []).length ? ' · <b style="color:#b42318">보류: ' + bEsc(x.holdReasons.join(' / ')) + '</b>' : '') + (x.breakdown ? '<br>점수: ' + x.breakdown.map(c => bEsc(c.id) + ' ' + (c.pass ? c.points : 0) + '/' + c.max).join(' · ') : '') + '</small></td><td style="white-space:nowrap">' +
-    (x.status !== 'pub' && !(x.issues || []).length ? btn('pub', x.id, '승인') + ' ' : '') + (x.status === 'pub' ? btn('draft', x.id, '비공개로') + ' ' : '') + rej(x.id) + ' <a href="/admin/blog/edit/?id=' + x.id + '">수정</a> ' + btn('photos', x.id, '사진 다시 찾기') + ' ' + btn('trash', x.id, '숨기기') + '</td></tr>').join('');
+    (x.status !== 'pub' && !(x.issues || []).length ? btn('pub', x.id, '승인') + ' ' : '') + (x.status === 'pub' ? btn('draft', x.id, '비공개로') + ' ' : '') + rej(x.id) + ' <a href="/admin/blog/edit/?id=' + x.id + '">수정</a> ' + btn('photos', x.id, '사진 다시 찾기') + ' ' + btn('capture', x.id, '화면 캡처 시험') + ' ' + btn('trash', x.id, '숨기기') + '</td></tr>').join('');
   const m = url.searchParams.get('m');
   const dailyNow = bDailyCap(env, cfg);
-  const usage = bUsageEstimate(dailyNow, {quality: String(env.BLOG_QUALITY || '') === '1', capture: false});
+  const usage = bUsageEstimate(dailyNow, {quality: String(env.BLOG_QUALITY || '') === '1', capture: String(env.BLOG_CAPTURE || '') === '1'});
   const learned = await bJSON(env, 'learned', []);
-  const conf = 'KV 연결됨 · Gemini 키 ' + (env.GEMINI_API_KEY ? '등록됨' : '<b style="color:#b42318">없음</b>') + ' · 사진 키 ' + ([['Pexels', env.PEXELS_API_KEY], ['Unsplash', env.UNSPLASH_ACCESS_KEY], ['Pixabay', env.PIXABAY_API_KEY]].filter(x => x[1]).map(x => x[0]).join('·') || '<b style="color:#b45309">없음 — 사진 없이 작성</b>') + ' · 기본 모델 ' + bEsc(env.GEMINI_MODEL || BLOG_DEFAULT_MODEL) + ' · 품질 ' + (String(env.BLOG_QUALITY || '') === '1' ? '켜짐' : '꺼짐');
+  const conf = 'KV 연결됨 · Gemini 키 ' + (env.GEMINI_API_KEY ? '등록됨' : '<b style="color:#b42318">없음</b>') + ' · 사진 키 ' + ([['Pexels', env.PEXELS_API_KEY], ['Unsplash', env.UNSPLASH_ACCESS_KEY], ['Pixabay', env.PIXABAY_API_KEY]].filter(x => x[1]).map(x => x[0]).join('·') || '<b style="color:#b45309">없음 — 사진 없이 작성</b>') + ' · 기본 모델 ' + bEsc(env.GEMINI_MODEL || BLOG_DEFAULT_MODEL) + ' · 품질 ' + (String(env.BLOG_QUALITY || '') === '1' ? '켜짐' : '꺼짐') + ' · 캡처 ' + (String(env.BLOG_CAPTURE || '') === '1' ? '켜짐' : '꺼짐');
   const body = '<main class="dogubox-shell"><header class="dogubox-heading"><div><a href="/admin/">← 통계</a><p class="dogubox-eyebrow">운영자 전용</p><h1>블로그 관리</h1><p>' + conf + ' · 오늘 ' + bTodayCount(idx, bKST(), String(env.BLOG_QUALITY || '') === '1') + '편</p></div></header>' +
     (m ? '<p class="dogubox-note" style="background:#eef8f1;padding:10px 12px;border-radius:10px">' + bEsc(m) + '</p>' : '') +
     '<section style="margin:12px 0">' + btn('gen', '', '지금 초안 만들기 (1~3분)') + ' ' + (cfg.auto ? btn('auto_off', '', '자동 공개 끄기') + ' <b>자동 공개 켜짐</b> (숫자 포함·미달 글은 승인 대기)' : btn('auto_on', '', '자동 공개 켜기') + ' 자동 공개 꺼짐 — 초안은 승인 후 공개') + '<form method="post" action="/admin/blog/act" style="margin-top:8px">하루 발행 <input name="daily" type="number" min="1" max="4" value="' + dailyNow + '" style="width:4em"> 편 <input type="hidden" name="a" value="daily"><button type="submit">저장</button> <small>' + bEsc(bUsageText(usage)) + '</small></form></section>' +
