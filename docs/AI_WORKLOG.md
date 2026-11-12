@@ -57,6 +57,13 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-13 — Claude (검토·배포: Grok PR #75)
+
+PR #75(owner: grok) 공식 화면 단계 캡처. `BLOG_CAPTURE=1` + `BROWSER`(Browser Rendering)·`BLOG_IMAGES`(R2)·`BLOG_IMAGES_PUBLIC`이 모두 있을 때만 동작하고, 지금은 바인딩이 `wrangler.toml`에 주석이라 꺼져 있음(비용 0). 캡처 주소는 https·공식 도메인 목록만, 로그인·유튜브·계정정보 주소 제외, 입력칸·이름·전화·주민번호 칸은 흐림. 관리 화면에 캡처 다시 하기·보기. 시험 `tests/blog-capture.test.mjs`.
+
+켜기 전 확인(사용자): Browser Rendering 무료 하루 10분, R2 버킷 생성·공개 주소 필요. 공공기관 화면 캡처의 출처 표기는 글에 자동으로 붙음.
+
+
 ### 2026-11-13 — Claude (검토·배포: Grok PR #74, 이슈 #78)
 
 PR #74(owner: grok) 블로그 품질 파이프라인. `BLOG_QUALITY=1`일 때만 검색의도→개요→초안→자기검토→재작성→점수(80점·필수 항목) 경로를 타고, 미달이면 보류·이유 기록. `BLOG_DAILY_POSTS` 기본 2(최대 4), 하루 2편은 07:15·17:15 KST 슬롯(플래그가 꺼져도 슬롯은 적용). 관리 화면에 점수·보류 이유·거절(사유는 다음 프롬프트에 반영)·하루 편수. 시험 `tests/blog-quality.test.mjs` 8개.
