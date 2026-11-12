@@ -972,6 +972,7 @@ ADMIN_BUNDLE = '\n'.join([
     'const BLOG_TOOLS = ' + json.dumps(BLOG_TOOLS, ensure_ascii=False) + ';',
     'const BLOG_EXIST = ' + json.dumps(BLOG_EXIST, ensure_ascii=False) + ';',
     'const BLOG_IDXN_KEY = ' + json.dumps(BLOG_IDXN_KEY) + ';',
+    '// ---- blog quality: src/blog/quality.mjs ----', _mod('src/blog/quality.mjs'),
     (ROOT / 'src/blog/blog.js').read_text(encoding='utf-8'),
     'const PAGE_HASH = ' + json.dumps({k: hashlib.sha1(v.encode('utf-8')).hexdigest()[:12] for k, v in pages.items() if not k.startswith('/admin')}, ensure_ascii=False) + ';',
     (ROOT / 'src/seo/seo.js').read_text(encoding='utf-8'), ''])
