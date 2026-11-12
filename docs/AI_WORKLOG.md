@@ -57,6 +57,13 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-13 — Claude (검토·배포: PR #65, 사용자 결정 "진행")
+
+PR #65(owner: grok) 운영자 전용 Workers AI 초안 도구 `/admin/ai/`(번역·블로그·Q&A·실시간 요약·SEO 초안). 결과는 모두 초안 파일, 게시·등록·삭제 없음. `ADMIN_TOKEN`(16자 이상, 비밀값)이 없으면 화면·API 모두 404, 틀리면 401(상수 시간 비교). 하루 호출 상한 기본 40(UTC), 크론 `ADMIN_AI_CRON` 기본 꺼짐. `wrangler.toml`에 `[ai] binding = "AI"` 추가(Workers AI 무료 하루 10,000 뉴런). main merge 충돌: `wrangler.toml`(블로그 캡처 주석과 AI 바인딩 둘 다 유지), `src/admin/admin.js`(main의 통계 제외 버튼·IP 안내 + #65의 "내부 AI 초안" 링크). 시험 6종 통과.
+
+켜기(사용자): Cloudflare 대시보드 → dogubox → 설정 → 변수 및 비밀 → `ADMIN_TOKEN` 비밀값 추가.
+
+
 ### 2026-11-13 — Claude (검토·배포: Grok PR #77)
 
 PR #77(owner: grok) `/admin/blog/` 편집기를 티스토리식 편집기(contenteditable, CSP 호환)로 바꿈. 저장 HTML은 서버에서 허용 목록 방식으로 다시 씀(`bSanitizeHtml`: 허용 태그·속성만, `on*`·`javascript:`·`//`주소·svg·script·iframe 제거, img는 https·/blog/만). 예약 공개(`sched`) 추가. 시험 `tests/blog-editor.test.mjs`. main merge 때 `bQualityBody` 충돌 → 예약 공개와 자동 공개 스위치 수정 둘 다 살림. Claude가 XSS 11종 입력으로 sanitizer 확인.
