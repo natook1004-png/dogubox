@@ -44,6 +44,20 @@ head_sampling_rate = 1
 enabled = true
 invocation_logs = true
 
+# 블로그 품질 파이프라인은 기본 꺼짐. 대시보드 변수로만 켠다.
+#   BLOG_QUALITY = "1"       검색의도→개요→초안→자기검토→재작성→점수. 미달이면 보류하고 알림
+#   BLOG_DAILY_POSTS = "2"   하루 편수 1~4. 비우면 2. 관리 화면 값이 우선
+#   BLOG_CAPTURE = "1"       공식 공개 화면을 한 브라우저 세션에서 캡처
+#   BLOG_IMAGES_PUBLIC = "https://버킷공개주소"  경로·쿼리 없는 https 원본만
+# 바인딩이 없으면 캡처는 호출하지 않고 사진·단계 그림을 유지한다.
+# Browser Rendering 무료: 하루 10분, 동시 3개. 유료: 월 10시간 후 시간당 $0.09, 동시 10개 후 개당 $2.
+# [browser]
+# binding = "BROWSER"
+#
+# [[r2_buckets]]
+# binding = "BLOG_IMAGES"
+# bucket_name = "dogubox-blog-images"
+
 # 운영자 전용 Workers AI (src/admin/internal-ai.mjs). 비밀값 ADMIN_TOKEN 은 여기 넣지 않는다.
 #   npx wrangler secret put ADMIN_TOKEN
 # 실시간 요약 크론은 기본 꺼짐. 켜려면 대시보드 변수 ADMIN_AI_CRON = "1" (이 파일에는 넣지 않음).
