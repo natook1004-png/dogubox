@@ -57,6 +57,11 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-13 — Claude (검토·배포: PR #68, 사용자 결정 "진행")
+
+PR #68(owner: grok) 운영자 자동화: 트리거 → Workers AI 초안 → 운영자 메일 → `/admin/ai/` 자동화 탭에서 승인. 승인해도 공개·답변하지 않음. 받는 사람은 `ADMIN_NOTIFY_EMAIL` 하나로 고정. 모두 기본 꺼짐: `ADMIN_WORKFLOWS`·항목별 `ADMIN_WF_*`, `[[send_email]]` 바인딩은 주석(Email Routing 검증 뒤 사용자), 없으면 `RESEND_API_KEY`가 있을 때만. 냉각 시간·하루 호출 상한 공유. 이 배포로 #74 블로그 보류 메일(`iaiDeliverEmail`)도 설정되면 동작. 시험 8종 통과.
+
+
 ### 2026-11-13 — Claude (검토·배포: PR #66, 사용자 결정 "진행")
 
 PR #66(owner: grok) `/admin/ai/`에 탭 7개(사이트 점검·오류 로그 분석·통계 해석·키워드 기회·새 도구 문구·서식 문구 검수·이미지 대체 텍스트). 모두 초안, 파일 수정·게시·발송·장부·USERS 접근 없음. 인증·하루 상한은 #65와 같음. 점검 크론 `ADMIN_AI_HEALTH_CRON`·알림 `ADMIN_AI_NOTIFY` 기본 꺼짐(알림 채널 구현 없음). 비전 모델은 Meta 라이선스 동의(사용자) 뒤에만. 시험 `tests/internal-ai-ext.mjs` 포함 7종 통과.
