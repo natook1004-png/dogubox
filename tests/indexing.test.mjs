@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  INDEXNOW_ENDPOINT, AI_BOTS, indexnowKey, indexnowKeyBody, indexnowDedupe, indexnowDiff,
+  INDEXNOW_ENDPOINT, INDEXNOW_NAVER, AI_BOTS, indexnowKey, indexnowKeyInfo, indexnowKeyBody, indexnowDedupe, indexnowDiff,
   indexnowBatches, indexnowPost, indexnowRecord, indexnowShouldSend, indexnowExpandLocales,
+  indexnowPlan, indexnowNormalizeState, indexnowRemember,
   sitemapIncludeStatic, sitemapUrlset, sitemapDocument, parseSitemapXml, robotsTxt, xmlEsc, pickLastmod,
 } from '../src/seo/indexnow.mjs';
 
@@ -59,6 +60,52 @@ test('한 묶음은 1만 개를 넘지 않는다', () => {
   assert.equal(batches[1].length, 1);
 });
 
+test('대시보드 키가 우선이고, 없으면 넘긴 공개 키로 동작한다', () => {
+  const fallback = 'abcdef1234567890';
+  assert.equal(indexnowKey({}), '');
+  assert.equal(indexnowKeyInfo({}).source, '없음');
+  assert.equal(indexnowKey({}, fallback), fallback);
+  assert.equal(indexnowKeyInfo({}, fallback).source, '기본 공개 키');
+  assert.equal(indexnowKey({INDEXNOW_KEY: 'short'}, fallback), fallback);
+  assert.equal(indexnowKey({INDEXNOW_KEY: KEY}, fallback), KEY);
+  assert.equal(indexnowKeyInfo({INDEXNOW_KEY: KEY}, fallback).source, 'INDEXNOW_KEY');
+  assert.equal(indexnowKeyBody({}, '/' + fallback + '.txt', fallback), fallback);
+  assert.equal(indexnowKeyBody({INDEXNOW_KEY: KEY}, '/' + KEY + '.txt', fallback), KEY);
+});
+
+test('번역 페이지는 사이트맵에서 빠지고 한국어 주소는 남는다', () => {
+  assert.equal(sitemapIncludeStatic('/en/', ''), false);
+  assert.equal(sitemapIncludeStatic('/en/pdf-merge/', ''), false);
+  assert.equal(sitemapIncludeStatic('/ja/pdf-merge/', ''), false);
+  assert.equal(sitemapIncludeStatic('/zh-cn/pdf-merge/', ''), false);
+  assert.equal(sitemapIncludeStatic('/pdf-merge/', ''), true);
+  assert.equal(sitemapIncludeStatic('/', ''), true);
+});
+
+test('이미 보낸 주소는 다시 고르지 않고, 네이버는 많이 Bing은 50개만', () => {
+  const entries = [
+    {url: 'https://dogubox.kr/a/', path: '/a/', lastmod: '2026-01-01'},
+    {url: 'https://dogubox.kr/b/', path: '/b/', lastmod: '2026-02-02'},
+  ];
+  const kept = indexnowPlan(entries, {sent: ['/a/']}, {});
+  assert.deepEqual(indexnowNormalizeState({sent: ['/a/']}).eng['네이버'], ['/a/']);
+  assert.deepEqual(kept.find(p => p.name === '네이버').urls, ['https://dogubox.kr/b/']);
+  const changed = indexnowPlan(entries, {eng: {'네이버': ['/a/']}, lastmod: {'/a/': '2020-01-01'}}, {});
+  assert.deepEqual(changed.find(p => p.name === '네이버').urls, [
+    'https://dogubox.kr/a/',
+    'https://dogubox.kr/b/',
+  ]);
+  const many = Array.from({length: 60}, (_, i) => ({url: 'https://dogubox.kr/p' + i + '/', path: '/p' + i + '/', lastmod: '2026-01-01'}));
+  const plans = indexnowPlan(many, {}, {});
+  assert.equal(plans.find(p => p.name === '네이버').urls.length, 60);
+  assert.equal(plans.find(p => p.name === '네이버').endpoint, INDEXNOW_NAVER);
+  assert.equal(plans.find(p => p.name === 'Bing').urls.length, 50);
+  assert.equal(plans.find(p => p.name === '공용').urls.length, 50);
+  const remembered = indexnowRemember({sent: ['/a/']}, '네이버', ['https://dogubox.kr/b/'], entries, ['/a/', '/b/'], false);
+  assert.deepEqual(remembered.eng['네이버'].sort(), ['/a/', '/b/']);
+  assert.equal(remembered.lastmod['/b/'], '2026-02-02');
+});
+
 test('키가 없으면 fetch 를 호출하지 않는다', async () => {
   let called = 0;
   const result = await indexnowPost(() => { called++; return Promise.resolve({status: 200, text: async () => ''}); }, {
@@ -84,6 +131,11 @@ test('200·202 는 접수로 기록하고 4xx 는 주소를 갱신하지 않는�
   assert.equal(ok.ok, true);
   assert.equal(ok.status, 202);
   assert.equal(seen.length, 1);
+  const naver = await indexnowPost(async (u) => { seen.push(u); return {status: 200, text: async () => ''}; }, {
+    host: 'dogubox.kr', key: KEY, urlList: ['https://dogubox.kr/a/'], endpoint: INDEXNOW_NAVER,
+  });
+  assert.equal(naver.ok, true);
+  assert.equal(seen[seen.length - 1], INDEXNOW_NAVER);
   const saved = indexnowRecord({urls: {}}, ['https://dogubox.kr/a/'], {'https://dogubox.kr/a/': '2026-04-01'}, ok, '2026-04-02T00:00:00.000Z');
   assert.equal(saved.urls['https://dogubox.kr/a/'], '2026-04-01');
   assert.equal(saved.status, 202);

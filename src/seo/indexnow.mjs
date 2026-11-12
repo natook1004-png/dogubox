@@ -1,19 +1,44 @@
-// IndexNow 순수 함수. 키는 env.INDEXNOW_KEY 만 사용한다. 없으면 기능은 꺼지고 호출자는 아무것도 보내지 않는다.
-// 제출 주소는 하나다. https://api.indexnow.org/indexnow 가 Bing·네이버·Yandex·Seznam 에 나눠 준다.
+// IndexNow 순수 함수.
+// 키: 대시보드 변수 INDEXNOW_KEY 가 있으면 그것. 없으면 호출자가 넘긴 공개 키(빌드의 BLOG_IDXN_KEY)로 계속 동작한다. 둘 다 없으면 끈다.
+// 전송: 네이버 직접 주소가 우선(운영에서 200). Bing·공용 주소는 한 번에 50개(429를 피하려고). 기록 키 이름은 idxn_site.
 
 export const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
+export const INDEXNOW_NAVER = 'https://searchadvisor.naver.com/indexnow';
+export const INDEXNOW_BING = 'https://www.bing.com/indexnow';
+export const INDEXNOW_ENDS = [
+  ['네이버', INDEXNOW_NAVER, 10000],
+  ['Bing', INDEXNOW_BING, 50],
+  ['공용', INDEXNOW_ENDPOINT, 50],
+];
 export const INDEXNOW_BATCH = 10000;
 export const SITEMAP_INDEX_AT = 45000;
+export const SITEMAP_LANG_PREFIXES = ['en', 'ja', 'zh-cn', 'zh-tw', 'es', 'pt', 'id', 'hi'];
 
 const KEY_RE = /^[A-Za-z0-9-]{8,128}$/;
 
-export function indexnowKey(env) {
-  const raw = env && env.INDEXNOW_KEY != null ? String(env.INDEXNOW_KEY).trim() : '';
-  return KEY_RE.test(raw) ? raw : '';
+function indexnowNormalizeKey(raw) {
+  const s = raw == null ? '' : String(raw).trim();
+  return KEY_RE.test(s) ? s : '';
 }
 
-export function indexnowKeyBody(env, pathname) {
-  const key = indexnowKey(env);
+export function indexnowKeyInfo(env, fallback) {
+  const fromEnv = indexnowNormalizeKey(env && env.INDEXNOW_KEY);
+  if (fromEnv) return {key: fromEnv, source: 'INDEXNOW_KEY'};
+  let fb = fallback;
+  if (fb == null) {
+    try { fb = typeof BLOG_IDXN_KEY !== 'undefined' ? BLOG_IDXN_KEY : ''; } catch (e) { fb = ''; }
+  }
+  const built = indexnowNormalizeKey(fb);
+  if (built) return {key: built, source: '기본 공개 키'};
+  return {key: '', source: '없음'};
+}
+
+export function indexnowKey(env, fallback) {
+  return indexnowKeyInfo(env, fallback).key;
+}
+
+export function indexnowKeyBody(env, pathname, fallback) {
+  const key = indexnowKey(env, fallback);
   if (!key) return null;
   return pathname === '/' + key + '.txt' ? key : null;
 }
@@ -119,9 +144,11 @@ export function indexnowRecord(state, submitted, lastmods, result, nowIso) {
 export async function indexnowPost(fetchImpl, opts) {
   const fetchFn = fetchImpl || fetch;
   const key = String((opts && opts.key) || '');
-  const urlList = indexnowDedupe((opts && opts.urlList) || []).slice(0, INDEXNOW_BATCH);
+  const limit = Math.max(1, Math.min(Number(opts && opts.limit) || INDEXNOW_BATCH, INDEXNOW_BATCH));
+  const urlList = indexnowDedupe((opts && opts.urlList) || []).slice(0, limit);
   if (!key || !urlList.length) return {status: 0, ok: false, skipped: true, count: 0, reason: !key ? 'off' : 'empty'};
   const host = opts.host;
+  const endpoint = (opts && opts.endpoint) || INDEXNOW_ENDPOINT;
   const body = JSON.stringify({
     host,
     key,
@@ -129,7 +156,7 @@ export async function indexnowPost(fetchImpl, opts) {
     urlList,
   });
   try {
-    const r = await fetchFn(INDEXNOW_ENDPOINT, {
+    const r = await fetchFn(endpoint, {
       method: 'POST',
       headers: {'content-type': 'application/json; charset=utf-8'},
       body,
@@ -145,14 +172,85 @@ export async function indexnowPost(fetchImpl, opts) {
   }
 }
 
-export function sitemapIncludeStatic(path, html) {
+export function sitemapIncludeStatic(path, html, langCodes) {
   if (!path || typeof path !== 'string') return false;
   if (path.includes('?') || path.includes('#')) return false;
   if (/demo/i.test(path)) return false;
   if (path.startsWith('/admin') || path.startsWith('/api') || path.startsWith('/auth')) return false;
   if (path.startsWith('/blog/draft') || path.startsWith('/blog/_review')) return false;
+  const codes = langCodes || SITEMAP_LANG_PREFIXES;
+  const first = path.split('/').filter(Boolean)[0] || '';
+  if (codes.indexOf(first) >= 0) return false;
   if (html && /<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(html)) return false;
   return true;
+}
+
+export function indexnowPath(url) {
+  try {
+    const u = new URL(String(url || ''));
+    const path = u.pathname || '/';
+    if (path === '/' || path.endsWith('/')) return path;
+    const last = path.split('/').pop() || '';
+    return last.includes('.') ? path : path + '/';
+  } catch (e) { return ''; }
+}
+
+export function indexnowNormalizeState(raw) {
+  const state = raw && typeof raw === 'object' ? raw : {};
+  const eng = Object.assign({}, state.eng || {});
+  if (!Array.isArray(eng['네이버']) && Array.isArray(state.sent)) eng['네이버'] = state.sent.slice();
+  for (const name of ['네이버', 'Bing', '공용']) if (!Array.isArray(eng[name])) eng[name] = [];
+  return {
+    eng,
+    lastmod: Object.assign({}, state.lastmod || {}),
+    at: state.at || '',
+    last: state.last || state.response || '',
+    response: state.response || state.last || '',
+    count: state.count || 0,
+  };
+}
+
+export function indexnowRows(entries) {
+  return (entries || []).map(e => {
+    const url = e.url || e.loc || '';
+    return {url, path: e.path || indexnowPath(url), lastmod: String(e.lastmod || '')};
+  }).filter(e => e.url && e.path);
+}
+
+export function indexnowPlan(entries, state, opt) {
+  const st = indexnowNormalizeState(state);
+  const rows = indexnowRows(entries);
+  const o = opt || {};
+  const only = o.only ? new Set(indexnowDedupe(o.only)) : null;
+  const plans = [];
+  for (const [name, endpoint, cap] of INDEXNOW_ENDS) {
+    const done = new Set(o.all ? [] : (st.eng[name] || []));
+    const urls = [];
+    for (const e of rows) {
+      if (only && !only.has(e.url)) continue;
+      const prev = Object.prototype.hasOwnProperty.call(st.lastmod, e.path) ? st.lastmod[e.path] : null;
+      const changed = prev != null && String(prev) !== e.lastmod;
+      if (only || o.all || !done.has(e.path) || changed) urls.push(e.url);
+    }
+    plans.push({name, endpoint, cap, urls: indexnowDedupe(urls).slice(0, cap)});
+  }
+  return plans;
+}
+
+export function indexnowRemember(state, engine, sentUrls, entries, keepPaths, replace) {
+  const st = indexnowNormalizeState(state);
+  const byUrl = {};
+  for (const e of indexnowRows(entries)) byUrl[e.url] = e;
+  const have = new Set(replace ? [] : (st.eng[engine] || []));
+  for (const u of sentUrls || []) {
+    const e = byUrl[u];
+    if (!e) continue;
+    have.add(e.path);
+    st.lastmod[e.path] = e.lastmod;
+  }
+  const keep = keepPaths ? new Set(keepPaths) : null;
+  st.eng[engine] = [...have].filter(p => !keep || keep.has(p));
+  return st;
 }
 
 export function sitemapKoPath(path, langCodes) {

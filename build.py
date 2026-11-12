@@ -1060,8 +1060,9 @@ const ROUTER = {
 export default {
   async fetch(request, env, ctx) {
     const res = await ROUTER.fetch(request, env, ctx);
-    if (!new URL(request.url).hostname.endsWith('.workers.dev')) return res;
-    const r = new Response(res.body, res); r.headers.set('x-robots-tag', 'noindex, nofollow'); return r;
+    const out = await applyAnalyticsOptOut(request, env, res);
+    if (!new URL(request.url).hostname.endsWith('.workers.dev')) return out;
+    const r = new Response(out.body, out); r.headers.set('x-robots-tag', 'noindex, nofollow'); return r;
   },
   scheduled(event, env, ctx) { return ROUTER.scheduled(event, env, ctx); }
 };
@@ -1071,12 +1072,15 @@ BLOG_SHELL = page('@@T@@', '@@D@@', '@@B@@', '/blog/', kind='guide')
 QNA_SHELL = page('@@T@@', '@@D@@', '<link rel="stylesheet" href="' + KXCSS + '">@@B@@', '/qna/', kind='doc')
 BLOG_TOOLS = [{k: t.get(k, '') for k in ('slug', 'short', 'desc', 'icon', 'card')} for t in tools]
 BLOG_EXIST = sorted({re.sub(r'\s*\|.*$', '', m) for m in re.findall(r'<title>([^<]+)</title>', '\n'.join(pages.values()))})
+# IndexNow 키 파일로 이미 공개된 값이다. API 비밀값이 아니다. 대시보드 INDEXNOW_KEY 가 있으면 그 값을 쓴다.
+BLOG_IDXN_KEY = '60de6820f1dc308838f2d3179741607e'
 # 운영자 전용 방문 통계(/admin/) 번들: Codex 통계 모듈 2개 + 관리 라우트 + 화면
 def _mod(path):
     t = (ROOT / path).read_text(encoding='utf-8')
     t = re.sub(r'^import [^\n]*\n', '', t, flags=re.M)
     return re.sub(r'^export (?=(?:async )?(?:const|function) )', '', t, flags=re.M)
 ADMIN_BUNDLE = '\n'.join([
+    '// ---- admin: src/admin/analytics-optout.js ----', _mod('src/admin/analytics-optout.js'),
     '// ---- admin: src/admin/dogubox-funnel.js ----', _mod('src/admin/dogubox-funnel.js'),
     '// ---- admin: src/admin/dogubox-analytics.js ----', _mod('src/admin/dogubox-analytics.js'),
     'const ADMIN_CSS = ' + json.dumps((ROOT / 'src/admin/ui.css').read_text(encoding='utf-8'), ensure_ascii=False) + ';',
@@ -1091,6 +1095,7 @@ ADMIN_BUNDLE = '\n'.join([
     'const QNA_SHELL = ' + json.dumps(QNA_SHELL, ensure_ascii=False).replace('</', '<\\/') + ';',
     'const BLOG_TOOLS = ' + json.dumps(BLOG_TOOLS, ensure_ascii=False) + ';',
     'const BLOG_EXIST = ' + json.dumps(BLOG_EXIST, ensure_ascii=False) + ';',
+    'const BLOG_IDXN_KEY = ' + json.dumps(BLOG_IDXN_KEY) + ';',
     '// ---- seo: src/seo/indexnow.mjs ----', _mod('src/seo/indexnow.mjs'),
     (ROOT / 'src/blog/blog.js').read_text(encoding='utf-8'),
     'const PAGE_HASH = ' + json.dumps({k: hashlib.sha1(v.encode('utf-8')).hexdigest()[:12] for k, v in pages.items() if not k.startswith('/admin')}, ensure_ascii=False) + ';',

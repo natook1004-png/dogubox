@@ -276,7 +276,7 @@ async function collectIndexEntries(env) {
   const entries = [];
   const codes = (typeof SITEMAP_LANGS !== 'undefined' && SITEMAP_LANGS) || ['en', 'ja', 'zh-cn', 'zh-tw', 'es', 'pt', 'id', 'hi'];
   for (const k of Object.keys(PAGES)) {
-    if (!sitemapIncludeStatic(k, PAGES[k])) continue;
+    if (!sitemapIncludeStatic(k, PAGES[k], codes)) continue;
     const loc = o + (k === '/' ? '/' : k);
     const ko = sitemapKoPath(k, codes);
     entries.push({loc, lastmod: pickLastmod(PAGE_LASTMOD && PAGE_LASTMOD[k], kv && kv[k] && kv[k][1], typeof LASTMOD !== 'undefined' ? LASTMOD : ''), alternates: (typeof SITEMAP_ALT !== 'undefined' && SITEMAP_ALT && SITEMAP_ALT[ko]) || []});
@@ -297,34 +297,46 @@ async function collectIndexEntries(env) {
 }
 async function indexnowRun(env, opt) {
   opt = opt || {};
-  const key = indexnowKey(env);
-  if (!key) return {text: 'IndexNow 꺼짐 (INDEXNOW_KEY 없음)', status: 0, count: 0, skipped: true, ok: false};
-  if (!env || !env.BLOG) return {text: 'IndexNow 저장소 없음', status: 0, count: 0, skipped: true, ok: false};
-  const state = await bJSON(env, 'idxn_state', {});
+  const info = indexnowKeyInfo(env);
+  if (!info.key) return {text: 'IndexNow 꺼짐 (INDEXNOW_KEY 없음, 기본 공개 키 없음)', status: 0, count: 0, skipped: true, ok: false, source: info.source};
+  if (!env || !env.BLOG) return {text: 'IndexNow 저장소 없음', status: 0, count: 0, skipped: true, ok: false, source: info.source};
+  const state = indexnowNormalizeState(await bJSON(env, 'idxn_site', {}));
   const now = Date.now();
-  if (!indexnowShouldSend(state, now, opt)) return {text: 'IndexNow 간격 대기', status: state.status || 0, count: 0, skipped: true, ok: false, at: state.at || ''};
-  const entries = await collectIndexEntries(env);
-  const lastmods = {};
-  for (const e of entries) lastmods[e.loc] = e.lastmod || '';
-  let todo;
-  if (opt.only) todo = indexnowExpandLocales(opt.only, typeof SITEMAP_ALT !== 'undefined' ? SITEMAP_ALT : {});
-  else if (opt.all) todo = indexnowDedupe(entries.map(e => e.loc));
-  else todo = indexnowDiff(entries.map(e => ({url: e.loc, lastmod: e.lastmod || ''})), state.urls || {});
-  const host = (typeof PRIMARY !== 'undefined' && PRIMARY) ? PRIMARY : 'dogubox.kr';
-  if (!todo.length) {
-    const next = indexnowRecord(state, [], lastmods, {status: state.status || 0, ok: false, skipped: true, count: 0, reason: '변경 없음'}, new Date(now).toISOString());
-    next.response = '변경 없음'; next.count = 0;
-    await bPut(env, 'idxn_state', next);
-    return {text: 'IndexNow 변경 없음', status: 0, count: 0, skipped: true, ok: true, at: next.at};
+  if (!indexnowShouldSend(state, now, opt)) return {text: 'IndexNow 간격 대기', status: 0, count: 0, skipped: true, ok: false, at: state.at || '', source: info.source};
+  const entries = (await collectIndexEntries(env)).map(e => ({url: e.loc, path: indexnowPath(e.loc), lastmod: e.lastmod || ''}));
+  if (opt.only) {
+    const known = new Set(entries.map(e => e.url));
+    for (const u of indexnowDedupe(opt.only)) {
+      if (known.has(u)) continue;
+      entries.push({url: u, path: indexnowPath(u), lastmod: new Date(now).toISOString().slice(0, 10)});
+    }
   }
-  const batches = indexnowBatches(todo, 10000);
-  const batch = batches[0];
-  const result = await indexnowPost(fetch, {host, key, urlList: batch});
-  const next = indexnowRecord(state, batch, lastmods, result, new Date(now).toISOString());
-  if (batches.length > 1) next.response += ' · 남은 묶음 ' + (batches.length - 1);
-  await bPut(env, 'idxn_state', next);
-  try { console.log(JSON.stringify({indexnow: true, status: result.status, count: batch.length, ok: !!result.ok, left: Math.max(0, batches.length - 1)})); } catch (e) {}
-  return {text: 'IndexNow ' + next.response, status: result.status, count: batch.length, ok: !!result.ok, at: next.at, skipped: false};
+  const plans = indexnowPlan(entries, state, opt);
+  const host = (typeof PRIMARY !== 'undefined' && PRIMARY) ? PRIMARY : 'dogubox.kr';
+  const keep = entries.map(e => e.path);
+  let next = state;
+  const bits = [];
+  let sent = 0;
+  let naverStatus = 0;
+  for (const plan of plans) {
+    if (!plan.urls.length) { bits.push(plan.name + ' 새 주소 없음'); continue; }
+    const result = await indexnowPost(fetch, {host, key: info.key, urlList: plan.urls, endpoint: plan.endpoint, limit: plan.cap});
+    bits.push(plan.name + ' ' + plan.urls.length + '개 ' + (result.status || '실패'));
+    if (plan.name === '네이버') naverStatus = result.status || 0;
+    if (result.ok) {
+      next = indexnowRemember(next, plan.name, plan.urls, entries, keep, !!opt.all);
+      sent += plan.urls.length;
+    }
+    try { console.log(JSON.stringify({indexnow: true, engine: plan.name, status: result.status, count: plan.urls.length, ok: !!result.ok, source: info.source})); } catch (e) {}
+  }
+  const summary = bits.join(' / ');
+  next.at = new Date(now).toISOString();
+  next.last = summary;
+  next.response = summary;
+  next.count = sent;
+  await bPut(env, 'idxn_site', next);
+  const text = (summary && summary.indexOf('새 주소 없음') === 0 && bits.every(x => /새 주소 없음/.test(x)) ? 'IndexNow 변경 없음' : 'IndexNow ' + summary);
+  return {text, status: naverStatus, count: sent, ok: naverStatus === 200 || naverStatus === 202, at: next.at, skipped: sent === 0, source: info.source};
 }
 async function bIndexNow(env, slugs) {
   const o = 'https://' + ((typeof PRIMARY !== 'undefined' && PRIMARY) ? PRIMARY : 'dogubox.kr');
@@ -691,7 +703,9 @@ async function handleBlogAdmin(request, env, url, authed) {
     return new Response(null, {status: 303, headers: {location: '/admin/blog/?m=' + encodeURIComponent(msg.slice(0, 200)), ...ADMIN_H}});
   }
   if (p !== '/admin/blog/') return Response.redirect(url.origin + '/admin/blog/', 303);
-  const [idx, cfg, log, topics, ix] = await Promise.all([bJSON(env, 'idx', []), bJSON(env, 'cfg', {auto: false}), bJSON(env, 'log', []), bJSON(env, 'topics', []), bJSON(env, 'idxn_state', {})]);
+  const [idx, cfg, log, topics, ixRaw] = await Promise.all([bJSON(env, 'idx', []), bJSON(env, 'cfg', {auto: false}), bJSON(env, 'log', []), bJSON(env, 'topics', []), bJSON(env, 'idxn_site', {})]);
+  const keyInfo = indexnowKeyInfo(env);
+  const ixn = indexnowNormalizeState(ixRaw);
   let seoSec = ''; try { seoSec = await seoAdminSection(env); } catch (e) { seoSec = ''; }
   const btn = (a, id, label, extra) => '<form method="post" action="/admin/blog/act" style="display:inline"><input type="hidden" name="a" value="' + a + '">' + (id ? '<input type="hidden" name="id" value="' + id + '">' : '') + '<button type="submit"' + (extra || '') + '>' + label + '</button></form>';
   const st = {pub: '공개', draft: '승인 대기', hold: '기준 미달', trash: '숨김'};
@@ -702,7 +716,7 @@ async function handleBlogAdmin(request, env, url, authed) {
   const body = '<main class="dogubox-shell"><header class="dogubox-heading"><div><a href="/admin/">← 통계</a><p class="dogubox-eyebrow">운영자 전용</p><h1>블로그 관리</h1><p>' + conf + ' · 하루 ' + BLOG_PER_DAY + '편 (오늘 ' + idx.filter(x => x.created && x.created.slice(0, 10) === bKST() && (x.status === 'pub' || x.status === 'draft')).length + '편)</p></div></header>' +
     (m ? '<p class="dogubox-note" style="background:#eef8f1;padding:10px 12px;border-radius:10px">' + bEsc(m) + '</p>' : '') +
     '<section style="margin:12px 0">' + btn('gen', '', '지금 초안 만들기 (1~3분)') + ' ' + (cfg.auto ? btn('auto_off', '', '자동 공개 끄기') + ' <b>자동 공개 켜짐</b> (숫자 포함·미달 글은 승인 대기)' : btn('auto_on', '', '자동 공개 켜기') + ' 자동 공개 꺼짐 — 초안은 승인 후 공개') + '</section>' +
-    '<section style="margin:12px 0;padding:10px 12px;background:#f6f8fc;border-radius:10px"><b>검색엔진 알림 (IndexNow)</b> ' + (indexnowKey(env) ? '켜짐' : '꺼짐 — INDEXNOW_KEY 없음') + '<br><small>마지막 시각: ' + bEsc(ix.at || '없음') + ' · 보낸 개수: ' + bEsc(ix.count == null ? 0 : ix.count) + ' · 응답: ' + bEsc((ix.status || '') + ' ' + (ix.response || '')) + '</small><br>' + btn('idxn_new', '', '변경된 주소만 보내기') + ' ' + btn('idxn_all', '', '전체 다시 보내기') + ' <small>위 시각·개수·응답은 읽기 전용입니다. 같은 일정(하루 4번)이 사이트맵 lastmod 가 바뀐 주소만 https://api.indexnow.org/indexnow 로 보냅니다.</small></section>' +
+    '<section style="margin:12px 0;padding:10px 12px;background:#f6f8fc;border-radius:10px"><b>검색엔진 알림 (IndexNow)</b> ' + (keyInfo.key ? '켜짐' : '꺼짐') + ' · 키 출처: ' + bEsc(keyInfo.source === 'INDEXNOW_KEY' ? '대시보드 INDEXNOW_KEY (기본 공개 키보다 우선)' : keyInfo.source === '기본 공개 키' ? '기본 공개 키 (INDEXNOW_KEY 없음. 예전 키 파일로 계속 보냄)' : '없음') + '<br><small>보낸 주소 ' + bEsc(INDEXNOW_ENDS.map(e => e[0] + ' ' + ((ixn.eng || {})[e[0]] || []).length).join(' · ')) + (ixn.last ? ' · 마지막: ' + bEsc(ixn.at || '') + ' · ' + bEsc(ixn.last) : '') + '</small><br>' + btn('idxn_new', '', '변경된 주소만 보내기') + ' ' + btn('idxn_all', '', '전체 다시 보내기') + ' <small>네이버 직접 주소는 한 번에 1만 개, Bing·공용 주소는 50개. 이미 idxn_site 에 있는 주소는 다시 보내지 않습니다.</small></section>' +
     seoSec +
     '<table style="width:100%;border-collapse:collapse;font-size:14px" border="1" cellpadding="6"><thead><tr><th>상태</th><th>글</th><th>동작</th></tr></thead><tbody>' + (rows || '<tr><td colspan="3">아직 글이 없습니다.</td></tr>') + '</tbody></table>' +
     '<h2 style="font-size:17px;margin-top:22px">주제 대기열 ' + topics.length + '개 ' + btn('topics_clear', '', '비우기') + '</h2><ol>' + topics.map(t => '<li>' + bEsc(t.t) + ' <small>(' + bEsc(t.cat) + ' · ' + bEsc(t.tools.join(',')) + ')</small></li>').join('') + '</ol>' +

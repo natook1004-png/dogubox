@@ -6,33 +6,40 @@ const periods=['today','week','month'];
 const unknown=(reason)=>({status:'UNMEASURED',value:null,reason});
 const goodNumber=n=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0;
 export function toolMetrics(rows){
- if(!Array.isArray(rows)||rows.length>=100)throw Error('INVALID_TOOL_METRICS');
- const tools={};let total=0;
+ if(!Array.isArray(rows)||rows.length>100)throw Error('INVALID_TOOL_METRICS');
+ if(rows.length>=100)return {status:'UNMEASURED',value:null,reason:'도구 경로가 많아 숫자를 만들지 않았습니다.',tools:{}};
+ const tools={};let total=0,used=0;
  for(const row of rows){
   const path=row.dimensions?.requestPath;
   if(typeof path!=='string')throw Error('INVALID_TOOL_PATH');
-  const slug=path.replace(/^\//,'').replace(/\/$/,'');
-  if(!TOOLS.includes(slug)||!goodNumber(row.count))throw Error('INVALID_TOOL_METRICS');
-  tools[slug]=(tools[slug]||0)+row.count;total+=row.count;
+  const slug=path.split(/[?#]/)[0].replace(/^\//,'').replace(/\/$/,'');
+  if(!TOOLS.includes(slug))continue;
+  if(!goodNumber(row.count))throw Error('INVALID_TOOL_METRICS');
+  used++;tools[slug]=(tools[slug]||0)+row.count;total+=row.count;
  }
- return {status:rows.length?'OBSERVED':'UNMEASURED',value:rows.length?total:null,reason:rows.length?null:'수집 기록 없음',tools};
+ if(!used)return {status:'UNMEASURED',value:null,reason:rows.length?'도구 경로를 확인하지 못했습니다.':'수집 기록 없음',tools};
+ return {status:'OBSERVED',value:total,reason:null,tools};
 }
 export function eventSql(range){
  const start=new Date(range.start).toISOString().slice(0,19).replace('T',' '),end=new Date(range.end).toISOString().slice(0,19).replace('T',' ');
- return `SELECT blob1 AS tool, blob2 AS ev, SUM(_sample_interval * double1) AS n FROM dogubox_events WHERE timestamp >= toDateTime('${start}') AND timestamp < toDateTime('${end}') GROUP BY tool, ev LIMIT 199 FORMAT JSON`;
+ const toolList=TOOLS.map(s=>`'${s}'`).join(',');
+ return `SELECT blob1 AS tool, blob2 AS ev, SUM(_sample_interval * double1) AS n FROM dogubox_events WHERE timestamp >= toDateTime('${start}') AND timestamp < toDateTime('${end}') AND blob1 IN (${toolList}) GROUP BY tool, ev LIMIT 250 FORMAT JSON`;
 }
 export function normalizeEvents(payload){
- if(!Array.isArray(payload?.data)||payload.data.length>=199||payload.error||payload.errors?.length)throw Error('INVALID_EVENT_RESPONSE');
+ if(!Array.isArray(payload?.data)||payload.error||payload.errors?.length)throw Error('INVALID_EVENT_RESPONSE');
+ if(payload.data.length>=250)throw Error('EVENT_TRUNCATED');
  const totals=Object.fromEntries(EVENTS.map(e=>[e,null])),tools={},seen=new Set();
  for(const row of payload.data){
   // SQL JSON may encode numeric aggregates as decimal strings. Reject coercion of null/empty/NaN.
   const n=typeof row.n==='string'&&/^\d+$/.test(row.n)?Number(row.n):row.n;
-  if(!TOOLS.includes(row.tool)||!EVENTS.includes(row.ev)||!goodNumber(n)||seen.has(row.tool+':'+row.ev))throw Error('INVALID_EVENT_RESPONSE');
+  if(!TOOLS.includes(row.tool)||!EVENTS.includes(row.ev))continue;
+  if(!goodNumber(n)||seen.has(row.tool+':'+row.ev))throw Error('INVALID_EVENT_RESPONSE');
   seen.add(row.tool+':'+row.ev);totals[row.ev]=(totals[row.ev]??0)+n;
   (tools[row.tool]??={})[row.ev]=n;
  }
  // An absent event is unknown, not proof that its collector ran and observed zero.
- return {status:payload.data.length?'OBSERVED':'UNMEASURED',totals,tools,reason:payload.data.length?null:'이벤트 수집 증거 없음'};
+ // 장부 이벤트처럼 도구 이름이 아닌 행은 세지 않는다. 그런 행만 있으면 0이 아니라 미측정이다.
+ return {status:seen.size?'OBSERVED':'UNMEASURED',totals,tools,reason:seen.size?null:'이벤트 수집 증거 없음'};
 }
 async function readEventPeriod(range,env,fetchImpl){
  try{
@@ -42,7 +49,7 @@ async function readEventPeriod(range,env,fetchImpl){
   if(!response.ok)return {status:'UNMEASURED',reason:`이벤트 조회 실패 (HTTP ${response.status})`};
   const text=await response.text();if(text.length>200000)throw Error('OVERSIZED');
   return normalizeEvents(JSON.parse(text));
- }catch{return {status:'UNMEASURED',reason:'이벤트 응답 확인 실패'};}
+ }catch(e){return {status:'UNMEASURED',reason:e?.message==='EVENT_TRUNCATED'?'이벤트가 많아 숫자를 만들지 않았습니다.':'이벤트 응답 확인 실패'};}
 }
 export async function attachFunnel(result,env,{fetchImpl=fetch}={}){
  const started=env.DOGUBOX_EVENTS_STARTED_AT,startedMs=Date.parse(started||'');
@@ -66,6 +73,6 @@ export async function attachFunnel(result,env,{fetchImpl=fetch}={}){
  ];
  const warnings=[];
  if(goodNumber(result.toolViews?.month?.value)&&goodNumber(result.toolViews?.week?.value)&&result.toolViews.month.value<result.toolViews.week.value)warnings.push('공급자 응답에서 30일 도구 페이지뷰가 7일보다 작습니다. 표본 집계·기간별 차이를 확인해야 하므로 증감/전환 판단에 사용하지 마세요. 원 응답 값은 임의 보정하지 않았습니다.');
- result.funnel={status:'PARTIAL',stages,warnings,eventStartedAt:validStart?new Date(startedMs).toISOString():null,eventPeriods,tools:TOOLS.map(slug=>({slug,pageViews:result.toolViews?.week?.tools?.[slug]??null,...Object.fromEntries(EVENTS.map(e=>[e,eventPeriods.week.tools?.[slug]?.[e]??null]))})),conversion:{status:'UNMEASURED',value:null,reason:'방문·파일 수·동작 횟수는 단위/모집단이 달라 전환율을 산출하지 않습니다. 동일 실행 단위 검증 후 추가합니다.'},notes:['운영자·테스트 사용 포함. RUM 봇 제외와 도구 이벤트의 봇 제외는 동일하지 않습니다.','GSC는 연결 전이며 연결 후에도 미국 태평양 날짜·집계 지연을 별도로 표시해야 합니다.','다운로드/복사는 요청 동작 횟수로, 사용자의 저장 완료를 증명하지 않습니다.']};
+ result.funnel={status:'PARTIAL',stages,warnings,eventStartedAt:validStart?new Date(startedMs).toISOString():null,eventPeriods,tools:TOOLS.map(slug=>({slug,pageViews:result.toolViews?.week?.tools?.[slug]??null,...Object.fromEntries(EVENTS.map(e=>[e,eventPeriods.week?.tools?.[slug]?.[e]??null]))})),conversion:{status:'UNMEASURED',value:null,reason:'방문·파일 수·동작 횟수는 단위/모집단이 달라 전환율을 산출하지 않습니다. 동일 실행 단위 검증 후 추가합니다.'},notes:['이 변경 이전 숫자에는 운영자와 QA 시험 방문이 포함되어 있습니다. 제외 쿠키·제외 IP의 방문과 도구 이벤트는 그 다음부터 빠집니다.','RUM은 봇을 빼지만, 예전에 쌓인 도구 이벤트에는 그 필터가 없습니다.','GSC는 연결 전이며 연결 후에도 미국 태평양 날짜·집계 지연을 별도로 표시해야 합니다.','다운로드/복사는 요청 동작 횟수로, 사용자의 저장 완료를 증명하지 않습니다.']};
  return result;
 }
