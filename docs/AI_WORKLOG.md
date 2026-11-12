@@ -57,6 +57,11 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-13 — Claude (편의 개선: /admin/ai/ 관리자 로그인으로 열기)
+
+사용자 요청 "여기서 진행"(ADMIN_TOKEN 비밀값 없이). `/admin/ai/`를 기존 관리자 로그인(`dgb_admin` 쿠키, `ADMIN_PASSWORD`)으로 열리게 함. 쿠키가 `Path=/admin; SameSite=Strict`라 API는 `/admin/ai/api/*`로도 받음(다른 사이트 요청엔 쿠키가 안 실려 CSRF 막힘). 로그인 안 하면 페이지는 `/admin/`으로 303, API 401. `ADMIN_TOKEN` 방식도 그대로(선택). 둘 다 없으면 예전처럼 404. 시험 `tests/internal-ai-session.mjs` 추가, 전체 10종 통과.
+
+
 ### 2026-11-13 — Claude (수정·배포: PR #64, 사용자 결정 "진행")
 
 PR #64(owner: grok) 장부 "AI로 채우기": 사용자가 설정에 넣은 Google AI Studio 키로 브라우저가 사진·PDF를 Gemini에 직접 보내 전표 **초안**만 채움(서버 경유 없음, 키는 `x-goog-api-key` 헤더에만, 시트·서버 이벤트·오류 문구에 키 없음, 공용 PC 지우기 때 삭제). 저장은 사용자가 저장을 눌러야. 개인정보처리방침에 선택 기능 전송 내용 추가.
