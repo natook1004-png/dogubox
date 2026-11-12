@@ -496,7 +496,7 @@ export function iaiAdminPage(tools) {
     + "var tokenEl=document.getElementById('tok');function token(){return sessionStorage.getItem(KEY)||'';}function remember(){sessionStorage.setItem(KEY,tokenEl.value.trim());tokenEl.value='';say('이 탭의 sessionStorage에만 저장했습니다.','');}"
     + "function say(msg,kind){var p=document.getElementById('status');p.className=kind==='err'?'err':'note';p.innerHTML=esc(msg);}"
     + "function show(id,data){var el=document.getElementById(id);var file=data&&data.file;var patch=data&&data.patchFile;var head='';if(file)head+='<p><button type=\"button\" data-dl=\"file\">'+esc(file.name)+' 받기</button></p>';if(patch)head+='<p><button type=\"button\" data-dl=\"patch\">'+esc(patch.name)+' 받기</button></p>';el.innerHTML=head+'<div class=\"out\">'+esc(JSON.stringify(data,null,2))+'</div>';el.onclick=function(ev){var b=ev.target;if(!b||!b.getAttribute)return;var k=b.getAttribute('data-dl');var f=k==='patch'?patch:file;if(!f)return;var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.body],{type:f.type||'text/plain'}));a.download=f.name;a.click();};}"
-    + "function api(path,body){var t=token();if(!t){say('먼저 토큰을 이 탭에 저장하세요.','err');return Promise.resolve(null);}return fetch(path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){return {status:r.status,json:j};});}).then(function(x){if(x.status>=400){say((x.json&&x.json.message)||('오류 '+x.status),'err');return null;}say('초안을 만들었습니다. 자동으로 게시하지 않습니다.','');return x.json;}).catch(function(){say('요청에 실패했습니다.','err');return null;});}"
+    + "function api(path,body){var t=token();var h={'content-type':'application/json'};if(t){h.authorization='Bearer '+t;}else{path=path.replace('/api/admin/ai','/admin/ai/api');}return fetch(path,{method:body?'POST':'GET',credentials:'same-origin',headers:h,body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){return {status:r.status,json:j};});}).then(function(x){if(x.status>=400){say((x.json&&x.json.message)||('오류 '+x.status),'err');return null;}say('초안을 만들었습니다. 자동으로 게시하지 않습니다.','');return x.json;}).catch(function(){say('요청에 실패했습니다.','err');return null;});}"
     + "document.getElementById('save').onclick=remember;if(token())say('이 탭에 토큰이 있습니다.','');"
     + "document.getElementById('tr-go').onclick=function(){var raw=document.getElementById('tr-json').value.trim();var items;try{items=raw?JSON.parse(raw):[];}catch(e){say('문구 JSON을 확인해 주세요.','err');return;}api('/api/admin/ai/translate',{items:items}).then(function(j){if(j)show('tr-out',j);});};"
     + "document.getElementById('tr-scan').onclick=function(){api('/api/admin/ai/translate/scan',{}).then(function(j){if(j)show('tr-out',j);});};"
@@ -527,7 +527,7 @@ export function iaiAdminPage(tools) {
     + '<button type="button" class="tab" data-tab="al" role="tab" aria-selected="false">대체 텍스트</button>'
     + '<button type="button" class="tab" data-tab="wf" role="tab" aria-selected="false">자동화</button>'
     + '</div>'
-    + '<section data-panel="tok"><h2>토큰</h2><label for="tok">ADMIN_TOKEN</label><input id="tok" type="password" autocomplete="off" data-store="sessionStorage"><button id="save" type="button">이 탭에만 기억</button><p id="status" class="note" role="status"></p><button id="use" class="alt" type="button">오늘 호출 횟수</button><div id="use-out"></div></section>'
+    + '<section data-panel="tok"><h2>토큰 (선택)</h2><p class="note">관리자 로그인 상태면 비워 두세요. 로그인 없이 쓸 때만 필요합니다.</p><label for="tok">ADMIN_TOKEN</label><input id="tok" type="password" autocomplete="off" data-store="sessionStorage"><button id="save" type="button">이 탭에만 기억</button><p id="status" class="note" role="status"></p><button id="use" class="alt" type="button">오늘 호출 횟수</button><div id="use-out"></div></section>'
     + '<section data-panel="tr"><h2>다국어 번역 초안</h2><p class="note">i18n 원문 형식의 JSON 배열입니다. 예: [{"id":"pdf-merge.order","ko":"끌어서 순서를 바꿉니다"}]</p><label for="tr-json">한국어 문구</label><textarea id="tr-json" placeholder=\'[{"id":"pdf-merge.order","ko":"..."}]\'></textarea><button id="tr-go" type="button">번역 초안</button><button id="tr-scan" class="alt" type="button">남은 한국어 검사</button><div id="tr-out"></div></section>'
     + '<section data-panel="bl" hidden><h2>블로그 초안</h2><label for="bl-kw">키워드</label><input id="bl-kw" maxlength="40"><label for="bl-vol">월간 검색수 (있으면)</label><input id="bl-vol" inputmode="numeric"><label for="bl-tool">도구 슬러그</label><input id="bl-tool" list="tool-list" placeholder="pdf-merge"><datalist id="tool-list">' + opts + '</datalist><button id="bl-go" type="button">블로그 초안</button><div id="bl-out"></div></section>'
     + '<section data-panel="qn" hidden><h2>Q&amp;A 분류·답변 초안</h2><p class="note">번호가 있으면 질문만 읽습니다. 답변을 올리지 않고 지우지도 않습니다.</p><label for="qn-id">질문 번호 (선택)</label><input id="qn-id" inputmode="numeric"><label for="qn-cat">분류</label><select id="qn-cat"><option value="pdf">PDF</option><option value="image">이미지</option><option value="convert">변환</option><option value="stamp">도장·서명</option><option value="write">글쓰기</option><option value="keyword">키워드</option><option value="etc">기타</option></select><label for="qn-title">제목</label><input id="qn-title"><label for="qn-body">내용</label><textarea id="qn-body"></textarea><button id="qn-go" type="button">분류·답변 초안</button><div id="qn-out"></div></section>'
@@ -538,9 +538,26 @@ export function iaiAdminPage(tools) {
     + '</main><script>' + script + '</script></body></html>';
 }
 
-async function iaiGate(request, env, api) {
+// 관리자 로그인(dgb_admin 쿠키, ADMIN_PASSWORD)이 되어 있으면 토큰 없이 쓸 수 있다.
+// 쿠키는 Path=/admin, SameSite=Strict 이므로 API도 /admin/ai/api/* 로 받는다(다른 사이트에서 보낸 요청에는 쿠키가 실리지 않음).
+async function iaiAdminSession(request, env, d) {
+  const pw = env && typeof env.ADMIN_PASSWORD === 'string' ? env.ADMIN_PASSWORD : '';
+  if (pw.length < 12) return false;
+  const fn = d && d.adminSessionOk ? d.adminSessionOk : (typeof admSessionOk === 'function' ? admSessionOk : null);
+  if (!fn) return false;
+  try { return !!(await fn(request, pw)); } catch (e) { return false; }
+}
+async function iaiGate(request, env, api, d, viaCookiePath) {
+  if (!api || viaCookiePath) {
+    if (await iaiAdminSession(request, env, d)) return { ok: true };
+  }
   const secret = iaiSecret(env);
-  if (!secret) return { fail: api ? iaiJson({ error: 'NOT_FOUND' }, 404) : iaiHtml('<p>없는 페이지입니다.</p>', 404) };
+  const pwSet = !!(env && typeof env.ADMIN_PASSWORD === 'string' && env.ADMIN_PASSWORD.length >= 12);
+  if (!secret) {
+    if (api) return { fail: iaiJson(pwSet ? { error: 'UNAUTHORIZED', message: '관리자 로그인이 필요합니다. /admin/ 에서 로그인하세요.' } : { error: 'NOT_FOUND' }, pwSet ? 401 : 404) };
+    if (pwSet) return { fail: new Response(null, { status: 303, headers: Object.assign({ location: '/admin/' }, IAI_H) }) };
+    return { fail: iaiHtml('<p>없는 페이지입니다.</p>', 404) };
+  }
   if (!api) return { ok: true };
   if (!(await iaiBearerOk(request, secret))) return { fail: iaiJson({ error: 'UNAUTHORIZED', message: '인증이 필요합니다.' }, 401) };
   return { ok: true };
@@ -570,15 +587,18 @@ async function iaiLoadSnap(env) {
 
 export async function handleInternalAi(request, env, url, deps) {
   const d = iaiDeps(deps);
+  // /admin/ai/api/* 는 관리자 로그인 쿠키로 부르는 같은 API다.
+  const viaCookiePath = url.pathname.startsWith('/admin/ai/api/');
+  if (viaCookiePath) { url = new URL(url.href); url.pathname = '/api/admin/ai/' + url.pathname.slice('/admin/ai/api/'.length); }
   const path = url.pathname.replace(/\/+$/, '') || '/';
   const api = path.startsWith('/api/admin/ai');
   if (path === '/admin/ai' && url.pathname !== '/admin/ai/') {
-    const gate0 = await iaiGate(request, env, false);
+    const gate0 = await iaiGate(request, env, false, d, false);
     if (gate0.fail) return gate0.fail;
     return new Response(null, { status: 301, headers: Object.assign({ location: '/admin/ai/' }, IAI_H) });
   }
   if (!api && path !== '/admin/ai') return iaiHtml('<p>없는 페이지입니다.</p>', 404);
-  const gate = await iaiGate(request, env || {}, api);
+  const gate = await iaiGate(request, env || {}, api, d, viaCookiePath);
   if (gate.fail) return gate.fail;
   if (!api) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return iaiHtml('<p>없는 페이지입니다.</p>', 405);
