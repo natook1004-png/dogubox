@@ -57,6 +57,11 @@
 
 ## 4. 최근 기록 (최신이 위)
 
+### 2026-11-13 — Claude (자동 정비: 검토·배포 PR #89)
+
+PR #89(owner: grok, Refs #88) 변환 품질 1단계. PDF→엑셀: 테두리 없는 제목·머리글 병합·가운데 정렬, 표마다 격자, 열 너비, 품질 등급(높음/보통/낮음)과 이유. PDF→워드: 선 표를 워드 표(`w:tbl`·`w:gridSpan`·`w:vMerge`)로, 좌우 단 순서. 오피스→PDF: 한글 글꼴 한계로 그림 PDF 유지, 버튼·문구에 "글자 선택 불가" 명시. 모두 브라우저 안에서만(네트워크 호출 없음 확인). `src/*.part.js`가 `assets/pdf-tools.js`에 그대로 들어간 것 확인. 시험 `tests/convert-quality.mjs` 포함 node 12종·python 2종 통과, 변환 페이지 9곳 390px 로딩 오류 0·가로 넘침 0.
+
+
 ### 2026-11-13 — Claude (검토·배포: PR #70)
 
 PR #70(owner: grok) 검색 자동 등록: IndexNow(Bing·네이버 직접·공용, `INDEXNOW_KEY` 우선 후 공개 키 파일, KV `idxn_site` 중복 방지), 사이트맵 분할·`lastmod`·hreflang(번역 페이지 제외), robots·llms.txt·JSON-LD(AI 검색 노출). 11-12 지적 4가지 반영 확인(번역 페이지 사이트맵 제외, 네이버 직접 엔드포인트, 키 우선순위, `idxn_site` 유지). main merge 충돌 해결: 크론은 #70 `indexnowRun` + main의 내부 AI 크론 3개 유지, 모듈 목록 합침, 블로그 관리 화면은 main의 새 글·하루 발행 칸 + #70의 IndexNow 칸. 번들에서 `xmlEsc`가 두 번 선언돼 `capture.mjs`의 같은 함수 별칭을 뺌(동작 같음). 사이트맵·robots 위치가 `src/seo/indexnow.mjs`로 옮겨져 내부 AI 시험 2곳의 확인 위치를 바꿈. 시험 node 11종·python 2종 통과.
