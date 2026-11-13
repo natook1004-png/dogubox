@@ -116,6 +116,109 @@
     S.adj.forEach(function (a) { if (live(a) && a.prod === pid) s += num(a.qty); });
     return s;
   }
+  function qtyMap(lines) {
+    var m = {};
+    (lines || []).forEach(function (l) { if (!l || !l.prod) return; m[l.prod] = (m[l.prod] || 0) + num(l.qty); });
+    return m;
+  }
+  function qtyTxt(n) {
+    n = num(n);
+    var neg = n < -1e-9, a = Math.round(Math.abs(n) * 10000) / 10000;
+    var s = Math.abs(a - Math.round(a)) < 1e-8 ? Math.round(a).toLocaleString('ko-KR') : a.toLocaleString('ko-KR', {maximumFractionDigits: 4});
+    return (neg ? '−' : '') + s;
+  }
+  function stockName(pid, lines) {
+    var p = byId('products', pid);
+    if (p && p.name) return {name: p.name, unit: p.unit || ''};
+    var ln = (lines || []).filter(function (l) { return l && l.prod === pid && l.name; })[0];
+    return {name: ln ? ln.name : '품목', unit: ''};
+  }
+  // 저장·전환·수정·취소가 재고를 0 미만으로 만드는지. 품목에 연결되지 않은 줄은 재고에 넣지 않는다.
+  // op: save(기존 전표를 새 줄로 교체, docId 없으면 새 전표) | void | unvoid
+  function stockShortfalls(spec) {
+    spec = spec || {};
+    var type = spec.type, op = spec.op || 'save';
+    if (type !== 'stmt' && type !== 'rcpt') return [];
+    var sign = type === 'stmt' ? -1 : 1;
+    var stored = spec.docId ? linesOf(spec.docId) : [];
+    var oldMap = op === 'unvoid' ? {} : qtyMap(stored);
+    var newMap = op === 'void' ? {} : (op === 'unvoid' ? qtyMap(stored) : qtyMap(spec.lines));
+    var ids = {};
+    Object.keys(oldMap).forEach(function (k) { ids[k] = 1; });
+    Object.keys(newMap).forEach(function (k) { ids[k] = 1; });
+    var nameLines = (spec.lines && spec.lines.length) ? spec.lines : stored;
+    var afterWord = op === 'void' ? '취소 후' : op === 'unvoid' ? '되돌린 뒤' : (spec.verb === 'convert' ? '바꾼 뒤' : '저장 후');
+    var out = [];
+    Object.keys(ids).forEach(function (pid) {
+      var oldQ = oldMap[pid] || 0, newQ = newMap[pid] || 0, delta = sign * (newQ - oldQ);
+      if (!(delta < -1e-9)) return;
+      var now = stockOf(pid), after = now + delta;
+      if (!(after < -1e-9)) return;
+      var nm = stockName(pid, nameLines), kind = 'sale', current = now - sign * oldQ, requested = newQ;
+      if (op === 'void' && type === 'rcpt') { kind = 'rcpt-void'; current = now; requested = oldQ; }
+      else if (op === 'unvoid' && type === 'stmt') { kind = 'stmt-unvoid'; current = now; requested = newQ; }
+      else if (type === 'rcpt') kind = 'rcpt-edit';
+      out.push({id: pid, name: nm.name, unit: nm.unit, kind: kind, current: current, now: now, oldQty: oldQ, requested: requested, after: after, afterWord: afterWord});
+    });
+    out.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ko'); });
+    return out;
+  }
+  // 파일로 한 번에 넣는 새 전표들. 입고는 더하고 거래명세서는 뺀 뒤의 재고가 0 미만이면 알린다.
+  function stockShortfallsBatch(docs) {
+    var delta = {}, req = {}, inn = {}, lines = [];
+    (docs || []).forEach(function (d) {
+      if (!d || (d.type !== 'stmt' && d.type !== 'rcpt')) return;
+      var sign = d.type === 'stmt' ? -1 : 1, m = qtyMap(d.lines);
+      (d.lines || []).forEach(function (l) { lines.push(l); });
+      Object.keys(m).forEach(function (pid) {
+        delta[pid] = (delta[pid] || 0) + sign * m[pid];
+        if (sign < 0) req[pid] = (req[pid] || 0) + m[pid]; else inn[pid] = (inn[pid] || 0) + m[pid];
+      });
+    });
+    var out = [];
+    Object.keys(delta).forEach(function (pid) {
+      if (!(delta[pid] < -1e-9)) return;
+      var now = stockOf(pid), after = now + delta[pid];
+      if (!(after < -1e-9)) return;
+      var nm = stockName(pid, lines);
+      out.push({id: pid, name: nm.name, unit: nm.unit, kind: inn[pid] ? 'batch-mix' : 'sale', current: now, now: now, oldQty: 0, requested: req[pid] != null ? req[pid] : -delta[pid], inbound: inn[pid] || 0, after: after, afterWord: '저장 후'});
+    });
+    out.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ko'); });
+    return out;
+  }
+  function stockWarnMessage(hits) {
+    if (!hits || !hits.length) return '';
+    var body = hits.map(function (h) {
+      var u = h.unit || '', cur = qtyTxt(h.current) + u, req = qtyTxt(h.requested) + u, aft = qtyTxt(h.after) + u, now = qtyTxt(h.now) + u;
+      if (h.kind === 'rcpt-void') return '· ' + h.name + ' — 현재 재고 ' + now + ', 빠지는 수량 ' + req + ' (' + h.afterWord + ' ' + aft + ')';
+      if (h.kind === 'stmt-unvoid') return '· ' + h.name + ' — 현재 재고 ' + now + ', 요청 수량 ' + req + ' (' + h.afterWord + ' ' + aft + ')';
+      if (h.kind === 'rcpt-edit') return '· ' + h.name + ' — 지금 재고 ' + now + ', 입고 수량 ' + qtyTxt(h.oldQty) + u + ' → ' + req + ' (' + h.afterWord + ' ' + aft + ')';
+      if (h.kind === 'batch-mix') return '· ' + h.name + ' — 현재 재고 ' + cur + ', 이번 저장의 입고 ' + qtyTxt(h.inbound) + u + ', 요청 수량 ' + req + ' (' + h.afterWord + ' ' + aft + ')';
+      return '· ' + h.name + ' — 현재 재고 ' + cur + (h.oldQty > 1e-9 ? ' (이 문서 반영 전)' : '') + ', 요청 수량 ' + req + ' (' + h.afterWord + ' ' + aft + ')';
+    }).join('\n');
+    var tail = '재고보다 먼저 내보내는 경우라면 확인을 눌러 진행하세요. 그만두려면 취소를 누르세요.';
+    if (hits.every(function (h) { return h.kind === 'rcpt-void'; })) tail = '그래도 취소하려면 확인, 그만두려면 취소를 누르세요.';
+    else if (hits.every(function (h) { return h.kind === 'stmt-unvoid'; })) tail = '그래도 되돌리려면 확인, 그만두려면 취소를 누르세요.';
+    else if (hits.every(function (h) { return h.kind === 'rcpt-edit'; })) tail = '입고 수량을 줄여도 진행하려면 확인, 그만두려면 취소를 누르세요.';
+    return '재고가 0보다 적어집니다.\n\n' + body + '\n\n' + tail;
+  }
+  function confirmStock(hits) { return !hits || !hits.length || window.confirm(stockWarnMessage(hits)); }
+  // 목록에 보이는 행 중, 금액 합계에 넣을 문서. 취소·이미 전환된 원본(견적→명세서, 발주→입고)은 빼서 한 거래가 두 번 들어가지 않게 한다.
+  function listMoney(list) {
+    var sum = 0, converted = 0, cancelled = 0;
+    (list || []).forEach(function (d) {
+      if (!d || d.st === 'void') { if (d && d.st === 'void') cancelled++; return; }
+      if (d.st === 'done') { converted++; return; }
+      sum += num(d.total);
+    });
+    return {rows: (list || []).length, sum: sum, converted: converted, cancelled: cancelled};
+  }
+  function listMoneyLabel(list) {
+    var m = listMoney(list), notes = [];
+    if (m.converted) notes.push('전환된 원본 ' + m.converted + '건은 합계에서 뺐습니다');
+    if (m.cancelled) notes.push('취소 ' + m.cancelled + '건은 합계에서 뺐습니다');
+    return {count: m.rows + '건' + (notes.length ? ' 표시' : ''), sumText: '합계 ' + won(m.sum) + '원' + (notes.length ? ' · ' + notes.join(' · ') : ''), money: m};
+  }
   // 거래처별 받을 돈/줄 돈 (오래된 명세서부터 갚은 것으로 계산 → 연체액)
   function balances() {
     var B = {}, t = today();
@@ -690,9 +793,10 @@
   function go(v) { if (location.hash !== '#' + v) location.hash = v; else { view = v; render(); } }
   window.addEventListener('hashchange', function () { var v = location.hash.slice(1); if (mode && NAV.some(function (n) { return n[0] === v; })) { view = v; filter.q = ''; closeModal(); closeMenu(); render(); var b = $('#lg-body'); if (b) b.scrollTop = 0; } });
   function closeMenu() { var m = $('#lg-newmenu'); if (m && !m.hidden) { m.hidden = true; var b = $('[data-act=new-menu]'); if (b) b.setAttribute('aria-expanded', 'false'); } }
-  function wipeLocal() { // 공용 PC용: 이 브라우저의 장부 사본·마지막 장부·토큰 지우기 (체험 장부는 그대로)
+  function wipeLocal() { // 공용 PC용: 이 브라우저의 장부 사본·마지막 장부·토큰·AI 키 지우기 (체험 장부는 그대로)
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(CACHE_PRE) === 0) lsDel(k); }); } catch (e) {}
     lsDel(LAST_KEY); tok = null; ssDel(TOK_KEY);
+    if (window.DgbLedgerAi) window.DgbLedgerAi.forgetKey(lsDel);
   }
   function exitApp() {
     if (mode === 'sheet' && (saving || pendingCount())) { toast('아직 저장 중입니다. 저장됨 표시가 뜬 뒤 나가 주세요.', true); return; }
@@ -765,7 +869,8 @@
     balances();
     if (!list.length) return empt('sales', '아직 거래가 없습니다', '견적서나 거래명세서를 쓰면 여기에 쌓입니다.', mini ? '' : '');
     return '<div class="lg-tw"><table class="lg-table"><thead><tr><th>날짜</th><th>번호</th><th>거래처</th><th>종류</th><th class="n">공급가액</th><th class="n">합계</th><th>상태</th></tr></thead><tbody>' + list.map(function (d) {
-      return '<tr class="lg-row' + (d.st === 'void' ? ' void' : '') + '" data-act="doc-open" data-id="' + esc(d.id) + '" tabindex="0"><td class="c-date">' + dot(d.date) + '</td><td class="c-no">' + esc(d.no) + '</td><td class="c-main"><b>' + esc(d.pname || '(거래처 없음)') + '</b><small class="c-meta">' + esc(DOCT[d.type].short) + ' · ' + esc(d.no) + ' · ' + dot(d.date) + '</small></td><td class="c-kind"><span class="lg-kind ' + d.type + '">' + esc(DOCT[d.type].short) + '</span></td><td class="n c-sup">' + won(d.sup) + '</td><td class="n c-amt"><b>' + won(d.total) + '</b></td><td class="c-st">' + badge(d) + '</td></tr>';
+      var done = d.st === 'done';
+      return '<tr class="lg-row' + (d.st === 'void' ? ' void' : '') + (done ? ' done' : '') + '" data-act="doc-open" data-id="' + esc(d.id) + '" tabindex="0"><td class="c-date">' + dot(d.date) + '</td><td class="c-no">' + esc(d.no) + '</td><td class="c-main"><b>' + esc(d.pname || '(거래처 없음)') + '</b><small class="c-meta">' + esc(DOCT[d.type].short) + ' · ' + esc(d.no) + ' · ' + dot(d.date) + '</small></td><td class="c-kind"><span class="lg-kind ' + d.type + '">' + esc(DOCT[d.type].short) + '</span></td><td class="n c-sup">' + won(d.sup) + '</td><td class="n c-amt"><b' + (done ? ' title="전환된 원본이라 목록 합계에서 제외"' : '') + '>' + won(d.total) + '</b></td><td class="c-st">' + badge(d) + '</td></tr>';
     }).join('') + '</tbody></table></div>';
   }
 
@@ -782,14 +887,14 @@
     var m1 = 0, m2 = 0, m3 = 0, n3 = 0;
     all.forEach(function (d) { if (!live(d)) return; if (side === 'sales') { if (d.type === 'stmt' && d.date.slice(0, 7) === mon) m1 += num(d.total); if (d.type === 'stmt') m2 += Math.max(0, d._rem || 0); if (d.type === 'quote' && d.st !== 'done') { m3 += num(d.total); n3++; } } else { if (d.type === 'rcpt' && d.date.slice(0, 7) === mon) m1 += num(d.total); if (d.type === 'po' && d.st !== 'done') { m3 += num(d.total); n3++; } } });
     if (side === 'buy') Object.keys(B).forEach(function (id) { m2 += Math.max(0, B[id].ap); });
-    var sum = 0; list.forEach(function (d) { if (live(d)) sum += num(d.total); });
+    var lab = listMoneyLabel(list);
     return '<div class="lg-stats">' + (side === 'sales' ? stat('이번 달 거래명세서', won(m1) + '원', '부가세 포함') + stat('받을 돈', won(m2) + '원', '', m2 > 0 ? 'r' : '') + stat('진행 중 견적', n3 + '건', won(m3) + '원')
         : stat('이번 달 입고', won(m1) + '원', '부가세 포함') + stat('줄 돈', won(m2) + '원', '', m2 > 0 ? 'b' : '') + stat('입고 대기 발주', n3 + '건', won(m3) + '원')) + '</div>'
       + '<div class="lg-toolbar"><div class="lg-chips" role="group" aria-label="보기">' + chips.map(function (c) { return '<button type="button" data-act="filter" data-side="' + side + '" data-v="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>'
       + search('거래처·번호·메모 검색') + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="sm-open">' + ico('up') + '파일로 등록</button>' + (side === 'sales'
         ? '<button type="button" class="lg-btn" data-act="doc-new" data-type="quote">' + ico('plus') + '견적서</button><button type="button" class="lg-btn pri" data-act="doc-new" data-type="stmt">' + ico('plus') + '거래명세서</button>'
         : '<button type="button" class="lg-btn" data-act="doc-new" data-type="po">' + ico('plus') + '발주서</button><button type="button" class="lg-btn pri" data-act="doc-new" data-type="rcpt">' + ico('plus') + '입고</button>') + '</div></div>'
-      + '<section class="lg-card flush"><div class="lg-ch pad"><h3>' + list.length + '건</h3><span class="lg-mute">합계 ' + won(sum) + '원</span></div>'
+      + '<section class="lg-card flush"><div class="lg-ch pad"><h3>' + lab.count + '</h3><span class="lg-mute">' + lab.sumText + '</span></div>'
       + (list.length ? docTable(list) : empt(side, all.length ? '조건에 맞는 문서가 없습니다' : (side === 'sales' ? '첫 견적서나 거래명세서를 써 보세요' : '첫 발주서를 써 보세요'), all.length ? '보기나 검색어를 바꿔 보세요.' : '', '')) + '</section>';
   }
 
@@ -846,7 +951,53 @@
       + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="seal-change">바꾸기</button>' + (sealHave() ? '<button type="button" class="lg-btn danger" data-act="seal-del">지우기</button>' : '') + '</div></section>'
       + '<section class="lg-card"><div class="lg-ch"><h3>저장 위치와 내보내기</h3></div>' + (mode === 'sheet'
         ? '<div class="lg-where">' + ico('sheet', 'big') + '<div><b>' + esc(sheetName) + '</b><p>내 구글 드라이브 "' + FOLDER + '" 폴더의 구글 시트. 도구박스 서버에는 장부 내용이 저장되지 않습니다.</p></div></div><div class="lg-acts col"><a class="lg-btn" href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">구글 시트 열기 ↗</a><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn" data-act="switch">다른 장부 열기</button><button type="button" class="lg-btn" data-act="wipe">이 브라우저에서 지우고 나가기</button></div><p class="lg-mute">시트에서 직접 고쳐도 됩니다. 단, 1행 제목 줄과 ID 열은 바꾸지 마세요.</p><p class="lg-mute">빠른 화면 표시를 위해 장부 사본과 구글 연결 정보가 이 브라우저에 남습니다. 공용 PC라면 다 쓴 뒤 "이 브라우저에서 지우고 나가기"를 누르세요(구글 시트 장부는 그대로 남습니다).</p>'
-        : '<div class="lg-where warn">' + ico('alert', 'big') + '<div><b>체험 모드</b><p>이 브라우저에만 저장됩니다. 다른 기기에서는 보이지 않고, 브라우저 기록을 지우면 사라집니다.</p></div></div><div class="lg-acts col"><button type="button" class="lg-btn pri" data-act="migrate">구글 시트로 옮기기 (추천)</button><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn danger" data-act="demo-reset">체험 데이터 지우기</button></div>') + '</section></div>';
+        : '<div class="lg-where warn">' + ico('alert', 'big') + '<div><b>체험 모드</b><p>이 브라우저에만 저장됩니다. 다른 기기에서는 보이지 않고, 브라우저 기록을 지우면 사라집니다.</p></div></div><div class="lg-acts col"><button type="button" class="lg-btn pri" data-act="migrate">구글 시트로 옮기기 (추천)</button><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn danger" data-act="demo-reset">체험 데이터 지우기</button></div>') + '</section>' + aiSettingsHtml() + '</div>';
+  }
+  function aiSettingsHtml() {
+    var AI = window.DgbLedgerAi, has = AI && AI.hasKey(lsGet);
+    var notice = AI ? AI.NOTICE : '';
+    var limit = AI ? AI.LIMIT_NOTE : '';
+    return '<section class="lg-card lg-ai-set"><div class="lg-ch"><h3>AI 자동 입력 (선택)</h3><span class="lg-mute">사진·PDF로 전표 초안 · 키는 이 브라우저에만</span></div>'
+      + '<p class="lg-ai-note">' + esc(notice) + '</p>'
+      + '<p class="lg-mute">' + esc(limit) + ' <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">무료 등급 한도 ↗</a> · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio에서 무료 키 발급 ↗</a></p>'
+      + '<p class="lg-mute">전표 화면의 "AI로 채우기"는 JPG·PNG·HEIC·PDF만 읽습니다. 엑셀·워드는 판매·구매의 "파일로 등록"을 쓰세요. 키를 넣지 않아도 장부는 지금과 같이 동작합니다.</p>'
+      + '<form id="lg-ai-form" class="lg-form" autocomplete="off">'
+      + '<label class="wide"><span>Gemini API 키</span><input name="aikey" type="password" maxlength="200" autocomplete="off" spellcheck="false" placeholder="' + (has ? '저장됨 — 바꾸려면 새 키를 붙여 넣으세요' : 'AIza… 키를 붙여 넣기') + '"></label>'
+      + '<p id="lg-ai-keyst" class="lg-mute wide">' + (has ? '이 브라우저에 키가 있습니다. 구글 시트와 도구박스 서버에는 저장하지 않습니다.' : '키가 없습니다. 없어도 직접 입력·저장은 그대로입니다.') + '</p>'
+      + '<div class="lg-acts wide"><button type="submit" class="lg-btn pri">키 저장</button><button type="button" class="lg-btn" data-act="ai-test">연결 확인</button>'
+      + (has ? '<button type="button" class="lg-btn danger" data-act="ai-del">키 지우기</button>' : '')
+      + '</div></form></section>';
+  }
+  function aiKeyStatus(t, bad) { var el = $('#lg-ai-keyst'); if (!el) { toast(t, bad); return; } el.textContent = t; el.className = bad ? 'lg-mute bad' : 'lg-mute ok'; }
+  function aiSaveKey(form) {
+    var AI = window.DgbLedgerAi; if (!AI) return;
+    var v = (form.aikey && form.aikey.value || '').trim();
+    if (!v) return aiKeyStatus('키를 붙여 넣은 뒤 저장하세요.', true);
+    var bad = AI.keyProblem(v); if (bad) return aiKeyStatus(bad, true);
+    if (!AI.saveKey(lsSet, v)) return aiKeyStatus('이 브라우저에 키를 저장하지 못했습니다. 저장 공간을 확인해 주세요.', true);
+    form.aikey.value = '';
+    render();
+    toast('AI 키를 이 브라우저에만 저장했습니다.');
+  }
+  function aiTestKey() {
+    var AI = window.DgbLedgerAi; if (!AI) return;
+    var input = $('#lg-ai-form') && $('#lg-ai-form').elements.aikey;
+    var typed = input && input.value.trim();
+    var key = typed || AI.readKey(lsGet);
+    if (!key) return aiKeyStatus(AI.NOKEY_MSG, true);
+    var problem = AI.keyProblem(key); if (problem) return aiKeyStatus(problem, true);
+    aiKeyStatus('Google Gemini에 연결 확인 중…', false);
+    AI.ping(key, fetch).then(function (r) {
+      var tail = typed && typed !== AI.readKey(lsGet) ? ' 이 키는 아직 저장 전입니다. "키 저장"을 눌러야 남습니다.' : '';
+      aiKeyStatus((r.message || '') + tail, !r.ok);
+    });
+  }
+  function aiDeleteKey() {
+    var AI = window.DgbLedgerAi; if (!AI || !AI.hasKey(lsGet)) return;
+    if (!confirm('이 브라우저에 저장된 Gemini 키를 지울까요? 구글 시트의 장부는 그대로입니다.')) return;
+    AI.forgetKey(lsDel);
+    render();
+    toast('AI 키를 지웠습니다.');
   }
   function fld(k, label, v, attr, cls) { return '<label class="' + (cls || '') + '"><span>' + label + '</span><input name="' + k + '" value="' + esc(v) + '" ' + (attr || '') + '></label>'; }
 
@@ -918,9 +1069,11 @@
       + '<p class="lg-err" hidden></p><div class="lg-fa"><button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">조정</button></div></form>');
     $('#lg-af').onsubmit = function (e) {
       e.preventDefault(); var v = formVals(this); if (v.real === '') return err(this, '실제 수량을 입력하세요.');
-      var d = num(v.real) - s; if (!d) { closeModal(); return toast('차이가 없어 조정하지 않았습니다.'); }
-      var a = {id: uid('A'), date: today(), prod: pid, pname: p.name, qty: d, reason: v.reason || '재고 실사', st: ''};
-      S.adj.push(a); touch('adj', a); closeModal(); commit(); toast('재고를 ' + (d > 0 ? '+' : '') + won(d) + ' 조정했습니다.');
+      var dlt = num(v.real) - s; if (!dlt) { closeModal(); return toast('차이가 없어 조정하지 않았습니다.'); }
+      var after = s + dlt;
+      if (dlt < -1e-9 && after < -1e-9 && !window.confirm('재고가 0보다 적어집니다.\n\n· ' + p.name + ' — 현재 재고 ' + qtyTxt(s) + (p.unit || '') + ', 맞출 수량 ' + qtyTxt(after) + (p.unit || '') + '\n\n그대로 맞추려면 확인, 그만두려면 취소를 누르세요.')) return;
+      var a = {id: uid('A'), date: today(), prod: pid, pname: p.name, qty: dlt, reason: v.reason || '재고 실사', st: ''};
+      S.adj.push(a); touch('adj', a); closeModal(); commit(); toast('재고를 ' + (dlt > 0 ? '+' : '') + won(dlt) + ' 조정했습니다.');
     };
   }
 
@@ -1068,7 +1221,9 @@
     var xcolBar = showCols ? '<div class="wide lg-xcolbar">' + (isBizDoc ? '<button type="button" class="lg-link" data-act="xcol-add"' + (xcols.length >= XCOL_MAX ? ' disabled' : '') + '>+ 칸 추가</button>' : '') + '<span class="lg-xchips">' + colChips(xcols, order) + '</span><span class="lg-mute">칸을 끌어 순서를 바꿉니다. 순서는 저장을 눌러야 남습니다.</span></div>' : '';
     var xrowBox = isBizDoc ? '<div class="wide lg-xrows" id="lg-xrows">' + xrows.map(xrowRow).join('') + '</div><div class="wide"><button type="button" class="lg-link" data-act="xrow-add"' + (xrows.length >= XROW_MAX ? ' disabled' : '') + '>+ 항목 추가</button><span class="lg-mute"> 합계 아래·메모 위에 표시 (납품일·결제조건 등)</span></div>' : '';
     var sealChk = isBizDoc ? '<label class="wide lg-chk sm"><input type="checkbox" name="sealon" id="lg-sealon"' + (sealWant() ? ' checked' : '') + '> 날인 찍기 (설정은 전체에 적용)</label>' : '';
+    var aiBar = '<div class="wide lg-aibar" id="lg-ai-bar"><button type="button" class="lg-btn" id="lg-ai-btn">AI로 채우기</button><input type="file" id="lg-ai-file" accept="image/jpeg,image/png,image/heic,image/heif,.jpg,.jpeg,.png,.heic,.heif,application/pdf,.pdf" hidden><span id="lg-ai-st" class="lg-mute">사진·PDF를 읽어 초안만 채웁니다. 저장은 아래 저장을 누를 때입니다.</span><a class="lg-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">무료 키 발급 ↗</a></div><p id="lg-ai-warn" class="wide lg-ai-warn" hidden></p>';
     openModal(dlgHead((isNew ? '새 ' : '') + T.nm + (d.no ? ' <small>' + esc(d.no) + '</small>' : '')) + '<form id="lg-df" class="lg-form">'
+      + aiBar
       + '<datalist id="lg-pl">' + S.products.filter(live).map(function (p) { return '<option value="' + esc(p.name) + '">' + esc((p.spec ? p.spec + ' · ' : '') + won(T.side === 'sale' ? p.price : p.cost) + '원') + '</option>'; }).join('') + '</datalist>'
       + '<label class="wide2"><span>거래처 *</span><select name="pid" required autofocus>' + partnerOptions(T.side, d.pid) + '</select></label>'
       + docWho
@@ -1155,6 +1310,7 @@
       if (bad) { $('.l-name', bad.tr).focus(); return err(form, '품명과 수량(0보다 큼)을 확인하세요.'); }
       var zero = L.filter(function (l) { return !(l.price > 0); })[0];
       if (zero && !form.getAttribute('data-zero')) { form.setAttribute('data-zero', '1'); $('.l-price', zero.tr).focus(); return err(form, '"' + zero.name + '" 단가가 0원입니다. 무상 제공이면 저장을 한 번 더 누르세요.'); }
+      if (!confirmStock(stockShortfalls({type: type, docId: d.id || '', lines: L}))) return;
       var rec = d.id ? byId('docs', d.id) : {id: uid('D'), type: type, no: nextNo(type, date), st: '', src: from && !copy ? from.id : ''};
       var s1 = 0, s2 = 0;
       var newLines = L.map(function (l, i) { var c = calcLine(l.qty, l.price, vat); s1 += c.sup; s2 += c.tax; return {did: rec.id, n: i + 1, prod: l.prod, name: l.name, spec: l.spec, note: l.note || '', xvals: l.xvals || '[]', qty: l.qty, price: Math.round(l.price), sup: c.sup, tax: c.tax}; });
@@ -1175,6 +1331,93 @@
       if (then === 'print') ensureSealThen(function () { printDoc(rec); }); else if (then === 'send') ensureSealThen(function () { sendDoc(rec); }); else docView(rec.id);
     };
     bindLineTas(form); bindColDrag(form); sums();
+    wireDocAi(form, type);
+  }
+  function wireDocAi(form, type) {
+    var AI = window.DgbLedgerAi, btn = $('#lg-ai-btn', form), fileEl = $('#lg-ai-file', form), st = $('#lg-ai-st', form);
+    if (!AI || !btn || !fileEl) return;
+    var pending = null;
+    btn.onclick = function () {
+      if (!AI.readKey(lsGet)) { if (st) st.textContent = AI.NOKEY_MSG; var w0 = $('#lg-ai-warn', form); if (w0) { w0.hidden = true; w0.textContent = ''; } return; }
+      fileEl.click();
+    };
+    fileEl.onchange = function () {
+      var file = fileEl.files && fileEl.files[0];
+      fileEl.value = '';
+      if (!file) return;
+      var key = AI.readKey(lsGet);
+      if (!key) { if (st) st.textContent = AI.NOKEY_MSG; return; }
+      var mime = AI.mimeOf(file);
+      if (!mime) { if (st) st.textContent = AI.MSG.type; return; }
+      if (file.size > AI.MAX_BYTES) { if (st) st.textContent = AI.MSG.size; return; }
+      btn.disabled = true;
+      if (st) st.textContent = 'Gemini에 보내는 중… 저장하지 않습니다.';
+      file.arrayBuffer().then(function (buf) {
+        return AI.runFill({key: key, mime: mime, dataB64: AI.bufToB64(buf), docType: type, ourName: (S.meta && S.meta.name) || '', masters: {partners: S.partners, products: S.products}, fetchFn: fetch});
+      }).then(function (res) {
+        if (!res || !res.ok) { if (st) st.textContent = (res && res.error && res.error.message) || AI.MSG.other; return; }
+        applyAiDraft(form, res.draft);
+      }).catch(function () { if (st) st.textContent = AI.MSG.net; }).then(function () { btn.disabled = false; });
+    };
+    function applyAiDraft(f, draft) {
+      pending = null;
+      $$('.ai', f).forEach(function (el) { el.classList.remove('ai', 'ai-new'); });
+      var old = f.pid && f.pid.querySelector('option[value="__ainew"]'); if (old) old.remove();
+      if (draft.date && f.date) { f.date.value = draft.date; f.date.classList.add('ai'); }
+      if (draft.vat && f.vat && (draft.vat === 'ex' || draft.vat === 'in' || draft.vat === 'none')) { f.vat.value = draft.vat; f.vat.classList.add('ai'); }
+      if (draft.partner && draft.partner.match && f.pid) {
+        f.pid.value = draft.partner.match.id;
+        f.pid.classList.add('ai');
+        f.dispatchEvent(new Event('change', {bubbles: true}));
+      } else if (draft.partner && draft.partner.isNew && f.pid) {
+        var opt = document.createElement('option');
+        opt.value = '__ainew';
+        opt.textContent = '새 거래처: ' + draft.partner.name + ' (저장할 때 추가)';
+        f.pid.appendChild(opt);
+        f.pid.value = '__ainew';
+        f.pid.classList.add('ai', 'ai-new');
+        pending = draft.partner;
+      }
+      var rows = draft.lines && draft.lines.length ? draft.lines : null;
+      if (rows) {
+        var xc = formXcols();
+        $('#lg-lb').innerHTML = rows.map(function (l) { return lineRow({name: l.name, spec: l.spec, qty: l.qty || '', price: l.price || '', prod: l.product && l.product.match ? l.product.match.id : ''}, xc); }).join('');
+        $$('#lg-lb tr').forEach(function (tr, i) {
+          var l = rows[i]; if (!l) return;
+          ['.l-name', '.l-spec', '.l-qty', '.l-price'].forEach(function (sel) { var el = $(sel, tr); if (el && String(el.value)) el.classList.add('ai'); });
+          if (l.product && l.product.isNew) { var nm = $('.l-name', tr); if (nm) { nm.classList.add('ai-new'); nm.title = '장부에 없는 품목입니다. 저장해도 품목 대장은 만들지 않고 이 전표에만 적힙니다.'; } }
+        });
+        bindLineTas(f);
+      }
+      f.dispatchEvent(new Event('input', {bubbles: true}));
+      var msgs = (draft.warnings || []).slice();
+      if (draft.partner && draft.partner.isNew) msgs.unshift('거래처 "' + draft.partner.name + '"은 장부에 없습니다. 저장을 누르면 새 거래처로 추가됩니다. 아직 저장되지 않았습니다.');
+      var news = (draft.lines || []).filter(function (l) { return l.product && l.product.isNew; }).map(function (l) { return l.name; });
+      if (news.length) msgs.push('새 품목: ' + news.join(', ') + '. 품목 대장은 만들지 않습니다.');
+      var warn = $('#lg-ai-warn', f);
+      if (warn) { warn.hidden = !msgs.length; warn.textContent = msgs.join(' '); }
+      if (st) st.textContent = '초안만 채웠습니다. 노란 칸을 확인한 뒤 저장을 누르세요. 아직 저장되지 않았습니다.';
+    }
+    var prevSubmit = form.onsubmit;
+    form.onsubmit = function (e) {
+      var created = null;
+      if (fPidNew()) {
+        created = {id: uid('C'), st: '', at: today(), kind: DOCT[type].side === 'buy' ? 'buy' : 'sale', name: pending.name, brn: pending.brnOk ? pending.brn : '', ceo: '', contact: '', tel: '', email: '', term: 30, addr: '', memo: '', biz: '', item: ''};
+        S.partners.push(created); touch('partners', created);
+        var opt2 = document.createElement('option'); opt2.value = created.id; opt2.textContent = created.name; form.pid.appendChild(opt2); form.pid.value = created.id;
+      }
+      var r = prevSubmit ? prevSubmit.call(form, e) : undefined;
+      // 저장 성공 여부는 모달 상태가 아니라 '이 거래처를 쓰는 전표가 실제로 생겼는지'로 판단한다.
+      // (저장에 성공하면 같은 모달에 문서 상세가 열려 modal.hidden 이 false 이므로 모달로는 알 수 없다.)
+      var saved = created && S.docs.some(function (d) { return d.pid === created.id; });
+      if (created && !saved) {
+        S.partners = S.partners.filter(function (p) { return p.id !== created.id; });
+        if (dirty.partners) delete dirty.partners[created.id];
+        if (form.pid) form.pid.value = '__ainew';
+      }
+      return r;
+      function fPidNew() { return pending && form.pid && form.pid.value === '__ainew' && pending.name; }
+    };
   }
   function captureDoc() {
     var f = $('#lg-df'); if (!f) return null;
@@ -1198,6 +1441,7 @@
   function convertDoc(src) {
     if (!src || src.st === 'done' || src.st === 'void') return;
     var type = src.type === 'quote' ? 'stmt' : 'rcpt', partner = byId('partners', src.pid), date = today();
+    if (type === 'stmt' && !confirmStock(stockShortfalls({type: 'stmt', lines: linesOf(src.id), verb: 'convert'}))) return;
     var rec = {id: uid('D'), type: type, no: nextNo(type, date), date: date, pid: src.pid, pname: partner ? partner.name : src.pname, vat: src.vat, src: src.id, st: '', memo: src.memo || '',
       title: src.title || '', sub: src.sub || '', wname: src.wname || '', wtel: src.wtel || '', rname: src.rname || '', rtel: src.rtel || '', xcols: src.xcols || '', xrows: src.xrows || '', xorder: src.xorder || '',
       due: type === 'stmt' ? addDays(date, partner ? num(partner.term) : 0) : '', sup: 0, tax: 0, total: 0};
@@ -1210,8 +1454,21 @@
     });
   }
 
+  // 상세 화면에 쓸 추가 칸. 문서에 저장된 칸을 쓰고, 칸 이름 없이 값만 있으면 그 값도 보여 준다.
+  // 회사 기본 칸(meta.xcols)으로 빈 열을 채우지 않는다.
+  function viewXcols(d, lines) {
+    var own = parseJsonArr(d && d.xcols, XCOL_MAX, 20), need = own.length;
+    lines.forEach(function (l) {
+      lineXvals(l, XCOL_MAX).forEach(function (v, i) { if (v && i + 1 > need) need = i + 1; });
+    });
+    if (!need) return [];
+    if (need <= own.length) return own;
+    var fb = docXcols(d), out = own.slice();
+    while (out.length < need) out.push(fb[out.length] || ('추가' + (out.length + 1)));
+    return out;
+  }
   function docViewLines(d, L) {
-    var xc = docXcols(d), plan = docColPlan(docXorder(d, xc, false), xc);
+    var xc = viewXcols(d, L), plan = docColPlan(docXorder(d, xc, false), xc);
     var head = plan.map(function (c) { return '<th' + (c.kind === 'text' || c.kind === 'x' ? ' class="tx"' : '') + '>' + esc(c.label) + '</th>'; }).join('');
     var body = L.map(function (l, i) {
       var xv = lineXvals(l, xc.length);
@@ -1248,13 +1505,16 @@
     } else acts.push('<button type="button" class="lg-btn pri" data-act="unvoid" data-id="' + esc(d.id) + '">취소 되돌리기</button>');
     var src = d.src ? byId('docs', d.src) : null, child = S.docs.filter(function (x) { return x.src === d.id && live(x); })[0];
     var dl = T.side === 'sale' ? (d.type === 'quote' ? '견적일' : '거래일') : (d.type === 'po' ? '발주일' : '입고일');
+    var xrows = docXrows(d).filter(function (p) { return String(p[1] || '').trim(); });
+    var totDigits = String(won(d.total)).replace(/\D/g, '').length, totCls = totDigits >= 13 ? ' lg-tot xs' : totDigits >= 10 ? ' lg-tot sm' : ' lg-tot';
     openModal(dlgHead(esc(T.nm) + ' <span class="lg-no">' + esc(d.no) + '</span> ' + badge(d), esc(d.pname))
-      + '<div class="lg-dv"><div class="lg-dv-amt"><span>합계 · 부가세 ' + esc(ENC.docs.vat[d.vat] || '') + '</span><b>' + won(d.total) + '<small>원</small></b>'
+      + '<div class="lg-dv"><div class="lg-dv-amt"><span>합계 · 부가세 ' + esc(ENC.docs.vat[d.vat] || '') + '</span><b class="' + totCls.trim() + '">' + won(d.total) + '<small>원</small></b>'
       + (d.type === 'stmt' ? (d._rem > 0 ? '<p class="red">남은 받을 돈 ' + won(d._rem) + '원' + (d.due && d.due < today() ? ' · 연체' : '') + '</p>' : '<p class="green">' + ico('check') + ' 모두 받았습니다</p>') : '') + '</div>'
       + '<dl class="lg-dl"><div><dt>거래처</dt><dd>' + esc(d.pname) + '</dd></div><div><dt>' + dl + '</dt><dd>' + dot(d.date) + '</dd></div>' + (d.type === 'stmt' && d.due ? '<div><dt>결제 기한</dt><dd>' + dot(d.due) + '</dd></div>' : '')
       + (d.title ? '<div class="w"><dt>제목</dt><dd>' + esc(d.title) + '</dd></div>' : '') + (d.rname || d.rtel ? '<div><dt>받는분</dt><dd>' + esc(d.rname || '') + (d.rtel ? ' · ' + esc(d.rtel) : '') + '</dd></div>' : '') + (d.wname || d.wtel ? '<div><dt>작성</dt><dd>' + esc(d.wname || '') + (d.wtel ? ' · ' + esc(d.wtel) : '') + '</dd></div>' : '')
       + '<div><dt>공급가액</dt><dd>' + won(d.sup) + '원</dd></div><div><dt>세액</dt><dd>' + won(d.tax) + '원</dd></div>' + (d.sub ? '<div class="w"><dt>부제목</dt><dd>' + esc(d.sub) + '</dd></div>' : '') + '</dl>'
       + docViewLines(d, L)
+      + (xrows.length ? '<div class="lg-sub lg-dv-xrows">' + xrows.map(function (p) { return '<p><b>' + esc(p[0]) + '</b>: ' + esc(p[1]) + '</p>'; }).join('') + '</div>' : '')
       + (pays.length ? '<div class="lg-sub"><b>연결된 ' + (d.type === 'rcpt' ? '지급' : '수금') + '</b>' + pays.map(function (p) { return '<p>' + dot(p.date) + ' · ' + esc(p.method || '') + ' · <b>' + won(p.amt) + '원</b></p>'; }).join('') + '</div>' : '')
       + (d.memo ? '<div class="lg-sub"><b>메모</b><p>' + esc(d.memo) + '</p></div>' : '')
       + (src ? '<p class="lg-mute">원래 문서: <button type="button" class="lg-link" data-act="doc-open" data-id="' + esc(src.id) + '">' + esc(DOCT[src.type].nm + ' ' + src.no) + '</button></p>' : '')
@@ -2620,6 +2880,15 @@
     }
     var bad = SM.items.filter(function (c) { return c.sel && ((c.t === 'doc' && (!c.pname || !c.lines.some(function (l) { return l.name && num(l.qty) > 0; }))) || (c.t === 'pay' && (!c.pname || !(c.amt > 0))) || (c.t === 'ex' && !(c.total > 0)) || (c.t === 'partner' && !c.name)); })[0];
     if (bad) { toast('체크한 줄 중 거래처·품목·금액이 비어 있는 것이 있습니다. 채우거나 체크를 꺼 주세요.', true); return; }
+    var batchDocs = [];
+    SM.items.forEach(function (c) {
+      if (!c.sel || c.t !== 'doc') return;
+      batchDocs.push({type: c.type, lines: (c.lines || []).filter(function (l) { return String(l.name || '').trim() && num(l.qty) > 0; }).map(function (l) {
+        var mp = S.products.filter(function (x) { return live(x) && x.name === String(l.name).trim(); })[0];
+        return {prod: mp ? mp.id : '', name: String(l.name).trim(), qty: num(l.qty)};
+      })});
+    });
+    if (!confirmStock(stockShortfallsBatch(batchDocs))) return;
     SM.items.forEach(function (c) {
       if (!c.sel) return;
       if (c.t === 'partner') { if (c._dup) { var x = byId('partners', c._dup), ch = 0; ['brn', 'ceo', 'biz', 'item', 'tel', 'email', 'addr'].forEach(function (k) { if (!x[k] && c[k]) { x[k] = c[k]; ch++; } }); if (ch) touch('partners', x); return; }
@@ -3328,6 +3597,8 @@
     var b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
     var a = b.getAttribute('data-act'), id = b.getAttribute('data-id');
     if (b.tagName === 'INPUT') return;
+    if (a === 'ai-test') { aiTestKey(); return; }
+    if (a === 'ai-del') { aiDeleteKey(); return; }
     switch (a) {
       case 'g-start': sheetPicker(); break;
       case 'exit': closeModal(); exitApp(); break;
@@ -3373,8 +3644,8 @@
       case 'convert': convertDoc(byId('docs', id)); break;
       case 'print': docFilesModal(byId('docs', id)); break;
       case 'send': sendDoc(byId('docs', id)); break;
-      case 'void': var vd = byId('docs', id); if (confirm(DOCT[vd.type].nm + ' ' + vd.no + '을(를) 취소할까요? 기록은 "취소"로 남고 합계·재고에서 빠집니다.')) { vd.st = 'void'; touch('docs', vd); closeModal(); commit(); toast('취소했습니다.', false, function () { vd.st = ''; touch('docs', vd); commit(); }); } break;
-      case 'unvoid': var ud = byId('docs', id); ud.st = ''; touch('docs', ud); commit(); docView(id); toast('취소를 되돌렸습니다.'); break;
+      case 'void': var vd = byId('docs', id); var vhits = stockShortfalls({type: vd.type, docId: vd.id, op: 'void'}); if (vhits.length ? !confirmStock(vhits) : !confirm(DOCT[vd.type].nm + ' ' + vd.no + '을(를) 취소할까요? 기록은 "취소"로 남고 합계·재고에서 빠집니다.')) break; vd.st = 'void'; touch('docs', vd); closeModal(); commit(); toast('취소했습니다.', false, function () { if (!confirmStock(stockShortfalls({type: vd.type, docId: vd.id, op: 'unvoid'}))) return; vd.st = ''; touch('docs', vd); commit(); }); break;
+      case 'unvoid': var ud = byId('docs', id); if (!confirmStock(stockShortfalls({type: ud.type, docId: ud.id, op: 'unvoid'}))) break; ud.st = ''; touch('docs', ud); commit(); docView(id); toast('취소를 되돌렸습니다.'); break;
       case 'pay-new': payForm({kind: b.getAttribute('data-kind'), pid: b.getAttribute('data-pid'), did: b.getAttribute('data-did'), amt: b.getAttribute('data-amt')}); break;
       case 'pay-edit': payForm({id: id}); break;
       case 'pay-void': var py = byId('pays', id); py.st = 'void'; touch('pays', py); closeModal(); commit(); toast('기록을 취소했습니다.', false, function () { py.st = ''; touch('pays', py); commit(); }); break;
@@ -3407,7 +3678,7 @@
       case 'switch': if (pendingCount()) { toast('저장이 끝난 뒤 다시 눌러 주세요.', true); break; } startScreen(); sheetPicker(); break;
       case 'migrate': migrate(); break;
       case 'wipe': if (saving || pendingCount()) { toast('아직 시트에 저장하지 않은 내용이 있습니다. "저장됨" 표시가 뜬 뒤 다시 눌러 주세요.', true); break; }
-        if (confirm('이 브라우저에 남은 장부 사본과 구글 연결 정보를 지울까요? 구글 시트의 장부는 그대로 남습니다.')) { wipeLocal(); exitApp(); toast('이 브라우저에서 장부 사본을 지웠습니다.'); } break;
+        if (confirm('이 브라우저에 남은 장부 사본, 구글 연결 정보, AI 키를 지울까요? 구글 시트의 장부는 그대로 남습니다.')) { wipeLocal(); exitApp(); toast('이 브라우저에서 장부 사본을 지웠습니다.'); } break;
       case 'demo-reset': if (confirm('체험 데이터를 모두 지울까요? 되돌릴 수 없습니다.')) { lsDel(DEMO_KEY); openDemo(); toast('체험 데이터를 지웠습니다.'); } break;
       case 'reauth': tok = null; tokSave(); getToken().then(function () { if (stale) openSheet(sheetId, sheetName); else flush(); }).catch(function (x) { toast(gErr(x), true); }); break;
       case 'retry': fails = 0; flush(); break;
@@ -3419,6 +3690,7 @@
     if (e.target.form && e.target.form.id === 'lg-co-form' && e.target.name === 'brn') { var v = brnFmt(e.target.value); if (v !== e.target.value) e.target.value = v; }
   });
   root.addEventListener('submit', function (e) {
+    if (e.target.id === 'lg-ai-form') { e.preventDefault(); aiSaveKey(e.target); return; }
     if (e.target.id !== 'lg-co-form') return; e.preventDefault();
     var v = formVals(e.target); if (!v.name) return toast('상호를 입력하세요.', true);
     if (v.brn && !brnOk(v.brn)) return toast('사업자등록번호가 맞지 않습니다. 숫자 10자리를 확인하세요.', true);
@@ -3435,7 +3707,7 @@
   window.addEventListener('focus', function () { if (mode === 'sheet' && pendingCount() && saveState !== 'auth') flush(); });
 
   // 시험용 훅 (화면 동작에는 영향 없음)
-  window.__dgbLedger = {state: function () { return S; }, sm: function () { return SM; }, smHeadInfo: smHeadInfo, smReceipt: smReceipt, smTextLines: smTextLines, smSheet: smSheet, rawText: function (file) { var isPdf = /\.pdf$/i.test(file.name); return isPdf ? pdfText(file) : imgCanvas(file).then(function (c) { return ocr(deline(c), null, '4'); }).then(function (t) { return {text: t}; }); }, balances: balances, report: report, costing: costing, parseBank: parseBank, bankMatch: bankMatch, parseBRC: parseBRC, rowsToPartners: rowsToPartners, toDate: toDate, stockOf: stockOf, calcLine: calcLine, parsePaste: parsePaste, pending: pendingCount, mode: function () { return mode; }, save: function () { return saveState; }, flush: flush, docHtml: docHtml, docCanvas: docCanvas, docDocx: docDocx, docXlsx: docXlsx, docColPlan: docColPlan, docXorder: docXorder, docXcols: docXcols, normalizeColOrder: normalizeColOrder, moveColKey: moveColKey, moveColKeyBy: moveColKeyBy, defaultColOrder: defaultColOrder, docItemColWidths: docItemColWidths, docExportable: docExportable, docSendable: docSendable, setSeal: function (u) { sealDataUrl = u; }, sheetFields: function () { return {docs: TABS.docs.f.slice(), docsH: TABS.docs.h.slice(), info: INFO.map(function (p) { return p[0]; })}; }, DOC_W: DOC_W};
+  window.__dgbLedger = {state: function () { return S; }, sm: function () { return SM; }, smHeadInfo: smHeadInfo, smReceipt: smReceipt, smTextLines: smTextLines, smSheet: smSheet, rawText: function (file) { var isPdf = /\.pdf$/i.test(file.name); return isPdf ? pdfText(file) : imgCanvas(file).then(function (c) { return ocr(deline(c), null, '4'); }).then(function (t) { return {text: t}; }); }, balances: balances, report: report, costing: costing, parseBank: parseBank, bankMatch: bankMatch, parseBRC: parseBRC, rowsToPartners: rowsToPartners, toDate: toDate, stockOf: stockOf, calcLine: calcLine, parsePaste: parsePaste, stockShortfalls: stockShortfalls, stockShortfallsBatch: stockShortfallsBatch, stockWarnMessage: stockWarnMessage, listMoney: listMoney, listMoneyLabel: listMoneyLabel, pending: pendingCount, mode: function () { return mode; }, save: function () { return saveState; }, flush: flush, docHtml: docHtml, docCanvas: docCanvas, docDocx: docDocx, docXlsx: docXlsx, docColPlan: docColPlan, docXorder: docXorder, docXcols: docXcols, normalizeColOrder: normalizeColOrder, moveColKey: moveColKey, moveColKeyBy: moveColKeyBy, defaultColOrder: defaultColOrder, docItemColWidths: docItemColWidths, docExportable: docExportable, docSendable: docSendable, setSeal: function (u) { sealDataUrl = u; }, sheetFields: function () { return {docs: TABS.docs.f.slice(), docsH: TABS.docs.h.slice(), info: INFO.map(function (p) { return p[0]; })}; }, DOC_W: DOC_W};
   // 새로고침·다시 방문 시 이어서 열기: 체험 장부, 또는 마지막 구글 시트 장부
   function resumeCached(id) {
     var c = null; try { c = JSON.parse(lsGet(CACHE_PRE + id) || 'null'); } catch (e) {}

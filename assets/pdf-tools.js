@@ -1155,12 +1155,23 @@
       return L.PDFDocument.create().then(function (out) {
         var i = 0;
         function next() {
-          if (i >= els.length) { opt.pageCount = out.getPageCount(); return out.save(); }
+          if (i >= els.length) {
+            opt.pageCount = out.getPageCount();
+            opt.imagePdf = true; opt.scaleUsed = Math.max(2, +opt.scale || 2);
+            try {
+              out.setSubject('이미지 PDF (글자 선택 불가)');
+              out.setProducer('dogubox-image-pdf');
+              out.setCreator('dogubox.kr');
+              out.setKeywords(['image-pdf', '텍스트 선택 불가', '2x']);
+            } catch (e) { /* 메타데이터는 표시용 */ }
+            return out.save();
+          }
           var el = els[i++];
-          return h2c(el, { scale: opt.scale || 2, backgroundColor: '#ffffff', useCORS: true, logging: false }).then(function (c) {
+          var scale = Math.max(2, +opt.scale || 2);
+          return h2c(el, { scale: scale, backgroundColor: '#ffffff', useCORS: true, logging: false }).then(function (c) {
             var pw = opt.pageW || 595.28, ph = opt.pageH || 841.89;
             var ratio = opt.pageRatio ? opt.pageRatio(el) : 0;   // 쪽 높이/너비 (요소가 한 쪽보다 길게 늘어난 경우)
-            if (opt.fitElement) { pw = c.width / (opt.scale || 2) * 0.75; ph = ratio ? pw * ratio : c.height / (opt.scale || 2) * 0.75; }
+            if (opt.fitElement) { pw = c.width / scale * 0.75; ph = ratio ? pw * ratio : c.height / scale * 0.75; }
             var sliceH = Math.round(c.width * ph / pw), y = 0, jobs = [];
             if ((opt.fitElement && !ratio) || c.height <= sliceH * 1.02) sliceH = c.height;
             var chain = Promise.resolve(), cuts = [];
@@ -1183,7 +1194,7 @@
               chain = chain.then(function () {
                 var s = document.createElement('canvas'); s.width = c.width; s.height = hh;
                 var g = s.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, s.width, s.height); g.drawImage(c, 0, y0, c.width, hh, 0, 0, c.width, hh);
-                return canvasBlob(s, 'image/jpeg', 0.9).then(blobBytes).then(function (b) { return out.embedJpg(b); }).then(function (img) {
+                return canvasBlob(s, 'image/jpeg', 0.92).then(blobBytes).then(function (b) { return out.embedJpg(b); }).then(function (img) {
                   var p = out.addPage([pw, opt.fitElement ? ph : ph]); var dh = pw * hh / c.width;
                   p.drawImage(img, { x: 0, y: p.getHeight() - dh, width: pw, height: dh }); s.width = s.height = 1;
                 });
@@ -1234,7 +1245,7 @@
     return ZIP().then(function (Z) {
       var z = new Z(), rels = [], media = 0, body = '';
       pages.forEach(function (pg, pi) {
-        var W = Math.round(pg.w * 20), Hh = Math.round(pg.h * 20), M = pg.image ? 0 : 1134;
+        var W = Math.round(pg.w * 20), Hh = Math.round(pg.h * 20), M = pg.image ? 0 : (pg.bodyXml ? 567 : 1134);
         if (pg.image) {
           media++; var rid = 'rIdImg' + media; z.file('word/media/image' + media + '.jpg', pg.image.bytes);
           rels.push('<Relationship Id="' + rid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image' + media + '.jpg"/>');
@@ -1242,6 +1253,8 @@
           body += '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + media + '" name="Page ' + (pi + 1) + '"/>' +
             '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="' + media + '" name="p' + media + '.jpg"/><pic:cNvPicPr/></pic:nvPicPr>' +
             '<pic:blipFill><a:blip r:embed="' + rid + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+        } else if (pg.bodyXml) {
+          body += pg.bodyXml;
         } else {
           pg.paras.forEach(function (p) {
             var sz = Math.max(12, Math.min(96, Math.round((p.size || 10.5) * 2)));
@@ -1285,7 +1298,7 @@
         function radio(v, t, d) { return h('label', null, [h('input', { type: 'radio', name: 'yp-wm', value: v, checked: v === mode, onchange: function () { mode = v; } }), h('span', null, [h('b', { text: t }), h('br'), h('small', { style: 'color:#5d6570', text: d })])]); }
         var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['워드(DOCX)로 변환']);
         body.appendChild(h('div', { class: 'yp-radio' }, [
-          radio('text', '글자 편집용 (추천)', '글자를 뽑아 문단으로 정리합니다. 워드·한글에서 바로 고쳐 쓸 수 있습니다. 표·그림 배치는 단순해집니다.'),
+          radio('text', '글자 편집용 (추천)', '글자를 뽑아 문단으로 정리하고, 선으로 된 표는 병합·너비를 살려 워드 표로 만듭니다. 그림 배치는 단순해집니다.'),
           radio('image', '모양 그대로', '각 페이지를 그림으로 넣어 원본과 똑같이 보입니다. 글자는 고칠 수 없습니다.'),
           radio('both', '둘 다 (그림 + 글자)', '페이지마다 원본 그림 다음에 글자를 붙입니다. 모양 확인과 편집을 함께 하고 싶을 때 좋습니다.')]));
         body.appendChild(h('div', { class: 'yp-row' }, [btn]));
@@ -1297,7 +1310,15 @@
             var no = ++i;
             return cur.js.getPage(no).then(function (pg) {
               var v1 = pg.getViewport({ scale: 1 }), jobs = [];
-              if (mode !== 'image') jobs.push(pdfLines(pg).then(function (pl) { var ps = linesToParas(pl); ps.forEach(function (p) { chars += p.text.length; }); return ps; }));
+              if (mode !== 'image') jobs.push(p2xPage(pg).then(function (pm) {
+                var xml = p2xDocxPieces(pm), n = 0;
+                pm.tables.forEach(function (t) { t.cells.forEach(function (c) { n += (c.text || '').length; }); });
+                pm.lines.forEach(function (l) { n += (l.text || '').length; });
+                chars += n;
+                return { bodyXml: xml };
+              }).catch(function () {
+                return pdfLines(pg).then(function (pl) { var ps = linesToParas(pl); ps.forEach(function (p) { chars += p.text.length; }); return { paras: ps }; });
+              }));
               else jobs.push(null);
               if (mode !== 'text') {
                 var vp = pg.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
@@ -1305,9 +1326,14 @@
                 jobs.push(pg.render({ canvasContext: g, viewport: vp }).promise.then(function () { return canvasBlob(c, 'image/jpeg', 0.88); }).then(blobBytes));
               } else jobs.push(null);
               return Promise.all(jobs).then(function (r) {
-                if (mode === 'text') pages.push({ w: v1.width, h: v1.height, paras: r[0].length ? r[0] : [{ text: '' }] });
+                function textPage(block) {
+                  if (block && block.bodyXml) return { w: v1.width, h: v1.height, bodyXml: block.bodyXml };
+                  var ps = block && block.paras ? block.paras : (Array.isArray(block) ? block : []);
+                  return { w: v1.width, h: v1.height, paras: ps.length ? ps : [{ text: mode === 'text' ? '' : '(이 페이지에는 글자 정보가 없습니다)' }] };
+                }
+                if (mode === 'text') pages.push(textPage(r[0]));
                 else if (mode === 'image') pages.push({ w: v1.width, h: v1.height, image: { bytes: r[1] } });
-                else { pages.push({ w: v1.width, h: v1.height, image: { bytes: r[1] } }); pages.push({ w: v1.width, h: v1.height, paras: r[0].length ? r[0] : [{ text: '(이 페이지에는 글자 정보가 없습니다)' }] }); }
+                else { pages.push({ w: v1.width, h: v1.height, image: { bytes: r[1] } }); pages.push(textPage(r[0])); }
                 pg.cleanup(); U.prog(no / cur.n); return tick().then(next);
               });
             });
@@ -1371,8 +1397,8 @@
   // ---------- PDF → 엑셀 (v2: 표 격자·병합·서식 복원) ----------
   // PDF 안의 선·사각형(벡터)으로 표 격자를 다시 만들고, 병합·테두리·채우기·글꼴·값 형식·크기를 엑셀로 옮깁니다.
   // 모든 계산은 브라우저 안에서만 합니다. 파일 내용·추출한 글자·만든 엑셀은 어디에도 전송하지 않습니다.
-  var P2X_Q = ['HIGH_FIDELITY', 'PARTIAL_FIDELITY', 'UNSUPPORTED_COMPLEX_LAYOUT', 'OCR_REQUIRED'];
-  var P2X_QN = { HIGH_FIDELITY: '높음', PARTIAL_FIDELITY: '부분', UNSUPPORTED_COMPLEX_LAYOUT: '복잡한 배치', OCR_REQUIRED: '글자 인식(OCR) 필요', EMPTY: '빈 페이지' };
+  var P2X_Q = ['HIGH_FIDELITY', 'MEDIUM_FIDELITY', 'PARTIAL_FIDELITY', 'LOW_FIDELITY', 'UNSUPPORTED_COMPLEX_LAYOUT', 'OCR_REQUIRED'];
+  var P2X_QN = { HIGH_FIDELITY: '높음', MEDIUM_FIDELITY: '보통', PARTIAL_FIDELITY: '보통', LOW_FIDELITY: '낮음', UNSUPPORTED_COMPLEX_LAYOUT: '복잡한 배치', OCR_REQUIRED: '글자 인식(OCR) 필요', EMPTY: '빈 페이지' };
 
   function p2xHex(c) { return c.map(function (v) { var s = (Math.max(0, Math.min(255, Math.round(v)))).toString(16); return s.length < 2 ? '0' + s : s; }).join('').toUpperCase(); }
   function p2xWhite(c) { return c[0] >= 245 && c[1] >= 245 && c[2] >= 245; }
@@ -1565,6 +1591,134 @@
     });
   }
 
+  // 표마다 격자를 따로 만든다. 위·아래 표의 x선을 한 격자로 합치면 칸이 잘게 쪼개진다.
+  function p2xNear(arr, x, tol) { for (var i = 0; i < arr.length; i++) if (Math.abs(arr[i] - x) <= tol) return true; return false; }
+  function p2xSubset(a, b, tol) { for (var i = 0; i < a.length; i++) if (!p2xNear(b, a[i], tol)) return false; return true; }
+  function p2xFusionBad(a, b, tol) {
+    if (!a || !b || a.length < 2 || b.length < 2) return false;
+    if (p2xSubset(a, b, tol) || p2xSubset(b, a, tol)) return false;
+    var inter = 0;
+    a.forEach(function (x) { if (p2xNear(b, x, tol)) inter++; });
+    var ratio = inter / Math.min(a.length, b.length);
+    function insides(src, other) {
+      var n = 0;
+      other.forEach(function (x) {
+        if (p2xNear(src, x, tol)) return;
+        for (var i = 0; i < src.length - 1; i++) if (x > src[i] + 8 && x < src[i + 1] - 8) n++;
+      });
+      return n;
+    }
+    var ins = insides(a, b) + insides(b, a);
+    return ins >= 2 || (ins >= 1 && ratio < 0.55);
+  }
+  function p2xDropSlivers(X, vs, y0, y1, tol) {
+    if (!X || X.length < 3) return X || [];
+    var keep = [X[0]], spanNeed = (y1 - y0) * 0.55;
+    for (var i = 1; i < X.length - 1; i++) {
+      var wL = X[i] - keep[keep.length - 1], wR = X[i + 1] - X[i];
+      if (wL >= 7 && wR >= 7) { keep.push(X[i]); continue; }
+      var span = 0;
+      vs.forEach(function (s) {
+        if (Math.abs(s.a - X[i]) > tol) return;
+        var ov = Math.min(y1, s.b2) - Math.max(y0, s.b1);
+        if (ov > span) span = ov;
+      });
+      if (span >= spanNeed && wL >= 4 && wR >= 4) keep.push(X[i]);
+    }
+    keep.push(X[X.length - 1]);
+    return keep;
+  }
+  function p2xRegions(hs, vs, tol) {
+    var ys = p2xClus(hs.map(function (s) { return s.a; }), 1.2), strips = [];
+    for (var i = 0; i < ys.length - 1; i++) {
+      var y0 = ys[i], y1 = ys[i + 1];
+      if (y1 - y0 < 3.5) continue;
+      var xs = [];
+      vs.forEach(function (s) {
+        var ov = Math.min(y1, s.b2) - Math.max(y0, s.b1);
+        if (ov >= Math.min(y1 - y0, 8) * 0.45) xs.push(s.a);
+      });
+      xs = p2xClus(xs, tol);
+      if (xs.length < 2) continue;
+      var span = xs[xs.length - 1] - xs[0];
+      if (span < 20) continue;
+      function hcov(y) {
+        var g = 0;
+        hs.forEach(function (s) {
+          if (Math.abs(s.a - y) > 1.6) return;
+          var ov = Math.min(xs[xs.length - 1], s.b2) - Math.max(xs[0], s.b1);
+          if (ov > 0) g += ov;
+        });
+        return g / span;
+      }
+      if (hcov(y0) < 0.3 && hcov(y1) < 0.3) continue;
+      strips.push({ y0: y0, y1: y1, xs: xs });
+    }
+    var groups = [], cur = null;
+    strips.forEach(function (st) {
+      if (!cur) { cur = { y0: st.y0, y1: st.y1, xs: st.xs.slice() }; return; }
+      var gap = st.y0 - cur.y1, bridge = false;
+      if (gap > 5) vs.forEach(function (s) { if (s.b1 < cur.y1 - 1 && s.b2 > st.y0 + 1) bridge = true; });
+      if ((gap > 5 && !bridge) || p2xFusionBad(cur.xs, st.xs, tol)) {
+        groups.push(cur);
+        cur = { y0: st.y0, y1: st.y1, xs: st.xs.slice() };
+        return;
+      }
+      cur.y1 = st.y1;
+      cur.xs = p2xClus(cur.xs.concat(st.xs), tol);
+    });
+    if (cur) groups.push(cur);
+    var parts = [];
+    groups.forEach(function (g) {
+      var xs = [];
+      vs.forEach(function (s) {
+        var ov = Math.min(g.y1, s.b2) - Math.max(g.y0, s.b1);
+        if (ov > Math.min(8, (g.y1 - g.y0) * 0.25)) xs.push(s.a);
+      });
+      xs = p2xClus(xs, tol);
+      if (xs.length < 2) return;
+      var cuts = [0];
+      for (var i = 0; i < xs.length - 1; i++) {
+        if (xs[i + 1] - xs[i] < 16) continue;
+        var mid = (xs[i] + xs[i + 1]) / 2, cross = false;
+        hs.forEach(function (s) { if (s.a < g.y0 - 2 || s.a > g.y1 + 2) return; if (s.b1 < mid && s.b2 > mid) cross = true; });
+        if (!cross) cuts.push(i + 1);
+      }
+      cuts.push(xs.length);
+      for (var c = 0; c < cuts.length - 1; c++) {
+        var sl = xs.slice(cuts[c], cuts[c + 1]);
+        if (sl.length >= 2 && sl[sl.length - 1] - sl[0] >= 20) parts.push({ x0: sl[0], x1: sl[sl.length - 1], y0: g.y0, y1: g.y1 });
+      }
+    });
+    return parts;
+  }
+  function p2xGridBox(hs, vs, box, tol) {
+    var xs = [], ys = [];
+    vs.forEach(function (s) {
+      if (s.a < box.x0 - tol || s.a > box.x1 + tol) return;
+      var ov = Math.min(box.y1, s.b2) - Math.max(box.y0, s.b1);
+      if (ov > Math.min(8, (box.y1 - box.y0) * 0.3)) xs.push(s.a);
+    });
+    hs.forEach(function (s) {
+      if (s.a < box.y0 - 1.6 || s.a > box.y1 + 1.6) return;
+      var ov = Math.min(box.x1, s.b2) - Math.max(box.x0, s.b1);
+      if (ov > Math.max(10, (box.x1 - box.x0) * 0.18)) ys.push(s.a);
+    });
+    var X = p2xDropSlivers(p2xClus(xs, tol), vs, box.y0, box.y1, tol);
+    var Y = p2xClus(ys, 1.2);
+    if (X.length >= 2) {
+      if (box.x0 < X[0] - 6) X.unshift(box.x0);
+      if (box.x1 > X[X.length - 1] + 6) X.push(box.x1);
+      X = p2xDropSlivers(X, vs, box.y0, box.y1, tol);
+    }
+    return { X: X, Y: Y };
+  }
+  function p2xDisp(s) {
+    var n = 0;
+    for (var i = 0; i < s.length; i++) n += s.charCodeAt(i) > 255 ? 1.8 : 1;
+    return n;
+  }
+
   function p2xLayout(items, g, vp) {
     var tol = 2.5;
     // 선분 정리: 같은 줄 조각(raw)과 이어 붙인 선(merged)
@@ -1601,18 +1755,20 @@
     Object.keys(comps).forEach(function (k) {
       var L = comps[k], hs = L.filter(function (s) { return !s.o; }), vs = L.filter(function (s) { return s.o; });
       if (hs.length < 2 || vs.length < 1) return;
-      var X = p2xClus(vs.map(function (s) { return s.a; }), tol), Y = p2xClus(hs.map(function (s) { return s.a; }), tol);
-      var hmin = Math.min.apply(0, hs.map(function (s) { return s.b1; })), hmax = Math.max.apply(0, hs.map(function (s) { return s.b2; }));
-      var vmin = Math.min.apply(0, vs.map(function (s) { return s.b1; })), vmax = Math.max.apply(0, vs.map(function (s) { return s.b2; }));
-      if (hmin < X[0] - 6) X.unshift(hmin); if (hmax > X[X.length - 1] + 6) X.push(hmax);
-      if (vmin < Y[0] - 6) Y.unshift(vmin); if (vmax > Y[Y.length - 1] + 6) Y.push(vmax);
-      if (X.length < 2 || Y.length < 2) return;
-      var tw = X[X.length - 1] - X[0], th = Y[Y.length - 1] - Y[0];
-      if (tw < 20 || th < 8) return;
-      var nr = Y.length - 1, nc = X.length - 1;
-      if (nr * nc === 1 && tw * th > W * Hh * 0.25) return;       // 페이지 테두리 같은 큰 상자
-      if (nc === 1 && nr >= 2) return;                               // 가로줄만 있는 표 → 글자 위치 방식
-      tables.push({ L: L, X: X, Y: Y, nr: nr, nc: nc });
+      p2xRegions(hs, vs, tol).forEach(function (box) {
+        var grid = p2xGridBox(hs, vs, box, tol), X = grid.X, Y = grid.Y;
+        if (X.length < 2 || Y.length < 2) return;
+        var tw = X[X.length - 1] - X[0], th = Y[Y.length - 1] - Y[0];
+        if (tw < 20 || th < 8) return;
+        var nr = Y.length - 1, nc = X.length - 1;
+        if (nr * nc === 1 && tw * th > W * Hh * 0.25) return;
+        if (nc < 2 && !(nr === 1 && nc === 1 && tw < 18 && th < 18)) return;
+        var lines = L.filter(function (s) {
+          if (!s.o) return s.a >= Y[0] - tol && s.a <= Y[nr] + tol && s.b2 >= X[0] - 2 && s.b1 <= X[nc] + 2;
+          return s.a >= X[0] - tol && s.a <= X[nc] + tol && s.b2 >= Y[0] - 2 && s.b1 <= Y[nr] + 2;
+        });
+        tables.push({ L: lines.length ? lines : L, X: X, Y: Y, nr: nr, nc: nc });
+      });
     });
     // 다른 표 안에 들어 있는 작은 상자(체크박스 등)는 제외
     tables = tables.filter(function (t) {
@@ -1749,46 +1905,311 @@
     if (extra) for (var k in extra) cell.s[k] = extra[k];
     return cell;
   }
-  function p2xAppend(sh, pm) {
-    var blocks = [];
-    pm.tables.forEach(function (t) { blocks.push({ k: 't', top: t.Y[0], bot: t.Y[t.nr], t: t }); });
-    pm.lines.forEach(function (l) { blocks.push({ k: 'l', top: l.top, bot: l.y + l.size * 0.25, l: l }); });
-    blocks.sort(function (a, b) { return a.top - b.top; });
-    var R = sh.R, lastBot = null, lastT = null;
-    blocks.forEach(function (b) {
-      if (b.k === 't') {
-        var t = b.t, r0, c0 = 0;
-        if (lastT && t.Y[0] < lastT.t.Y[lastT.t.nr] - 2) { r0 = lastT.r0; c0 = lastT.c0 + lastT.t.nc + 1; pm.q = pm.q === 'HIGH_FIDELITY' ? 'PARTIAL_FIDELITY' : pm.q; pm.stats.side = 1; }
-        else { if (lastBot != null && t.Y[0] - lastBot > 12) R++; r0 = R; }
-        var r, c;
-        for (r = 0; r < t.nr; r++) {
-          var ht = Math.max(10, Math.round((t.Y[r + 1] - t.Y[r]) * 4) / 4);
-          sh.rowH[r0 + r] = Math.max(sh.rowH[r0 + r] || 0, ht);
-          for (c = 0; c < t.nc; c++) {
-            var cl = t.owner[r * t.nc + c], e = t.bd[r * t.nc + c], anchor = cl.r1 === r && cl.c1 === c;
-            var bd = { l: e.l, r: e.r, t: e.t, b: e.b };
-            var extra = { bd: bd, fill: cl.fill || null, al: { h: cl.al || null, v: 'center', wrap: (cl.lines || 0) > 1 } };
-            if (anchor && cl.text != null) p2xPut(sh, r0 + r, c0 + c, p2xCell(cl.text, cl.font, extra));
-            else p2xPut(sh, r0 + r, c0 + c, { v: '', t: 's', z: null, d: '', s: extra });
-          }
-        }
-        for (c = 0; c < t.nc; c++) { var wch = Math.max(2, Math.min(100, ((t.X[c + 1] - t.X[c]) * 4 / 3 - 5) / 7)); sh.colW[c0 + c] = Math.max(sh.colW[c0 + c] || 0, Math.round(wch * 100) / 100); }
-        t.cells.forEach(function (cl) { if (cl.r2 > cl.r1 || cl.c2 > cl.c1) sh.merges.push([r0 + cl.r1, c0 + cl.c1, r0 + cl.r2, c0 + cl.c2]); });
-        if (!lastT || r0 + t.nr > R) R = Math.max(R, r0 + t.nr);
-        lastT = { t: t, r0: r0, c0: c0 }; lastBot = Math.max(lastBot || 0, t.Y[t.nr]);
-      } else {
-        var l = b.l;
-        if (lastBot != null && l.top - lastBot > Math.max(10, l.size * 1.0)) R++;
-        l.cells.forEach(function (c) {
-          var it = c.it, font = { b: !!it.bold, sz: Math.round(it.size * 2) / 2, c: p2xHex(it.c), n: it.font };
-          p2xPut(sh, R, c.col, p2xCell(c.s, font));
-          if (l.cells.length > 1) { var len = 0; for (var i = 0; i < c.s.length; i++) len += c.s.charCodeAt(i) > 0x2e80 ? 1.8 : 1; sh.colW[c.col] = Math.max(sh.colW[c.col] || 0, Math.min(40, Math.round(len * 1.1 + 2))); }
+  function p2xLineFont(l) {
+    var it = (l.cells && l.cells[0] && l.cells[0].it) || null;
+    var size = (it && it.size) || l.size || 11;
+    return { b: !!(it && it.bold), sz: Math.round(size * 2) / 2, c: p2xHex((it && it.c) || [0, 0, 0]), n: (it && it.font) || 'Malgun Gothic' };
+  }
+  function p2xLineText(l) { return (l.cells || []).map(function (c) { return c.s; }).join(' ').replace(/[ \t]+/g, ' ').trim(); }
+  function p2xBox(l) {
+    var x0 = 1e9, x1 = -1e9;
+    (l.cells || []).forEach(function (c) { if (c.x < x0) x0 = c.x; if (c.end > x1) x1 = c.end; });
+    if (!(x1 > x0)) { x0 = l.x || 0; x1 = l.end || x0; }
+    return { x0: x0, x1: x1, top: l.top != null ? l.top : l.y - (l.size || 10), bot: l.y + (l.size || 10) * 0.35, l: l };
+  }
+  function p2xAlignOf(x0, x1, left, right) {
+    var mid = (x0 + x1) / 2, w = Math.max(1, right - left), tm = (left + right) / 2;
+    if (Math.abs(mid - tm) <= w * 0.14) return 'center';
+    return mid < tm ? 'left' : 'right';
+  }
+  function p2xColWidth(pt) {
+    var wch = ((pt * 4 / 3) - 5) / 7;
+    if (!(wch > 0)) wch = 2;
+    if (pt >= 18) wch = Math.max(wch, 3.4);
+    return Math.max(1.7, Math.min(55, Math.round(wch * 100) / 100));
+  }
+  // 표 밖 글자를 제목·옆 블록·본문으로 나누고, 겹치는 표는 한 줄(밴드)에 모은다.
+  function p2xPlace(pm) {
+    var tables = pm.tables.map(function (t) {
+      return { k: 't', t: t, top: t.Y[0], bot: t.Y[t.nr], x0: t.X[0], x1: t.X[t.nc] };
+    }).sort(function (a, b) { return a.top - b.top || a.x0 - b.x0; });
+    var lines = pm.lines.map(p2xBox), used = {}, side = [];
+    tables.forEach(function (t) {
+      var left = [], right = [];
+      lines.forEach(function (ln, i) {
+        if (used[i]) return;
+        var sz = ln.l.size || 10;
+        if (!(ln.bot > t.top - sz * 0.5 && ln.top < t.bot - 1)) return;
+        if (ln.x1 <= t.x0 + 8) left.push(i);
+        else if (ln.x0 >= t.x1 - 8) right.push(i);
+      });
+      function take(idxs) {
+        if (!idxs.length) return;
+        idxs.forEach(function (i) { used[i] = 1; });
+        var ls = idxs.map(function (i) { return lines[i]; }).sort(function (a, b) { return a.top - b.top; });
+        side.push({
+          k: 'text', withTable: t, lines: ls,
+          top: ls[0].top, bot: ls[ls.length - 1].bot,
+          x0: Math.min.apply(null, ls.map(function (l) { return l.x0; })),
+          x1: Math.max.apply(null, ls.map(function (l) { return l.x1; }))
         });
-        if (l.size > 13) sh.rowH[R] = Math.max(sh.rowH[R] || 0, Math.round(l.size * 1.35));
-        R++; lastBot = b.bot;
+      }
+      take(left); take(right);
+    });
+    var bands = [];
+    tables.forEach(function (t) {
+      var buddies = side.filter(function (s) { return s.withTable === t; });
+      var band = { k: 'band', top: t.top, bot: t.bot, parts: buddies.concat([t]) };
+      buddies.forEach(function (s) { band.top = Math.min(band.top, s.top); band.bot = Math.max(band.bot, s.bot); });
+      var merged = false;
+      for (var i = 0; i < bands.length; i++) {
+        var b = bands[i];
+        if (band.top < b.bot - 2 && band.bot > b.top + 2) {
+          b.parts = b.parts.concat(band.parts);
+          b.top = Math.min(b.top, band.top); b.bot = Math.max(b.bot, band.bot);
+          merged = true; break;
+        }
+      }
+      if (!merged) bands.push(band);
+    });
+    var atoms = bands.slice();
+    lines.forEach(function (ln, i) { if (!used[i]) atoms.push({ k: 'free', top: ln.top, bot: ln.bot, x0: ln.x0, x1: ln.x1, line: ln.l }); });
+    atoms.sort(function (a, b) { return a.top - b.top || (a.x0 || 0) - (b.x0 || 0); });
+    var flow = [];
+    atoms.forEach(function (a) {
+      if (a.k === 'band') { flow.push(a); return; }
+      var below = null;
+      tables.forEach(function (t) { if (t.top >= a.bot - 4 && (!below || t.top < below.top)) below = t; });
+      flow.push({ k: below && below.top - a.bot < 56 ? 'title' : 'line', top: a.top, bot: a.bot, x0: a.x0, x1: a.x1, line: a.line, below: below });
+    });
+    return flow;
+  }
+  function p2xPutTable(sh, row0, c0, t) {
+    var r, c;
+    for (r = 0; r < t.nr; r++) {
+      var ht = Math.max(12, Math.round((t.Y[r + 1] - t.Y[r]) * 4) / 4);
+      sh.rowH[row0 + r] = Math.max(sh.rowH[row0 + r] || 0, ht);
+      for (c = 0; c < t.nc; c++) {
+        var cl = t.owner[r * t.nc + c], e = t.bd[r * t.nc + c], anchor = cl.r1 === r && cl.c1 === c;
+        var extra = { bd: { l: e.l, r: e.r, t: e.t, b: e.b }, fill: cl.fill || null, al: { h: cl.al || null, v: 'center', wrap: (cl.lines || 0) > 1 } };
+        if (anchor && cl.text != null) p2xPut(sh, row0 + r, c0 + c, p2xCell(cl.text, cl.font, extra));
+        else p2xPut(sh, row0 + r, c0 + c, { v: '', t: 's', z: null, d: '', s: extra });
+      }
+    }
+    for (c = 0; c < t.nc; c++) {
+      var wch = p2xColWidth(t.X[c + 1] - t.X[c]);
+      sh.colW[c0 + c] = Math.max(sh.colW[c0 + c] || 0, wch);
+    }
+    t.cells.forEach(function (cl) { if (cl.r2 > cl.r1 || cl.c2 > cl.c1) sh.merges.push([row0 + cl.r1, c0 + cl.c1, row0 + cl.r2, c0 + cl.c2]); });
+    return t.nr;
+  }
+  function p2xJudge(pm, sh, flow) {
+    var reasons = [], splits = 0, wraps = 0, widest = 0;
+    pm.tables.forEach(function (t) { if (t.nc > widest) widest = t.nc; });
+    Object.keys(sh.cells).forEach(function (k) {
+      var cell = sh.cells[k], text = cell && cell.d || '';
+      if (!String(text).trim()) return;
+      var p = k.split(':'), r = +p[0], c = +p[1], m = null;
+      sh.merges.forEach(function (mg) { if (r >= mg[0] && r <= mg[2] && c >= mg[1] && c <= mg[3]) m = mg; });
+      if (m && (m[0] !== r || m[1] !== c)) return;
+      var c1 = m ? m[1] : c, c2 = m ? m[3] : c, w = 0, i;
+      for (i = c1; i <= c2; i++) w += sh.colW[i] || 8.5;
+      var lines = String(text).split('\n'), longest = 0, shorts = 0;
+      lines.forEach(function (ln) { var d = p2xDisp(ln.trim()); if (d > longest) longest = d; if (ln.trim().length <= 1) shorts++; });
+      if (lines.length >= 4 && shorts >= lines.length * 0.65) splits++;
+      else if (longest >= 6 && w < longest * 0.4) splits++;
+      else if (longest >= 5 && w + 0.6 < longest) wraps++;
+    });
+    var narrow = 0;
+    Object.keys(sh.colW).forEach(function (c) { if (sh.colW[c] > 0 && sh.colW[c] <= 2.3) narrow++; });
+    if (narrow >= 4) reasons.push('좁은 조각 칸 ' + narrow + '개');
+    if (splits) reasons.push('글자가 칸 안에서 나뉨');
+    else if (wraps) reasons.push('칸보다 긴 글자가 줄바꿈됨');
+    if (pm.stats && pm.stats.irregular) reasons.push('병합이 어긋남');
+    var titleBare = false;
+    (flow || []).forEach(function (f) {
+      if (f.k !== 'title' || !pm.tables.length) return;
+      var text = p2xLineText(f.line), span = 0, found = false;
+      Object.keys(sh.cells).forEach(function (k) {
+        if (!sh.cells[k] || sh.cells[k].d !== text) return;
+        var p = k.split(':'), m = null;
+        sh.merges.forEach(function (mg) { if (mg[0] === +p[0] && mg[1] === +p[1]) m = mg; });
+        span = m ? (m[3] - m[1] + 1) : 1; found = true;
+      });
+      if (!found || span < Math.max(2, widest)) titleBare = true;
+    });
+    if (titleBare) reasons.push('제목이 표 너비로 합쳐지지 않음');
+    var handled = 0;
+    (flow || []).forEach(function (f) {
+      if ((f.k === 'title' || f.k === 'line') && f.line) handled += (f.line.items || []).length;
+      if (f.k === 'band') f.parts.forEach(function (pt) { if (pt.lines) pt.lines.forEach(function (ln) { handled += (ln.l.items || []).length; }); });
+    });
+    var outside = Math.max(0, ((pm.stats && pm.stats.items) || 0) - ((pm.stats && pm.stats.inTables) || 0) - handled);
+    if (pm.tables.length && outside >= 8 && outside > (pm.stats.items || 0) * 0.2) reasons.push('표 밖 글자');
+    var q, nItems = (pm.stats && pm.stats.items) || 0;
+    if (!nItems) q = pm.stats && pm.stats.images ? 'OCR_REQUIRED' : 'EMPTY';
+    else if (pm.stats && pm.stats.rotated > nItems * 0.1) q = 'UNSUPPORTED_COMPLEX_LAYOUT';
+    else if (splits || titleBare || narrow >= 4) q = 'LOW_FIDELITY';
+    else if (reasons.length) q = 'MEDIUM_FIDELITY';
+    else if (pm.fallback) q = 'PARTIAL_FIDELITY';
+    else if (pm.tables.length) q = 'HIGH_FIDELITY';
+    else q = 'MEDIUM_FIDELITY';
+    if (q === 'HIGH_FIDELITY' && (reasons.length || pm.fallback)) q = 'MEDIUM_FIDELITY';
+    pm.q = q; pm.reason = reasons.join(', ');
+    if (pm.stats) { pm.stats.reason = pm.reason; pm.stats.splits = splits; pm.stats.wraps = wraps; pm.stats.narrow = narrow; pm.stats.titleBare = titleBare ? 1 : 0; }
+    return q;
+  }
+  function p2xAppend(sh, pm) {
+    var flow = p2xPlace(pm);
+    pm.flow = flow;
+    var R = sh.R, lastBot = null, contentL = 1e9, contentR = -1e9;
+    pm.tables.forEach(function (t) { if (t.X[0] < contentL) contentL = t.X[0]; if (t.X[t.nc] > contentR) contentR = t.X[t.nc]; });
+    if (!(contentR > contentL)) { contentL = 0; contentR = 400; }
+    flow.forEach(function (f) {
+      if (lastBot != null && f.top - lastBot > 14) R++;
+      if (f.k === 'title' || f.k === 'line') {
+        var text = p2xLineText(f.line), font = p2xLineFont(f.line);
+        var al = p2xAlignOf(f.x0, f.x1, contentL, contentR);
+        if (f.k === 'title' || (pm.tables.length && f.line.cells.length <= 3)) {
+          p2xPut(sh, R, 0, p2xCell(text, font, { al: { h: f.k === 'title' ? al : al, v: 'center', wrap: f.k !== 'title' } }));
+          sh.merges.push([R, 0, R, 0]);
+          (sh.spanRows = sh.spanRows || []).push(R);
+        } else {
+          f.line.cells.forEach(function (c) { p2xPut(sh, R, c.col || 0, p2xCell(c.s, p2xLineFont({ cells: [c], size: f.line.size }))); });
+        }
+        if (font.sz > 13) sh.rowH[R] = Math.max(sh.rowH[R] || 0, Math.round(font.sz * 1.45));
+        R++; lastBot = f.bot; return;
+      }
+      var parts = f.parts.slice().sort(function (a, b) { return a.x0 - b.x0; });
+      var c0 = 0, rows = 1, row0 = R;
+      parts.forEach(function (p) {
+        if (p.k === 't') { rows = Math.max(rows, p2xPutTable(sh, row0, c0, p.t)); c0 += p.t.nc; }
+        else {
+          var wide = 4;
+          p.lines.forEach(function (ln, i) {
+            var text = p2xLineText(ln.l);
+            p2xPut(sh, row0 + i, c0, p2xCell(text, p2xLineFont(ln.l), { al: { h: 'left', v: 'center', wrap: true } }));
+            wide = Math.max(wide, Math.min(36, p2xDisp(text) + 1.2));
+          });
+          sh.colW[c0] = Math.max(sh.colW[c0] || 0, Math.round(wide * 100) / 100);
+          rows = Math.max(rows, p.lines.length); c0 += 1;
+        }
+      });
+      R = row0 + rows; lastBot = f.bot;
+    });
+    (sh.spanRows || []).forEach(function (r) {
+      for (var i = 0; i < sh.merges.length; i++) {
+        var m = sh.merges[i];
+        if (m[0] === r && m[2] === r && m[1] === 0 && sh.maxC > m[3]) m[3] = sh.maxC;
       }
     });
     sh.R = R;
+    p2xJudge(pm, sh, flow);
+  }
+  function p2xParas(text, font, align) {
+    var sz = Math.max(12, Math.min(96, Math.round(((font && font.sz) || 10.5) * 2)));
+    var jc = align ? '<w:jc w:val="' + align + '"/>' : '';
+    var lines = String(text == null ? '' : text).split('\n');
+    return lines.map(function (line) {
+      return '<w:p><w:pPr><w:spacing w:before="0" w:after="40"/>' + jc + '</w:pPr><w:r><w:rPr>' + (font && font.b ? '<w:b/>' : '') + '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/></w:rPr><w:t xml:space="preserve">' + p2xEsc(line) + '</w:t></w:r></w:p>';
+    }).join('');
+  }
+  function p2xWBorder(tag, e) {
+    if (!e) return '<' + tag + ' w:val="nil"/>';
+    var sz = e.style === 'thick' ? '18' : e.style === 'medium' ? '12' : '4';
+    return '<' + tag + ' w:val="single" w:sz="' + sz + '" w:space="0" w:color="' + (e.color || '000000') + '"/>';
+  }
+  function p2xTblXml(t) {
+    var cols = [], c, r;
+    for (c = 0; c < t.nc; c++) cols.push(Math.max(140, Math.round((t.X[c + 1] - t.X[c]) * 20)));
+    var total = cols.reduce(function (s, w) { return s + w; }, 0);
+    var rows = '';
+    for (r = 0; r < t.nr; r++) {
+      var cells = '', col = 0;
+      while (col < t.nc) {
+        var cl = t.owner[r * t.nc + col];
+        if (!cl || cl.c1 !== col) { col++; continue; }
+        var span = cl.c2 - cl.c1 + 1, w = 0, k;
+        for (k = cl.c1; k <= cl.c2; k++) w += cols[k];
+        var vm = '';
+        if (cl.r2 > cl.r1) vm = cl.r1 === r ? '<w:vMerge w:val="restart"/>' : '<w:vMerge/>';
+        var gs = span > 1 ? '<w:gridSpan w:val="' + span + '"/>' : '';
+        var bd = t.bd && t.bd[cl.r1 * t.nc + cl.c1] ? t.bd[cl.r1 * t.nc + cl.c1] : {};
+        var br = t.bd && t.bd[cl.r2 * t.nc + cl.c2] ? t.bd[cl.r2 * t.nc + cl.c2] : {};
+        var borders = '<w:tcBorders>' + p2xWBorder('w:top', cl.r1 === r ? bd.t : null) + p2xWBorder('w:left', bd.l) + p2xWBorder('w:bottom', cl.r2 === r ? br.b : null) + p2xWBorder('w:right', br.r) + '</w:tcBorders>';
+        var shd = cl.r1 === r && cl.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + cl.fill + '"/>' : '';
+        var body = cl.r1 === r ? p2xParas(cl.text || '', cl.font, cl.al === 'center' ? 'center' : cl.al === 'right' ? 'right' : 'left') : '<w:p/>';
+        cells += '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + gs + vm + shd + borders + '<w:vAlign w:val="center"/></w:tcPr>' + body + '</w:tc>';
+        col = cl.c2 + 1;
+      }
+      rows += '<w:tr>' + cells + '</w:tr>';
+    }
+    return '<w:tbl><w:tblPr><w:tblW w:w="' + total + '" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' + cols.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>' + rows + '</w:tbl>';
+  }
+  function p2xSideXml(parts) {
+    var cells = parts.map(function (p) {
+      if (p.k === 't') return { w: Math.max(200, Math.round((p.t.X[p.t.nc] - p.t.X[0]) * 20)), inner: p2xTblXml(p.t) };
+      var w = Math.max(160, Math.round(Math.max(40, (p.x1 || 0) - (p.x0 || 0)) * 20));
+      var inner = p.lines.map(function (ln) { return p2xParas(p2xLineText(ln.l), p2xLineFont(ln.l), 'left'); }).join('') || '<w:p/>';
+      return { w: w, inner: inner };
+    });
+    var total = cells.reduce(function (s, c) { return s + c.w; }, 0);
+    return '<w:tbl><w:tblPr><w:tblW w:w="' + total + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr><w:tblGrid>' + cells.map(function (c) { return '<w:gridCol w:w="' + c.w + '"/>'; }).join('') + '</w:tblGrid><w:tr>' + cells.map(function (c) { return '<w:tc><w:tcPr><w:tcW w:w="' + c.w + '" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>' + c.inner + '</w:tc>'; }).join('') + '</w:tr></w:tbl>';
+  }
+  function p2xColumnParas(run) {
+    var frags = [];
+    run.forEach(function (f) {
+      var cells = (f.line.cells || []).slice().sort(function (a, b) { return a.x - b.x; });
+      var cur = null;
+      cells.forEach(function (c) {
+        var size = (c.it && c.it.size) || f.line.size || 11;
+        if (cur && c.x - cur.end > Math.max(24, size * 2.5)) { frags.push(cur); cur = null; }
+        if (!cur) cur = { x: c.x, end: c.end, top: f.top, text: c.s, font: p2xLineFont(f.line) };
+        else {
+          var gap = c.x - cur.end;
+          cur.text += (gap > size * 0.25 ? ' ' : '') + c.s;
+          cur.end = Math.max(cur.end, c.end);
+        }
+      });
+      if (cur) frags.push(cur);
+    });
+    if (!frags.length) return '';
+    var cols = [];
+    frags.forEach(function (f) {
+      var col = null;
+      cols.forEach(function (c) { if (!col && f.x <= c.x1 + 18) col = c; });
+      if (!col) { col = { x0: f.x, x1: f.end, items: [] }; cols.push(col); }
+      col.items.push(f);
+      col.x1 = Math.max(col.x1, f.end);
+    });
+    cols.sort(function (a, b) { return a.x0 - b.x0; });
+    if (cols.length < 2) return run.map(function (f) { return p2xParas(p2xLineText(f.line), p2xLineFont(f.line), ''); }).join('');
+    var xml = '';
+    cols.forEach(function (col) {
+      col.items.sort(function (a, b) { return a.top - b.top; });
+      col.items.forEach(function (it) { xml += p2xParas(it.text, it.font, ''); });
+    });
+    return xml;
+  }
+  function p2xDocxPieces(pm) {
+    var flow = pm.flow || p2xPlace(pm), xml = '', i = 0;
+    while (i < flow.length) {
+      var f = flow[i];
+      if (f.k === 'line') {
+        var run = [];
+        while (i < flow.length && flow[i].k === 'line') run.push(flow[i++]);
+        xml += p2xColumnParas(run);
+        continue;
+      }
+      if (f.k === 'title') { xml += p2xParas(p2xLineText(f.line), p2xLineFont(f.line), 'center'); i++; continue; }
+      if (f.k === 'band') {
+        var parts = f.parts.slice().sort(function (a, b) { return a.x0 - b.x0; });
+        xml += (parts.length === 1 && parts[0].k === 't') ? p2xTblXml(parts[0].t) : p2xSideXml(parts);
+        i++; continue;
+      }
+      i++;
+    }
+    return xml || '<w:p/>';
   }
 
   // 6) XLSX 작성기 (JSZip) — 병합·테두리·채우기·글꼴·표시 형식·열 너비·행 높이
@@ -1876,10 +2297,13 @@
       for (var r = m[0]; r <= m[2]; r++) for (var c = m[1]; c <= m[3]; c++) if (r !== m[0] || c !== m[1]) skip[r + ':' + c] = 1;
     });
     function b(e) { return e ? (e.style === 'thick' ? '3px' : e.style === 'medium' ? '2px' : '1px') + ' solid #' + e.color : '1px solid #eceef1'; }
-    var html = '<table class="yp-x2">';
+    var widths = [], total = 0, c;
+    for (c = 0; c <= maxC; c++) { var px = Math.max(28, Math.round((sh.colW[c] || 8.5) * 8)); widths.push(px); total += px; }
+    var html = '<table class="yp-x2" style="table-layout:fixed;width:' + total + 'px"><colgroup>' + widths.map(function (px) { return '<col style="width:' + px + 'px">'; }).join('') + '</colgroup>';
     for (var r = 0; r <= maxR; r++) {
-      html += '<tr>';
-      for (var c = 0; c <= maxC; c++) {
+      var rh = sh.rowH[r] ? ' style="height:' + Math.round(sh.rowH[r] * 1.33) + 'px"' : '';
+      html += '<tr' + rh + '>';
+      for (c = 0; c <= maxC; c++) {
         var k = r + ':' + c; if (skip[k]) continue;
         var cell = sh.cells[k], s = cell && cell.s || {}, st = '', sp = span[k];
         if (s.bd) st += 'border-top:' + b(s.bd.t) + ';border-bottom:' + b(s.bd.b) + ';border-left:' + b(s.bd.l) + ';border-right:' + b(s.bd.r) + ';';
@@ -1927,14 +2351,24 @@
             pages.forEach(function (pm) { cnt[pm.q] = (cnt[pm.q] || 0) + 1; var r = P2X_Q.indexOf(pm.q); if (r > worst) worst = r; });
             var overall = worst < 0 ? 'EMPTY' : P2X_Q[worst];
             var meta = 'dogubox pdf2excel v2; overall=' + overall + '; ' + pages.map(function (pm, k) { return 'p' + (k + 1) + '=' + pm.q; }).join('; ');
-            window.__yhP2X = { quality: overall, pages: pages.map(function (pm) { return { q: pm.q, stats: pm.stats, fallback: !!pm.fallback }; }) };
+            window.__yhP2X = { quality: overall, pages: pages.map(function (pm) { return { q: pm.q, reason: pm.reason || '', label: P2X_QN[pm.q] || pm.q, stats: pm.stats, fallback: !!pm.fallback }; }) };
             return p2xXlsx(sheets, meta).then(function (bytes) {
               var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name = cur.name + '.xlsx';
               save(blob, name); U.prog(null); U.say(''); btn.disabled = false;
-              var qs = Object.keys(cnt).map(function (k) { return P2X_QN[k] + ' ' + cnt[k] + '쪽'; }).join(' · ');
+              var grouped = {};
+              pages.forEach(function (pm) {
+                var label = P2X_QN[pm.q] || pm.q;
+                var g = grouped[label] || (grouped[label] = { n: 0, why: {} });
+                g.n++; if (pm.reason) g.why[pm.reason] = 1;
+              });
+              var qs = Object.keys(grouped).map(function (k) {
+                var why = Object.keys(grouped[k].why);
+                return k + ' ' + grouped[k].n + '쪽' + (why.length ? ' — ' + why.join('; ') : '');
+              }).join(' · ');
               var note = cnt.OCR_REQUIRED ? ' 스캔한 이미지 페이지는 글자를 뽑을 수 없습니다(글자 인식 기능 없음).' : '';
               if (cnt.UNSUPPORTED_COMPLEX_LAYOUT) note += ' 복잡한 배치로 판정된 페이지는 칸이 어긋날 수 있으니 꼭 확인하세요.';
-              if (cnt.PARTIAL_FIDELITY) note += ' "부분" 페이지는 표 선이 없어 글자 위치로 칸을 나눴습니다.';
+              if (cnt.LOW_FIDELITY) note += ' "낮음"은 칸이 쪼개졌거나 제목·병합이 맞지 않습니다.';
+              if (cnt.MEDIUM_FIDELITY || cnt.PARTIAL_FIDELITY) note += ' "보통"은 표는 옮겼지만 글자 위치나 너비를 확인해야 합니다.';
               var any = sheets.some(function (s) { return s.maxR >= 0; });
               U.done(any ? '<b>완료!</b> 엑셀 파일을 저장했습니다 (' + sheets.length + '개 시트, ' + fmt(blob.size) + '). 변환 품질: ' + qs + '.' + note + ' ' : '<b>글자를 찾지 못했습니다.</b> 스캔한 이미지 PDF는 표를 뽑을 수 없습니다. ');
               U.res.appendChild(h('button', { class: 'yp-btn sm', type: 'button', onclick: function () { save(blob, name); } }, ['다시 저장']));
@@ -1945,7 +2379,8 @@
       }
     });
   };
-  var css3 = '#yh-pdf .yp-x2{border-collapse:collapse;font-size:13px;margin-top:6px}#yh-pdf .yp-x2 td{padding:3px 7px;white-space:pre-wrap;vertical-align:middle;min-width:24px}';
+  if (typeof window !== 'undefined') window.__dgbP2x = { layout: p2xLayout, append: p2xAppend, sheet: p2xSheet, preview: p2xPreview, xlsx: p2xXlsx, judge: p2xJudge, place: p2xPlace, docx: p2xDocxPieces, page: p2xPage, labels: P2X_QN, order: P2X_Q };
+  var css3 = '#yh-pdf .yp-x2{border-collapse:collapse;font-size:13px;margin-top:6px;table-layout:fixed}#yh-pdf .yp-x2 td{padding:3px 7px;white-space:pre-wrap;vertical-align:middle;word-break:break-all}';
   document.head.appendChild(h('style', { text: css3 }));
 
   // ---------- 워드 → PDF ----------
@@ -1956,10 +2391,10 @@
       filter: function (f) { return /\.docx$/i.test(f.name); },
       ready: function (cur, body, U) {
         var box = previewBox(), inner = h('div'); box.appendChild(inner);
-        var btn = h('button', { class: 'yp-btn pri', type: 'button', disabled: true, onclick: run }, ['PDF로 저장']);
+        var btn = h('button', { class: 'yp-btn pri', type: 'button', disabled: true, onclick: run }, ['그림 PDF로 저장']);
         var pbtn = h('button', { class: 'yp-btn', type: 'button', disabled: true, onclick: function () { printEls(Array.prototype.slice.call(inner.querySelectorAll('section.docx')), cur.name); } }, ['인쇄로 PDF 저장 (글자 선택 가능)']);
         body.appendChild(h('div', { class: 'yp-row', style: 'margin-top:0' }, [btn, pbtn]));
-        body.appendChild(h('p', { style: 'color:#5d6570;font-size:13px;margin:8px 0 0', text: '"PDF로 저장"은 보이는 모양 그대로 바로 저장합니다. 글자 검색이 되는 PDF가 필요하면 "인쇄로 PDF 저장"에서 대상(프린터)을 "PDF로 저장"으로 고르세요.' }));
+        body.appendChild(h('p', { style: 'color:#5d6570;font-size:13px;margin:8px 0 0', text: '"그림 PDF로 저장"은 페이지를 2배 해상도 그림으로 넣은 PDF입니다. 글자를 선택할 수 없습니다. 글자 선택이 필요하면 "인쇄로 PDF 저장"에서 대상을 "PDF로 저장"으로 고르세요.' }));
         body.appendChild(box);
         U.say('문서를 그리는 중…');
         return DOCXP().then(function (D) {
@@ -1978,7 +2413,7 @@
           domToPdf(secs, U, land ? { pageW: 841.89, pageH: 595.28 } : {}).then(function (bytes) {
             secs.forEach(function (s) { s.style.boxShadow = '0 1px 4px rgba(0,0,0,.2)'; });
             var name = cur.name + '.pdf'; save(bytes, name); U.prog(null); U.say(''); btn.disabled = false;
-            U.done('<b>완료!</b> PDF를 저장했습니다 (' + fmt(bytes.length) + '). 모양이 원본과 조금 다를 수 있으니 확인해 주세요. ');
+            U.done('<b>완료!</b> 그림 PDF를 저장했습니다 (글자 선택 불가, 2배 해상도, ' + fmt(bytes.length) + '). 모양이 원본과 조금 다를 수 있으니 확인해 주세요. ');
             U.res.appendChild(h('button', { class: 'yp-btn sm', type: 'button', onclick: function () { save(bytes, name); } }, ['다시 저장']));
           }).catch(function (e) { btn.disabled = false; U.fail(e); });
         }
@@ -2033,8 +2468,8 @@
           var ori = h('select', { onchange: draw }, [h('option', { value: 'auto' }, ['자동']), h('option', { value: 'p' }, ['세로']), h('option', { value: 'l' }, ['가로'])]);
           var fs = h('select', { onchange: draw }, [9, 10, 11, 12].map(function (s) { return h('option', { value: s, selected: s === 10 }, [s + 'pt']); }));
           var grid = h('input', { type: 'checkbox', checked: true, onchange: draw });
-          var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['PDF로 저장']);
-          var pbtn = h('button', { class: 'yp-btn', type: 'button', onclick: function () { printEls(Array.prototype.slice.call(box.querySelectorAll('.yp-sheet')), cur.name); } }, ['인쇄로 PDF 저장']);
+          var btn = h('button', { class: 'yp-btn pri', type: 'button', onclick: run }, ['그림 PDF로 저장']);
+          var pbtn = h('button', { class: 'yp-btn', type: 'button', onclick: function () { printEls(Array.prototype.slice.call(box.querySelectorAll('.yp-sheet')), cur.name); } }, ['인쇄로 PDF 저장 (글자 선택 가능)']);
           body.appendChild(h('div', null, [h('b', { style: 'font-size:14px', text: '넣을 시트' }), picks]));
           body.appendChild(h('div', { class: 'yp-opt' }, [h('div', null, [h('label', { text: '용지 방향' }), ori]), h('div', null, [h('label', { text: '글자 크기' }), fs]),
             h('div', null, [h('label', { text: '옵션' }), h('label', { style: 'font-weight:400;color:#1f2328;display:flex;gap:6px;align-items:center' }, [grid, '칸 테두리 표시'])])]));
@@ -2062,7 +2497,7 @@
             domToPdf(els, U, land ? { pageW: 841.89, pageH: 595.28 } : {}).then(function (bytes) {
               els.forEach(function (e) { e.style.boxShadow = '0 1px 4px rgba(0,0,0,.2)'; });
               var name = cur.name + '.pdf'; save(bytes, name); U.prog(null); U.say(''); btn.disabled = false;
-              U.done('<b>완료!</b> PDF를 저장했습니다 (' + fmt(bytes.length) + '). ');
+              U.done('<b>완료!</b> 그림 PDF를 저장했습니다 (글자 선택 불가, 2배 해상도, ' + fmt(bytes.length) + '). 글자를 고르려면 인쇄로 PDF 저장을 쓰세요. ');
               U.res.appendChild(h('button', { class: 'yp-btn sm', type: 'button', onclick: function () { save(bytes, name); } }, ['다시 저장']));
             }).catch(function (e) { btn.disabled = false; U.fail(e); });
           }
@@ -2078,10 +2513,10 @@
       filter: function (f) { return /\.hwpx?$/i.test(f.name); },
       ready: function (cur, body, U) {
         var box = previewBox(), pagesEls = [], texts = [];
-        var bPdf = h('button', { class: 'yp-btn pri', type: 'button', disabled: true, onclick: toPdf }, ['PDF로 저장']);
+        var bPdf = h('button', { class: 'yp-btn pri', type: 'button', disabled: true, onclick: toPdf }, ['그림 PDF로 저장']);
         var bDoc = h('button', { class: 'yp-btn', type: 'button', disabled: true, onclick: toDocx }, ['워드(DOCX)로 저장']);
         var bTxt = h('button', { class: 'yp-btn', type: 'button', disabled: true, onclick: function () { save(new Blob(['\ufeff' + texts.join('\n\n')], { type: 'text/plain;charset=utf-8' }), cur.name + '.txt'); } }, ['텍스트(TXT)로 저장']);
-        var bPrn = h('button', { class: 'yp-btn', type: 'button', disabled: true, onclick: function () { printEls(pagesEls, cur.name); } }, ['인쇄']);
+        var bPrn = h('button', { class: 'yp-btn', type: 'button', disabled: true, onclick: function () { printEls(pagesEls, cur.name); } }, ['인쇄로 PDF 저장 (글자 선택 가능)']);
         body.appendChild(h('div', { class: 'yp-row', style: 'margin-top:0' }, [bPdf, bDoc, bTxt, bPrn]));
         body.appendChild(box);
         var isX = /\.hwpx$/i.test(cur.file.name) || (new Uint8Array(cur.buf.slice(0, 2))[0] === 0x50);
@@ -2178,7 +2613,7 @@
           domToPdf(pagesEls, U, po).then(function (bytes) {
             pagesEls.forEach(function (e, i) { e.style.boxShadow = shadows[i]; });
             var name = cur.name + '.pdf'; save(bytes, name); U.prog(null); U.say(''); bPdf.disabled = false;
-            U.done('<b>완료!</b> PDF를 저장했습니다 (' + (po.pageCount || pagesEls.length) + '쪽, ' + fmt(bytes.length) + '). ');
+            U.done('<b>완료!</b> 그림 PDF를 저장했습니다 (글자 선택 불가, 2배 해상도, ' + (po.pageCount || pagesEls.length) + '쪽, ' + fmt(bytes.length) + '). ');
             U.res.appendChild(h('button', { class: 'yp-btn sm', type: 'button', onclick: function () { save(bytes, name); } }, ['다시 저장']));
           }).catch(function (e) { bPdf.disabled = false; U.fail(e); });
         }
