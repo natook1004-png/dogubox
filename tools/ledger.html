@@ -377,6 +377,33 @@ body.lg-lock{overflow:hidden}
 #lg .lg-form .ai-new{box-shadow:inset 0 0 0 1px #b0600a}
 #lg #lg-ai-keyst.bad{color:var(--red)}#lg #lg-ai-keyst.ok{color:var(--green)}
 @media (max-width:640px){#lg .lg-aibar .lg-btn{flex:1 1 auto}}
+/* 2026-11-09 문서 작성 — 파일로 불러오기 (확인 뒤에만 입력칸에 넣음) */
+#lg .lg-fill{min-width:0;max-width:100%}
+#lg .lg-fillrev{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;min-width:0;max-width:100%}
+#lg .lg-fillnote{margin:0 0 8px;font-size:14px;line-height:1.55}
+#lg .lg-fillwarn{margin:0 0 8px;font-size:13px;line-height:1.45;color:var(--amber)}
+#lg .lg-fillmeta{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.1fr);gap:8px;margin:0 0 8px}
+#lg .lg-fillmeta label,#lg .lg-fillpid,#lg .lg-maprow label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:600;color:var(--ink2);min-width:0}
+#lg .lg-fillmeta input,#lg .lg-fillpid select,#lg .lg-maprow select{width:100%;height:36px;border:1px solid #d9d5cb;border-radius:8px;padding:0 8px;font-weight:400;background:#fff}
+#lg .lg-fillpid{margin:0 0 8px}
+#lg .lg-maprow{display:flex;gap:8px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}
+#lg .lg-maprow label{flex:0 0 108px}
+#lg .lg-fill-tw{display:block;width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--line2);border-radius:10px;-webkit-overflow-scrolling:touch}
+#lg .lg-fill-tw table{width:100%;min-width:920px}
+#lg .lg-fill-tw td:first-child{min-width:148px}
+#lg .lg-fill-tw td:first-child input{min-width:136px}
+#lg .lg-fill-tw td:nth-child(2){min-width:76px}
+#lg .lg-fill-tw td:nth-child(5){min-width:56px}
+#lg .lg-fill-tw input.lg-fill-num{min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
+#lg .lg-fill-tw input[data-k="price"]{min-width:11em}
+#lg .lg-fill-amt{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;min-width:9em}
+#lg .lg-fillsub td{color:var(--amber);font-size:12px;font-weight:500;line-height:1.4;padding:0 8px 6px;white-space:normal}
+#lg .lg-fill-sum{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:flex-end;margin:8px 0;font-size:14px}
+#lg .lg-fill-sum b{font-variant-numeric:tabular-nums}
+#lg label.lg-fill-cam{display:none !important}
+#lg .lg-lines .l-amt,#lg .lg-sum b{font-variant-numeric:tabular-nums}
+@media (min-width:601px){#lg .lg-lines table{min-width:760px}#lg .lg-lines .l-price{min-width:10.5em}#lg .lg-lines .l-note{min-width:3.4em}#lg .lg-lines td.l-amt{min-width:10.5em}}
+@media (max-width:860px){#lg label.lg-fill-cam{display:inline-flex !important}#lg .lg-fillmeta{grid-template-columns:1fr}}
 @media (max-width:860px){#lg .lg-bk thead{display:none}#lg .lg-bk,#lg .lg-bk tbody{display:block}#lg .lg-bk tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:3px 8px;padding:10px 10px;border-bottom:1px solid #f0eee8}#lg .lg-bk.todo tbody tr:not(.todo){display:none}#lg .lg-bk td{border:0;padding:0}#lg .lg-bk td:nth-child(1){grid-row:1/5}#lg .lg-bk td:nth-child(2){grid-column:2;grid-row:1;font-size:12px;color:var(--muted)}#lg .lg-bk td:nth-child(3){grid-column:2;grid-row:2;max-width:none;white-space:normal}#lg .lg-bk td:nth-child(4),#lg .lg-bk td:nth-child(5){grid-column:3;grid-row:1/3;align-self:center}#lg .lg-bk td:nth-child(4):empty,#lg .lg-bk td:nth-child(5):empty{display:none}#lg .lg-bk td:nth-child(6){grid-column:2/4;grid-row:3}#lg .lg-bk td:nth-child(7){grid-column:2/4;grid-row:4}#lg .lg-bk select{min-width:0;width:100%}.lg-led-k b{font-size:15px}.lg-tw.imp{max-height:58vh}.lg-bk td.ds{max-width:160px}}
 /* 문서 상세: 칸 순서 표(#61)와 추가 항목·긴 금액(#57). 모바일 규칙은 기본 규칙 뒤에 둔다. */
 #lg .lg-modal.drawer .lg-dv{min-width:0}
@@ -402,4 +429,5 @@ body.lg-lock{overflow:hidden}
 </style>
 <div id="lg"><noscript>도구박스 장부는 자바스크립트가 필요합니다.</noscript><p class="lg-mute">장부를 준비하는 중…</p></div>
 <script src="{{asset:ledger-ai.js}}" defer></script>
+<script src="{{asset:ledger-fill.js}}" defer></script>
 <script src="{{asset:ledger.js}}" defer></script>

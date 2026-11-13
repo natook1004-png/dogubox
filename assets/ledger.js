@@ -77,7 +77,7 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
-  var loading = {}, SRI = {'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js': 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H', 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js': 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3', 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js': 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js': 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js': 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F'}; // 외부 스크립트 무결성(SRI) — 파일이 바뀌면 실행하지 않음
+  var loading = {}, SRI = {'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js': 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H', 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js': 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3', 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js': 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js': 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js': 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F', 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js': 'sha384-OTofQ0MEeiSgh62havBcemCIK0gqj809wX6UA0uPISNMRnR6NZyCdGzX3SbLrgwL'}; // 외부 스크립트 무결성(SRI) — 파일이 바뀌면 실행하지 않음
   function load(k) {
     if (!loading[k]) loading[k] = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = CDN[k]; if (SRI[CDN[k]]) { s.integrity = SRI[CDN[k]]; s.crossOrigin = 'anonymous'; } s.async = true; s.onload = res; s.onerror = function () { loading[k] = null; rej(new Error('LOAD_' + k)); }; document.head.appendChild(s); });
     return loading[k];
@@ -1222,6 +1222,10 @@
     var xrowBox = isBizDoc ? '<div class="wide lg-xrows" id="lg-xrows">' + xrows.map(xrowRow).join('') + '</div><div class="wide"><button type="button" class="lg-link" data-act="xrow-add"' + (xrows.length >= XROW_MAX ? ' disabled' : '') + '>+ 항목 추가</button><span class="lg-mute"> 합계 아래·메모 위에 표시 (납품일·결제조건 등)</span></div>' : '';
     var sealChk = isBizDoc ? '<label class="wide lg-chk sm"><input type="checkbox" name="sealon" id="lg-sealon"' + (sealWant() ? ' checked' : '') + '> 날인 찍기 (설정은 전체에 적용)</label>' : '';
     var aiBar = '<div class="wide lg-aibar" id="lg-ai-bar"><button type="button" class="lg-btn" id="lg-ai-btn">AI로 채우기</button><input type="file" id="lg-ai-file" accept="image/jpeg,image/png,image/heic,image/heif,.jpg,.jpeg,.png,.heic,.heif,application/pdf,.pdf" hidden><span id="lg-ai-st" class="lg-mute">사진·PDF를 읽어 초안만 채웁니다. 저장은 아래 저장을 누를 때입니다.</span><a class="lg-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">무료 키 발급 ↗</a></div><p id="lg-ai-warn" class="wide lg-ai-warn" hidden></p>';
+    // 파일로 불러오기: 확인 표를 거친 뒤에만 입력칸을 채운다. 저장(onsubmit)·전환·문서 상세는 여기서 하지 않는다.
+    var fillBar = '<div class="wide lg-fill"><div class="lg-drop" id="lg-fill-drop">' + fileBtn('lg-fill-f', '.xlsx,.xls,.csv,.tsv,.pdf,.docx,.doc,image/*,.heic,.heif,.jpg,.jpeg,.png,.webp', false, '파일로 불러오기', '')
+      + '<label class="lg-btn lg-file lg-fill-cam">사진 찍기<input type="file" id="lg-fill-cam" accept="image/*" capture="environment"></label>'
+      + '<span class="lg-mute">엑셀·CSV·PDF·워드(docx)·사진(JPG·PNG·WEBP·HEIC)을 끌어다 놓거나 고르세요. 휴대폰은 카메라·사진에서 고를 수 있습니다. 파일은 이 브라우저 안에서만 읽고 서버로 보내지 않습니다. 적용해도 자동으로 저장되지 않습니다.</span></div><div id="lg-fill-box" hidden></div></div>';
     openModal(dlgHead((isNew ? '새 ' : '') + T.nm + (d.no ? ' <small>' + esc(d.no) + '</small>' : '')) + '<form id="lg-df" class="lg-form">'
       + aiBar
       + '<datalist id="lg-pl">' + S.products.filter(live).map(function (p) { return '<option value="' + esc(p.name) + '">' + esc((p.spec ? p.spec + ' · ' : '') + won(T.side === 'sale' ? p.price : p.cost) + '원') + '</option>'; }).join('') + '</datalist>'
@@ -1229,7 +1233,7 @@
       + docWho
       + fld('date', T.side === 'sale' ? (type === 'quote' ? '견적일' : '거래일') : (type === 'po' ? '발주일' : '입고일'), d.date, 'type="date" required')
       + '<label><span>부가세</span><select name="vat"><option value="ex"' + (d.vat === 'ex' ? ' selected' : '') + '>별도 (단가 + 10%)</option><option value="in"' + (d.vat === 'in' ? ' selected' : '') + '>포함 (단가에 포함)</option><option value="none"' + (d.vat === 'none' ? ' selected' : '') + '>면세</option></select></label>'
-      + docTit + sealChk + xcolBar
+      + docTit + sealChk + xcolBar + fillBar
       + '<div class="wide lg-lines"><table><thead>' + lineHead(xcols, order) + '</thead><tbody id="lg-lb">' + lines.map(function (l) { return lineRow(l, xcols, order); }).join('') + '</tbody></table><button type="button" class="lg-link" data-act="line-add">+ 줄 추가</button></div>'
       + '<div class="wide lg-sum"><span>공급가액 <b id="lg-s1">0</b></span><span>세액 <b id="lg-s2">0</b></span><span class="tot">합계 <b id="lg-s3">0</b>원</span></div>'
       + xrowBox
@@ -1330,7 +1334,7 @@
       if (!S.meta._ev1 && mode) { S.meta._ev1 = 1; ev('doc', ''); }
       if (then === 'print') ensureSealThen(function () { printDoc(rec); }); else if (then === 'send') ensureSealThen(function () { sendDoc(rec); }); else docView(rec.id);
     };
-    bindLineTas(form); bindColDrag(form); sums();
+    bindLineTas(form); bindColDrag(form); sums(); wireDocFill(form);
     wireDocAi(form, type);
   }
   function wireDocAi(form, type) {
@@ -1435,6 +1439,303 @@
     var chips = $('.lg-xchips', f); if (chips) chips.innerHTML = colChips(xc, ord);
     var thead = $('#lg-lb') && $('#lg-lb').closest('table') && $('#lg-lb').closest('table').querySelector('thead'); if (thead) thead.innerHTML = lineHead(xc, ord);
     $('#lg-lb').innerHTML = k.rows.map(function (r) { return lineRow(r, xc, ord); }).join(''); bindLineTas(f); f.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+
+  // 작성 중인 전표에 엑셀·PDF·워드·사진을 올려 품목 줄을 채운다. 적용 전 확인 표만 고치고, 저장은 하지 않는다.
+  var fillTok = 0, fillWorker = null, FILL_LANG = 'https://tessdata.projectnaptha.com/4.0.0';
+  function wireDocFill(form) {
+    var drop = $('#lg-fill-drop', form), box = $('#lg-fill-box', form), input = $('#lg-fill-f', form), cam = $('#lg-fill-cam', form);
+    if (!drop || !box || !input || !window.DgbFill) return;
+    var draft = null;
+    function alive() { return box.isConnected; }
+    function showBox(html) { if (!alive()) return; box.hidden = false; box.innerHTML = html; }
+    function errP(msg) { return '<p class="lg-fillnote">' + esc(msg) + '</p>'; }
+    function setProg(t, p) {
+      var bar = $('#lg-fill-prog', box); if (!bar) return;
+      var i = bar.querySelector('i'); if (i) i.style.width = Math.max(8, Math.round((p || 0) * 100)) + '%';
+      var s = bar.querySelector('span'); if (s) s.textContent = t;
+    }
+    function progHtml(t) { return '<div class="lg-prog" id="lg-fill-prog"><i style="width:8%"></i><span>' + esc(t) + '</span></div><div class="lg-fa"><button type="button" class="lg-btn" data-fill="stop">취소</button></div>'; }
+    function stopOcr() {
+      fillTok++;
+      var w = fillWorker; fillWorker = null;
+      if (w) Promise.resolve(w).then(function (wk) { try { if (wk && wk.terminate) wk.terminate(); } catch (e) {} }).catch(function () {});
+    }
+    function partners() { return S.partners.filter(live).map(function (p) { return {id: p.id, name: p.name, brn: p.brn}; }); }
+    function partnerHint(name, id) {
+      if (!name) return '거래처 이름이 없습니다. 적용한 뒤 거래처를 고르세요.';
+      if (id) { var p = byId('partners', id); return '장부의 "' + (p ? p.name : name) + '"와 이름이 같습니다. 적용하면 그 거래처가 선택됩니다.'; }
+      return '같은 이름의 거래처가 없습니다. 적용한 뒤 거래처를 고르거나 새로 추가하세요.';
+    }
+    function paintAmounts() {
+      if (!draft || !alive()) return;
+      var vat = form.vat ? form.vat.value : 'ex', s1 = 0, s2 = 0;
+      draft.lines.forEach(function (l, i) {
+        var c = DgbFill.lineAmounts(l.qty, l.price, vat); s1 += c.sup; s2 += c.tax;
+        var sup = box.querySelector('[data-amt="sup"][data-i="' + i + '"]');
+        var tax = box.querySelector('[data-amt="tax"][data-i="' + i + '"]');
+        var tot = box.querySelector('[data-amt="tot"][data-i="' + i + '"]');
+        if (sup) sup.textContent = won(c.sup); if (tax) tax.textContent = won(c.tax); if (tot) tot.textContent = won(c.sup + c.tax);
+      });
+      var a = box.querySelector('[data-amt="s1"]'), b = box.querySelector('[data-amt="s2"]'), c = box.querySelector('[data-amt="s3"]');
+      if (a) a.textContent = won(s1); if (b) b.textContent = won(s2); if (c) c.textContent = won(s1 + s2);
+    }
+    function renderReview() {
+      if (!draft || !alive()) return;
+      var vat = form.vat ? form.vat.value : 'ex', ocr = draft.how === 'ocr';
+      var how = {sheet: '엑셀', docx: '워드', pdf: 'PDF', ocr: '사진 인식'}[draft.how] || '파일';
+      var h = '<div class="lg-fillrev"><p class="lg-fillnote"><b>' + esc(draft.file || '파일') + '</b> · ' + esc(how) + '에서 읽었습니다. 표를 고친 뒤 <b>적용</b>을 누르세요. 아래 품목 줄이 바뀌고, 저장은 되지 않습니다.</p>';
+      if (ocr) h += '<p class="lg-fillwarn">사진·스캔에서 읽은 값입니다. 틀릴 수 있으니 노란 칸을 확인하고 고치세요. 인식 프로그램은 처음 한 번만 받아 오고, 사진 내용은 이 브라우저 안에 남습니다.</p>';
+      (draft.warnings || []).forEach(function (w) { h += '<p class="lg-fillwarn">' + esc(w) + '</p>'; });
+      h += '<div class="lg-fillmeta">';
+      h += '<label>거래처 이름<input data-fill="pname" value="' + esc(draft.pname || '') + '" maxlength="60" autocomplete="off"' + (ocr ? ' class="ocr"' : '') + '></label>';
+      h += '<label>날짜<input data-fill="date" type="date" value="' + esc(draft.date || '') + '"' + (ocr ? ' class="ocr"' : '') + '></label>';
+      if (form.title) h += '<label>제목<input data-fill="title" value="' + esc(draft.title || '') + '" maxlength="60"' + (ocr ? ' class="ocr"' : '') + '></label>';
+      h += '</div><p class="lg-mute" data-fill="phint">' + esc(partnerHint(draft.pname, draft.pid)) + '</p>';
+      h += '<label class="lg-fillpid">장부 거래처<select data-fill="pid"><option value="">선택 안 함</option>' + S.partners.filter(live).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === draft.pid ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></label>';
+      if (draft.needsMap && draft.columns) {
+        var keys = [['', '안 씀'], ['name', '품명'], ['spec', '규격'], ['qty', '수량'], ['price', '단가'], ['amount', '금액'], ['note', '비고']];
+        var sample = (draft.matrix && draft.matrix[0]) || [];
+        h += '<p class="lg-mute">제목 줄을 찾지 못했습니다. 각 열이 무엇인지 고르면 아래 표가 다시 맞춰집니다.</p><div class="lg-maprow">';
+        for (var c = 0; c < Math.min(draft.columns, 12); c++) {
+          var cur = '';
+          Object.keys(draft.map || {}).forEach(function (k) { if (draft.map[k] === c) cur = k; });
+          var sampleText = DgbFill.cellText(sample[c] || '').slice(0, 12);
+          h += '<label>열 ' + (c + 1) + (sampleText ? ' · ' + esc(sampleText) : '') + '<select data-map="' + c + '">' + keys.map(function (k) { return '<option value="' + k[0] + '"' + (cur === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select></label>';
+        }
+        h += '</div>';
+      }
+      h += '<div class="lg-tw lg-fill-tw"><table class="lg-itbl"><thead><tr><th>품명</th><th>규격</th><th class="n">수량</th><th class="n">단가</th><th>비고</th><th class="n">공급가액</th><th class="n">세액</th><th class="n">합계</th><th></th></tr></thead><tbody>';
+      if (!draft.lines.length) h += '<tr><td colspan="9">열을 고르면 품목 줄이 나타납니다.</td></tr>';
+      draft.lines.forEach(function (l, i) {
+        var c = DgbFill.lineAmounts(l.qty, l.price, vat);
+        var cls = ocr ? ' class="ocr"' : '';
+        h += '<tr><td><input data-i="' + i + '" data-k="name" value="' + esc(l.name) + '" maxlength="200"' + cls + '></td>';
+        h += '<td><input data-i="' + i + '" data-k="spec" value="' + esc(l.spec || '') + '" maxlength="120"' + cls + '></td>';
+        h += '<td><input data-i="' + i + '" data-k="qty" value="' + esc(l.qty) + '" inputmode="decimal" class="lg-fill-num' + (ocr ? ' ocr' : '') + '"></td>';
+        h += '<td><input data-i="' + i + '" data-k="price" value="' + esc(l.price) + '" inputmode="decimal" class="lg-fill-num' + (ocr ? ' ocr' : '') + '"></td>';
+        h += '<td><input data-i="' + i + '" data-k="note" value="' + esc(l.note || '') + '" maxlength="60"' + cls + '></td>';
+        h += '<td class="n lg-fill-amt" data-amt="sup" data-i="' + i + '">' + esc(won(c.sup)) + '</td>';
+        h += '<td class="n lg-fill-amt" data-amt="tax" data-i="' + i + '">' + esc(won(c.tax)) + '</td>';
+        h += '<td class="n lg-fill-amt" data-amt="tot" data-i="' + i + '">' + esc(won(c.sup + c.tax)) + '</td>';
+        h += '<td><button type="button" class="lg-x" data-fill="rm" data-i="' + i + '" aria-label="이 줄 빼기">×</button></td></tr>';
+        if (l.warn) h += '<tr class="lg-fillsub"><td colspan="9">' + esc(l.warn) + '</td></tr>';
+      });
+      var s1 = 0, s2 = 0;
+      draft.lines.forEach(function (l) { var c = DgbFill.lineAmounts(l.qty, l.price, vat); s1 += c.sup; s2 += c.tax; });
+      h += '</tbody></table></div><div class="lg-fill-sum"><span>공급가액 <b data-amt="s1">' + esc(won(s1)) + '</b></span><span>세액 <b data-amt="s2">' + esc(won(s2)) + '</b></span><span>합계 <b data-amt="s3">' + esc(won(s1 + s2)) + '</b>원</span><span class="lg-mute">파일에 적힌 합계는 쓰지 않고, 수량×단가로 다시 계산합니다.</span></div>';
+      h += '<div class="lg-fa"><button type="button" class="lg-btn" data-fill="cancel">닫기</button><button type="button" class="lg-btn pri" data-fill="apply">적용</button></div></div>';
+      box.hidden = false; box.innerHTML = h;
+      var rev = box.querySelector('.lg-fillrev'); if (rev && rev.scrollIntoView) try { rev.scrollIntoView({block: 'nearest'}); } catch (e) {}
+    }
+    function openReview(d) {
+      if (!alive()) return;
+      if ((!d.lines || !d.lines.length) && !(d.needsMap && d.matrix && d.matrix.length)) { showBox(errP(DgbFill.MSG.empty)); return; }
+      draft = d;
+      if (!draft.lines) draft.lines = [];
+      if (!draft.map) draft.map = {};
+      var hit = draft.pname ? DgbFill.matchPartner(draft.pname, partners()) : null;
+      draft.pid = hit ? hit.id : '';
+      renderReview();
+    }
+    function syncFromDom() {
+      if (!draft) return;
+      $$('[data-i]', box).forEach(function (el) {
+        var i = +el.getAttribute('data-i'), k = el.getAttribute('data-k'), row = draft.lines[i];
+        if (!row || !k) return;
+        if (k === 'qty' || k === 'price') row[k] = DgbFill.parseMoney(el.value);
+        else row[k] = el.value;
+      });
+      var pn = $('[data-fill=pname]', box), dt = $('[data-fill=date]', box), tt = $('[data-fill=title]', box), pid = $('[data-fill=pid]', box);
+      if (pn) draft.pname = pn.value; if (dt) draft.date = dt.value; if (tt) draft.title = tt.value; if (pid) draft.pid = pid.value;
+    }
+    function applyFill() {
+      if (!draft) return;
+      syncFromDom();
+      var rows = draft.lines.filter(function (l) { return String(l.name || '').trim(); });
+      if (!rows.length) { toast('품명이 있는 줄을 한 줄 이상 남겨 주세요.', true); return; }
+      var xcols = formXcols();
+      var tb = $('#lg-lb'); if (!tb) return;
+      tb.innerHTML = rows.map(function (l) {
+        var name = String(l.name).trim(), prod = '';
+        var mp = S.products.filter(function (x) { return live(x) && x.name === name; })[0];
+        if (mp) prod = mp.id;
+        return lineRow({name: name, spec: l.spec || '', note: l.note || '', qty: l.qty, price: l.price, prod: prod}, xcols);
+      }).join('');
+      if (draft.date && /^\d{4}-\d{2}-\d{2}$/.test(draft.date) && form.date) form.date.value = draft.date;
+      if (form.title && draft.title) form.title.value = String(draft.title).slice(0, 60);
+      var pid = draft.pid || '', ok = false;
+      if (pid && form.pid) $$('option', form.pid).forEach(function (o) { if (o.value === pid) ok = true; });
+      if (ok) { form.pid.value = pid; form.pid.dispatchEvent(new Event('change', {bubbles: true})); }
+      bindLineTas(form);
+      form.dispatchEvent(new Event('input', {bubbles: true}));
+      if (draft.how === 'ocr') $$('#lg-lb input, #lg-lb textarea', form).forEach(function (el) { el.classList.add('ocr'); });
+      var extra = (!ok && draft.pname) ? ' 거래처 "' + draft.pname + '"은 장부에 없습니다. 거래처를 고른 뒤 저장하세요.' : '';
+      box.hidden = true; box.innerHTML = ''; draft = null;
+      toast('입력칸에 넣었습니다. 확인 후 저장을 누르세요.' + extra);
+    }
+    function bestSheet(sheets) {
+      var best = null;
+      (sheets || []).forEach(function (s) {
+        var d = DgbFill.draftFromRows(s.rows || []);
+        var score = d.lines.length + (d.needsMap ? 0 : 5);
+        if (!best || score > best.score) best = {score: score, d: d};
+      });
+      return best ? best.d : DgbFill.draftFromRows([]);
+    }
+    function fillOcr(canvas, tok, prog) {
+      function run(langs, langPath) {
+        return load('tess').then(function () {
+          if (tok !== fillTok) throw new Error('CANCEL');
+          if (!fillWorker) fillWorker = window.Tesseract.createWorker(langs, 1, {workerPath: OCRCDN.tworker, corePath: OCRCDN.tcore, langPath: langPath, logger: function (m) { if (m && typeof m.progress === 'number' && prog && alive()) prog(m.status, m.progress); }});
+          return fillWorker;
+        }).then(function (w) {
+          if (tok !== fillTok) throw new Error('CANCEL');
+          return w.setParameters({tessedit_pageseg_mode: '4'}).then(function () { return w.recognize(canvas); });
+        }).then(function (r) { return (r && r.data && r.data.text) || ''; });
+      }
+      return run('kor+eng', FILL_LANG).catch(function (e) {
+        if (!e || e.message === 'CANCEL' || tok !== fillTok) throw e || new Error('CANCEL');
+        var w = fillWorker; fillWorker = null;
+        if (w) Promise.resolve(w).then(function (wk) { try { wk.terminate(); } catch (e2) {} }).catch(function () {});
+        return run('kor', OCRCDN.tlang);
+      });
+    }
+    function decodeFillImage(file) {
+      return imgCanvas(file).catch(function () {
+        if (!/\.hei[cf]$/i.test(file.name) && !/hei[cf]/i.test(file.type || '')) throw new Error('IMG');
+        return load('heic').then(function () {
+          if (!window.heic2any) throw new Error('HEIC');
+          return window.heic2any({blob: file, toType: 'image/png', multiple: false});
+        }).then(function (b) {
+          var blob = Array.isArray(b) ? b[0] : b;
+          return imgCanvas(new File([blob], 'heic.png', {type: 'image/png'}));
+        }).catch(function (e) { if (e && e.message === 'CANCEL') throw e; throw new Error('HEIC'); });
+      });
+    }
+    function ocrPdf(pdf, tok) {
+      var n = Math.min(pdf.numPages || 1, 2), texts = [];
+      function page(i) {
+        if (i > n || tok !== fillTok) return Promise.resolve(texts.join('\n'));
+        return pdf.getPage(i).then(function (pg) {
+          var vp = pg.getViewport({scale: 2}), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+          return pg.render({canvasContext: c.getContext('2d'), viewport: vp}).promise.then(function () {
+            if (alive()) setProg('페이지 ' + i + ' 글자 읽는 중…', 0);
+            return fillOcr(deline(c), tok, function (status, p) { if (alive()) setProg((OCRST[status] || '글자 읽는 중') + ' ' + Math.round((p || 0) * 100) + '%', p); });
+          }).then(function (t) { texts.push(t || ''); return page(i + 1); });
+        });
+      }
+      return page(1);
+    }
+    function readPdf(file, tok) {
+      return load('pdfjs').then(function () {
+        var L = window.pdfjsLib; L.GlobalWorkerOptions.workerSrc = OCRCDN.pdfw;
+        return file.arrayBuffer().then(function (b) { return L.getDocument({data: new Uint8Array(b), isEvalSupported: false}).promise; });
+      }).then(function (pdf) {
+        if (tok !== fillTok) throw new Error('CANCEL');
+        var n = Math.min(pdf.numPages || 1, 3), items = [], chars = 0;
+        function page(i) {
+          if (i > n) return Promise.resolve();
+          return pdf.getPage(i).then(function (pg) {
+            return pg.getTextContent().then(function (tc) {
+              var shift = (i - 1) * 10000;
+              (tc.items || []).forEach(function (it) {
+                if (!it.str || !String(it.str).trim()) return;
+                chars += String(it.str).replace(/\s/g, '').length;
+                items.push({s: it.str, x: it.transform[4], y: it.transform[5] - shift, w: it.width || 0});
+              });
+              return page(i + 1);
+            });
+          });
+        }
+        return page(1).then(function () {
+          if (chars >= 20) return {draft: DgbFill.draftFromItems(items), how: 'pdf'};
+          return ocrPdf(pdf, tok).then(function (text) { return {draft: DgbFill.draftFromText(text), how: 'ocr'}; });
+        });
+      }).catch(function (e) {
+        if (e && e.message === 'CANCEL') throw e;
+        if (e && /password/i.test(String((e && e.message) || e))) throw new Error('PASS');
+        throw e;
+      });
+    }
+    function readFill(file) {
+      if (!file || !window.DgbFill) return;
+      stopOcr();
+      var tok = ++fillTok;
+      if (file.size > DgbFill.MAX_BYTES) { showBox(errP(DgbFill.MSG.size)); return; }
+      var kind = DgbFill.kindOf(file.name);
+      if (!kind) {
+        if (file.type === 'application/pdf') kind = 'pdf';
+        else if (/^image\//.test(file.type)) kind = 'image';
+        else if (/sheet|excel|csv/.test(file.type || '')) kind = 'sheet';
+      }
+      if (kind === 'doc') { showBox(errP(DgbFill.MSG.doc)); return; }
+      if (!kind) { showBox(errP(DgbFill.MSG.type)); return; }
+      showBox(progHtml(file.name + ' 읽는 중…'));
+      var job = kind === 'sheet' ? readTable(file).then(function (sheets) { return {draft: bestSheet(sheets), how: 'sheet'}; })
+        : kind === 'docx' ? file.arrayBuffer().then(DgbFill.readDocxXml).then(function (xml) { return {draft: DgbFill.draftFromDocxXml(xml), how: 'docx'}; })
+        : kind === 'pdf' ? readPdf(file, tok)
+        : decodeFillImage(file).then(function (c) {
+          if (tok !== fillTok) throw new Error('CANCEL');
+          return fillOcr(deline(c), tok, function (status, p) { if (alive()) setProg((OCRST[status] || '글자 읽는 중') + ' ' + Math.round((p || 0) * 100) + '%', p); });
+        }).then(function (text) {
+          if (!String(text || '').replace(/\s/g, '')) throw new Error('OCR');
+          return {draft: DgbFill.draftFromText(text), how: 'ocr'};
+        });
+      job.then(function (r) {
+        if (tok !== fillTok || !alive() || !r) return;
+        r.draft.how = r.how; r.draft.file = file.name; openReview(r.draft);
+      }).catch(function (e) {
+        if (tok !== fillTok || !alive()) return;
+        var code = e && e.message;
+        var msg = code === 'CANCEL' ? '' : code === 'PASS' ? DgbFill.MSG.pdfpass : code === 'HEIC' ? DgbFill.MSG.heic : code === 'OCR' ? DgbFill.MSG.ocr : DgbFill.MSG.read;
+        if (msg) showBox(errP(msg));
+      });
+    }
+    input.addEventListener('change', function () { var f = input.files && input.files[0]; input.value = ''; if (f) readFill(f); });
+    if (cam) cam.addEventListener('change', function () { var f = cam.files && cam.files[0]; cam.value = ''; if (f) readFill(f); });
+    drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('on'); });
+    drop.addEventListener('dragleave', function () { drop.classList.remove('on'); });
+    drop.addEventListener('drop', function (e) {
+      e.preventDefault(); drop.classList.remove('on');
+      var fs = e.dataTransfer && e.dataTransfer.files;
+      if (!fs || !fs.length) return;
+      if (fs.length > 1) toast('파일은 한 번에 하나만 불러옵니다. 첫 파일을 읽습니다.');
+      readFill(fs[0]);
+    });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.tagName !== 'TEXTAREA') e.preventDefault(); });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fill]'); if (!b || !box.contains(b)) return;
+      var act = b.getAttribute('data-fill');
+      if (act === 'stop') { stopOcr(); box.hidden = true; box.innerHTML = ''; return; }
+      if (act === 'cancel') { box.hidden = true; box.innerHTML = ''; draft = null; return; }
+      if (act === 'rm') { if (!draft) return; draft.lines.splice(+b.getAttribute('data-i'), 1); renderReview(); return; }
+      if (act === 'apply') applyFill();
+    });
+    box.addEventListener('input', function (e) {
+      var t = e.target; if (!draft || !t) return;
+      var i = t.getAttribute('data-i');
+      if (i != null) {
+        var row = draft.lines[+i], k = t.getAttribute('data-k'); if (!row || !k) return;
+        if (k === 'qty' || k === 'price') row[k] = DgbFill.parseMoney(t.value); else row[k] = t.value;
+        paintAmounts(); return;
+      }
+      if (t.getAttribute('data-fill') === 'pname') { draft.pname = t.value; if (!draft.pidTouched) { var hit = DgbFill.matchPartner(t.value, partners()); draft.pid = hit ? hit.id : ''; var sel = $('[data-fill=pid]', box); if (sel) sel.value = draft.pid || ''; } var hint = $('[data-fill=phint]', box); if (hint) hint.textContent = partnerHint(draft.pname, draft.pid); }
+      else if (t.getAttribute('data-fill') === 'date') draft.date = t.value;
+      else if (t.getAttribute('data-fill') === 'title') draft.title = t.value;
+    });
+    box.addEventListener('change', function (e) {
+      var t = e.target; if (!draft || !t) return;
+      if (t.getAttribute('data-fill') === 'pid') { draft.pid = t.value; draft.pidTouched = true; var hint = $('[data-fill=phint]', box); if (hint) hint.textContent = partnerHint(draft.pname, draft.pid); return; }
+      if (t.getAttribute('data-map') == null) return;
+      var col = +t.getAttribute('data-map'), key = t.value;
+      Object.keys(draft.map).forEach(function (k) { if (draft.map[k] === col || (key && k === key)) delete draft.map[k]; });
+      if (key) draft.map[key] = col;
+      var built = DgbFill.linesFromMap(draft.matrix, draft.map, draft.dataStart || 0);
+      draft.lines = built.lines; draft.warnings = built.warnings; draft.truncated = built.truncated;
+      renderReview();
+    });
+    form.addEventListener('change', function (e) { if (e.target && e.target.name === 'vat' && draft && !box.hidden) paintAmounts(); });
   }
 
   // 견적 → 거래명세서, 발주 → 입고: 한 번 클릭으로 바로 만들고(오늘 날짜), 필요하면 이어서 수정
@@ -2474,7 +2775,7 @@
 
   // ---------- 사업자등록증 읽기 (PDF 글자층 → 없으면 브라우저 OCR, 서버 전송 없음) ----------
   var OCRCDN = {tess: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', tworker: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js', tcore: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1', tlang: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/kor@1.0.0/4.0.0_best_int', pdfjs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', pdfw: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'};
-  CDN.tess = OCRCDN.tess; CDN.pdfjs = OCRCDN.pdfjs; CDN.h2c = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; CDN.jspdf = 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';
+  CDN.tess = OCRCDN.tess; CDN.pdfjs = OCRCDN.pdfjs; CDN.h2c = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; CDN.jspdf = 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js'; CDN.heic = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
   var BRC_LBL = {no: ['등록번호'], name: ['법인명(단체명)', '법인명', '단체명', '상호'], ceo: ['대표자', '성명'], addr: ['사업장소재지', '본점소재지', '사업장주소', '소재지'], biz: ['업태'], item: ['종목']};
   var BRC_STOP = ['등록번호', '법인등록번호', '상호', '법인명', '성명', '대표자', '생년월일', '개업연월일', '법인등록', '사업장소재지', '본점소재지', '사업의종류', '업태', '종목', '발급사유', '공동사업자', '사업자단위', '전자세금계산서', '교부', '국세청', '세무서장', '주민등록번호'];
   function lre(label) { return new RegExp(Array.from(label).map(function (c) { return c.replace(/[()]/g, '\\$&'); }).join('\\s*')); }
@@ -3708,6 +4009,7 @@
 
   // 시험용 훅 (화면 동작에는 영향 없음)
   window.__dgbLedger = {state: function () { return S; }, sm: function () { return SM; }, smHeadInfo: smHeadInfo, smReceipt: smReceipt, smTextLines: smTextLines, smSheet: smSheet, rawText: function (file) { var isPdf = /\.pdf$/i.test(file.name); return isPdf ? pdfText(file) : imgCanvas(file).then(function (c) { return ocr(deline(c), null, '4'); }).then(function (t) { return {text: t}; }); }, balances: balances, report: report, costing: costing, parseBank: parseBank, bankMatch: bankMatch, parseBRC: parseBRC, rowsToPartners: rowsToPartners, toDate: toDate, stockOf: stockOf, calcLine: calcLine, parsePaste: parsePaste, stockShortfalls: stockShortfalls, stockShortfallsBatch: stockShortfallsBatch, stockWarnMessage: stockWarnMessage, listMoney: listMoney, listMoneyLabel: listMoneyLabel, pending: pendingCount, mode: function () { return mode; }, save: function () { return saveState; }, flush: flush, docHtml: docHtml, docCanvas: docCanvas, docDocx: docDocx, docXlsx: docXlsx, docColPlan: docColPlan, docXorder: docXorder, docXcols: docXcols, normalizeColOrder: normalizeColOrder, moveColKey: moveColKey, moveColKeyBy: moveColKeyBy, defaultColOrder: defaultColOrder, docItemColWidths: docItemColWidths, docExportable: docExportable, docSendable: docSendable, setSeal: function (u) { sealDataUrl = u; }, sheetFields: function () { return {docs: TABS.docs.f.slice(), docsH: TABS.docs.h.slice(), info: INFO.map(function (p) { return p[0]; })}; }, DOC_W: DOC_W};
+  if (window.DgbFill) window.__dgbLedger.fill = window.DgbFill;
   // 새로고침·다시 방문 시 이어서 열기: 체험 장부, 또는 마지막 구글 시트 장부
   function resumeCached(id) {
     var c = null; try { c = JSON.parse(lsGet(CACHE_PRE + id) || 'null'); } catch (e) {}
