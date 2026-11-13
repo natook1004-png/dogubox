@@ -45,9 +45,9 @@
   function addRow(v){
     v=v||{}; var tr=document.createElement('tr');
     tr.innerHTML='<td class="c-name"><input type="text" class="r-name" maxlength="60" placeholder="품명" aria-label="품명"></td>'
-      +'<td><input type="text" class="r-spec" maxlength="30" placeholder="규격" aria-label="규격"></td>'
-      +'<td><input type="text" class="r-qty num" inputmode="decimal" placeholder="수량" aria-label="수량"></td>'
-      +'<td><input type="text" class="r-price num" inputmode="numeric" placeholder="단가" aria-label="단가"></td>'
+      +'<td class="c-spec"><input type="text" class="r-spec" maxlength="30" placeholder="규격" aria-label="규격"></td>'
+      +'<td class="c-qty"><input type="text" class="r-qty num" inputmode="decimal" placeholder="수량" aria-label="수량"></td>'
+      +'<td class="c-price"><input type="text" class="r-price num" inputmode="numeric" placeholder="단가" aria-label="단가"></td>'
       +'<td class="c-amt amt r-amt">0</td>'
       +'<td class="c-note"><input type="text" class="r-note" maxlength="30" placeholder="비고" aria-label="비고"></td>'
       +'<td class="c-x"><button type="button" class="qt-del" aria-label="이 줄 지우기" title="지우기">×</button></td>';
