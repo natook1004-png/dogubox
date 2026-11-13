@@ -87,7 +87,7 @@ body{background:var(--bg);font-family:Pretendard,-apple-system,BlinkMacSystemFon
 .yh-top nav a{color:#cbd5e1;margin:0;padding:7px 10px;border-radius:8px;font-size:14px;font-weight:600}
 .yh-top nav a:hover,.yh-top nav a:focus-visible{color:#fff;background:rgba(255,255,255,.1)}
 .yh-top nav a.k{color:#fff;background:var(--c)}.yh-top nav a.k:hover{filter:brightness(1.08);background:var(--c)}
-@media(max-width:720px){.yh-top .in{flex-wrap:wrap;gap:6px}.yh-top nav{margin-left:0;width:100%%}.yh-top nav a{font-size:13px;padding:6px 9px}}
+@media(max-width:720px){.yh-top .in{flex-wrap:wrap;gap:6px}.yh-top nav{margin-left:0;width:100%%;flex-wrap:wrap;overflow:visible;row-gap:4px}.yh-top nav a{font-size:13px;padding:6px 9px}}
 .yh-logo{flex:0 0 auto;white-space:nowrap}
 @media(max-width:1100px){.yh-top .in{flex-wrap:wrap;gap:6px}.yh-top nav{margin-left:0;width:100%%;order:2}.yh-top .yh-lang{order:1;margin-left:auto}}
 main.wide{max-width:1200px}

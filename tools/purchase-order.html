@@ -42,12 +42,22 @@
 #yh-qt .qt-del{border:0;background:none;color:#98a2b3;font-size:20px;cursor:pointer;line-height:1;padding:4px 6px}
 #yh-qt .qt-del:hover{color:var(--red)}
 @media (max-width:760px){
+  #yh-qt .qt-h{word-break:keep-all}
+  #yh-qt .qt-h small{display:block;margin:2px 0 0;line-height:1.45}
+  #yh-qt .qt-items,#yh-qt .qt-items tbody{display:block;width:100%}
   #yh-qt .qt-items thead{display:none}
-  #yh-qt .qt-items tr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}
-  #yh-qt .qt-items td{padding:0}
-  #yh-qt .qt-items td.c-name{grid-column:1/3}#yh-qt .qt-items td.c-x{grid-column:3;grid-row:1}
-  #yh-qt .qt-items td.c-amt{grid-column:1/4;text-align:right}
-  #yh-qt .qt-items td.c-note{grid-column:1/4}
+  #yh-qt .qt-items tr{display:grid;grid-template-columns:minmax(4.75rem,1.45fr) minmax(4.25rem,.7fr) minmax(5rem,1fr) auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}
+  #yh-qt .qt-items td{padding:0;min-width:0}
+  #yh-qt .qt-items td.c-name{grid-column:1/4;grid-row:1}
+  #yh-qt .qt-items td.c-x{grid-column:4;grid-row:1;justify-self:end}
+  #yh-qt .qt-items td.c-spec{grid-column:1;grid-row:2}
+  #yh-qt .qt-items td.c-qty{grid-column:2;grid-row:2}
+  #yh-qt .qt-items td.c-price{grid-column:3;grid-row:2}
+  #yh-qt .qt-items td.c-amt{grid-column:1/-1;grid-row:3;text-align:right}
+  #yh-qt .qt-items td.c-note{grid-column:1/-1;grid-row:4}
+  #yh-qt .qt-items input{min-height:40px;min-width:0}
+  #yh-qt .qt-stack{grid-template-columns:minmax(0,1fr)}
+  #yh-qt .qt-stack>*{min-width:0}
 }
 #yh-qt .qt-sum{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:flex-end;font-size:14px;margin-top:10px;font-variant-numeric:tabular-nums}
 #yh-qt .qt-sum b{font-size:16px}
@@ -134,7 +144,7 @@
     <button type="button" class="yh-btn yh-ghost sm" id="qt-add">+ 품목 추가</button>
     <div class="qt-sum"><span>공급가액 <b id="qt-s-sup">0</b>원</span><span>세액 <b id="qt-s-tax">0</b>원</span><span>합계 <b id="qt-s-tot" style="color:var(--red)">0</b>원</span></div>
     <div class="qt-words" id="qt-s-words"></div>
-    <div class="qt-row2" style="margin-top:6px">
+    <div class="qt-row2 qt-stack" style="margin-top:6px">
       <div><label for="qt-due">납기일</label><input id="qt-due" type="text" maxlength="40" placeholder="예: 2026년 11월 20일까지"></div>
       <div><label for="qt-pay">결제 조건</label><input id="qt-pay" type="text" maxlength="40" placeholder="예: 납품 후 30일 이내 현금"></div>
     </div>
