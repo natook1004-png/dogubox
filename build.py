@@ -1055,7 +1055,7 @@ const ROUTER = {
     return new Response(PAGES['/'].replace(/<main[^>]*>/, '$&<p style="max-width:960px;margin:0 auto 12px;color:#b42318">찾는 페이지가 없어 전체 도구 목록을 보여드립니다.</p>'), {status: 404, headers: {...H, 'cache-control': 'no-store'}});
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { const ix = await indexnowRun(env || {}, {cron: true}); console.log(ix && ix.text); } catch (e) { console.log('indexnow', String(e).slice(0, 160)); } try { await ytCron(env || {}); } catch (e) {} try { await qnaCron(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_CRON || '') === '1') await iaiScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_HEALTH_CRON || '') === '1') await iaiHealthScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_WORKFLOWS || '') === '1') await iaiWorkflowsScheduled(env || {}); } catch (e) {} return r; })());
+    ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { const bg = await bgRun(env || {}, {}); if (bg && bg.state !== 'OFF') console.log('blogger', JSON.stringify(bg).slice(0, 300)); } catch (e) { console.log('blogger', String(e).slice(0, 160)); } try { const ix = await indexnowRun(env || {}, {cron: true}); console.log(ix && ix.text); } catch (e) { console.log('indexnow', String(e).slice(0, 160)); } try { await ytCron(env || {}); } catch (e) {} try { await qnaCron(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_CRON || '') === '1') await iaiScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_HEALTH_CRON || '') === '1') await iaiHealthScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_WORKFLOWS || '') === '1') await iaiWorkflowsScheduled(env || {}); } catch (e) {} return r; })());
   }
 };
 // workers.dev(미리보기·기본 주소)는 검색에 안 나오게: 모든 응답에 noindex
@@ -1103,6 +1103,7 @@ ADMIN_BUNDLE = '\n'.join([
     '// ---- blog quality: src/blog/quality.mjs ----', _mod('src/blog/quality.mjs'),
     '// ---- seo: src/seo/indexnow.mjs ----', _mod('src/seo/indexnow.mjs'),
     (ROOT / 'src/blog/blog.js').read_text(encoding='utf-8'),
+    '// ---- blogger writer: src/blog/blogger.mjs ----', _mod('src/blog/blogger.mjs'),
     'const PAGE_HASH = ' + json.dumps({k: hashlib.sha1(v.encode('utf-8')).hexdigest()[:12] for k, v in pages.items() if not k.startswith('/admin')}, ensure_ascii=False) + ';',
     (ROOT / 'src/seo/seo.js').read_text(encoding='utf-8'),
     'const IAI_EDIT_SRC = ' + json.dumps({k: [s[1:-1] if len(s) >= 2 and s[:1] == "'" and s[-1:] == "'" else s for s in v] for k, v in json.loads((ROOT / 'i18n' / 'edits_src.json').read_text(encoding='utf-8')).items()}, ensure_ascii=False).replace('</', '<\\/') + ';',

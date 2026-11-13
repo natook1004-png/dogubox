@@ -75,7 +75,7 @@ const ROUTER = {
     return new Response(PAGES['/'].replace(/<main[^>]*>/, '$&<p style="max-width:960px;margin:0 auto 12px;color:#b42318">찾는 페이지가 없어 전체 도구 목록을 보여드립니다.</p>'), {status: 404, headers: {...H, 'cache-control': 'no-store'}});
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { const ix = await indexnowRun(env || {}, {cron: true}); console.log(ix && ix.text); } catch (e) { console.log('indexnow', String(e).slice(0, 160)); } try { await ytCron(env || {}); } catch (e) {} try { await qnaCron(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_CRON || '') === '1') await iaiScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_HEALTH_CRON || '') === '1') await iaiHealthScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_WORKFLOWS || '') === '1') await iaiWorkflowsScheduled(env || {}); } catch (e) {} return r; })());
+    ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { const bg = await bgRun(env || {}, {}); if (bg && bg.state !== 'OFF') console.log('blogger', JSON.stringify(bg).slice(0, 300)); } catch (e) { console.log('blogger', String(e).slice(0, 160)); } try { const ix = await indexnowRun(env || {}, {cron: true}); console.log(ix && ix.text); } catch (e) { console.log('indexnow', String(e).slice(0, 160)); } try { await ytCron(env || {}); } catch (e) {} try { await qnaCron(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_CRON || '') === '1') await iaiScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_HEALTH_CRON || '') === '1') await iaiHealthScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_WORKFLOWS || '') === '1') await iaiWorkflowsScheduled(env || {}); } catch (e) {} return r; })());
   }
 };
 // workers.dev(미리보기·기본 주소)는 검색에 안 나오게: 모든 응답에 noindex
@@ -4389,6 +4389,141 @@ async function handleBlogAdmin(request, env, url, authed) {
     '<h2 style="font-size:17px;margin-top:22px">운영자 수정에서 배운 규칙 ' + learned.length + '개</h2><ol>' + bLearnedAdminHtml(learned, bEsc) + '</ol>' +
     '<h2 style="font-size:17px;margin-top:22px">최근 실행</h2><ol>' + log.slice(0, 12).map(l => '<li><small>' + bEsc(l.at) + ' · ' + bEsc(l.kind) + ' · ' + bEsc(l.state) + ' ' + bEsc(l.status || '') + ' ' + bEsc(l.msg || '') + (l.log ? ' — ' + bEsc(l.log.join(' / ')) : '') + '</small></li>').join('') + '</ol></main>';
   return admPage(body);
+}
+
+// ---- blogger writer: src/blog/blogger.mjs ----
+// 구글 블로거(googooglegle.blogspot.com) 글쓰기 — Apps Script(jbwCreateDraft)에서 이관 (2026-11-13).
+// 도구박스 블로그 엔진(bGemini·bValidate·bPhotos·bStepsSvg)을 그대로 쓰고, 결과를 영학AI Worker(서비스 바인딩 YH)로 보내
+// Blogger 비공개 초안으로 등록한다. 공개 발행은 기존 Apps Script 08:48 게이트(사진 3·도해 3·1000자)가 한다.
+// 켜기: 변수 BLOGGER_WRITER = "1" + 서비스 바인딩 YH. 꺼져 있으면 아무것도 하지 않는다.
+// 저장: KV(BLOG) bg:topics · bg:idx · bg:log · bg:day (도구박스 글 키와 섞이지 않음)
+
+const BG_COLOR = '#1a73e8';
+const BG_TYPES = ['민원', '경제'];
+
+function bgEnabled(env) {
+  return !!(env && String(env.BLOGGER_WRITER || '') === '1' && env.BLOG && env.GEMINI_API_KEY && env.YH);
+}
+
+function bgTopicPrompt(existing, n) {
+  return ['너는 한국 생활 정보 블로그(구글 블로거)의 편집장이다. 다음에 쓸 글 주제 ' + n + '개를 고른다.',
+    '', '[유형] 민원 / 경제',
+    '- 민원: 정부24·주민센터·법원·경찰 등 공공 서류 발급·신고·신청 절차',
+    '- 경제: 연말정산·종합소득세·근로장려금·4대보험·국민연금·건강보험·급여·수당·환급의 조회·신청 절차',
+    '', '[조건]',
+    '1. 1년 내내 검색되는 상시 how-to. 특정 연도·명절·뉴스·정책 발표 의존 금지. 제목에 연도 숫자 금지.',
+    '2. 사람들이 검색창에 치는 구체적 상황 (예: "건강보험 자격득실확인서 인터넷 발급").',
+    '3. 금지: 건강·질병, 투자 추천, 대출, 코인, 도박, 성인, 불법·우회.',
+    '4. 제목 40자 이내, 핵심 검색어를 앞쪽에. [이미 있는 글]과 같거나 겹치는 의도 금지.',
+    '', '[이미 있는 글]', existing.slice(0, 300).map(t => '- ' + t).join('\n'),
+    '', '[출력] JSON만: {"topics":[{"t":"제목","kw":"핵심 검색어","type":"민원","why":"누가 어떤 상황에서 검색하는지 한 줄"}]}'].join('\n');
+}
+
+function bgArticlePrompt(tp, today) {
+  return ['너는 한국어 생활 정보 안내글을 쓰는 편집자다. 아래 주제로 블로그 글 1편을 쓴다. 오늘은 ' + today + '.',
+    '', '[주제] ' + tp.t, '[핵심 검색어] ' + tp.kw, '[유형] ' + tp.type,
+    '', '[원칙 — 정확성이 최우선]',
+    '1. 확실하지 않은 내용은 쓰지 않는다. 메뉴 이름·버튼 위치처럼 바뀌기 쉬운 것은 "보통", "사이트 개편에 따라 다를 수 있음"으로 쓴다.',
+    '2. 수수료·금액·요율·기한 숫자는 널리 확인된 경우만 쓰고 바로 뒤에 "(변경될 수 있으니 공식 안내 확인)"을 붙인다. 모르면 "공식 사이트에서 확인".',
+    '3. sources에는 실제 공식 기관·서비스의 첫 화면 주소만 (예: https://www.gov.kr/). 세부 경로 금지. 2~4개.',
+    '4. 과장·광고 문구, "100%", "무조건" 금지. 존댓말, 짧은 문장.',
+    '', '[구성]', '- title: 45자 이내, 핵심 검색어로 시작', '- desc: 80~150자 요약',
+    '- summary: 핵심 3줄 (각 60자 이내)',
+    '- sections: 5~7개. 각 {h2, p:[문단 2~3개, 각 80~220자], steps:[순서가 있으면 3~6단계, 각 40자 이내]}. steps가 있는 섹션을 3개 이상 둔다',
+    '  첫 섹션은 "어떤 경우에 필요한가", 마지막 섹션은 "자주 하는 실수와 확인할 것"',
+    '- faq: 3~5개 {q, a} (a는 60~200자)', '- sources: [{name, url}]',
+    '- photo_queries: 무료 사진 검색용 영어 검색어 3개 (일반 장면. 상표·로고·글자·특정 인물 금지)',
+    '', '[출력] JSON만. 코드펜스 금지. {"title":"","desc":"","summary":[],"sections":[],"faq":[],"sources":[],"photo_queries":[]}'].join('\n');
+}
+
+// Blogger 본문 HTML. 사진 3장(figure+img)·도해 3개(figure+svg)를 반드시 넣는다(발행 게이트 기준).
+// esc·stepsSvg는 blog.js의 bEsc·bStepsSvg를 넘겨받는다(테스트에서 바꿔 끼울 수 있게).
+function bgHtml(art, photos, esc, stepsSvg, origin) {
+  const abs = s => /^https?:\/\//.test(s || '') ? s : (origin || 'https://dogubox.kr') + (s || '');
+  const svg = (t, list) => stepsSvg(t, list).replace(/var\(--c\)/g, BG_COLOR);
+  const fig = ph => '<figure style="margin:24px 0"><img src="' + esc(abs(ph.src)) + '" width="1200" height="627" style="width:100%;height:auto" alt="' + esc(ph.alt || art.title) + '" loading="lazy">' +
+    '<figcaption style="font-size:13px;color:#5d6570">사진: <a href="' + esc(ph.byUrl || ph.url || '') + '" rel="nofollow noopener" target="_blank">' + esc(ph.by || ph.site || '') + '</a> / ' + esc(ph.site || 'Pexels') + '</figcaption></figure>';
+  const svgs = [];
+  for (const s of art.sections) if (s.steps.length >= 2 && svgs.length < 3) svgs.push({after: s, html: svg(s.h2, s.steps)});
+  if (svgs.length < 3 && art.summary.length >= 2) svgs.push({after: null, html: svg('핵심 정리', art.summary)});
+  if (svgs.length < 3 && art.faq.length >= 2) svgs.push({after: null, html: svg('자주 묻는 질문', art.faq.map(f => f.q))});
+  const out = [];
+  if (photos[0]) out.push(fig(photos[0]));
+  out.push('<p>' + esc(art.desc) + '</p>');
+  if (art.summary.length) out.push('<h2>핵심 요약</h2><ul>' + art.summary.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>');
+  art.sections.forEach((s, i) => {
+    out.push('<h2>' + esc(s.h2) + '</h2>' + s.p.map(x => '<p>' + esc(x) + '</p>').join(''));
+    if (s.steps.length) out.push('<ol>' + s.steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>');
+    const d = svgs.find(x => x.after === s); if (d) out.push(d.html);
+    if (i === 1 && photos[1]) out.push(fig(photos[1]));
+    if (i === 3 && photos[2]) out.push(fig(photos[2]));
+  });
+  svgs.filter(x => !x.after).forEach(x => out.push(x.html));
+  if (photos[2] && art.sections.length < 4) out.push(fig(photos[2]));
+  if (art.faq.length) out.push('<h2>자주 묻는 질문</h2>' + art.faq.map(f => '<p><b>Q. ' + esc(f.q) + '</b><br>A. ' + esc(f.a) + '</p>').join(''));
+  if (art.sources.length) out.push('<h2>공식 안내</h2><ul>' + art.sources.map(s => '<li><a href="' + esc(s.url) + '" rel="noopener" target="_blank">' + esc(s.name) + '</a></li>').join('') + '</ul>');
+  out.push('<p style="font-size:13px;color:#5d6570">서류를 PDF로 합치거나 용량을 줄여야 하면 <a href="https://dogubox.kr/" target="_blank">도구박스 무료 도구</a>를 쓸 수 있습니다(파일을 서버에 올리지 않음).</p>');
+  const html = out.join('\n');
+  return {html, imgN: (html.match(/<img/g) || []).length, svgN: (html.match(/<svg/g) || []).length};
+}
+
+async function bgFillTopics(env, idx, log) {
+  let q = await bJSON(env, 'bg:topics', []);
+  if (q.length >= 3) return q;
+  let spot = [];
+  try { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000); const r0 = await fetch(BLOGSPOT_FEED, {signal: ac.signal}); clearTimeout(tm);
+    if (r0.ok) spot = (((await r0.json()).feed || {}).entry || []).map(e => String((e.title || {}).$t || '')).filter(Boolean); } catch (e) {}
+  const own = spot.concat(idx.map(x => x.title), q.map(x => x.t));
+  const kws = idx.map(x => x.kw || '').concat(q.map(x => x.kw)).filter(Boolean);
+  const r = await bGemini(env, bgTopicPrompt(own, 8), log);
+  let add = 0;
+  for (const x of (bParseJSON(r.text).topics || [])) {
+    const t = bClean(x.t, 50), kw = bClean(x.kw, 40), type = BG_TYPES.includes(x.type) ? x.type : '';
+    if (!t || !kw || !type || BLOG_BAN.test(t + kw) || /20\d\d/.test(t)) continue;
+    if (own.some(o => bSim(t, o) >= 0.6) || kws.some(k => bSim(kw, k) >= 0.8)) continue;
+    q.push({t, kw, type, why: bClean(x.why, 80), at: bKST()}); own.push(t); kws.push(kw); add++;
+    if (q.length >= 8) break;
+  }
+  log.push('블로거 주제 보충 ' + add + '개 (블로그스팟 ' + spot.length + '개 대조)');
+  await bPut(env, 'bg:topics', q);
+  return q;
+}
+
+// 하루 1편. 07:15 KST 슬롯에서 쓰고, 실패하면 같은 날 다음 슬롯(10:15·13:15)에서 다시 시도한다.
+async function bgRun(env, opt) {
+  opt = opt || {};
+  if (!bgEnabled(env)) return {state: 'OFF'};
+  const today = bKST();
+  if (!opt.force && (await bJSON(env, 'bg:day', '')) === today) return {state: 'SKIP', msg: '오늘 블로거 글 완료'};
+  if (!opt.force) { const h = new Date().getUTCHours(); if (h === 8) return {state: 'SKIP', msg: '17시 슬롯은 블로거 글 안 씀'}; }
+  const log = [], at = new Date().toISOString();
+  const idx = await bJSON(env, 'bg:idx', []);
+  let res;
+  try {
+    const q = await bgFillTopics(env, idx, log);
+    if (!q.length) throw new Error('쓸 주제가 없습니다');
+    const tp = q[0];
+    const r = await bGemini(env, bgArticlePrompt(tp, today), log);
+    const v = bValidate(bParseJSON(r.text), {t: tp.t, kw: tp.kw, cat: '경제', tools: []});
+    const issues = v.issues.filter(x => x !== '연결 도구 없음');
+    if (issues.length) { await bPut(env, 'bg:topics', q.slice(1).concat([tp])); throw new Error('기준 미달: ' + issues.join(', ')); }
+    const pr = await bPhotos(env, v.art, 3); log.push(pr.note);
+    const b = bgHtml(v.art, pr.photos, bEsc, bStepsSvg, 'https://dogubox.kr');
+    if (b.imgN < 3 || b.svgN < 3) { await bPut(env, 'bg:topics', q.slice(1).concat([tp])); throw new Error('사진 ' + b.imgN + '·도해 ' + b.svgN + ' — 게이트 미달로 올리지 않음'); }
+    const resp = await env.YH.fetch('http://internal/internal/blogger-draft', {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({title: v.art.title, html: b.html, labels: [tp.type]})});
+    const j = await resp.json().catch(() => ({}));
+    if (!resp.ok || !j.ok) throw new Error('Blogger 초안 등록 실패: ' + String(j.message || resp.status).slice(0, 120));
+    idx.unshift({at: today, title: v.art.title, kw: tp.kw, type: tp.type, postId: String(j.id || ''), provider: j.provider || '', chars: v.chars, model: r.model});
+    await bPut(env, 'bg:idx', idx.slice(0, 300));
+    await bPut(env, 'bg:topics', q.slice(1));
+    await bPut(env, 'bg:day', today);
+    res = {state: 'OK', title: v.art.title, postId: j.id, imgN: b.imgN, svgN: b.svgN, chars: v.chars};
+  } catch (e) {
+    res = {state: 'ERROR', msg: String(e && e.message || e).slice(0, 300)};
+  }
+  const l = await bJSON(env, 'bg:log', []); l.unshift({at, kind: opt.force ? 'manual' : 'cron', ...res, log: log.slice(-8)}); await bPut(env, 'bg:log', l.slice(0, 30));
+  return res;
 }
 
 const PAGE_HASH = {"/": "aeee8532993a", "/dojang/": "a651103dbe5c", "/business-nameplate/": "52faf0a2fa4f", "/quotation/": "ba123b5126b8", "/transaction-statement/": "0b48ac124eb7", "/purchase-order/": "b83aeb285569", "/resignation-letter/": "0f45d7778538", "/leave-request/": "27337e78ae23", "/incident-report/": "d4aa6d2ad347", "/employment-certificate/": "4bef5fbb7aae", "/career-certificate/": "3b489fbc326b", "/loan-agreement/": "06b005ebcd17", "/power-of-attorney/": "fe5b0af9408c", "/written-apology/": "6832a9c7093e", "/certified-letter/": "57c23b4e3523", "/char-count/": "7ed8f9837975", "/sign/": "992bc38827d6", "/pdf-merge/": "abdc2a0cb207", "/pdf-split/": "e57a980d061d", "/pdf-organize/": "17673d7cf249", "/pdf-compress/": "4c991228d4a1", "/pdf-sign/": "3dba6fd3c5e7", "/pdf-watermark/": "7d680977914f", "/image-to-pdf/": "bff6a6ca67eb", "/pdf-to-image/": "2f5d2f403b16", "/pdf-to-text/": "f4407e216cfd", "/pdf-unlock/": "31d161fd733c", "/pdf-protect/": "41bfa0540a10", "/pdf-to-word/": "2e8cc49799da", "/word-to-pdf/": "4bdeee1ec4ff", "/pdf-to-ppt/": "2fc5287049eb", "/hwp-to-pdf/": "3c2fff2e57e0", "/pdf-to-excel/": "70c83f25427f", "/excel-to-pdf/": "7f8a50e4113b", "/stamp-transparent/": "d506479575b0", "/remove-background-color/": "c29d4e0aa4e2", "/image-convert/": "8e027a315648", "/heic-to-jpg/": "90a777c6f703", "/image-viewer/": "eac6b4e363a0", "/image-compress/": "9bc9ead86a6e", "/image-resize/": "5733f425bbac", "/image-crop/": "11289933d8de", "/image-dpi/": "00ef2f10fe77", "/image-watermark/": "8b3202782512", "/exif-remove/": "c406990e9568", "/svg-to-png/": "dfb32e7040d1", "/gif-maker/": "193b9b81d068", "/ledger/": "f9c3c6487e1d", "/pdf-tools/": "9590f5406577", "/convert-tools/": "71e85b54d7cf", "/image-tools/": "f0e51809038b", "/stamp-sign-tools/": "1fefec1cf613", "/tools/": "535f3d91baee", "/forms/": "6627463f4727", "/forms/gov/": "a05feb63b28c", "/forms/download/": "c98f3f26ba38", "/about/": "d89169bbadb8", "/privacy/": "dd0389e3bab6", "/terms/": "a70c68855f31", "/licenses/": "1483c312b5eb", "/realtime/": "0b44d8b38c64", "/keyword/blog-rank/": "c124b5553372", "/keyword/rank/": "5d718e30c9e3", "/keyword/compare/": "57bc7282d279", "/keyword/saved/": "4304ad67b43e", "/realtime/youtube/": "dcc0975aa26c", "/en/": "261942722e19", "/en/pdf-merge/": "965a2573242e", "/en/pdf-split/": "23e1511a4da3", "/en/pdf-organize/": "48529e59de78", "/en/pdf-compress/": "75591854cd3a", "/en/pdf-sign/": "a37a32933afe", "/en/pdf-watermark/": "e09660f89861", "/en/image-to-pdf/": "110809198144", "/en/pdf-to-image/": "3c18d20aceca", "/en/pdf-to-text/": "4a95566246c8", "/en/pdf-unlock/": "9d741752922c", "/en/pdf-protect/": "4ec65dc0e345", "/en/pdf-to-word/": "de6152db7ae3", "/en/word-to-pdf/": "a002b2f7a5ed", "/en/pdf-to-ppt/": "84b9031b1ed4", "/en/pdf-to-excel/": "4b0abf816590", "/en/excel-to-pdf/": "7cad333a5274", "/en/heic-to-jpg/": "52b36d732f68", "/en/image-compress/": "3f2faa86e560", "/en/image-resize/": "acd759df8ee9", "/en/image-convert/": "032861ae01d2", "/en/image-crop/": "0d4685dea7ad", "/en/stamp-transparent/": "9045ae211612", "/en/remove-background-color/": "5d10ba06068c", "/en/image-watermark/": "8e1f9ff2b376", "/en/exif-remove/": "596464289acf", "/en/image-dpi/": "eea89c0d6fa0", "/en/svg-to-png/": "36fbb9c3cc66", "/en/gif-maker/": "e8272d47c982", "/en/image-viewer/": "15415f091d88", "/ja/": "d31e078e41e1", "/ja/pdf-merge/": "76d7f79df979", "/ja/pdf-split/": "8adbe335bcc5", "/ja/pdf-organize/": "f1e29f0a2118", "/ja/pdf-compress/": "ff911bb14bb0", "/ja/pdf-sign/": "b727d43bf664", "/ja/pdf-watermark/": "5cb1d1d14d1b", "/ja/image-to-pdf/": "b8da33be9d8e", "/ja/pdf-to-image/": "2c4d2d37b678", "/ja/pdf-to-text/": "82aa2598e7ad", "/ja/pdf-unlock/": "a53eacbd8a70", "/ja/pdf-protect/": "1a0be76bab37", "/ja/pdf-to-word/": "4d86efff36e2", "/ja/word-to-pdf/": "1ae9ab2f8dee", "/ja/pdf-to-ppt/": "10ebb05d55b4", "/ja/pdf-to-excel/": "ca0a81014c1d", "/ja/excel-to-pdf/": "7bfcd0cee288", "/ja/heic-to-jpg/": "31ef9684948f", "/ja/image-compress/": "488cd2322963", "/ja/image-resize/": "93902c763706", "/ja/image-convert/": "115c0e22d138", "/ja/image-crop/": "12b6e8fed636", "/ja/stamp-transparent/": "bed174913392", "/ja/remove-background-color/": "7b9b45c9b7d2", "/ja/image-watermark/": "8eae957ede42", "/ja/exif-remove/": "ed23916e1d2f", "/ja/image-dpi/": "4ed3ca7d98a1", "/ja/svg-to-png/": "686bc8e77a75", "/ja/gif-maker/": "ae58724ddc50", "/ja/image-viewer/": "5eeb8fea161e", "/zh-cn/": "55dafb21116d", "/zh-cn/pdf-merge/": "f31ae0a9cd61", "/zh-cn/pdf-split/": "76bf79a62943", "/zh-cn/pdf-organize/": "e35f525f9583", "/zh-cn/pdf-compress/": "f3e1581da060", "/zh-cn/pdf-sign/": "fc0f5f0f56a1", "/zh-cn/pdf-watermark/": "bd62c71efee0", "/zh-cn/image-to-pdf/": "8169027a9a31", "/zh-cn/pdf-to-image/": "bbb28766533e", "/zh-cn/pdf-to-text/": "0ed7c6cac537", "/zh-cn/pdf-unlock/": "27730e1b7542", "/zh-cn/pdf-protect/": "56375bbf2ca1", "/zh-cn/pdf-to-word/": "dedb1daa4e1b", "/zh-cn/word-to-pdf/": "e4164369d6b0", "/zh-cn/pdf-to-ppt/": "74852ba1b911", "/zh-cn/pdf-to-excel/": "0a55935c7071", "/zh-cn/excel-to-pdf/": "6988925e8274", "/zh-cn/heic-to-jpg/": "6ffef06d0122", "/zh-cn/image-compress/": "c0af21fd6d90", "/zh-cn/image-resize/": "b2a544e5e954", "/zh-cn/image-convert/": "f0ad89f18cb2", "/zh-cn/image-crop/": "3f1375bba7b8", "/zh-cn/stamp-transparent/": "205025468166", "/zh-cn/remove-background-color/": "882cd59e0cec", "/zh-cn/image-watermark/": "da4e1636de31", "/zh-cn/exif-remove/": "965793002aa1", "/zh-cn/image-dpi/": "2e510108dd06", "/zh-cn/svg-to-png/": "aa28a3c8db18", "/zh-cn/gif-maker/": "cc62d846bf1f", "/zh-cn/image-viewer/": "e9b1c65be7c4", "/zh-tw/": "0212142af49a", "/zh-tw/pdf-merge/": "a69bf3ee809a", "/zh-tw/pdf-split/": "1cf289a76c83", "/zh-tw/pdf-organize/": "1c4b6da3124c", "/zh-tw/pdf-compress/": "c5c7c6e9d6eb", "/zh-tw/pdf-sign/": "0128e74742cd", "/zh-tw/pdf-watermark/": "b290b13de61d", "/zh-tw/image-to-pdf/": "8601b3c006bd", "/zh-tw/pdf-to-image/": "1edf941c2eba", "/zh-tw/pdf-to-text/": "5ee2660e22af", "/zh-tw/pdf-unlock/": "dfb04076f9bc", "/zh-tw/pdf-protect/": "f5b2d58621b4", "/zh-tw/pdf-to-word/": "60612693a25c", "/zh-tw/word-to-pdf/": "cde796d84ca3", "/zh-tw/pdf-to-ppt/": "70b7487b6ffd", "/zh-tw/pdf-to-excel/": "a5ab4bad4ade", "/zh-tw/excel-to-pdf/": "eaad60cde706", "/zh-tw/heic-to-jpg/": "ce372da15d4b", "/zh-tw/image-compress/": "073a04407d80", "/zh-tw/image-resize/": "df5b958f0136", "/zh-tw/image-convert/": "630d5427d07b", "/zh-tw/image-crop/": "b22df9853dfc", "/zh-tw/stamp-transparent/": "ab7e6550a4a7", "/zh-tw/remove-background-color/": "94318abc8c43", "/zh-tw/image-watermark/": "fc2967c252ec", "/zh-tw/exif-remove/": "5e773c9f5b7b", "/zh-tw/image-dpi/": "a27648284d06", "/zh-tw/svg-to-png/": "270b722a8e85", "/zh-tw/gif-maker/": "c0bc8969a14c", "/zh-tw/image-viewer/": "601ada561435", "/es/": "1664428f171d", "/es/pdf-merge/": "b5b82ae4e77a", "/es/pdf-split/": "bf3e3e7848bd", "/es/pdf-organize/": "9b457d5f531e", "/es/pdf-compress/": "825be25b5fb7", "/es/pdf-sign/": "b64a83f46a70", "/es/pdf-watermark/": "e1777843b1a8", "/es/image-to-pdf/": "624b6c58030b", "/es/pdf-to-image/": "12d2adb0db0c", "/es/pdf-to-text/": "2a66a4e60346", "/es/pdf-unlock/": "1455a8c0548d", "/es/pdf-protect/": "ef1df2378e67", "/es/pdf-to-word/": "9de003ba007a", "/es/word-to-pdf/": "9db670c90ba9", "/es/pdf-to-ppt/": "122a67b4aa75", "/es/pdf-to-excel/": "58a5cc77df9f", "/es/excel-to-pdf/": "9491bda3b255", "/es/heic-to-jpg/": "18b9fa439d38", "/es/image-compress/": "fe06416ac0fc", "/es/image-resize/": "8baaec94cfdd", "/es/image-convert/": "de47f514ac15", "/es/image-crop/": "98dddb6dab32", "/es/stamp-transparent/": "d20980d08530", "/es/remove-background-color/": "0788c69d458b", "/es/image-watermark/": "720c3916827b", "/es/exif-remove/": "35c8adff8798", "/es/image-dpi/": "a999d7e7a35a", "/es/svg-to-png/": "f9fa5011219c", "/es/gif-maker/": "58205c8bc848", "/es/image-viewer/": "d6ba4a24de34", "/pt/": "24312fef706c", "/pt/pdf-merge/": "cac736eb4cdd", "/pt/pdf-split/": "25384bde3763", "/pt/pdf-organize/": "4833a92936b0", "/pt/pdf-compress/": "e88ec761c055", "/pt/pdf-sign/": "5a0e6c22fc03", "/pt/pdf-watermark/": "3de6bf7c450d", "/pt/image-to-pdf/": "63232ee304f7", "/pt/pdf-to-image/": "24b94ed7fb7b", "/pt/pdf-to-text/": "a03f90be8ac3", "/pt/pdf-unlock/": "8eef6ccf2311", "/pt/pdf-protect/": "f55d0a5acedc", "/pt/pdf-to-word/": "bef902c6242a", "/pt/word-to-pdf/": "33d0b6b731c2", "/pt/pdf-to-ppt/": "190ba3d9a4de", "/pt/pdf-to-excel/": "b30b4419a920", "/pt/excel-to-pdf/": "5c4aa67354a6", "/pt/heic-to-jpg/": "f63050b21b3a", "/pt/image-compress/": "3531ea6e1b49", "/pt/image-resize/": "c04dbc31b6f9", "/pt/image-convert/": "0edbfc575d9c", "/pt/image-crop/": "b8ec1ef84798", "/pt/stamp-transparent/": "1eea6132ea2e", "/pt/remove-background-color/": "7e523cc504c3", "/pt/image-watermark/": "cca351a5cd36", "/pt/exif-remove/": "93a9e7685d31", "/pt/image-dpi/": "c45bc324e333", "/pt/svg-to-png/": "2096045a466b", "/pt/gif-maker/": "bcb5079407f8", "/pt/image-viewer/": "e3ee35a01c57", "/id/": "5cbf149e7ffc", "/id/pdf-merge/": "9e4448f28a8e", "/id/pdf-split/": "c2fc091a8f40", "/id/pdf-organize/": "ec3c65ed8753", "/id/pdf-compress/": "6a5d8e9c4bc6", "/id/pdf-sign/": "261a6de56349", "/id/pdf-watermark/": "05c1458940de", "/id/image-to-pdf/": "2f9641c985dc", "/id/pdf-to-image/": "df98ab70c889", "/id/pdf-to-text/": "effef55ec3e0", "/id/pdf-unlock/": "ccbd657a30bd", "/id/pdf-protect/": "834cecd98935", "/id/pdf-to-word/": "3e63b01ceb21", "/id/word-to-pdf/": "ab432df90d87", "/id/pdf-to-ppt/": "17b8be247a32", "/id/pdf-to-excel/": "80661890c8e7", "/id/excel-to-pdf/": "6dba1d18c039", "/id/heic-to-jpg/": "a6ad4211b3ef", "/id/image-compress/": "66f5d851885b", "/id/image-resize/": "b3385dc41396", "/id/image-convert/": "11a19a681019", "/id/image-crop/": "e9d036ff77ac", "/id/stamp-transparent/": "dcafe57464af", "/id/remove-background-color/": "af91080d50c5", "/id/image-watermark/": "10080e43f0e9", "/id/exif-remove/": "5f19aa24dcba", "/id/image-dpi/": "ca88a148c59d", "/id/svg-to-png/": "8ac53912d5ec", "/id/gif-maker/": "22f264409a3a", "/id/image-viewer/": "ee9c986ba18f", "/hi/": "efb8748c1825", "/hi/pdf-merge/": "8d42c18c6950", "/hi/pdf-split/": "5464b3f77a28", "/hi/pdf-organize/": "768e7f295821", "/hi/pdf-compress/": "93892dd7d42e", "/hi/pdf-sign/": "22a4431117af", "/hi/pdf-watermark/": "97c300616ac3", "/hi/image-to-pdf/": "eaf19d14edc5", "/hi/pdf-to-image/": "c2b60827e9c9", "/hi/pdf-to-text/": "8d0d33231cc2", "/hi/pdf-unlock/": "40f8dd72efff", "/hi/pdf-protect/": "be2e6a148b67", "/hi/pdf-to-word/": "2768275e1e27", "/hi/word-to-pdf/": "dccc1eb5524f", "/hi/pdf-to-ppt/": "662a8bde517b", "/hi/pdf-to-excel/": "585a97245a4e", "/hi/excel-to-pdf/": "644cc8553bb5", "/hi/heic-to-jpg/": "9d52bbcc46ce", "/hi/image-compress/": "f36a6de0b7d6", "/hi/image-resize/": "eeadaa7c1405", "/hi/image-convert/": "646771f27987", "/hi/image-crop/": "cb5635a66793", "/hi/stamp-transparent/": "17e99b696fc9", "/hi/remove-background-color/": "33f4413f823d", "/hi/image-watermark/": "69d9a34956e3", "/hi/exif-remove/": "9bbd240c1407", "/hi/image-dpi/": "c41d7a8a6993", "/hi/svg-to-png/": "0f1f8acf43d8", "/hi/gif-maker/": "6c77035126b2", "/hi/image-viewer/": "0d478e5453b9", "/search/": "36251c1aff3f"};

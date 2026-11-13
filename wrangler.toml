@@ -82,3 +82,12 @@ binding = "BROWSER"
 # binding = "WORKFLOWS"
 [ai]
 binding = "AI"
+
+# 구글 블로거 글쓰기 (src/blog/blogger.mjs, 2026-11-13 Apps Script에서 이관). 하루 1편, 07:15 KST(실패 시 10:15·13:15 재시도).
+# 초안 등록은 영학AI Worker의 내부 경로로 보낸다(서비스 바인딩, 비밀값 복사 없음). 끄려면 BLOGGER_WRITER를 "0"으로.
+[[services]]
+binding = "YH"
+service = "younghak-ai"
+
+[vars]
+BLOGGER_WRITER = "1"
