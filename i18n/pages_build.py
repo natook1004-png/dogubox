@@ -60,12 +60,16 @@ def lpage(code, title, desc, body, ko_path, kind='tool', extra_ld=None, tail='')
     t, d = html.escape(title), html.escape(desc)
     url = ORIGIN + lpath(code, ko_path)
     if kind == 'home':
-        ld = {"@context": "https://schema.org", "@type": "WebSite", "name": U['brand'], "url": url, "inLanguage": hl, "description": desc}
+        lds_obj = [
+            {"@context": "https://schema.org", "@type": "WebSite", "name": U['brand'], "url": url, "inLanguage": hl, "description": desc},
+            {"@context": "https://schema.org", "@type": "Organization", "name": U['brand'], "url": ORIGIN + '/', "logo": OG},
+        ]
     else:
-        ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": title, "description": desc, "url": url, "inLanguage": hl,
-              "isAccessibleForFree": True, "browserRequirements": "Requires JavaScript", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any",
-              "publisher": {"@type": "Organization", "name": U['brand']}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
-    lds = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in [ld] + (extra_ld or []))
+        lds_obj = [{"@context": "https://schema.org", "@type": "WebApplication", "name": title, "description": desc, "url": url, "inLanguage": hl,
+                    "isAccessibleForFree": True, "browserRequirements": "Requires JavaScript", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web",
+                    "publisher": {"@type": "Organization", "name": U['brand']}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}]
+    lds_obj += [x for x in (extra_ld or []) if x]
+    lds = ''.join(f'<script type="application/ld+json">{ld_dump(x)}</script>' for x in lds_obj)
     alt = ''.join(f'<meta property="og:locale:alternate" content="{x[3]}">' for x in LANGS if x[0] != code) + '<meta property="og:locale:alternate" content="ko_KR">'
     return f"""<!doctype html>
 <html lang="{hl}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
