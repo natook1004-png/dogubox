@@ -1,4 +1,5 @@
-// 공식 사이트 단계 캡처. BLOG_CAPTURE=1 이고 BROWSER·R2 가 있을 때만 실행한다.
+// 공식 사이트 단계 캡처. BLOG_CAPTURE=1(자동) 또는 test(관리 화면 시험만)이고 BROWSER가 있을 때만 실행한다.
+// 사진 저장: R2(BLOG_IMAGES+BLOG_IMAGES_PUBLIC)가 있으면 R2, 없으면 기존 KV(BLOG)의 img:cs… 키 → /blog/img/cs….webp (무료).
 // 배포는 wrangler --no-bundle 이라 @cloudflare/puppeteer(puppeteer-core)를 워커에 넣지 않는다.
 // 바인딩 호출은 그 라이브러리의 launch 와 같다. POST /v1/devtools/browser 후 CDP 한 세션.
 // 테스트는 env.BROWSER.launchSession 으로 브라우저를 대신한다.
@@ -191,15 +192,33 @@ export function bPublicBase(env) {
   } catch (e) { return ''; }
 }
 
-export function bCaptureGate(env) {
-  if (String(env && env.BLOG_CAPTURE || '') !== '1') return {ok: false, fallback: true, shots: [], note: '캡처 꺼짐', hold: false};
-  if (!env.BROWSER || !env.BLOG_IMAGES || !bPublicBase(env)) return {ok: false, fallback: true, shots: [], note: '캡처 바인딩 없음 — 기존 사진·단계 그림 유지', hold: false};
+export function bCaptureMode(env) {
+  const v = String(env && env.BLOG_CAPTURE || '');
+  return v === '1' ? 'auto' : v === 'test' ? 'test' : 'off';
+}
+
+export function bCaptureStore(env) {
+  if (env && env.BLOG_IMAGES && bPublicBase(env)) return 'r2';
+  if (env && env.BLOG && env.BLOG.put) return 'kv';
+  return '';
+}
+
+// KV 저장 이름: 'cs' + slug SHA-256 앞 16자 + 단계 번호. 관리 화면도 같은 이름으로 다시 읽는다.
+export async function bShotName(slug, n) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(slug)));
+  return 'cs' + Array.from(new Uint8Array(d).slice(0, 8), x => x.toString(16).padStart(2, '0')).join('') + String(n);
+}
+
+export function bCaptureGate(env, opt) {
+  const mode = bCaptureMode(env);
+  if (mode === 'off' || (mode === 'test' && !(opt && opt.manual))) return {ok: false, fallback: true, shots: [], note: '캡처 꺼짐', hold: false};
+  if (!env.BROWSER || !bCaptureStore(env)) return {ok: false, fallback: true, shots: [], note: '캡처 바인딩 없음 — 기존 사진·단계 그림 유지', hold: false};
   return null;
 }
 
 export async function bCapture(env, art, opt) {
   opt = opt || {};
-  const gate = bCaptureGate(env);
+  const gate = bCaptureGate(env, opt);
   if (gate) return gate;
   const hosts = opt.hosts || [];
   const targets = (art && art.captures && art.captures.length) ? art.captures : bParseCaptureTargets(art && art.capture_targets, hosts);
@@ -214,12 +233,22 @@ export async function bCapture(env, art, opt) {
       return {ok: false, fallback: true, shots: [], lines: [], loginNote: '', hold: false, mismatch: !!run.mismatch, note: run.note || '화면 캡처 실패'};
     }
     const base = bPublicBase(env);
+    const store = bCaptureStore(env);
     const shots = [];
     for (const s of run.shots) {
-      const key = 'blog/' + slug + '/step-' + s.n + '.webp';
-      await env.BLOG_IMAGES.put(key, s.bytes, {httpMetadata: {contentType: 'image/webp', cacheControl: 'public, max-age=86400'}});
+      let key, src;
+      if (store === 'r2') {
+        key = 'blog/' + slug + '/step-' + s.n + '.webp';
+        await env.BLOG_IMAGES.put(key, s.bytes, {httpMetadata: {contentType: 'image/webp', cacheControl: 'public, max-age=86400'}});
+        src = base + '/' + key;
+      } else {
+        const name = await bShotName(slug, s.n);
+        key = 'img:' + name;
+        await env.BLOG.put(key, s.bytes, {metadata: {ct: 'image/webp'}});
+        src = '/blog/img/' + name + '.webp';
+      }
       shots.push({
-        n: s.n, key, src: base + '/' + key, alt: s.alt, site: s.site,
+        n: s.n, key, src, alt: s.alt, site: s.site,
         caption: bShotCaption(s.site), highlighted: s.highlighted
       });
     }

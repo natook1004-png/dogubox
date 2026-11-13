@@ -158,3 +158,36 @@ function mock(pages) {
   };
   return session;
 }
+
+// 2026-11-13: R2 없을 때 KV 저장, test 모드는 관리 화면(manual)만
+test('R2 없으면 KV(BLOG)에 저장하고 /blog/img/cs… 주소를 쓴다', async () => {
+  const mod = await import('../src/blog/capture.mjs');
+  const kv = new Map();
+  const BLOG = {put: async (k, v, o) => { kv.set(k, {v, o}); }, get: async (k) => kv.has(k) ? kv.get(k).v : null};
+  assert.equal(mod.bCaptureStore({BLOG}), 'kv');
+  assert.equal(mod.bCaptureStore({BLOG, BLOG_IMAGES: {}, BLOG_IMAGES_PUBLIC: 'https://img.example'}), 'r2');
+  assert.equal(mod.bCaptureStore({}), '');
+  const name = await mod.bShotName('gov-guide', 2);
+  assert.match(name, /^cs[a-f0-9]{16}2$/);
+  assert.equal(name, await mod.bShotName('gov-guide', 2));
+  assert.ok(mod.bCaptureGate({BLOG_CAPTURE: '1', BROWSER: {}, BLOG}) === null);
+  assert.equal(mod.bCaptureGate({BLOG_CAPTURE: 'test', BROWSER: {}, BLOG}).note, '캡처 꺼짐');
+  assert.ok(mod.bCaptureGate({BLOG_CAPTURE: 'test', BROWSER: {}, BLOG}, {manual: true}) === null);
+  assert.equal(mod.bCaptureGate({BLOG_CAPTURE: '1', BLOG}).fallback, true);
+});
+
+test('R2 없이 KV로 한 세션 캡처를 저장한다', async () => {
+  const list = targets().slice(0, 1);
+  const kv = new Map();
+  const session = mock([{url: list[0].url, text: '민원서비스 안내', highlight: false}]);
+  const env = {
+    BLOG_CAPTURE: '1',
+    BROWSER: {launchSession: async () => session},
+    BLOG: {async put(k, v, o) { kv.set(k, o); }}
+  };
+  const cap = await bCapture(env, {slug: 'gov-guide', captures: list}, {hosts: HOSTS, session});
+  assert.equal(cap.ok, true);
+  assert.match(cap.shots[0].src, /^\/blog\/img\/cs[a-f0-9]{16}1\.webp$/);
+  assert.equal(kv.size, 1);
+  assert.equal([...kv.values()][0].metadata.ct, 'image/webp');
+});
