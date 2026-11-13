@@ -669,7 +669,7 @@ async function handleBlog(request, env, url) {
       rows.map(x => '<li><a href="/blog/draft/' + x.id + '/">' + bEsc(x.title) + '</a> — ' + bEsc(x.status) + ' · ' + bEsc(x.created) + (x.issues.length ? ' · 미달: ' + bEsc(x.issues.join(', ')) : '') + (x.flags.length ? ' · 확인: ' + bEsc(x.flags.join(', ')) : '') + '</li>').join('') + '</ol>' + (rows.length ? '' : '<p>대기 중인 글이 없습니다.</p>') + '</div>';
     return new Response(bShell(o, p, '검토 대기 글 | 도구박스', '검토용', body, true), {headers: {...B_H, 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow'}});
   }
-  let mu = p.match(/^\/blog\/img\/(up[a-f0-9]{8,32})\.webp$/);
+  let mu = p.match(/^\/blog\/img\/((?:up[a-f0-9]{8,32})|(?:cs[a-f0-9]{16}[1-9]))\.webp$/);
   if (mu) {
     if (!ready) return new Response('not found', {status: 404});
     const v = await env.BLOG.getWithMetadata('img:' + mu[1], {type: 'arrayBuffer'}).catch(() => null);
@@ -782,14 +782,14 @@ async function handleBlogAdmin(request, env, url, authed) {
     else if (a === 'auto_on' || a === 'auto_off') { const cfg0 = await bJSON(env, 'cfg', {auto: false}); cfg0.auto = a === 'auto_on'; await bPut(env, 'cfg', cfg0); msg = '자동 공개 ' + (a === 'auto_on' ? '켬' : '끔'); }
     else if (a === 'daily') { const cfg0 = await bJSON(env, 'cfg', {auto: false}); cfg0.daily = bDailyCap({BLOG_DAILY_POSTS: f.get('daily')}, {}); await bPut(env, 'cfg', cfg0); msg = '하루 ' + cfg0.daily + '편. ' + bUsageText(bUsageEstimate(cfg0.daily, {quality: String(env.BLOG_QUALITY || '') === '1', capture: String(env.BLOG_CAPTURE || '') === '1'})); }
     else if (a === 'capture' && /^[a-f0-9]{16}$/.test(id)) {
-      if (String(env.BLOG_CAPTURE || '') !== '1') msg = 'BLOG_CAPTURE가 꺼져 있습니다. 기존 사진·단계 그림을 유지합니다.';
+      if (!['1', 'test'].includes(String(env.BLOG_CAPTURE || ''))) msg = 'BLOG_CAPTURE가 꺼져 있습니다(1 또는 test). 기존 사진·단계 그림을 유지합니다.';
       else {
         const d = await bJSON(env, 'post:' + id, null);
         if (!d) msg = '글을 찾지 못했습니다';
         else {
           const art = Object.assign({}, d.art);
           if (!art.captures || !art.captures.length) art.captures = bParseCaptureTargets(art.capture_targets, BLOG_OFFICIAL);
-          const cap = await bCapture(env, art, {slug: d.meta.slug, hosts: BLOG_OFFICIAL});
+          const cap = await bCapture(env, art, {slug: d.meta.slug, hosts: BLOG_OFFICIAL, manual: true});
           await bPut(env, 'cappreview:' + id, {at: new Date().toISOString(), note: cap.note, ok: !!cap.ok, fallback: !!cap.fallback, hold: !!cap.hold, loginNote: cap.loginNote || '', lines: cap.lines || [], shots: (cap.shots || []).map(s => ({n: s.n, alt: s.alt, caption: s.caption}))});
           return new Response(null, {status: 303, headers: {location: '/admin/blog/capture/?id=' + id, ...ADMIN_H}});
         }
@@ -993,10 +993,15 @@ async function handleBlogAdmin(request, env, url, authed) {
     const id = url.searchParams.get('id') || '', n = Number(url.searchParams.get('n') || '');
     if (!/^[a-f0-9]{16}$/.test(id) || !(n >= 1 && n <= 3)) return new Response('bad', {status: 400, headers: ADMIN_H});
     const d = await bJSON(env, 'post:' + id, null);
-    if (!d || !env.BLOG_IMAGES || !/^[a-z0-9-]{3,90}$/.test(d.meta.slug || '')) return new Response('no', {status: 404, headers: ADMIN_H});
-    const obj = await env.BLOG_IMAGES.get('blog/' + d.meta.slug + '/step-' + n + '.webp');
-    if (!obj) return new Response('no', {status: 404, headers: ADMIN_H});
-    const buf = await obj.arrayBuffer();
+    if (!d || !/^[a-z0-9-]{3,90}$/.test(d.meta.slug || '')) return new Response('no', {status: 404, headers: ADMIN_H});
+    let buf = null;
+    if (bCaptureStore(env) === 'r2') {
+      const obj = await env.BLOG_IMAGES.get('blog/' + d.meta.slug + '/step-' + n + '.webp');
+      if (obj) buf = await obj.arrayBuffer();
+    } else if (env.BLOG) {
+      buf = await env.BLOG.get('img:' + await bShotName(d.meta.slug, n), {type: 'arrayBuffer'}).catch(() => null);
+    }
+    if (!buf) return new Response('no', {status: 404, headers: ADMIN_H});
     return new Response(buf, {headers: {'content-type': 'image/webp', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', ...ADMIN_H}});
   }
   if (p === '/admin/blog/capture/') {
