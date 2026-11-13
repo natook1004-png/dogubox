@@ -485,7 +485,7 @@ const ADMIN_H = {
   'referrer-policy': 'same-origin',
   'x-frame-options': 'DENY',
   'x-content-type-options': 'nosniff',
-  'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+  'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob: https:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 };
 const admEnc = new TextEncoder();
 async function admMac(key, msg) {
@@ -1983,17 +1983,15 @@ function bEditorClientJs() {
     'else document.execCommand(c,false,v||null);}',
     'document.querySelectorAll("[data-cmd]").forEach(function(b){b.addEventListener("click",function(){cmd(b.getAttribute("data-cmd"), b.getAttribute("data-val"));});});',
     'var color=document.getElementById("b-color"); if(color) color.addEventListener("input",function(){cmd("foreColor", color.value);});',
-    'function sync(from){if(from==="src") ed.innerHTML=src.value; else if(src) src.value=ed.innerHTML;}',
-    'var tog=document.getElementById("b-source"); if(tog) tog.addEventListener("click",function(){var on=src.style.display!=="block"; sync(on?"ed":"src"); src.style.display=on?"block":"none"; ed.style.display=on?"none":"block";});',
-    'if(src) src.addEventListener("input",function(){sync("src");});',
+    'function sync(from){if(from==="src") ed.innerHTML=clean(src.value); else if(src) src.value=ed.innerHTML;}',
+    'var tog=document.getElementById("b-source"); if(tog) tog.addEventListener("click",function(){var on=src.style.display!=="block"; sync(on?"ed":"src"); src.style.display=on?"block":"none"; ed.style.display=on?"none":"block"; srcPrev(on);});',
+    'if(src) src.addEventListener("input",function(){sync("src"); srcPrev(true);});',
     'function payload(){sync("ed"); return {id:(document.getElementById("b-id")||{}).value||"", html:ed.innerHTML, title:(document.getElementById("b-title")||{}).value||"", desc:(document.getElementById("b-desc")||{}).value||"", slug:(document.getElementById("b-slug")||{}).value||"", cat:(document.getElementById("b-cat")||{}).value||"", tags:(document.getElementById("b-tags")||{}).value||"", tool:(document.getElementById("b-tool")||{}).value||"", hero:(document.getElementById("b-hero")||{}).value||"", status:(document.getElementById("b-status")||{}).value||"", schedule:(document.getElementById("b-when")||{}).value||""};}',
     'function saveLocal(){try{localStorage.setItem(key, JSON.stringify(payload()));}catch(e){}}',
     'try{var old=localStorage.getItem(key); if(old){var j=JSON.parse(old); if(j&&j.html&&!ed.dataset.fresh){ed.innerHTML=j.html; if(src) src.value=j.html;}}}catch(e){}',
     'ed.dataset.fresh="1";',
     'setInterval(function(){saveLocal(); var body=JSON.stringify(payload()); fetch("/admin/blog/autosave",{method:"POST",headers:{"content-type":"application/json"},body:body}).catch(function(){});}, 20000);',
-    'function upload(file){if(!file) return; var r=new FileReader(); r.onload=function(){var b64=String(r.result||"").split(",")[1]||""; fetch("/admin/blog/upload",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:(document.getElementById("b-id")||{}).value, slug:(document.getElementById("b-slug")||{}).value, name:file.name, b64:b64, alt:"", caption:""})}).then(function(res){return res.json();}).then(function(j){if(!j||!j.src) return; var alt=prompt("대체 텍스트", j.alt||"")||""; var cap=prompt("캡션", j.caption||"")||""; document.execCommand("insertHTML",false,"<figure><img src=\\""+j.src+"\\" alt=\\""+alt.replace(/"/g,"")+"\\"><figcaption>"+cap.replace(/</g,"")+"</figcaption></figure>");});}; r.readAsDataURL(file);}',
-    'ed.addEventListener("paste",function(e){var f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0]; if(f&&/^image\\//.test(f.type)){e.preventDefault(); upload(f);}});',
-    'ed.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f&&/^image\\//.test(f.type)){e.preventDefault(); upload(f);}});',
+    B_EDITOR_MEDIA_JS,
     'var prev=document.getElementById("b-prev"); var wide=document.getElementById("b-wide");',
     'function showPrev(w){if(!prev) return; prev.style.maxWidth=w; fetch("/admin/blog/preview",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload())}).then(function(r){return r.text();}).then(function(t){prev.innerHTML=t;});}',
     'var pd=document.getElementById("b-prev-d"); if(pd) pd.addEventListener("click",function(){showPrev("960px");});',
@@ -2003,6 +2001,28 @@ function bEditorClientJs() {
     '})();'
   ].join('');
 }
+
+// 2026-11-13: 사진 붙여넣기·끌어놓기(여러 장, WebP 변환·축소, 실패 알림), 붙여넣은 HTML 속 data: 사진 자동 업로드,
+// HTML 보기에서도 사진이 보이는 미리보기(스크립트·이벤트 속성 제거 후 표시).
+const B_EDITOR_MEDIA_JS = [
+  'var stat=document.createElement("div"); stat.id="b-stat"; stat.setAttribute("role","status"); stat.style.cssText="font-size:13px;color:#5d6570;min-height:18px;margin:4px 0"; ed.parentNode.insertBefore(stat, ed);',
+  'function say(t,bad){stat.textContent=t; stat.style.color=bad?"#b42318":"#5d6570";}',
+  'function toWebp(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file); var im=new Image(); im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,m=1600; if(w>m){h=Math.round(h*m/w); w=m;} var c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(im,0,0,w,h); URL.revokeObjectURL(u); var q=0.85; (function go(){c.toBlob(function(b){if(!b) return no(new Error("변환 실패")); if(b.size>1400000&&q>0.4){q-=0.15; return go();} ok(b);},"image/webp",q);})();}; im.onerror=function(){URL.revokeObjectURL(u); no(new Error("이미지를 읽지 못함"));}; im.src=u;});}',
+  'function b64(blob){return new Promise(function(ok){var r=new FileReader(); r.onload=function(){ok(String(r.result||"").split(",")[1]||"");}; r.readAsDataURL(blob);});}',
+  'function send(blob,name){return b64(blob).then(function(d){return fetch("/admin/blog/upload",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:(document.getElementById("b-id")||{}).value, slug:(document.getElementById("b-slug")||{}).value, name:name||"image.webp", b64:d, alt:"", caption:""})});}).then(function(r){return r.json();}).then(function(j){if(!j||!j.src) throw new Error((j&&j.error)||"업로드 실패"); return j.src;});}',
+  'function fig(srcUrl){return "<figure><img src=\\""+srcUrl.replace(/"/g,"")+"\\" alt=\\"\\"><figcaption></figcaption></figure><p><br></p>";}',
+  'function insertAt(html){if(src&&src.style.display==="block"){var a=src.selectionStart||0; src.value=src.value.slice(0,a)+html+src.value.slice(src.selectionEnd||a); sync("src"); srcPrev(true);} else {ed.focus(); document.execCommand("insertHTML",false,html);}}',
+  'function uploadAll(files){files=Array.prototype.filter.call(files||[],function(f){return f&&/^image\\//.test(f.type);}); if(!files.length) return false; var n=0; say("사진 "+files.length+"장 올리는 중…"); files.reduce(function(p,f){return p.then(function(){return toWebp(f).then(function(b){return send(b,f.name);}).then(function(u){insertAt(fig(u)); n++; say("사진 "+n+"/"+files.length+"장 넣음");}).catch(function(e){say("사진 올리기 실패: "+e.message,true);});});}, Promise.resolve()); return true;}',
+  'function clipFiles(dt){var out=[]; if(!dt) return out; if(dt.files&&dt.files.length) out=Array.prototype.slice.call(dt.files); else if(dt.items){Array.prototype.forEach.call(dt.items,function(it){if(it.kind==="file"){var f=it.getAsFile(); if(f) out.push(f);}});} return out;}',
+  'function fixDataImgs(){var imgs=ed.querySelectorAll("img[src^=\\"data:image/\\"]"); if(!imgs.length) return; say("붙여넣은 사진 "+imgs.length+"장 올리는 중…"); Array.prototype.forEach.call(imgs,function(im){fetch(im.src).then(function(r){return r.blob();}).then(function(bl){return toWebp(bl);}).then(function(b){return send(b,"paste.webp");}).then(function(u){im.src=u; say("붙여넣은 사진을 올렸습니다");}).catch(function(e){say("사진 올리기 실패: "+e.message,true);});});}',
+  'function pasteH(e){var f=clipFiles(e.clipboardData); if(f.length&&uploadAll(f)){e.preventDefault(); return;} setTimeout(fixDataImgs,50);}',
+  'ed.addEventListener("paste",pasteH); if(src) src.addEventListener("paste",function(e){var f=clipFiles(e.clipboardData); if(f.length&&uploadAll(f)) e.preventDefault();});',
+  'function dropH(e){var f=clipFiles(e.dataTransfer); if(f.length){e.preventDefault(); uploadAll(f);}}',
+  'ed.addEventListener("dragover",function(e){e.preventDefault();}); ed.addEventListener("drop",dropH); if(src){src.addEventListener("dragover",function(e){e.preventDefault();}); src.addEventListener("drop",dropH);}',
+  'var sp=document.createElement("div"); sp.id="b-srcprev"; sp.style.cssText="display:none;border:1px dashed #ccc;border-radius:8px;padding:12px;margin-top:8px;background:#fff;max-height:520px;overflow:auto"; if(src) src.parentNode.insertBefore(sp, src.nextSibling);',
+  'function clean(h){var d=new DOMParser().parseFromString("<body>"+h+"</body>","text/html"); d.querySelectorAll("script,iframe,object,embed,style,link,meta,form").forEach(function(x){x.remove();}); d.querySelectorAll("*").forEach(function(x){Array.prototype.slice.call(x.attributes).forEach(function(a){var v=String(a.value||""); if(/^on/i.test(a.name)||(/^(href|src|xlink:href|action)$/i.test(a.name)&&/^\\s*javascript:/i.test(v))) x.removeAttribute(a.name);});}); return d.body.innerHTML;}',
+  'var spT=null; function srcPrev(on){if(!sp) return; sp.style.display=on?"block":"none"; if(!on) return; clearTimeout(spT); spT=setTimeout(function(){sp.innerHTML="<p style=\\"font-size:12px;color:#5d6570;margin:0 0 8px\\">HTML 미리보기(사진 포함)</p>"+clean(src.value);},200);}',
+].join('');
 
 // ---- blog capture: src/blog/capture.mjs ----
 // 공식 사이트 단계 캡처. BLOG_CAPTURE=1(자동) 또는 test(관리 화면 시험만)이고 BROWSER가 있을 때만 실행한다.
