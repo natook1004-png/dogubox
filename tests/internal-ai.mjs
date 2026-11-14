@@ -80,7 +80,13 @@ test('사이트맵과 robots 는 /admin/ai/ 를 빼 둔다', () => {
 test('PDF 합치기 안내의 남은 한국어를 8개 언어로 찾는다', () => {
   const src = JSON.parse(fs.readFileSync(new URL('./i18n/edits_src.json', root), 'utf8'));
   const text = fs.readFileSync(new URL('./assets/pdf-tools.js', root), 'utf8');
-  const gaps = iaiScanSourceGaps('pdf-tools.js', text, src['pdf-tools.js']);
+  // 2026-11-14 이슈 #62에서 실제 빠짐을 고쳤다 → 지금은 PDF 합치기 빠짐이 없어야 하고,
+  // 고치기 전 원문(짧은 안내 문구)으로 되돌린 목록에서는 같은 빠짐을 찾아야 한다.
+  const now = iaiScanSourceGaps('pdf-tools.js', text, src['pdf-tools.js']);
+  assert.equal(now.some(g => g.ko === IAI_KNOWN_PDF_MERGE || (g.leftover && g.leftover.includes('쪽 칸에'))), false);
+  const old = src['pdf-tools.js'].map(s => s === "'" + IAI_KNOWN_PDF_MERGE + "'" ? "'끌어서 또는 ↑↓ 버튼으로 순서를 바꿀 수 있습니다.'" : s);
+  assert.notDeepEqual(old, src['pdf-tools.js']);
+  const gaps = iaiScanSourceGaps('pdf-tools.js', text, old);
   const known = gaps.find(g => g.ko === IAI_KNOWN_PDF_MERGE || (g.leftover && g.leftover.includes('쪽 칸에')));
   assert.ok(known);
   assert.equal(known.issue, 62);
