@@ -130,7 +130,11 @@
     kv(4,'전    화',me.tel,x0,tw-lw);
     // 직인: 성명 칸 (인) 위치
     var seal=st.seal==='auto'?autoSeal(me.name,360):st.seal==='upload'?uploadedSeal():null;
-    if(seal){ F(24,'400'); var cellX=x0+half+kw, cellW=half-kw, label=me.ceo?me.ceo+'   (인)':'(인)', tw2=Math.min(ctx.measureText(label).width,cellW-24), ix=cellX+12+tw2-ctx.measureText(')').width-ctx.measureText('인').width/2, sz=92;
+    // 이슈 #62: 직인이 대표자 이름을 덮지 않게 이름 오른쪽에서 시작하고, 위아래 칸을 크게 넘지 않게 크기를 줄임
+    if(seal){ F(24,'400'); var cellX=x0+half+kw, cellW=half-kw, label=me.ceo?me.ceo+'   (인)':'(인)', full=ctx.measureText(label).width, k=Math.min(1,(cellW-24)/full), sx0=cellX+12,
+        inC=sx0+(full-ctx.measureText(')').width-ctx.measureText('인').width/2)*k, nameEnd=me.ceo?sx0+ctx.measureText(me.ceo).width*k:sx0, right=cellX+cellW-4, sz=rh+10,
+        ix=Math.max(inC,nameEnd+6+sz/2);
+      if(ix+sz/2>right){ ix=right-sz/2; if(ix-sz/2<nameEnd+6){ sz=Math.max(40,right-nameEnd-6); ix=right-sz/2; } }
       ctx.save(); ctx.globalAlpha=.9; ctx.drawImage(seal,ix-sz/2,ty+rh*1.5-sz/2,sz,sz); ctx.restore(); }
     // 합계 금액 띠
     var by=Math.max(ty+rh*5,y+80)+40, bh=86; ctx.lineWidth=2.6; box(M,by,300,bh,'#f3f4f6'); cellTxt('합계금액',M,by,300,bh,26,'700','center'); txt('(공급가액+세액)',M+150,by+bh-12,16,'400','center');
