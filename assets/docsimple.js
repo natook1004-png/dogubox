@@ -225,7 +225,18 @@
   function F(px,w){ctx.font=(w||'400')+' '+Math.round(px*S)+'px '+FONT;}
   function tw(s){return ctx.measureText(s).width;}
   function txt(s,x,y,px,w,al){ F(px,w); ctx.textAlign=al||'left'; ctx.fillText(String(s==null?'':s),x,y); }
-  function wrap(s,maxW,px,w){ F(px,w); var out=[]; String(s==null?'':s).split(/\n/).forEach(function(line){ var cur=''; Array.from(line).forEach(function(ch){ if(tw(cur+ch)>maxW&&cur){out.push(cur);cur=ch;} else cur+=ch; }); out.push(cur); }); return out; }
+  // 줄바꿈: 띄어쓰기 단위로 넘기고(단어 가운데서 끊지 않음), 한 단어가 줄보다 길 때만 글자 단위로 끊음.
+  // 마침표·쉼표·닫는 괄호는 줄 맨 앞에 혼자 오지 않게 앞줄에 붙임(조금 넘쳐도 됨). 이슈 #62
+  function wrap(s,maxW,px,w){ F(px,w); var out=[], P=/^[.,!?)\]}」』%·…:;]/;
+    String(s==null?'':s).split(/\n/).forEach(function(line){ var cur='';
+      (line.match(/\S+\s*|\s+/g)||['']).forEach(function(tok){
+        if(tw(cur+tok.replace(/\s+$/,''))<=maxW){ cur+=tok; return; }
+        if(cur){ out.push(cur.replace(/\s+$/,'')); cur=''; }
+        if(tw(tok.replace(/\s+$/,''))>maxW) Array.from(tok).forEach(function(ch){ if(cur&&tw(cur+ch)>maxW&&!P.test(ch)){ out.push(cur); cur=ch; } else cur+=ch; });
+        else cur=tok; });
+      out.push(cur.replace(/\s+$/,'')); });
+    for(var i=1;i<out.length;i++){ var m=out[i].match(/^[.,!?)\]}」』%·…:;]+/); if(m&&out[i-1]){ out[i-1]+=m[0]; out[i]=out[i].slice(m[0].length).replace(/^\s+/,''); } }
+    return out; }
   function rect(x,y,w,h,fill){ if(fill){ctx.fillStyle=fill; ctx.fillRect(x,y,w,h); ctx.fillStyle='#111';} ctx.strokeRect(x,y,w,h); }
   function gridW(b,total){ var t=b.cols.reduce(function(a,c){return a+c[1];},0); return b.cols.map(function(c){return total*c[1]/t;}); }
   function draw(){
@@ -259,9 +270,9 @@
       else if(b.t==='to'){ txt(b.s,M,y+36*S,34,'700'); y+=56*S; }
       else if(b.t==='sign'){ var x0=W-M-(b.co?760:600), lw2=b.co?250:150;
         b.rows.forEach(function(r,i){ var tail=b.co?(i===b.seal?'(인)':''):(sealMode==='none'?'(서명 또는 인)':'(인)');
-          txt(r[0],x0,y+34*S,26,'600'); var vmax=W-M-x0-lw2-(tail?tw(tail)+40:0); F(28,'500'); var vv=String(r[1]||''); while(vv.length>1&&tw(vv)>vmax) vv=vv.slice(0,-1);
-          txt(vv,x0+lw2,y+34*S,28,'500'); if(tail){ txt(tail,W-M,y+34*S,26,'400','right'); if(i===b.seal&&sealMode!=='none'){ F(26); sealAt={x:W-M-tw(')')-tw('인')/2,y:y+24*S,name:b.co?v.co_name:r[1]}; } }
-          y+=(b.co?50:62)*S; }); }
+          txt(r[0],x0,y+34*S,26,'600'); var vmax=W-M-x0-lw2-(tail?tw(tail)+40:0); var vl=wrap(String(r[1]||''),vmax,28,'500'); // 이슈 #62: 길면 자르지 않고 줄바꿈
+          vl.forEach(function(t,k){ txt(t,x0+lw2,y+34*S+k*38*S,28,'500'); }); if(tail){ txt(tail,W-M,y+34*S,26,'400','right'); if(i===b.seal&&sealMode!=='none'){ F(26); sealAt={x:W-M-tw(')')-tw('인')/2,y:y+24*S,name:b.co?v.co_name:r[1]}; } }
+          y+=(b.co?50:62)*S+(vl.length-1)*38*S; }); }
     });
     if(real&&sealAt){ var sl=sealMode==='auto'?autoSeal(sealAt.name,360):sealMode==='upload'?uploadedSeal():null; if(sl){ var sz=(FM.seal==='company'?118:96)*S; ctx.save(); ctx.globalAlpha=.9; ctx.drawImage(sl,sealAt.x-sz/2,sealAt.y-sz/2,sz,sz); ctx.restore(); } }
     return y;
