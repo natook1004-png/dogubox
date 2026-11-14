@@ -787,7 +787,7 @@
         ['pointerdown', 'pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { bOrig.addEventListener(ev, function () { showOrig = ev === 'pointerdown'; paint(); }); });
         body.appendChild(h('div', { class: 'yi-row', style: 'margin-top:0' }, [bAuto, bUndo, bClr, bOrig]));
         body.appendChild(stage); body.appendChild(sw);
-        body.appendChild(h('div', { class: 'yi-opt' }, [field('지우는 방식', modeSeg), tol, fe, ch, h('div', null, [h('label', { text: '지운 자리' }), fillSel, fillC])]));
+        body.appendChild(h('div', { class: 'yi-opt' }, [field('지우는 방식', h('div', null, [modeSeg, h('p', { class: 'yi-note', style: 'margin:4px 0 0', text: '도장·글자 안쪽처럼 둘러싸인 배경이 남으면 "사진 전체에서 같은 색"을 고르세요.' })])), tol, fe, ch, h('div', null, [h('label', { text: '지운 자리' }), fillSel, fillC])]));
         body.appendChild(h('label', { style: 'display:flex;gap:6px;align-items:center;font-size:14px;margin-top:10px' }, [trim, '저장할 때 빈 여백 잘라내기']));
         var bSave = h('button', { class: 'yi-btn pri', type: 'button', disabled: true, onclick: saveIt }, ['PNG 저장']);
         var bCopy = h('button', { class: 'yi-btn', type: 'button', disabled: true, onclick: function () { if (last) copyPng(outCanvas(), U); } }, ['이미지 복사']);
@@ -1041,6 +1041,9 @@
       U.done(''); U.say('');
       fs.forEach(function (f) { items.push({ f: f, kind: kindOf(f), st: '', out: null }); });
       draw();
+      // HEIC 변환에 HEIC가 아닌 사진을 넣으면 알려 줌(그대로 JPG로 다시 저장되므로) — 이슈 #62
+      var notHeic = PRESET === 'heic' ? fs.filter(function (f) { return !isHeic(f); }).length : 0;
+      if (notHeic) U.say('HEIC가 아닌 사진(' + notHeic + '장)은 JPG로 다시 저장만 됩니다. 다른 형식으로 바꾸려면 사진 형식 변환(dogubox.kr/image-convert/)을 쓰세요.');
       // 미리보기용 크기 읽기
       items.forEach(function (it) {
         if (it.d || it.loading) return; it.loading = true;
