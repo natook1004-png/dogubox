@@ -2529,14 +2529,34 @@
         function openHwp() {
           return HWP().then(function (Hj) {
             var holder = h('div', { style: 'position:relative;height:640px;border-radius:10px;overflow:hidden' }); box.style.padding = '0'; box.style.maxHeight = 'none'; box.appendChild(holder);
-            try { new Hj.Viewer(holder, new Uint8Array(cur.buf), { type: 'array' }); }
+            var vw = null;
+            try { vw = new Hj.Viewer(holder, new Uint8Array(cur.buf), { type: 'array' }); }
             catch (e) { throw new Error(/encrypt|password|distribut/i.test(e && e.message || '') ? '암호가 걸렸거나 배포용으로 잠긴 한글 문서는 열 수 없습니다.' : '한글 파일을 읽지 못했습니다. 한글 2002 이전 형식이거나 손상된 파일일 수 있습니다. (' + ((e && e.message) || '') + ')'); }
             var scroller = holder.firstChild && holder.firstChild.lastElementChild;
             if (scroller) Array.prototype.slice.call(scroller.children).forEach(fitPage);
             pagesEls = scroller ? Array.prototype.filter.call(scroller.children, function (d) { return d.offsetWidth > 200 && d.offsetHeight > 200; }) : [];
+            syncCounter(vw);
             texts = pagesEls.map(function (p) { return (p.innerText || '').replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); });
             if (!pagesEls.length) throw new Error('문서 내용을 찾지 못했습니다.');
           });
+        }
+        // 이슈 #62: 쪽을 나눈 뒤 뷰어 위쪽 쪽 표시(현재/전체)가 처음 쪽수로 남던 것 → 나눈 쪽 기준으로 다시 맞춤
+        function syncCounter(vw) {
+          try {
+            pagesEls.forEach(function (pg, i) {
+              pg.setAttribute('data-page-number', String(i));
+              var ob = null;
+              Array.prototype.forEach.call(pg.children, function (k) { if (k.classList && k.classList.contains('hwpjs-observer')) ob = k; });
+              if (!ob) {
+                ob = document.createElement('div'); ob.className = 'hwpjs-observer';
+                ob.style.cssText = 'height:2px;position:absolute;width:100%;top:50%;left:0';
+                pg.appendChild(ob); if (vw && vw.observer) vw.observer.observe(ob);
+              }
+              ob.setAttribute('data-page-number', String(i));
+            });
+            var tot = vw && vw.pageNumber && vw.pageNumber.nextSibling;
+            if (tot) tot.textContent = tot.textContent.replace(/\d+/, String(pagesEls.length));
+          } catch (e) { /* 표시만 맞추는 것이라 실패해도 변환은 계속 */ }
         }
         // hwp.js는 구역 하나를 한 쪽 높이에 모두 그려서 넘친 내용이 PDF에서 잘림 →
         // 넘친 문단은 같은 모양의 다음 쪽으로 옮기고, 한 문단이 한 쪽보다 크면 쪽을 늘린 뒤 PDF 저장 때 쪽 크기로 나눔
