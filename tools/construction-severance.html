@@ -1,0 +1,46 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-cw">
+<div class="cx-card"><h2>① 퇴직공제금 (건설근로자공제회)</h2>
+<p class="cx-src" style="margin:0 0 8px">현장을 옮겨 다녀도 일한 날수가 모두 합산됩니다. 적립일수는 건설근로자공제회 앱(건설e음)이나 1666-1122에서 확인할 수 있습니다.</p>
+<div class="cx-grid">
+<div class="cx-f"><label for="cw-a">6,500원 현장에서 일한 날</label><div class="cx-u"><input type="number" id="cw-a" min="0" value="200" inputmode="numeric"><em>일</em></div><small>2026년 3월 31일 이전 발주 공사</small></div>
+<div class="cx-f"><label for="cw-b">8,700원 현장에서 일한 날</label><div class="cx-u"><input type="number" id="cw-b" min="0" value="100" inputmode="numeric"><em>일</em></div><small>2026년 4월 1일 이후 발주 공사</small></div>
+<div class="cx-f"><label for="cw-c">그 밖의 적립일(선택)</label><div class="cx-u"><input type="number" id="cw-c" min="0" inputmode="numeric"><em>일</em></div><small>예전 단가로 쌓인 날</small></div>
+<div class="cx-f"><label for="cw-cr">그 날들의 하루 적립액</label><div class="cx-u"><input type="text" id="cw-cr" data-money><em>원</em></div><small>공제회 조회 화면의 금액</small></div>
+<div class="cx-f"><label for="cw-age">나이(만)</label><div class="cx-u"><input type="number" id="cw-age" min="15" max="100" value="52" inputmode="numeric"><em>세</em></div></div>
+<div class="cx-f"><span class="lb">청구 사유</span><label class="cx-chk"><input type="checkbox" id="cw-q" checked> 건설업을 그만뒀다(다른 업종으로 옮김 포함)</label><label class="cx-chk"><input type="checkbox" id="cw-d"> 사망(유족 청구)</label></div>
+</div></div>
+<div class="cx-res" id="cw-r1" aria-live="polite"></div>
+<div class="cx-card"><h2>② 법정 퇴직금 (한 회사에서 1년 이상 계속 일한 경우)</h2>
+<label class="cx-chk"><input type="checkbox" id="cw-on"> 같은 회사(사업주)에 1년 넘게 계속 고용됐다</label>
+<div class="cx-grid" id="cw-g2" hidden style="margin-top:8px">
+<div class="cx-f"><label for="cw-s">처음 일한 날</label><input type="date" id="cw-s" value="2025-03-03"></div>
+<div class="cx-f"><label for="cw-l">마지막 근무일</label><input type="date" id="cw-l" value="2026-06-30"></div>
+<div class="cx-f"><label for="cw-w">일당(세전)</label><div class="cx-u"><input type="text" id="cw-w" data-money value="180,000"><em>원</em></div><small>연장수당을 뺀 하루 기본 일당</small></div>
+<div class="cx-f"><label for="cw-n">퇴직 전 3개월 동안 일한 날</label><div class="cx-u"><input type="number" id="cw-n" min="0" max="92" value="60" inputmode="numeric"><em>일</em></div></div>
+</div></div>
+<div class="cx-res" id="cw-r2" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="노무·세금 계산기">
+<a href="/severance-pay/">퇴직금</a><a href="/construction-severance/">건설 일용직 퇴직금</a><a href="/parttime-severance/">알바 퇴직금</a><a href="/freelancer-severance/">프리랜서 퇴직금</a><a href="/retirement-tax/">퇴직소득세</a><a href="/unemployment-benefit/">실업급여</a><a href="/weekly-holiday-pay/">주휴수당</a><a href="/four-insurance/">4대보험</a><a href="/tax-33/">3.3% 계산</a><a href="/annual-leave/">연차</a>
+</nav><p class="cx-src">기준: 2026년 11월 법령·고시(최저임금 2026년 10,320원·2027년 10,700원, 구직급여 상한 68,100원, 국민연금 9.5%, 건강보험 7.19%). 입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 계산 결과는 참고용이며, 실제 지급액은 회사·공단·노동청 산정이 기준입니다.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-cw'));
+function run(){var r=C.constructionMutual({oldDays:$('cw-a').value,newDays:$('cw-b').value,otherDays:$('cw-c').value,otherRate:$('cw-cr').value,age:$('cw-age').value,quit:$('cw-q').checked,dead:$('cw-d').checked});
+var h='<div class="cx-bigs">'+C.big('퇴직공제금 원금',C.won(r.principal),'적립일수 합계 '+r.days.toLocaleString()+'일')+C.big('청구',r.eligible?'지금 청구 가능':'아직 청구 불가',r.reason)+'</div>';
+h+=C.table([['6,500원 현장 '+r.oldDays+'일 × 6,200원(퇴직공제금 적립분)',C.won(r.oldDays*6200)],['8,700원 현장 '+r.newDays+'일 × 8,200원',C.won(r.newDays*8200)],r.otherDays?['그 밖의 '+r.otherDays+'일 × '+C.won(C.n($('cw-cr').value)),C.won(r.otherDays*C.n($('cw-cr').value))]:null,['원금 합계(이자 별도)',C.won(r.principal),1],r.need?['252일까지 남은 날',r.need+'일']:null].filter(Boolean));
+h+=C.note('공제부금 하루 6,500원 가운데 6,200원, 8,700원 가운데 8,200원이 퇴직공제금으로 쌓이고 나머지(300원·500원)는 건강검진·교육 같은 복지 부가금으로 쓰입니다. 실제로 받는 돈은 여기에 공제회가 붙이는 이자가 더해집니다.');
+if(!r.eligible)h+=C.note(r.days>=252?'252일을 채웠다면 건설업을 완전히 그만둔 뒤 또는 만 60세가 된 뒤 청구할 수 있습니다.':'252일 미만이면 만 65세 이상이거나 사망한 경우에만 받을 수 있습니다. 일한 날을 계속 쌓으면 소멸되지 않고 합산됩니다.','warn');
+$('cw-r1').innerHTML=h;C.copyBtn('cw-r1');
+var on=$('cw-on').checked;$('cw-g2').hidden=!on;var b=$('cw-r2');if(!on){b.innerHTML='';return;}
+var s=C.constructionSeverance({start:$('cw-s').value,last:$('cw-l').value,dailyWage:$('cw-w').value,workDays3m:$('cw-n').value});
+if(s.error){b.innerHTML=C.note(s.error,'bad');return;}
+var x='<div class="cx-bigs">'+C.big('법정 퇴직금(세전)',C.won(s.pay),'재직 '+s.tenure.days.toLocaleString()+'일')+C.big('세금 뺀 금액',C.won(s.tax.net),'퇴직소득세 포함 '+C.won(s.tax.total))+'</div>';
+if(!s.eligible)x+=C.note('같은 회사에서 계속 일한 기간이 1년 미만이라 법정 퇴직금 대상이 아닙니다.','warn');
+x+=C.table([['3개월 임금(일당 × 일한 날)',C.won(s.wage3m)],['1일 평균임금 (÷ '+s.period.days+'일)',C.won(s.avgDaily)],['계산에 쓴 1일 임금',C.won(s.daily)+(s.usedFloor?' (일당=통상임금이 더 커서 적용)':''),1],['퇴직금',C.won(s.pay),1]]);
+x+=C.note('일용직이라도 같은 사업주 밑에서 공백 없이 계속 일했다면 근로기준법상 계속근로로 인정돼 퇴직금 대상이 될 수 있습니다. 평균임금이 일당(통상임금)보다 적게 나오면 일당을 기준으로 계산합니다. 퇴직공제금과 퇴직금을 둘 다 받을 수 있는지는 사업주의 퇴직급여 설정 여부에 따라 달라지니 공제회(1666-1122)나 고용노동부(1350)에 확인하세요.');
+b.innerHTML=x;C.copyBtn('cw-r2');}
+C.bindHash(['cw-a','cw-b','cw-c','cw-cr','cw-age','cw-q','cw-d','cw-on','cw-s','cw-l','cw-w','cw-n'],run);})();
+</script>

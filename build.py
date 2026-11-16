@@ -225,6 +225,7 @@ _IMG = '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy
 _LOCK = '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/>'
 _DROP = '<path d="M12 3.5s-6 6.6-6 10.5a6 6 0 0 0 12 0c0-3.9-6-10.5-6-10.5z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>'
 TOOL_PICTO = {
+    'calc': '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.1M12 13h.1M15.5 13h.1M8.5 16.5h.1M12 16.5h.1M15.5 16.5h.1"/>',
     'ledger': '<rect x="3.5" y="3" width="17" height="18" rx="2.5"/><path d="M8 3v18M11.5 8h5.5M11.5 12h5.5M11.5 16h3.5"/>',
     'dojang': '<path d="M9.5 3.5h5l-1 7h-3z"/><path d="M5 13.5h14a1 1 0 0 1 1 1V17H4v-2.5a1 1 0 0 1 1-1zM6 20.5h12"/>',
     'business-nameplate': '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M7 10.5h10M8.5 14h7"/><path d="M5 8.6v.1M19 8.6v.1M5 15.3v.1M19 15.3v.1"/>',
@@ -279,13 +280,13 @@ TOOL_PICTO = {
     '_cmp': '<path d="M12 4v16M7 20h10M4 8h16M4 8l-2 6a3 3 0 0 0 4 0zM20 8l-2 6a3 3 0 0 0 4 0z"/>',
     '_guide': '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
 }
-TOOL_TONE = {'문서': 'tf', 'PDF': 'tp', '변환': 'tc', '이미지': 'ti', '글쓰기': 'tw'}
+TOOL_TONE = {'문서': 'tf', 'PDF': 'tp', '변환': 'tc', '이미지': 'ti', '글쓰기': 'tw', '계산기': 'ti'}
 def tool_svg(key):
     return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" '
             f'aria-hidden="true" focusable="false">{TOOL_PICTO.get(key, TOOL_PICTO["_guide"])}</svg>')
 def tool_icon(t):
     tone = 'te' if t['slug'] == 'ledger' else TOOL_TONE.get(t['category'], 'tf')
-    return f'<i class="{tone}">{tool_svg(t["slug"])}</i>'
+    return f'<i class="{tone}">{tool_svg("calc" if t["category"] == "계산기" and t["slug"] not in TOOL_PICTO else t["slug"])}</i>'
 TOOL_ICON_CSS = ('.yh-card i svg{width:20px;height:20px}.yh-card i.tf{background:#fdeeeb;color:#c8321f}.yh-card i.tp{background:#eaf0ff;color:#2f5bd3}'
                  '.yh-card i.tc{background:#fff3df;color:#b0600a}.yh-card i.ti{background:#e6f4ee;color:#13805c}.yh-card i.tw{background:#f1edfb;color:#6c46c9}.yh-card i.te{background:#e8edf9;color:#16213a}'
                  'body.pg-home .yh-card i.tf{background:#fdeeeb;color:#c8321f}body.pg-home .yh-card i.tp{background:#eaf0ff;color:#2f5bd3}body.pg-home .yh-card i.tc{background:#fff3df;color:#b0600a}'
@@ -373,16 +374,17 @@ PICTO = {
     'menu': '<path d="M4 6h16M4 12h16M4 18h16"/>',
     'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
     'check': '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    'calc': '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.1M12 13h.1M15.5 13h.1M8.5 16.5h.1M12 16.5h.1M15.5 16.5h.1"/>',
     'fire': '<path d="M12 21c4 0 6.5-2.7 6.5-6.2 0-3.6-2.6-5.6-3.8-8.8-1.6 2-2 3.3-2.3 5-1.2-1.2-2-2.6-2.2-4.5C7.4 8.4 5.5 11 5.5 14.8 5.5 18.3 8 21 12 21z"/>',
 }
 def picto(k, cls='pi'):
     return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
             f'stroke-linejoin="round" aria-hidden="true" focusable="false">{PICTO.get(k, "")}</svg>')
-CAT_PICTO = {'PDF': 'pdf', '이미지': 'image', '변환': 'convert', '문서': 'stamp', '글쓰기': 'text'}
+CAT_PICTO = {'PDF': 'pdf', '이미지': 'image', '변환': 'convert', '문서': 'stamp', '글쓰기': 'text', '계산기': 'calc'}
 CAT_TILES = ''.join(f'<a class="yh-card" href="{u}"><i>{picto(CAT_PICTO.get(c, "tool"))}</i><div><b>{n}</b><span>{sum(1 for t in tools if t["category"] == c)}개<em> · {d}</em></span></div></a>'
     for c, n, u, d in [('PDF', 'PDF', '/pdf-tools/', '합치기·용량'), ('이미지', '이미지', '/image-tools/', '변환·용량·자르기'),
                        ('변환', '변환', '/convert-tools/', '워드·엑셀·한글'), ('문서', '도장·서명', '/stamp-sign-tools/', '도장·전자서명'),
-                       ('글쓰기', '글쓰기', '/char-count/', '글자수 세기')] if any(t['category'] == c for t in tools))
+                       ('글쓰기', '글쓰기', '/char-count/', '글자수 세기'), ('계산기', '계산기', '/calculators/', '퇴직금·실업급여·4대보험')] if any(t['category'] == c for t in tools))
 HOME_JS = ("<script>(function(){var T=" + json.dumps({t['slug']: [t['short'], tool_icon(t), t.get('card') or t['desc']] for t in tools}, ensure_ascii=False).replace('</', '<\\/') + ";"
     "function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}"
     "try{var rc=JSON.parse(localStorage.getItem('dgb_recent')||'[]').filter(function(s){return T[s];});"
@@ -481,6 +483,7 @@ HOME_SIDE = ('<aside class="hm-side" aria-label="카테고리"><span class="lab"
     f'<div class="grp"><a href="/forms/">{picto("form")}<span>업무 서식</span></a><div class="sub"><a href="/quotation/">견적서</a><a href="/transaction-statement/">거래명세서</a><a href="/purchase-order/">발주서</a><a href="/forms/download/">서식 자료실</a></div></div>'
     f'<div class="grp"><a href="/tools/">{picto("tool")}<span>문서 도구</span></a><div class="sub"><a href="/pdf-tools/">PDF</a><a href="/image-tools/">이미지</a><a href="/convert-tools/">파일 변환</a><a href="/stamp-sign-tools/">도장·서명</a></div></div>'
     f'<div class="grp"><a href="/realtime/">{picto("kw")}<span>키워드 분석</span></a><div class="sub"><a href="/keyword/">검색량 조회</a><a href="/keyword/rank/">쇼핑 랭킹</a><a href="/keyword/blog-rank/">블로그 랭킹</a><a href="/realtime/youtube/">유튜브 랭킹</a></div></div>'
+    f'<div class="grp"><a href="/calculators/">{picto("calc")}<span>계산기</span><em>NEW</em></a><div class="sub"><a href="/severance-pay/">퇴직금</a><a href="/construction-severance/">건설 일용직 퇴직금</a><a href="/unemployment-benefit/">실업급여</a><a href="/four-insurance/">4대보험</a></div></div>'
     f'<div class="ft"><a href="/keyword/saved/">{picto("star")}<span>관심 키워드</span></a><a href="/qna/">{picto("qna")}<span>Q&amp;A</span></a><a href="/search/">{picto("menu")}<span>전체 메뉴</span></a></div></aside>')
 _bars = [(48, 30), (62, 41), (55, 36), (74, 46), (68, 44), (86, 52)]
 HOME_ERP = ('<section class="hm-erp" aria-labelledby="erp-h"><div class="t"><span class="eb">NEW · 1~5인 사업자용 무료 웹 ERP</span>'
@@ -632,10 +635,10 @@ if GUIDES:
 
 # 2026-11-03 4대 메뉴: 문서 도구 전체(/tools/) · 업무 서식 센터(/forms/)
 bc_html, bc_ld = crumbs([('홈', '/'), ('문서 도구', '/tools/')])
-_doc = [t for t in tools if t['category'] != '문서']
+_doc = [t for t in tools if t['category'] not in ('문서', '계산기')]
 body = (f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>무료 문서 도구 <small>{len(_doc)}개</small></h1>'
         '<p class="lead">PDF 합치기·용량 줄이기, 사진 변환·압축, 한글·워드·엑셀 변환, 글자수 세기까지. 설치·회원가입 없이 브라우저에서 바로 처리하고 파일은 서버로 보내지 않습니다.</p>'
-        '<p class="fm-jump"><a href="/pdf-tools/">PDF</a><a href="/image-tools/">이미지</a><a href="/convert-tools/">변환</a><a href="/char-count/">글자수 세기</a><a href="/forms/">업무 서식 →</a></p></div>'
+        '<p class="fm-jump"><a href="/pdf-tools/">PDF</a><a href="/image-tools/">이미지</a><a href="/convert-tools/">변환</a><a href="/char-count/">글자수 세기</a><a href="/calculators/">계산기</a><a href="/forms/">업무 서식 →</a></p></div>'
         + ''.join(f'<h2 class="yh-cat">{cat_head(c)} <small>{sum(1 for t in _doc if t["category"] == c)}개</small></h2><div class="yh-cards">{"".join(card(t) for t in _doc if t["category"] == c)}</div>'
                   for c in cats if any(t['category'] == c for t in _doc)))
 il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [

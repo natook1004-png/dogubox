@@ -173,6 +173,49 @@
      "pdf-sign"
     ]
    ]
+  },
+  {
+   "slug": "calculators",
+   "cat": "계산기",
+   "name": "계산기",
+   "h1": "퇴직금·실업급여·4대보험 계산기",
+   "title": "무료 노무·세금 계산기 — 퇴직금·건설 일용직·알바·프리랜서·실업급여",
+   "desc": "퇴직금, 건설 일용직 퇴직공제금, 알바·프리랜서 퇴직금, 퇴직소득세, 실업급여, 주휴수당, 4대보험, 3.3%, 연차를 2026년 기준으로 계산합니다. 가입 없이 무료, 입력값은 서버로 보내지 않습니다.",
+   "intro": "일반인이 직접 계산하기 어려운 퇴직금·세금·보험료를 2026년 법령·고시 기준으로 계산합니다. 입력한 값은 이 브라우저에서만 계산하고 저장하지 않습니다.",
+   "tools": [
+    "severance-pay",
+    "construction-severance",
+    "parttime-severance",
+    "freelancer-severance",
+    "retirement-tax",
+    "unemployment-benefit",
+    "weekly-holiday-pay",
+    "four-insurance",
+    "tax-33",
+    "annual-leave"
+   ],
+   "tips": [
+    [
+     "퇴직금 얼마 받을까",
+     "severance-pay"
+    ],
+    [
+     "건설 현장 퇴직공제금",
+     "construction-severance"
+    ],
+    [
+     "알바도 퇴직금 받나",
+     "parttime-severance"
+    ],
+    [
+     "3.3% 프리랜서 퇴직금",
+     "freelancer-severance"
+    ],
+    [
+     "실업급여 얼마",
+     "unemployment-benefit"
+    ]
+   ]
   }
  ],
  "tools": {
@@ -1168,6 +1211,216 @@
     "transaction-statement",
     "purchase-order",
     "business-nameplate"
+   ]
+  },
+  "severance-pay": {
+   "title": "퇴직금 계산기 2026 — 평균임금·퇴직소득세 실수령액",
+   "uses": [
+    "퇴사 전에 받을 퇴직금을 미리 확인할 때",
+    "회사가 계산한 퇴직금이 맞는지 검증할 때",
+    "상여금·연차수당이 퇴직금에 얼마나 반영되는지 볼 때"
+   ],
+   "kw": [
+    "퇴직금",
+    "퇴직금계산기",
+    "평균임금",
+    "퇴직금계산",
+    "퇴직소득세"
+   ],
+   "rel": [
+    "construction-severance",
+    "parttime-severance",
+    "freelancer-severance",
+    "retirement-tax"
+   ]
+  },
+  "construction-severance": {
+   "title": "건설 일용직 퇴직금 계산기 — 퇴직공제금 8,700원·252일",
+   "uses": [
+    "건설 현장 일용직 퇴직공제금이 얼마인지 볼 때",
+    "252일을 채웠는지, 언제 청구할 수 있는지 확인할 때",
+    "같은 회사에 1년 넘게 일해 퇴직금 대상인지 볼 때"
+   ],
+   "kw": [
+    "건설일용직퇴직금",
+    "퇴직공제금",
+    "건설근로자공제회",
+    "건설공제조합퇴직금",
+    "일용직퇴직금"
+   ],
+   "rel": [
+    "severance-pay",
+    "parttime-severance",
+    "freelancer-severance",
+    "retirement-tax"
+   ]
+  },
+  "parttime-severance": {
+   "title": "알바 퇴직금 계산기 — 주휴수당 포함·15시간 조건",
+   "uses": [
+    "편의점·카페 알바를 1년 넘게 하고 그만둘 때",
+    "주 15시간 조건을 채웠는지 확인할 때",
+    "사장님이 퇴직금이 없다고 할 때"
+   ],
+   "kw": [
+    "알바퇴직금",
+    "아르바이트퇴직금",
+    "알바퇴직금계산",
+    "단시간근로자퇴직금"
+   ],
+   "rel": [
+    "severance-pay",
+    "construction-severance",
+    "freelancer-severance",
+    "retirement-tax"
+   ]
+  },
+  "freelancer-severance": {
+   "title": "프리랜서 퇴직금 계산기 — 3.3% 근로자성 체크",
+   "uses": [
+    "3.3% 떼고 일했는데 퇴직금을 받을 수 있는지 볼 때",
+    "학원 강사·디자이너·작가가 근로자성을 확인할 때",
+    "노동청 진정 전에 금액을 가늠할 때"
+   ],
+   "kw": [
+    "프리랜서퇴직금",
+    "3.3%퇴직금",
+    "근로자성",
+    "위장프리랜서",
+    "학원강사퇴직금"
+   ],
+   "rel": [
+    "severance-pay",
+    "construction-severance",
+    "parttime-severance",
+    "retirement-tax"
+   ]
+  },
+  "retirement-tax": {
+   "title": "퇴직소득세 계산기 2026 — 근속연수공제·환산급여 단계별",
+   "uses": [
+    "퇴직금에서 세금이 얼마나 빠지는지 볼 때",
+    "IRP로 받으면 얼마나 아끼는지 비교할 때",
+    "원천징수영수증을 검증할 때"
+   ],
+   "kw": [
+    "퇴직소득세",
+    "퇴직소득세계산기",
+    "퇴직금세금",
+    "근속연수공제",
+    "환산급여"
+   ],
+   "rel": [
+    "severance-pay",
+    "construction-severance",
+    "parttime-severance",
+    "freelancer-severance"
+   ]
+  },
+  "unemployment-benefit": {
+   "title": "실업급여 계산기 2026 — 상한 68,100원·받는 기간",
+   "uses": [
+    "퇴사 후 실업급여를 얼마나 받을지 볼 때",
+    "받을 수 있는 기간(120~270일)을 확인할 때",
+    "단시간 근로자의 하한액을 확인할 때"
+   ],
+   "kw": [
+    "실업급여",
+    "실업급여계산기",
+    "구직급여",
+    "실업급여조건",
+    "실업급여상한액"
+   ],
+   "rel": [
+    "severance-pay",
+    "construction-severance",
+    "parttime-severance",
+    "freelancer-severance"
+   ]
+  },
+  "weekly-holiday-pay": {
+   "title": "주휴수당 계산기 2026·2027 — 주급·월급 환산",
+   "uses": [
+    "알바 주휴수당이 맞게 들어왔는지 확인할 때",
+    "근무시간을 정할 때 인건비를 미리 볼 때",
+    "2027년 최저임금 기준 월급을 볼 때"
+   ],
+   "kw": [
+    "주휴수당",
+    "주휴수당계산기",
+    "주휴수당조건",
+    "알바비",
+    "시급계산"
+   ],
+   "rel": [
+    "severance-pay",
+    "construction-severance",
+    "parttime-severance",
+    "freelancer-severance"
+   ]
+  },
+  "four-insurance": {
+   "title": "4대보험 계산기 2026 — 근로자·회사 부담 요율",
+   "uses": [
+    "월급에서 4대보험이 얼마나 빠지는지 볼 때",
+    "직원 채용 전 회사 부담 인건비를 계산할 때",
+    "급여명세서 공제액을 검증할 때"
+   ],
+   "kw": [
+    "4대보험",
+    "4대보험계산기",
+    "사대보험",
+    "국민연금",
+    "건강보험료",
+    "4대보험요율"
+   ],
+   "rel": [
+    "severance-pay",
+    "construction-severance",
+    "parttime-severance",
+    "freelancer-severance"
+   ]
+  },
+  "tax-33": {
+   "title": "3.3% 계산기 — 세전↔실수령 양방향·8.8% 기타소득",
+   "uses": [
+    "프리랜서 계약 금액에서 실수령액을 볼 때",
+    "통장에 들어온 금액으로 원래 금액을 알고 싶을 때",
+    "강연료·원고료 8.8%를 계산할 때"
+   ],
+   "kw": [
+    "3.3%계산기",
+    "3.3%",
+    "프리랜서세금",
+    "원천징수",
+    "8.8%"
+   ],
+   "rel": [
+    "severance-pay",
+    "construction-severance",
+    "parttime-severance",
+    "freelancer-severance"
+   ]
+  },
+  "annual-leave": {
+   "title": "연차 계산기 — 입사일 기준 연차 일수·연차수당",
+   "uses": [
+    "입사 후 연차가 며칠인지 확인할 때",
+    "퇴사 전 남은 연차를 돈으로 받을 때",
+    "1년 계약직 연차를 확인할 때"
+   ],
+   "kw": [
+    "연차",
+    "연차계산기",
+    "연차개수",
+    "연차수당",
+    "연차수당계산"
+   ],
+   "rel": [
+    "severance-pay",
+    "construction-severance",
+    "parttime-severance",
+    "freelancer-severance"
    ]
   }
  },

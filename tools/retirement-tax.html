@@ -1,0 +1,27 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-rt">
+<div class="cx-card"><h2>퇴직금과 근속 기간</h2><div class="cx-grid">
+<div class="cx-f full"><label for="rt-p">받을 퇴직금(세전)</label><div class="cx-u"><input type="text" id="rt-p" data-money value="30,000,000"><em>원</em></div><small>퇴직금·명예퇴직금 등 퇴직소득 합계</small></div>
+<div class="cx-f"><label for="rt-s">입사일</label><input type="date" id="rt-s" value="2018-01-02"></div>
+<div class="cx-f"><label for="rt-l">마지막 근무일</label><input type="date" id="rt-l" value="2026-06-30"></div>
+<div class="cx-f full"><label class="cx-chk"><input type="checkbox" id="rt-y"> 근속연수를 직접 입력</label></div>
+<div class="cx-f" id="rt-yw" hidden><label for="rt-n">근속연수</label><div class="cx-u"><input type="number" id="rt-n" min="1" max="60" value="9"><em>년</em></div><small>1년 미만 끝수는 1년으로 올립니다.</small></div>
+</div></div>
+<div class="cx-res" id="rt-r" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="노무·세금 계산기">
+<a href="/severance-pay/">퇴직금</a><a href="/construction-severance/">건설 일용직 퇴직금</a><a href="/parttime-severance/">알바 퇴직금</a><a href="/freelancer-severance/">프리랜서 퇴직금</a><a href="/retirement-tax/">퇴직소득세</a><a href="/unemployment-benefit/">실업급여</a><a href="/weekly-holiday-pay/">주휴수당</a><a href="/four-insurance/">4대보험</a><a href="/tax-33/">3.3% 계산</a><a href="/annual-leave/">연차</a>
+</nav><p class="cx-src">기준: 2026년 11월 법령·고시(최저임금 2026년 10,320원·2027년 10,700원, 구직급여 상한 68,100원, 국민연금 9.5%, 건강보험 7.19%). 입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 계산 결과는 참고용이며, 실제 지급액은 회사·공단·노동청 산정이 기준입니다.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-rt'));
+function run(){var own=$('rt-y').checked;$('rt-yw').hidden=!own;var y;
+if(own)y=C.n($('rt-n').value);else{var t=C.tenure($('rt-s').value,$('rt-l').value);if(!t){$('rt-r').innerHTML=C.note('입사일과 마지막 근무일을 확인해 주세요.','bad');return;}y=t.taxYears;}
+var r=C.retirementTax($('rt-p').value,y),h='';
+h+='<div class="cx-bigs">'+C.big('내야 할 세금',C.won(r.total),'퇴직소득세 '+C.won(r.tax)+' + 지방소득세 '+C.won(r.local))+C.big('세후 퇴직금',C.won(r.net),'실효세율 '+(r.eff*100).toFixed(2)+'%')+'</div>';
+h+=C.table([['① 퇴직소득금액',C.won(r.pay)],['② 근속연수공제 ('+r.years+'년)','− '+C.won(r.tenureDed)],['③ 환산급여 = (①−②) × 12 ÷ '+r.years,C.won(r.conv)],['④ 환산급여공제','− '+C.won(r.convDed)],['⑤ 과세표준 = ③ − ④',C.won(r.base)],['⑥ 환산산출세액 (세율 '+Math.round(r.rate*100)+'% 구간)',C.won(r.convTax)],['⑦ 퇴직소득세 = ⑥ ÷ 12 × '+r.years,C.won(r.tax),1],['⑧ 지방소득세 = ⑦ × 10%',C.won(r.local)],['합계',C.won(r.total),1]]);
+h+=C.note('퇴직금을 IRP(개인형 퇴직연금) 계좌로 받아 55세 이후 연금으로 나눠 받으면, 이 세금의 70%(연금 수령 11년 차부터 60%)만 냅니다. 중간정산을 받은 적이 있으면 정산 방식에 따라 근속연수가 달라질 수 있습니다.');
+$('rt-r').innerHTML=h;C.copyBtn('rt-r');}
+C.bindHash(['rt-p','rt-s','rt-l','rt-y','rt-n'],run);})();
+</script>

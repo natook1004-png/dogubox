@@ -1,0 +1,27 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-fi">
+<div class="cx-card"><h2>급여 입력</h2><div class="cx-grid">
+<div class="cx-f"><label for="fi-p">월 급여(세전 총액)</label><div class="cx-u"><input type="text" id="fi-p" data-money value="3,000,000"><em>원</em></div></div>
+<div class="cx-f"><label for="fi-nt">그중 비과세(식대 등)</label><div class="cx-u"><input type="text" id="fi-nt" data-money value="200,000"><em>원</em></div><small>식대는 월 20만 원까지 비과세</small></div>
+<div class="cx-f"><label for="fi-m">적용 월</label><input type="month" id="fi-m" value="2026-11"><small>국민연금 상한은 7월마다 바뀝니다.</small></div>
+<div class="cx-f"><label for="fi-e">회사 규모(고용보험 사업주 추가분)</label><select id="fi-e"><option value="0.0025">150인 미만</option><option value="0.0045">150인 이상(우선지원대상기업)</option><option value="0.0065">150~1000인 미만</option><option value="0.0085">1000인 이상·국가기관</option></select></div>
+<div class="cx-f"><label for="fi-a">산재보험 요율(선택)</label><div class="cx-u"><input type="number" id="fi-a" min="0" max="20" step="0.01" placeholder="예: 0.6" inputmode="decimal"><em>%</em></div><small>업종마다 달라 회사가 받은 고지서 요율을 넣으세요(전액 사업주 부담).</small></div>
+</div></div>
+<div class="cx-res" id="fi-r" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="노무·세금 계산기">
+<a href="/severance-pay/">퇴직금</a><a href="/construction-severance/">건설 일용직 퇴직금</a><a href="/parttime-severance/">알바 퇴직금</a><a href="/freelancer-severance/">프리랜서 퇴직금</a><a href="/retirement-tax/">퇴직소득세</a><a href="/unemployment-benefit/">실업급여</a><a href="/weekly-holiday-pay/">주휴수당</a><a href="/four-insurance/">4대보험</a><a href="/tax-33/">3.3% 계산</a><a href="/annual-leave/">연차</a>
+</nav><p class="cx-src">기준: 2026년 11월 법령·고시(최저임금 2026년 10,320원·2027년 10,700원, 구직급여 상한 68,100원, 국민연금 9.5%, 건강보험 7.19%). 입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 계산 결과는 참고용이며, 실제 지급액은 회사·공단·노동청 산정이 기준입니다.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-fi'));
+function run(){var pay=Math.max(0,C.n($('fi-p').value)-C.n($('fi-nt').value));
+var r=C.insurance({month:$('fi-m').value,pay:pay,erEmployRate:$('fi-e').value,accidentRate:C.n($('fi-a').value)/100});
+var w=r.worker,e=r.employer,pc=function(x){return (x*100).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+'%';},h='';
+h+='<div class="cx-bigs">'+C.big('내 월급에서 빠지는 돈',C.won(w.total),'과세 보수 '+C.won(r.pay)+' 기준')+C.big('회사가 내는 돈',C.won(e.total),'인건비 합계 '+C.won(C.n($('fi-p').value)+e.total))+'</div>';
+h+=C.table([['국민연금 ('+pc(r.rates.nps)+', 기준소득월액 '+C.won(r.npsBase)+')',C.won(w.nps)+' / '+C.won(e.nps)],['건강보험 ('+pc(r.rates.hi)+')',C.won(w.hi)+' / '+C.won(e.hi)],['장기요양보험 (건강보험료의 '+(r.rates.ltcOfHi*100).toFixed(2)+'%)',C.won(w.ltc)+' / '+C.won(e.ltc)],['고용보험 (근로자 0.9%)',C.won(w.ei)+' / '+C.won(e.ei)],['산재보험',C.won(0)+' / '+C.won(e.acc)],['합계 (근로자 / 회사)',C.won(w.total)+' / '+C.won(e.total),1]]);
+h+=C.note('표의 앞 숫자가 근로자, 뒤 숫자가 회사 부담입니다. 국민연금은 소득 '+C.won(r.npsLimit[1])+'~'+C.won(r.npsLimit[2])+' 사이에서만 계산합니다. 소득세·지방소득세는 따로 떼며, 실제 고지액은 공단의 원 단위 처리에 따라 몇 원 다를 수 있습니다.');
+$('fi-r').innerHTML=h;C.copyBtn('fi-r');}
+C.bindHash(['fi-p','fi-nt','fi-m','fi-e','fi-a'],run);})();
+</script>
