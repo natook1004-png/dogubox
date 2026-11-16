@@ -150,7 +150,9 @@ SEARCH_CSS = ('.yh-sf{position:relative;display:flex;align-items:center;flex:0 1
     '.yh-sl .ft.kw{color:#13805c;border-top:0;margin-top:0}.yh-sl .ft.on,.yh-sl .ft:hover{background:#f3f4f6}.yh-sl .none{font-size:13.5px;color:#6b7280;margin:10px}'
     '.yh-sbtn{display:none;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:none;color:#e2e8f0;cursor:pointer;margin-left:auto}'
     '@media(max-width:1100px){.yh-sf{order:1;flex:1 1 280px}}'
-    '@media(max-width:720px){.yh-sbtn{display:grid;order:1}.yh-top .yh-lang{margin-left:0!important}.yh-sf{display:none;order:3;flex:1 1 100%;margin:2px 0 0}.yh-top nav{order:4}.yh-top.yh-sopen .yh-sf{display:flex}.yh-sl{width:100%}.it .ct{display:none}}')
+    '@media(max-width:720px){.yh-sbtn{display:grid;order:1}.yh-top .yh-lang{margin-left:0!important}.yh-sf{display:none;order:3;flex:1 1 100%;margin:2px 0 0}.yh-top nav{order:4}.yh-top.yh-sopen .yh-sf{display:flex}.yh-sl{width:100%}.it .ct{display:none}}'
+    # 터치 화면만: 누르는 칸 최소 40px (이슈 #83). 마우스 화면 모양은 그대로
+    '@media(pointer:coarse){.yh-top nav a{display:inline-flex;align-items:center;min-height:40px}.yh-sbtn{width:40px;height:40px}html .hm-seg button{min-height:38px}footer nav a{display:inline-flex;align-items:center;min-height:40px}.kx-tbl input[type=checkbox]{width:22px;height:22px}}')
 SEARCH_FORM = ('<form class="yh-sf" id="yh-sf" action="/search/" method="get" role="search" autocomplete="off" data-idx="/assets/sindex.json?v=__SIDX__">'
     '<select name="c" aria-label="검색 범위"><option value="">전체</option><option value="erp">장부</option><option value="form">업무 서식</option><option value="tool">문서 도구</option><option value="kw">키워드 분석</option><option value="guide">가이드</option></select>'
     '<input name="q" type="search" maxlength="40" placeholder="도구·서식·메뉴 검색 (예: 견적서, PDF 합치기)" aria-label="사이트 전체 검색" role="combobox" aria-expanded="false" aria-controls="yh-sl" aria-autocomplete="list">'
@@ -459,7 +461,7 @@ HOME_CSS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link re
     '@media(min-width:700px) and (max-width:1099px){.hm-r3{grid-template-columns:repeat(3,minmax(0,1fr))}.hm-rbox-h{font-size:14.5px}.hm-seg button{padding:5px 8px;font-size:12px}}'
     '@media(max-width:699px){.hm-r3{grid-template-columns:1fr}}'
     '@media(max-width:900px){.hm{grid-template-columns:1fr;gap:14px}.hm-side{position:static;max-height:none;flex-direction:row;overflow-x:auto;padding:8px;border-radius:14px;scrollbar-width:none}'
-    '.hm-side::-webkit-scrollbar{display:none}.hm-side .lab,.hm-side .sub,.hm-side .ft{display:none}.hm-side .grp{display:contents}.hm-side a{flex:0 0 auto;padding:8px 12px;font-size:14px;white-space:nowrap}.hm-cats{grid-template-columns:1fr}}'
+    '.hm-side::-webkit-scrollbar{display:none}.hm-side .lab,.hm-side .sub,.hm-side .ft{display:none}.hm-side .grp{display:contents}.hm-side a{flex:0 0 auto;padding:8px 12px;font-size:14px;white-space:nowrap}.hm-side{padding-right:28px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}.hm-cats{grid-template-columns:1fr}}'
     '@media(max-width:600px){.hm-erp{padding:20px 18px;border-radius:18px}.hm-erp h2{font-size:23px}.hm-mini{display:none}.hm-hi h1{font-size:20px}.hm-hi h1 em{display:block;margin:2px 0 0;font-size:14.5px}'
     '.hm-cat{padding:15px}'
     '#all .yh-cards{grid-template-columns:1fr 1fr;gap:8px}#all .yh-card{padding:10px;gap:8px;align-items:center}#all .yh-card span{display:none}#all .yh-card b{font-size:14px;line-height:1.3}#all .yh-card i{flex:0 0 32px;height:32px}'
