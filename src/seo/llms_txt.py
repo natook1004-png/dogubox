@@ -1,7 +1,7 @@
 # /llms.txt · /llms-full.txt 본문. build.py 가 도구 목록으로 매번 다시 만든다.
 # 파일 처리 문구는 코드와 맞춘다. PDF·이미지·도장·서식은 브라우저, 키워드는 조회만, 장부는 사용자 구글 드라이브.
 
-LOCAL_CATS = {'PDF', '이미지', '변환', '글쓰기'}
+LOCAL_CATS = {'PDF', '이미지', '변환', '글쓰기', '계산기'}
 LOCAL_SLUGS = {'dojang', 'sign', 'stamp-transparent', 'remove-background-color'}
 
 

@@ -1,0 +1,36 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-ub">
+<div class="cx-card"><h2>퇴사 정보</h2><div class="cx-grid">
+<div class="cx-f"><label for="ub-l">마지막 근무일</label><input type="date" id="ub-l" value="2026-06-30"><small>퇴사 연도에 따라 상·하한액이 다릅니다.</small></div>
+<div class="cx-f"><label for="ub-a">퇴사 당시 나이(만)</label><div class="cx-u"><input type="number" id="ub-a" min="15" max="100" value="45" inputmode="numeric"><em>세</em></div></div>
+<div class="cx-f"><label for="ub-y">고용보험 가입 기간(모두 합친 기간)</label><div class="cx-u"><input type="number" id="ub-y" min="0" max="50" step="0.5" value="4" inputmode="decimal"><em>년</em></div><small>예전 회사 기간도 합산(이미 실업급여를 받은 기간은 제외)</small></div>
+<div class="cx-f"><label for="ub-w">퇴사 전 3개월 월평균 급여(세전)</label><div class="cx-u"><input type="text" id="ub-w" data-money value="3,000,000"><em>원</em></div></div>
+<div class="cx-f"><label for="ub-h">하루 소정근로시간</label><div class="cx-u"><input type="number" id="ub-h" min="1" max="8" step="0.5" value="8" inputmode="decimal"><em>시간</em></div><small>단시간 근로자는 하한액이 시간에 비례해 줄어듭니다.</small></div>
+<div class="cx-f"><span class="lb">기타</span><label class="cx-chk"><input type="checkbox" id="ub-d"> 장애인입니다</label></div>
+</div></div>
+<div class="cx-card"><h2>받을 수 있는 조건 확인</h2>
+<label class="cx-chk"><input type="checkbox" id="ub-c1" checked> 퇴사 전 18개월 동안 고용보험 가입 근무일(유급 휴일 포함)이 180일 이상이다</label>
+<label class="cx-chk"><input type="checkbox" id="ub-c2" checked> 권고사직·계약만료·해고·폐업 등 본인 뜻이 아닌 퇴사다 (또는 임금체불·괴롭힘·통근 3시간 이상 같은 정당한 자발적 퇴사 사유가 있다)</label>
+<label class="cx-chk"><input type="checkbox" id="ub-c3" checked> 일할 뜻과 능력이 있고 구직활동을 할 수 있다</label>
+</div>
+<div class="cx-res" id="ub-r" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="노무·세금 계산기">
+<a href="/severance-pay/">퇴직금</a><a href="/construction-severance/">건설 일용직 퇴직금</a><a href="/parttime-severance/">알바 퇴직금</a><a href="/freelancer-severance/">프리랜서 퇴직금</a><a href="/retirement-tax/">퇴직소득세</a><a href="/unemployment-benefit/">실업급여</a><a href="/weekly-holiday-pay/">주휴수당</a><a href="/four-insurance/">4대보험</a><a href="/tax-33/">3.3% 계산</a><a href="/annual-leave/">연차</a>
+</nav><p class="cx-src">기준: 2026년 11월 법령·고시(최저임금 2026년 10,320원·2027년 10,700원, 구직급여 상한 68,100원, 국민연금 9.5%, 건강보험 7.19%). 입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 계산 결과는 참고용이며, 실제 지급액은 회사·공단·노동청 산정이 기준입니다.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-ub'));
+function run(){var p=C.avgPeriod($('ub-l').value);var over=C.n($('ub-a').value)>=50||$('ub-d').checked;
+var r=C.unemployment({last:$('ub-l').value,wage3m:p?C.n($('ub-w').value)*3:0,dayHours:$('ub-h').value,insuredYears:$('ub-y').value,over50:over});
+var box=$('ub-r');if(r.error){box.innerHTML=C.note(r.error,'bad');return;}
+var ok=$('ub-c1').checked&&$('ub-c2').checked&&$('ub-c3').checked,h='';
+h+='<div class="cx-bigs">'+C.big('하루 받는 금액',C.won(r.daily),r.hitCap?'상한액 적용':r.hitLower?'하한액 적용':'평균임금의 60%')+C.big('받는 기간',r.days+'일',over?'50세 이상·장애인 기준':'50세 미만 기준')+C.big('총 예상 금액',C.won(r.total),'한 달(30일) 약 '+C.won(r.monthly))+'</div>';
+h+=C.note(ok?'조건을 모두 골랐습니다. 퇴사 후 고용24에서 구직 신청을 하고 고용센터에 수급자격 인정 신청을 하면 됩니다(퇴사 다음 날부터 12개월 안에 다 받아야 합니다).':'조건을 하나라도 채우지 못하면 실업급여를 받을 수 없습니다. 자발적 퇴사라도 인정되는 사유가 있으니 고용센터(1350)에 확인하세요.',ok?'ok':'warn');
+if(r.capNote)h+=C.note(r.capNote,'warn');
+h+=C.table([['적용 최저임금('+r.retire.slice(0,4)+'년)',C.won(r.minWage)+' / 시간'],['1일 평균임금 (3개월 ÷ '+r.period.days+'일)',C.won(r.avgDaily)],['평균임금의 60%',C.won(r.raw)],['하한액 = 최저임금 × 80% × '+Math.min(8,C.n($('ub-h').value)||8)+'시간',C.won(r.lower)],['상한액',C.won(r.cap)],['1일 구직급여',C.won(r.daily),1],['소정급여일수',r.days+'일'],['총액',C.won(r.total),1]]);
+h+=C.note('대기기간 7일은 지급하지 않습니다. 실제로는 4주마다 실업인정을 받으며 그 기간만큼 나눠 들어옵니다. 재취업하면 남은 기간의 일부를 조기재취업수당으로 받을 수 있습니다.');
+box.innerHTML=h;C.copyBtn('ub-r');}
+C.bindHash(['ub-l','ub-a','ub-y','ub-w','ub-h','ub-d','ub-c1','ub-c2','ub-c3'],run);})();
+</script>

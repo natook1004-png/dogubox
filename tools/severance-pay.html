@@ -1,0 +1,36 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-sv">
+<div class="cx-card"><h2>근무 기간</h2><div class="cx-grid">
+<div class="cx-f"><label for="sv-s">입사일</label><input type="date" id="sv-s" value="2023-03-02"></div>
+<div class="cx-f"><label for="sv-l">마지막 근무일</label><input type="date" id="sv-l" value="2026-06-30"><small>퇴직일은 마지막 근무일 다음 날로 봅니다.</small></div>
+</div></div>
+<div class="cx-card"><h2>퇴직 전 3개월 임금</h2>
+<div class="cx-seg" role="radiogroup" aria-label="입력 방식"><label><input type="radio" name="sv-m" id="sv-m1" value="m" checked>월급으로 입력</label><label><input type="radio" name="sv-m" id="sv-m3" value="t">3개월 합계로 입력</label></div>
+<div class="cx-grid" style="margin-top:10px">
+<div class="cx-f" id="sv-mw"><label for="sv-w">월 급여(세전)</label><div class="cx-u"><input type="text" id="sv-w" data-money value="3,000,000"><em>원</em></div><small>기본급+매달 받는 수당. 식대 등 비과세도 포함합니다.</small></div>
+<div class="cx-f" id="sv-tw" hidden><label for="sv-w3">3개월 임금 합계(세전)</label><div class="cx-u"><input type="text" id="sv-w3" data-money><em>원</em></div><small>연장·야간수당까지 실제로 받은 금액</small></div>
+<div class="cx-f"><label for="sv-b">1년간 받은 상여금</label><div class="cx-u"><input type="text" id="sv-b" data-money><em>원</em></div><small>3/12만 평균임금에 넣습니다.</small></div>
+<div class="cx-f"><label for="sv-a">1년간 받은 연차수당</label><div class="cx-u"><input type="text" id="sv-a" data-money><em>원</em></div><small>전년도 미사용 연차를 돈으로 받은 금액</small></div>
+<div class="cx-f"><label for="sv-o">1일 통상임금(선택)</label><div class="cx-u"><input type="text" id="sv-o" data-money><em>원</em></div><small>평균임금보다 크면 이 금액으로 계산합니다.</small></div>
+</div></div>
+<div class="cx-res" id="sv-r" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="노무·세금 계산기">
+<a href="/severance-pay/">퇴직금</a><a href="/construction-severance/">건설 일용직 퇴직금</a><a href="/parttime-severance/">알바 퇴직금</a><a href="/freelancer-severance/">프리랜서 퇴직금</a><a href="/retirement-tax/">퇴직소득세</a><a href="/unemployment-benefit/">실업급여</a><a href="/weekly-holiday-pay/">주휴수당</a><a href="/four-insurance/">4대보험</a><a href="/tax-33/">3.3% 계산</a><a href="/annual-leave/">연차</a>
+</nav><p class="cx-src">기준: 2026년 11월 법령·고시(최저임금 2026년 10,320원·2027년 10,700원, 구직급여 상한 68,100원, 국민연금 9.5%, 건강보험 7.19%). 입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 계산 결과는 참고용이며, 실제 지급액은 회사·공단·노동청 산정이 기준입니다.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-sv'));
+function run(){var mode=$('sv-m3').checked?'t':'m';$('sv-mw').hidden=mode!=='m';$('sv-tw').hidden=mode!=='t';
+var p=C.avgPeriod($('sv-l').value),w3=mode==='m'?(p?C.n($('sv-w').value)*3:0):C.n($('sv-w3').value);
+var r=C.severance({start:$('sv-s').value,last:$('sv-l').value,wage3m:w3,bonusYear:$('sv-b').value,leavePayYear:$('sv-a').value,ordinaryDaily:$('sv-o').value});
+var box=$('sv-r');if(r.error){box.innerHTML=C.note(r.error,'bad');return;}
+var t=r.tenure,tx=r.tax,h='';
+h+='<div class="cx-bigs">'+C.big('예상 퇴직금(세전)',C.won(r.pay),t.years+'년 '+t.months+'개월 '+t.restDays+'일 · 재직 '+t.days.toLocaleString()+'일')+C.big('세금 뺀 실수령액',C.won(tx.net),'퇴직소득세+지방소득세 '+C.won(tx.total))+'</div>';
+if(!r.eligible)h+=C.note('재직 기간이 1년(365일) 미만이라 법정 퇴직금 대상이 아닙니다. 아래 금액은 1년을 채웠을 때의 참고값입니다.','warn');
+h+=C.table([['평균임금 산정 기간',r.period.from+' ~ '+r.period.to+' ('+r.period.days+'일)'],['3개월 임금 총액(상여·연차수당 3/12 포함)',C.won(r.total3)],['1일 평균임금',C.won(r.avgDaily)],r.ordinaryDaily?['1일 통상임금',C.won(r.ordinaryDaily)]:null,['계산에 쓴 1일 임금',C.won(r.daily)+(r.usedOrdinary?' (통상임금)':''),1],['퇴직금 = 1일 임금 × 30 × 재직일수 ÷ 365',C.won(r.pay),1],['근속연수(세금용, 1년 미만 올림)',tx.years+'년'],['퇴직소득세',C.won(tx.tax)],['지방소득세',C.won(tx.local)],['실효세율',(tx.eff*100).toFixed(2)+'%']].filter(Boolean));
+h+=C.note('상여금·연차수당은 1년 치의 3/12만 넣습니다. 퇴직 전 3개월에 육아휴직·병가·수습 기간이 있으면 그 기간을 빼고 계산해야 해서 금액이 달라질 수 있습니다.');
+box.innerHTML=h;C.copyBtn('sv-r');}
+C.bindHash(['sv-s','sv-l','sv-m1','sv-m3','sv-w','sv-w3','sv-b','sv-a','sv-o'],run);})();
+</script>

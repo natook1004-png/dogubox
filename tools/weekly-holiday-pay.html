@@ -1,0 +1,26 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-wh">
+<div class="cx-card"><h2>근무 조건</h2><div class="cx-grid">
+<div class="cx-f"><label for="wh-w">시급</label><div class="cx-u"><input type="text" id="wh-w" data-money value="10,320"><em>원</em></div><small>2026년 최저 10,320원 · 2027년 10,700원</small></div>
+<div class="cx-f"><label for="wh-d">일주일 근무일</label><div class="cx-u"><input type="number" id="wh-d" min="1" max="7" value="3" inputmode="numeric"><em>일</em></div></div>
+<div class="cx-f"><label for="wh-h">하루 근무시간</label><div class="cx-u"><input type="number" id="wh-h" min="0.5" max="24" step="0.5" value="6" inputmode="decimal"><em>시간</em></div><small>쉬는 시간 제외</small></div>
+<div class="cx-f"><label class="cx-chk" style="margin-top:22px"><input type="checkbox" id="wh-f" checked> 정해진 날에 모두 출근했다(결근 없음)</label></div>
+</div></div>
+<div class="cx-res" id="wh-r" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="노무·세금 계산기">
+<a href="/severance-pay/">퇴직금</a><a href="/construction-severance/">건설 일용직 퇴직금</a><a href="/parttime-severance/">알바 퇴직금</a><a href="/freelancer-severance/">프리랜서 퇴직금</a><a href="/retirement-tax/">퇴직소득세</a><a href="/unemployment-benefit/">실업급여</a><a href="/weekly-holiday-pay/">주휴수당</a><a href="/four-insurance/">4대보험</a><a href="/tax-33/">3.3% 계산</a><a href="/annual-leave/">연차</a>
+</nav><p class="cx-src">기준: 2026년 11월 법령·고시(최저임금 2026년 10,320원·2027년 10,700원, 구직급여 상한 68,100원, 국민연금 9.5%, 건강보험 7.19%). 입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 계산 결과는 참고용이며, 실제 지급액은 회사·공단·노동청 산정이 기준입니다.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-wh'));
+function run(){var w=C.n($('wh-w').value),wh=C.n($('wh-d').value)*C.n($('wh-h').value),full=$('wh-f').checked;
+var r=C.weeklyHoliday(w,wh),pay=full?r.pay:0,base=w*wh,month=(base+pay)*365/7/12,h='';
+h+='<div class="cx-bigs">'+C.big('일주일 주휴수당',C.won(pay),r.eligible?(full?'주휴시간 '+r.hours.toFixed(2)+'시간':'결근한 주는 주휴수당이 없습니다'):'주 15시간 미만이라 없음')+C.big('한 달 예상 급여(세전)',C.won(month),'근무 '+wh+'시간 + 주휴, 월 평균 4.345주')+'</div>';
+h+=C.table([['주 근무시간',wh+'시간'],['주급(시급 × 근무시간)',C.won(base)],['주휴시간 = 주 근무시간 ÷ 40 × 8 (최대 8)',r.hours.toFixed(2)+'시간'],['주휴수당',C.won(pay),1],['주급 합계',C.won(base+pay),1],['월 환산(× 365 ÷ 7 ÷ 12)',C.won(month)]]);
+if(w&&w<C.minWageFor(C.today()))h+=C.note('입력한 시급이 올해 최저임금('+C.won(C.minWageFor(C.today()))+')보다 낮습니다.','bad');
+h+=C.note('주휴수당은 5인 미만 사업장에도 적용됩니다. 일주일 근무가 15시간 이상이고 그 주에 정해진 날을 결근하지 않았으면 받습니다(지각·조퇴는 결근이 아닙니다). 다음 주에도 계속 일할 예정이어야 하므로 마지막 주는 받지 못할 수 있습니다.');
+$('wh-r').innerHTML=h;C.copyBtn('wh-r');}
+C.bindHash(['wh-w','wh-d','wh-h','wh-f'],run);})();
+</script>

@@ -1,0 +1,32 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-pt">
+<div class="cx-card"><h2>근무 조건</h2><div class="cx-grid">
+<div class="cx-f"><label for="pt-s">일 시작한 날</label><input type="date" id="pt-s" value="2025-03-01"></div>
+<div class="cx-f"><label for="pt-l">마지막 근무일</label><input type="date" id="pt-l" value="2026-06-30"></div>
+<div class="cx-f"><label for="pt-w">시급</label><div class="cx-u"><input type="text" id="pt-w" data-money value="10,320"><em>원</em></div><small>2026년 최저 10,320원 · 2027년 10,700원</small></div>
+<div class="cx-f"><label for="pt-d">일주일에 일하는 날</label><div class="cx-u"><input type="number" id="pt-d" min="1" max="7" value="5" inputmode="numeric"><em>일</em></div></div>
+<div class="cx-f"><label for="pt-h">하루 일하는 시간</label><div class="cx-u"><input type="number" id="pt-h" min="0.5" max="24" step="0.5" value="5" inputmode="decimal"><em>시간</em></div><small>쉬는 시간은 빼고 적습니다.</small></div>
+<div class="cx-f"><label for="pt-x">한 달 평균 추가수당(선택)</label><div class="cx-u"><input type="text" id="pt-x" data-money><em>원</em></div><small>연장·야간·휴일수당 등</small></div>
+</div></div>
+<div class="cx-res" id="pt-r" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="노무·세금 계산기">
+<a href="/severance-pay/">퇴직금</a><a href="/construction-severance/">건설 일용직 퇴직금</a><a href="/parttime-severance/">알바 퇴직금</a><a href="/freelancer-severance/">프리랜서 퇴직금</a><a href="/retirement-tax/">퇴직소득세</a><a href="/unemployment-benefit/">실업급여</a><a href="/weekly-holiday-pay/">주휴수당</a><a href="/four-insurance/">4대보험</a><a href="/tax-33/">3.3% 계산</a><a href="/annual-leave/">연차</a>
+</nav><p class="cx-src">기준: 2026년 11월 법령·고시(최저임금 2026년 10,320원·2027년 10,700원, 구직급여 상한 68,100원, 국민연금 9.5%, 건강보험 7.19%). 입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 계산 결과는 참고용이며, 실제 지급액은 회사·공단·노동청 산정이 기준입니다.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-pt'));
+function run(){var d=C.n($('pt-d').value),hh=C.n($('pt-h').value),wh=d*hh;
+var r=C.partTimeSeverance({start:$('pt-s').value,last:$('pt-l').value,hourly:$('pt-w').value,weekHours:wh,weekDays:d,dayHours:hh,extraMonthly:$('pt-x').value});
+var box=$('pt-r');if(r.error){box.innerHTML=C.note(r.error,'bad');return;}
+var t=r.tenure,h='';
+var ok=r.eligible?'받을 수 있어요':'조건 미충족';
+h+='<div class="cx-bigs">'+C.big('알바 퇴직금(세전)',C.won(r.pay),ok)+C.big('세금 뺀 금액',C.won(r.tax.net),'세금 '+C.won(r.tax.total))+'</div>';
+h+=C.note((r.okYear?'✓':'✗')+' 1년 이상 근무: '+t.years+'년 '+t.months+'개월 '+t.restDays+'일 (재직 '+t.days+'일)   '+(r.okHours?'✓':'✗')+' 일주일 15시간 이상: 주 '+wh+'시간',r.eligible?'ok':'warn');
+if(r.belowMin)h+=C.note('입력한 시급이 '+t.last.slice(0,4)+'년 최저임금('+C.won(r.minWage)+')보다 낮습니다. 최저임금 차액도 청구할 수 있습니다.','bad');
+h+=C.table([['주휴수당(주 '+r.holiday.hours.toFixed(1)+'시간)',r.holiday.eligible?C.won(r.holiday.pay)+' / 주':'없음(주 15시간 미만)'],['일주일 임금(근무+주휴)',C.won(r.weekPay)],['퇴직 전 3개월 임금 ('+r.period.days+'일)',C.won(r.wage3m)],['1일 평균임금',C.won(r.avgDaily)],['1일 통상임금(시급×하루 시간)',C.won(r.ordinaryDaily)],['계산에 쓴 1일 임금',C.won(r.daily),1],['퇴직금 = 1일 임금 × 30 × '+t.days+' ÷ 365',C.won(r.pay),1]]);
+h+=C.note('편의점·카페·식당 알바도 근로자라서 같은 곳에서 1년 이상, 4주 평균 일주일 15시간 이상 일했다면 퇴직금을 받습니다. "알바는 퇴직금 없다"고 계약서에 써도 효력이 없습니다. 퇴직 후 14일 안에 받지 못하면 고용노동부(1350)에 진정할 수 있습니다.');
+box.innerHTML=h;C.copyBtn('pt-r');}
+C.bindHash(['pt-s','pt-l','pt-w','pt-d','pt-h','pt-x'],run);})();
+</script>

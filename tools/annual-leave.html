@@ -1,0 +1,28 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-al">
+<div class="cx-card"><h2>입사일과 기준일</h2><div class="cx-grid">
+<div class="cx-f"><label for="al-s">입사일</label><input type="date" id="al-s" value="2024-03-04"></div>
+<div class="cx-f"><label for="al-l">기준일(오늘 또는 마지막 근무일)</label><input type="date" id="al-l"></div>
+<div class="cx-f"><label for="al-u">이미 쓴 연차(선택)</label><div class="cx-u"><input type="number" id="al-u" min="0" step="0.5" inputmode="decimal"><em>일</em></div><small>지금 연차 기간에 쓴 날</small></div>
+<div class="cx-f"><label for="al-o">1일 통상임금(선택)</label><div class="cx-u"><input type="text" id="al-o" data-money><em>원</em></div><small>넣으면 미사용 연차수당을 계산합니다. 시급×8 또는 월 기본급÷209×8</small></div>
+<div class="cx-f full"><label class="cx-chk"><input type="checkbox" id="al-5"> 상시 근로자 5인 미만 사업장이다</label></div>
+</div></div>
+<div class="cx-res" id="al-r" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="노무·세금 계산기">
+<a href="/severance-pay/">퇴직금</a><a href="/construction-severance/">건설 일용직 퇴직금</a><a href="/parttime-severance/">알바 퇴직금</a><a href="/freelancer-severance/">프리랜서 퇴직금</a><a href="/retirement-tax/">퇴직소득세</a><a href="/unemployment-benefit/">실업급여</a><a href="/weekly-holiday-pay/">주휴수당</a><a href="/four-insurance/">4대보험</a><a href="/tax-33/">3.3% 계산</a><a href="/annual-leave/">연차</a>
+</nav><p class="cx-src">기준: 2026년 11월 법령·고시(최저임금 2026년 10,320원·2027년 10,700원, 구직급여 상한 68,100원, 국민연금 9.5%, 건강보험 7.19%). 입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 계산 결과는 참고용이며, 실제 지급액은 회사·공단·노동청 산정이 기준입니다.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-al'));if(!$('al-l').value)$('al-l').value=C.today();
+function run(){var r=C.annualLeave({start:$('al-s').value,last:$('al-l').value,small:$('al-5').checked}),box=$('al-r');
+if(r.error){box.innerHTML=C.note(r.error,'bad');return;}
+if(r.small){box.innerHTML=C.big('법정 연차','없음','5인 미만 사업장')+C.note('상시 근로자 5인 미만 사업장에는 근로기준법의 연차 규정이 적용되지 않습니다. 회사 규정이나 근로계약서에 휴가가 있으면 그것을 따릅니다.','warn');C.copyBtn('al-r');return;}
+var cur=r.rows.length?r.rows[r.rows.length-1]:null,first=r.years<1,avail=first?r.monthly:(cur?cur.days:0),used=C.n($('al-u').value),left=Math.max(0,avail-used),od=C.n($('al-o').value),h='';
+h+='<div class="cx-bigs">'+C.big(first?'입사 첫해 생긴 연차':'올해 연차',avail+'일',first?'1개월 개근마다 1일, 최대 11일':(cur?cur.label:''))+C.big('남은 연차',left+'일',od?'미사용 수당 약 '+C.won(left*od):'통상임금을 넣으면 수당 계산')+C.big('입사 후 생긴 연차 합계',r.total+'일','근속 '+r.years+'년')+'</div>';
+h+=C.table(r.rows.map(function(x,i){return [x.label,x.days+'일',i===r.rows.length-1];}));
+h+=C.note('1년 동안 80% 이상 출근하면 15일, 3년 차부터 2년마다 1일씩 늘어 최대 25일입니다. 입사 첫해에는 매달 개근하면 1일씩(최대 11일) 생깁니다. 1년 계약직이 딱 1년(365일)만 일하고 나가면 15일은 생기지 않고 11일만 남습니다(대법원 2021년 판결). 회사가 회계연도(1월 1일) 기준으로 관리하더라도 퇴사할 때는 입사일 기준보다 적으면 안 됩니다.');
+box.innerHTML=h;C.copyBtn('al-r');}
+C.bindHash(['al-s','al-l','al-u','al-o','al-5'],run);})();
+</script>
