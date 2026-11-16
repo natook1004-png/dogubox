@@ -1,0 +1,21 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-pc">
+<div class="cx-card"><h2>① A의 B%는?</h2><div class="cx-grid"><div class="cx-f"><label for="pc-a1">A</label><input type="text" id="pc-a1" inputmode="decimal" value="250000"></div><div class="cx-f"><label for="pc-b1">B(%)</label><input type="text" id="pc-b1" inputmode="decimal" value="15"></div></div><p class="cx-note" id="pc-r1"></p></div>
+<div class="cx-card"><h2>② A는 B의 몇 %?</h2><div class="cx-grid"><div class="cx-f"><label for="pc-a2">A</label><input type="text" id="pc-a2" inputmode="decimal" value="30"></div><div class="cx-f"><label for="pc-b2">B</label><input type="text" id="pc-b2" inputmode="decimal" value="120"></div></div><p class="cx-note" id="pc-r2"></p></div>
+<div class="cx-card"><h2>③ A에서 B로 몇 % 늘었나·줄었나? (증감률)</h2><div class="cx-grid"><div class="cx-f"><label for="pc-a3">처음 값 A</label><input type="text" id="pc-a3" inputmode="decimal" value="80000"></div><div class="cx-f"><label for="pc-b3">나중 값 B</label><input type="text" id="pc-b3" inputmode="decimal" value="92000"></div></div><p class="cx-note" id="pc-r3"></p></div>
+<div class="cx-card"><h2>④ A를 B% 올리거나 내리면?</h2><div class="cx-grid"><div class="cx-f"><label for="pc-a4">A</label><input type="text" id="pc-a4" inputmode="decimal" value="10000"></div><div class="cx-f"><label for="pc-b4">B(%) — 내리면 앞에 −</label><input type="text" id="pc-b4" inputmode="decimal" value="-20"></div></div><p class="cx-note" id="pc-r4"></p></div>
+<div class="cx-res" id="pc-r" hidden></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/savings-interest/">예적금 이자</a><a href="/pyeong-calculator/">평수</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 금융회사·기관 산정이 기준입니다. 기준일 2026년 11월.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;var f=function(x){return (Math.round(x*10000)/10000).toLocaleString('ko-KR',{maximumFractionDigits:4});};
+function run(){var a1=C.n($('pc-a1').value),b1=C.n($('pc-b1').value);$('pc-r1').textContent=f(a1)+'의 '+f(b1)+'% = '+f(a1*b1/100);
+var a2=C.n($('pc-a2').value),b2=C.n($('pc-b2').value);$('pc-r2').textContent=b2?f(a2)+'은(는) '+f(b2)+'의 '+f(a2/b2*100)+'%':'B에 0이 아닌 수를 넣어 주세요.';
+var a3=C.n($('pc-a3').value),b3=C.n($('pc-b3').value);$('pc-r3').textContent=a3?f(a3)+' → '+f(b3)+' : '+(b3>=a3?'+':'')+f((b3-a3)/a3*100)+'% ('+(b3>=a3?'증가 ':'감소 ')+f(Math.abs(b3-a3))+')':'처음 값에 0이 아닌 수를 넣어 주세요.';
+var a4=C.n($('pc-a4').value),b4=C.n($('pc-b4').value);$('pc-r4').textContent=f(a4)+'에서 '+(b4>=0?f(b4)+'% 올리면 ':f(-b4)+'% 내리면 ')+f(a4*(1+b4/100));}
+C.bindHash(['pc-a1','pc-b1','pc-a2','pc-b2','pc-a3','pc-b3','pc-a4','pc-b4'],run);})();
+</script>

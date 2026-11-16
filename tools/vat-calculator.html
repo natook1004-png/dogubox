@@ -1,0 +1,21 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-vt">
+<div class="cx-card"><div class="cx-seg"><label><input type="radio" name="vt-d" id="vt-d1" checked>공급가액 → 합계(부가세 더하기)</label><label><input type="radio" name="vt-d" id="vt-d2">합계 → 공급가액(부가세 빼기)</label></div>
+<div class="cx-grid" style="margin-top:10px"><div class="cx-f full"><label for="vt-a" id="vt-al">공급가액</label><div class="cx-u"><input type="text" id="vt-a" data-money value="1,000,000"><em>원</em></div></div></div></div>
+<div class="cx-res" id="vt-r" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/savings-interest/">예적금 이자</a><a href="/pyeong-calculator/">평수</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 금융회사·기관 산정이 기준입니다. 기준일 2026년 11월.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-vt'));
+function run(){var rev=$('vt-d2').checked;$('vt-al').textContent=rev?'합계 금액(부가세 포함)':'공급가액';var r=C.vat($('vt-a').value,rev?'total':'supply'),h='';
+h+='<div class="cx-bigs">'+C.big('공급가액',C.won(r.supply))+C.big('부가세(10%)',C.won(r.vat))+C.big('합계',C.won(r.total))+'</div>';
+h+=C.table([['공급가액',C.won(r.supply)],['부가가치세',C.won(r.vat)],['합계(공급대가)',C.won(r.total),1]]);
+h+=C.note(rev?'합계 ÷ 1.1을 반올림해 공급가액을 구하고 나머지를 부가세로 둡니다. 세금계산서는 품목마다 계산 후 합하므로 몇 원 차이가 날 수 있습니다.':'부가세는 공급가액의 10%이며 원 단위 미만은 버립니다.');
+h+=C.note('견적서·거래명세서 양식은 부가세를 자동으로 계산합니다 → /quotation/ · /transaction-statement/');
+$('vt-r').innerHTML=h;C.copyBtn('vt-r');}
+C.bindHash(['vt-d1','vt-d2','vt-a'],run);})();
+</script>

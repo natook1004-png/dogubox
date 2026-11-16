@@ -1,0 +1,24 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-py">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f"><label for="py-m">제곱미터(㎡)</label><div class="cx-u"><input type="number" id="py-m" min="0" step="0.01" value="84" inputmode="decimal"><em>㎡</em></div></div>
+<div class="cx-f"><label for="py-p">평</label><div class="cx-u"><input type="number" id="py-p" min="0" step="0.01" inputmode="decimal"><em>평</em></div></div>
+</div><p class="cx-src">둘 중 아무 칸에나 넣으면 다른 칸이 바로 바뀝니다.</p></div>
+<div class="cx-res" id="py-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/savings-interest/">예적금 이자</a><a href="/pyeong-calculator/">평수</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 금융회사·기관 산정이 기준입니다. 기준일 2026년 11월.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$,last='m';
+var sizes=[[59,'59㎡(옛 24평형)'],[74,'74㎡(옛 29평형)'],[84,'84㎡(옛 32~34평형)'],[101,'101㎡'],[114,'114㎡(옛 43평형)']];
+function draw(m){var p=C.pyeong(m,'m2').pyeong,h=C.big(m.toLocaleString()+'㎡',p.toFixed(2)+'평','1평 = 400/121㎡ ≈ 3.3058㎡');
+h+=C.table(sizes.map(function(s){return [s[1]+' 전용',C.pyeong(s[0],'m2').pyeong.toFixed(2)+'평',Math.abs(s[0]-m)<0.5];}));
+h+=C.note('아파트 "34평형"은 보통 공급면적(전용+주거공용) 기준이고 전용 84㎡는 약 25.4평입니다. 분양 광고의 평형과 등기부의 전용면적을 헷갈리지 마세요. 법정 단위는 ㎡입니다.');
+$('py-o').innerHTML=h;C.copyBtn('py-o');}
+$('py-m').addEventListener('input',function(){last='m';var m=C.n(this.value);$('py-p').value=m?C.pyeong(m,'m2').pyeong.toFixed(2):'';draw(m);});
+$('py-p').addEventListener('input',function(){last='p';var m=C.pyeong(C.n(this.value),'py').m2;$('py-m').value=m?m.toFixed(2):'';draw(m);});
+C.bindHash(['py-m'],function(){var m=C.n($('py-m').value);$('py-p').value=m?C.pyeong(m,'m2').pyeong.toFixed(2):'';draw(m);});})();
+</script>

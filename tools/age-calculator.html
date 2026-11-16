@@ -1,0 +1,22 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-ag">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f"><label for="ag-b">생년월일</label><input type="date" id="ag-b" value="1990-06-15"></div>
+<div class="cx-f"><label for="ag-r">기준일</label><input type="date" id="ag-r"><small>오늘 또는 시험·계약일</small></div>
+</div></div>
+<div class="cx-res" id="ag-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/savings-interest/">예적금 이자</a><a href="/pyeong-calculator/">평수</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 금융회사·기관 산정이 기준입니다. 기준일 2026년 11월.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;if(!$('ag-r').value)$('ag-r').value=C.today();
+function run(){var a=C.age($('ag-b').value,$('ag-r').value),box=$('ag-o');if(!a){box.innerHTML=C.note('생년월일과 기준일을 확인해 주세요(기준일이 생일보다 뒤여야 합니다).','bad');return;}
+var h='<div class="cx-bigs">'+C.big('만 나이',a.man+'세',a.birthdayToday?'오늘이 생일입니다':'다음 생일까지 '+a.toNext+'일 ('+a.nextBirthday+')')+C.big('연 나이',a.yearAge+'세','기준 연도 − 출생 연도')+C.big('예전 세는 나이',a.korean+'세','2023년 6월부터 법·행정에서 쓰지 않음')+'</div>';
+h+=C.table([['만 나이(법적 나이)',a.man+'세',1],['연 나이(병역·청소년보호법 등)',a.yearAge+'세'],['세는 나이',a.korean+'세'],['태어난 지',a.daysLived.toLocaleString()+'일째'],['다음 생일',a.nextBirthday+' ('+C.weekday(a.nextBirthday)+')']]);
+h+=C.note('2023년 6월 28일부터 법령·계약·공문서의 나이는 만 나이로 통일됐습니다. 다만 병역법·청소년보호법 등 일부 법은 연 나이를 씁니다. 만 나이는 생일이 지나야 1살 늘어납니다.');
+box.innerHTML=h;C.copyBtn('ag-o');}
+C.bindHash(['ag-b','ag-r'],run);})();
+</script>

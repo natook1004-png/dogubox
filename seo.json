@@ -178,9 +178,9 @@
    "slug": "calculators",
    "cat": "계산기",
    "name": "계산기",
-   "h1": "퇴직금·실업급여·4대보험 계산기",
-   "title": "무료 노무·세금 계산기 — 퇴직금·건설 일용직·알바·프리랜서·실업급여",
-   "desc": "퇴직금, 건설 일용직 퇴직공제금, 알바·프리랜서 퇴직금, 퇴직소득세, 실업급여, 주휴수당, 4대보험, 3.3%, 연차를 2026년 기준으로 계산합니다. 가입 없이 무료, 입력값은 서버로 보내지 않습니다.",
+   "h1": "무료 계산기 — 퇴직금·실업급여·시급·대출이자",
+   "title": "무료 계산기 모음 — 퇴직금·실업급여·4대보험·시급·부가세·대출이자·날짜",
+   "desc": "퇴직금(건설 일용직·알바·프리랜서), 실업급여, 4대보험, 시급, 부가세, 퍼센트, 날짜·디데이·만 나이, 대출이자, 예적금, 평수 계산기 20종. 2026년 기준, 가입 없이 무료, 입력값은 서버로 보내지 않습니다.",
    "intro": "일반인이 직접 계산하기 어려운 퇴직금·세금·보험료를 2026년 법령·고시 기준으로 계산합니다. 입력한 값은 이 브라우저에서만 계산하고 저장하지 않습니다.",
    "tools": [
     "severance-pay",
@@ -192,7 +192,17 @@
     "weekly-holiday-pay",
     "four-insurance",
     "tax-33",
-    "annual-leave"
+    "annual-leave",
+    "hourly-wage",
+    "vat-calculator",
+    "percent-calculator",
+    "discount-calculator",
+    "date-calculator",
+    "dday-calculator",
+    "age-calculator",
+    "loan-interest",
+    "savings-interest",
+    "pyeong-calculator"
    ],
    "tips": [
     [
@@ -214,6 +224,18 @@
     [
      "실업급여 얼마",
      "unemployment-benefit"
+    ],
+    [
+     "시급으로 월급 계산",
+     "hourly-wage"
+    ],
+    [
+     "대출 월 상환액",
+     "loan-interest"
+    ],
+    [
+     "디데이",
+     "dday-calculator"
     ]
    ]
   }
@@ -1421,6 +1443,214 @@
     "construction-severance",
     "parttime-severance",
     "freelancer-severance"
+   ]
+  },
+  "hourly-wage": {
+   "title": "시급 계산기 — 월급·연봉 환산, 2026·2027 최저임금",
+   "uses": [
+    "알바 시급으로 한 달 월급을 계산할 때",
+    "월급이 최저임금 이상인지 확인할 때",
+    "2027년 최저임금 월급을 볼 때"
+   ],
+   "kw": [
+    "시급계산기",
+    "시급",
+    "최저시급",
+    "월급계산",
+    "알바비계산기"
+   ],
+   "rel": [
+    "vat-calculator",
+    "percent-calculator",
+    "discount-calculator",
+    "date-calculator"
+   ]
+  },
+  "vat-calculator": {
+   "title": "부가세 계산기 — 공급가액·부가세 10% 역산",
+   "uses": [
+    "견적서 금액에 부가세를 붙일 때",
+    "부가세 포함 금액에서 공급가액을 뺄 때",
+    "세금계산서 금액을 맞출 때"
+   ],
+   "kw": [
+    "부가세계산기",
+    "부가세",
+    "공급가액계산기",
+    "부가세계산"
+   ],
+   "rel": [
+    "hourly-wage",
+    "percent-calculator",
+    "discount-calculator",
+    "date-calculator"
+   ]
+  },
+  "percent-calculator": {
+   "title": "퍼센트 계산기 — 비율·증감률·% 올리기 내리기",
+   "uses": [
+    "몇 퍼센트인지 비율을 구할 때",
+    "작년 대비 증가율을 계산할 때",
+    "가격을 몇 % 올리거나 내릴 때"
+   ],
+   "kw": [
+    "퍼센트계산기",
+    "%계산기",
+    "증감률",
+    "비율계산",
+    "퍼센트계산"
+   ],
+   "rel": [
+    "hourly-wage",
+    "vat-calculator",
+    "discount-calculator",
+    "date-calculator"
+   ]
+  },
+  "discount-calculator": {
+   "title": "할인율 계산기 — 할인가·중복 할인 실제 할인율",
+   "uses": [
+    "세일 가격이 몇 % 할인인지 볼 때",
+    "쿠폰을 겹쳐 쓸 때 최종가를 볼 때",
+    "셀러가 할인 전 정가를 정할 때"
+   ],
+   "kw": [
+    "할인율계산기",
+    "할인율",
+    "할인가계산",
+    "할인계산기"
+   ],
+   "rel": [
+    "hourly-wage",
+    "vat-calculator",
+    "percent-calculator",
+    "date-calculator"
+   ]
+  },
+  "date-calculator": {
+   "title": "날짜 계산기 — 두 날짜 사이 일수, 며칠 뒤 날짜",
+   "uses": [
+    "계약 기간이 며칠인지 셀 때",
+    "오늘부터 100일 뒤가 언제인지 볼 때",
+    "근무일수를 셀 때"
+   ],
+   "kw": [
+    "날짜계산기",
+    "날짜계산",
+    "일수계산",
+    "며칠",
+    "날짜차이"
+   ],
+   "rel": [
+    "hourly-wage",
+    "vat-calculator",
+    "percent-calculator",
+    "discount-calculator"
+   ]
+  },
+  "dday-calculator": {
+   "title": "디데이 계산기 — D-day, 100일·1000일 기념일",
+   "uses": [
+    "시험·결혼식까지 남은 날을 볼 때",
+    "사귄 지 며칠인지 셀 때",
+    "100일·1000일 날짜를 미리 볼 때"
+   ],
+   "kw": [
+    "디데이계산기",
+    "디데이",
+    "D-day",
+    "100일계산",
+    "기념일계산"
+   ],
+   "rel": [
+    "hourly-wage",
+    "vat-calculator",
+    "percent-calculator",
+    "discount-calculator"
+   ]
+  },
+  "age-calculator": {
+   "title": "만 나이 계산기 — 만 나이·연 나이·세는 나이",
+   "uses": [
+    "서류에 쓸 만 나이를 확인할 때",
+    "병역·청소년보호법 연 나이를 볼 때",
+    "다음 생일까지 며칠인지 볼 때"
+   ],
+   "kw": [
+    "나이계산기",
+    "만나이계산기",
+    "만나이",
+    "연나이",
+    "나이계산"
+   ],
+   "rel": [
+    "hourly-wage",
+    "vat-calculator",
+    "percent-calculator",
+    "discount-calculator"
+   ]
+  },
+  "loan-interest": {
+   "title": "대출이자 계산기 — 원리금균등·원금균등·만기일시 상환표",
+   "uses": [
+    "주택담보대출 월 상환액을 볼 때",
+    "상환 방식별 총이자를 비교할 때",
+    "신용대출 이자를 계산할 때"
+   ],
+   "kw": [
+    "대출이자계산기",
+    "대출계산기",
+    "원리금균등",
+    "원금균등",
+    "대출이자"
+   ],
+   "rel": [
+    "hourly-wage",
+    "vat-calculator",
+    "percent-calculator",
+    "discount-calculator"
+   ]
+  },
+  "savings-interest": {
+   "title": "예적금 이자 계산기 — 적금·예금 세후 이자 15.4%",
+   "uses": [
+    "적금 만기에 얼마 받는지 볼 때",
+    "예금 이자에서 세금을 뺄 때",
+    "비과세·세금우대 차이를 볼 때"
+   ],
+   "kw": [
+    "이자계산기",
+    "적금계산기",
+    "예금이자계산기",
+    "적금이자",
+    "예금이자"
+   ],
+   "rel": [
+    "hourly-wage",
+    "vat-calculator",
+    "percent-calculator",
+    "discount-calculator"
+   ]
+  },
+  "pyeong-calculator": {
+   "title": "평수 계산기 — ㎡ 평 변환, 84㎡는 몇 평",
+   "uses": [
+    "아파트 전용면적이 몇 평인지 볼 때",
+    "평을 ㎡로 바꿀 때",
+    "전용·공급면적 차이를 확인할 때"
+   ],
+   "kw": [
+    "평수계산기",
+    "평수",
+    "제곱미터평",
+    "평계산",
+    "면적계산"
+   ],
+   "rel": [
+    "hourly-wage",
+    "vat-calculator",
+    "percent-calculator",
+    "discount-calculator"
    ]
   }
  },
