@@ -244,12 +244,93 @@
     return { tenure: t, period: p, wage3m: wage3m, avgDaily: avg, daily: daily, usedFloor: ord > avg, eligible: t.days >= 365, pay: pay, tax: retirementTax(pay, t.taxYears) };
   }
 
+  // ===== 2차: 생활·금융 계산 =====
+  // 시급 ↔ 일·주·월·연 (주휴 포함 월 소정근로시간: 40시간이면 209시간)
+  function monthHours(weekHours) { var h = Math.min(n(weekHours), 52); var hol = h >= 15 ? Math.min(h, 40) / 40 * 8 : 0; var raw = (h + hol) * 365 / 7 / 12; return h === 40 ? 209 : Math.round(raw * 100) / 100; } // 주 40시간은 고용노동부 기준 209시간
+  function hourlyConvert(o) {
+    var w = n(o.hourly), dh = n(o.dayHours), wd = n(o.weekDays), wh = dh * wd;
+    var hol = weeklyHoliday(w, wh), mh = monthHours(wh);
+    return { hourly: w, dayPay: Math.round(w * dh), weekPay: Math.round(w * wh), holiday: hol, weekWithHoliday: Math.round(w * wh + hol.pay),
+      monthHours: mh, monthPay: Math.round(w * mh), yearPay: Math.round(w * mh * 12), weekHours: wh };
+  }
+  function hourlyFromMonthly(monthly, weekHours) { var mh = monthHours(weekHours || 40); return { monthHours: mh, hourly: mh ? n(monthly) / mh : 0 }; }
+  // 부가세 10%
+  function vat(amount, mode) {
+    var a = Math.floor(n(amount));
+    if (mode === 'total') { var supply = Math.round(a / 1.1); return { supply: supply, vat: a - supply, total: a }; }
+    var v = Math.floor(Math.round(a * 0.1 * 1e6) / 1e6); return { supply: a, vat: v, total: a + v };
+  }
+  // 날짜
+  function dateDiff(a, b, includeStart) {
+    var x = D(a), y = D(b); if (x == null || y == null) return null;
+    var sign = y >= x ? 1 : -1, lo = Math.min(x, y), hi = Math.max(x, y);
+    var d = days(lo, hi) + (includeStart ? 1 : 0);
+    var yy = 0; while (addYears(lo, yy + 1) <= hi) yy++;
+    var mm = 0; while (addMonths(addYears(lo, yy), mm + 1) <= hi) mm++;
+    var rest = days(addMonths(addYears(lo, yy), mm), hi);
+    return { sign: sign, days: d, weeks: Math.floor(d / 7), weekRest: d % 7, years: yy, months: mm, restDays: rest, totalMonths: yy * 12 + mm };
+  }
+  function addDays(a, k) { var x = D(a); return x == null ? null : S(x + Math.round(n(k)) * DAY); }
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  function weekday(a) { var x = D(a); return x == null ? '' : WEEK[new Date(x).getUTCDay()]; }
+  // 나이
+  function age(birth, ref) {
+    var b = D(birth), r = D(ref); if (b == null || r == null || r < b) return null;
+    var bd = new Date(b), rd = new Date(r);
+    var man = rd.getUTCFullYear() - bd.getUTCFullYear();
+    var passed = rd.getUTCMonth() > bd.getUTCMonth() || (rd.getUTCMonth() === bd.getUTCMonth() && rd.getUTCDate() >= bd.getUTCDate());
+    if (!passed) man--;
+    var yearAge = rd.getUTCFullYear() - bd.getUTCFullYear();
+    var next = Date.UTC(rd.getUTCFullYear() + (passed ? 1 : 0), bd.getUTCMonth(), bd.getUTCDate());
+    if (bd.getUTCMonth() === 1 && bd.getUTCDate() === 29 && new Date(next).getUTCMonth() !== 1) next = Date.UTC(new Date(next).getUTCFullYear(), 2, 1); // 윤일생: 평년엔 3월 1일
+    return { man: man, yearAge: yearAge, korean: yearAge + 1, daysLived: days(b, r), nextBirthday: S(next), toNext: days(r, next), birthdayToday: passed && rd.getUTCMonth() === bd.getUTCMonth() && rd.getUTCDate() === bd.getUTCDate() };
+  }
+  // 대출 상환
+  function loan(o) {
+    var P = Math.floor(n(o.principal)), r = n(o.rate) / 100 / 12, m = Math.max(1, Math.floor(n(o.months))), g = Math.min(Math.max(0, Math.floor(n(o.grace))), m - 1);
+    var rows = [], bal = P, totalInt = 0, k;
+    for (k = 1; k <= m; k++) {
+      var it = Math.round(bal * r), pr = 0;
+      if (k <= g) pr = 0;
+      else if (o.method === 'bullet') pr = k === m ? bal : 0;
+      else if (o.method === 'equalPrincipal') { var left = m - g; pr = k === m ? bal : Math.round(P / left); }
+      else { var nn = m - g; var pay = r ? P * r / (1 - Math.pow(1 + r, -nn)) : P / nn; pr = k === m ? bal : Math.round(pay - bal * r); }
+      pr = Math.min(pr, bal); bal -= pr; totalInt += it;
+      rows.push({ k: k, pay: pr + it, principal: pr, interest: it, balance: bal });
+    }
+    return { rows: rows, totalInterest: totalInt, totalPay: P + totalInt, first: rows[0], last: rows[rows.length - 1], firstAfterGrace: rows[g] || rows[0] };
+  }
+  // 예금·적금
+  var TAX = { normal: 0.154, favored: 0.095, free: 0 };
+  function savings(o) {
+    var amt = Math.floor(n(o.amount)), r = n(o.rate) / 100, m = Math.max(1, Math.floor(n(o.months))), mr = r / 12, principal, interest, k;
+    if (o.kind === 'deposit') { principal = amt; interest = o.compound ? amt * (Math.pow(1 + mr, m) - 1) : amt * r * m / 12; }
+    else { principal = amt * m; interest = 0; for (k = 1; k <= m; k++) interest += o.compound ? amt * (Math.pow(1 + mr, m - k + 1) - 1) : amt * mr * (m - k + 1); }
+    interest = Math.floor(interest);
+    var tr = TAX[o.tax] == null ? 0.154 : TAX[o.tax];
+    var incomeTax = trunc10(interest * (tr === 0.154 ? 0.14 : tr === 0.095 ? 0.09 : 0)), local = trunc10(incomeTax * 0.1);
+    if (tr === 0.095) { incomeTax = trunc10(interest * 0.09); local = trunc10(interest * 0.005); } // 세금우대: 소득세 9% + 농특세 0.5%
+    var tax = incomeTax + local;
+    return { principal: principal, interest: interest, tax: tax, taxRate: tr, net: principal + interest - tax, netInterest: interest - tax };
+  }
+  // 평수
+  var M2_PER_PYEONG = 400 / 121; // 3.305785…㎡
+  function pyeong(v, from) { var x = n(v); return from === 'm2' ? { m2: x, pyeong: x / M2_PER_PYEONG } : { pyeong: x, m2: x * M2_PER_PYEONG }; }
+  // 할인
+  function discount(price, rate, sale) {
+    var p = n(price);
+    if (sale !== undefined && sale !== null && String(sale) !== '') { var sv = n(sale); return { price: p, sale: sv, off: p - sv, rate: p ? (p - sv) / p * 100 : 0 }; }
+    var rr = n(rate), s2 = Math.round(p * (1 - rr / 100)); return { price: p, sale: s2, off: p - s2, rate: rr };
+  }
+
   var api = { RATES: RATES, D: D, S: S, addMonths: addMonths, tenure: tenure, avgPeriod: avgPeriod, incomeTax: incomeTax,
     tenureDeduction: tenureDeduction, convDeduction: convDeduction, retirementTax: retirementTax, severance: severance,
     weeklyHoliday: weeklyHoliday, minWageFor: minWageFor, partTimeSeverance: partTimeSeverance, withholding: withholding,
     grossFromNet: grossFromNet, freelancerSeverance: freelancerSeverance, WORKER_SIGNS: WORKER_SIGNS, workerScore: workerScore,
     ubDays: ubDays, unemployment: unemployment, insurance: insurance, annualLeave: annualLeave,
-    constructionMutual: constructionMutual, constructionSeverance: constructionSeverance, n: n, won: won };
+    constructionMutual: constructionMutual, constructionSeverance: constructionSeverance, n: n, won: won,
+    monthHours: monthHours, hourlyConvert: hourlyConvert, hourlyFromMonthly: hourlyFromMonthly, vat: vat, dateDiff: dateDiff, addDays: addDays, weekday: weekday,
+    age: age, loan: loan, savings: savings, pyeong: pyeong, discount: discount, M2_PER_PYEONG: M2_PER_PYEONG };
 
   // ---- 화면 도우미 (브라우저에서만) ----
   if (typeof document !== 'undefined') {

@@ -1,0 +1,29 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-sa">
+<div class="cx-card"><div class="cx-seg"><label><input type="radio" name="sa-k" id="sa-k1" checked>적금(매달 넣기)</label><label><input type="radio" name="sa-k" id="sa-k2">예금(한 번에 넣기)</label></div>
+<div class="cx-grid" style="margin-top:10px">
+<div class="cx-f"><label for="sa-a" id="sa-al">매달 넣는 돈</label><div class="cx-u"><input type="text" id="sa-a" data-money value="500,000"><em>원</em></div></div>
+<div class="cx-f"><label for="sa-r">연 이자율</label><div class="cx-u"><input type="number" id="sa-r" min="0" max="30" step="0.01" value="3.5" inputmode="decimal"><em>%</em></div></div>
+<div class="cx-f"><label for="sa-m">기간</label><div class="cx-u"><input type="number" id="sa-m" min="1" max="600" value="12" inputmode="numeric"><em>개월</em></div></div>
+<div class="cx-f"><label for="sa-t">이자 과세</label><select id="sa-t"><option value="normal">일반과세 15.4%</option><option value="favored">세금우대 9.5%</option><option value="free">비과세 0%</option></select></div>
+<div class="cx-f full"><label class="cx-chk"><input type="checkbox" id="sa-c"> 월복리 상품이다(대부분 예적금은 단리)</label></div>
+</div></div>
+<div class="cx-res" id="sa-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/savings-interest/">예적금 이자</a><a href="/pyeong-calculator/">평수</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 금융회사·기관 산정이 기준입니다. 기준일 2026년 11월.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-sa'));
+function run(){var dep=$('sa-k2').checked;$('sa-al').textContent=dep?'넣는 돈(목돈)':'매달 넣는 돈';
+var r=C.savings({kind:dep?'deposit':'installment',amount:$('sa-a').value,rate:$('sa-r').value,months:$('sa-m').value,tax:$('sa-t').value,compound:$('sa-c').checked}),h='';
+h+='<div class="cx-bigs">'+C.big('만기에 받는 돈',C.won(r.net),'세후 이자 '+C.won(r.netInterest))+C.big('세전 이자',C.won(r.interest),'세금 '+C.won(r.tax)+' ('+(r.taxRate*100).toFixed(1)+'%)')+'</div>';
+var yr=r.principal&&!dep?r.netInterest/r.principal/(C.n($('sa-m').value)/12)*100:0;
+h+=C.table([['원금 합계',C.won(r.principal)],['세전 이자',C.won(r.interest)],['이자 세금',C.won(r.tax)],['세후 이자',C.won(r.netInterest)],['만기 수령액',C.won(r.net),1]].concat(dep?[]:[['넣은 돈 대비 실제 수익률(연)',yr.toFixed(2)+'%']]));
+if(!dep)h+=C.note('적금은 첫 달 넣은 돈만 12개월 이자를 받고 마지막 달 넣은 돈은 1개월 이자만 받습니다. 그래서 연 '+C.n($('sa-r').value)+'% 적금의 실제 수익은 넣은 돈 전체 기준으로 절반 정도입니다.');
+h+=C.note('일반과세 15.4% = 이자소득세 14% + 지방소득세 1.4%. 세금우대 9.5%·비과세는 가입 조건이 있는 상품에만 적용됩니다.');
+$('sa-o').innerHTML=h;C.copyBtn('sa-o');}
+C.bindHash(['sa-k1','sa-k2','sa-a','sa-r','sa-m','sa-t','sa-c'],run);})();
+</script>

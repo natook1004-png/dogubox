@@ -1,0 +1,26 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-dd">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f"><label for="dd-t">이름(선택)</label><input type="text" id="dd-t" maxlength="40" placeholder="예: 수능, 결혼식, 납기" value="수능"></div>
+<div class="cx-f"><label for="dd-d">목표 날짜</label><input type="date" id="dd-d" value="2027-11-18"></div>
+<div class="cx-f"><label for="dd-s">오늘(기준일)</label><input type="date" id="dd-s"></div>
+<div class="cx-f"><label class="cx-chk" style="margin-top:22px"><input type="checkbox" id="dd-1"> 시작한 날을 1일로 센다(사귄 날·금연 같은 기념일)</label></div>
+</div></div>
+<div class="cx-res" id="dd-r" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/savings-interest/">예적금 이자</a><a href="/pyeong-calculator/">평수</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 금융회사·기관 산정이 기준입니다. 기준일 2026년 11월.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;if(!$('dd-s').value)$('dd-s').value=C.today();
+function run(){var t=$('dd-t').value.trim(),s=$('dd-s').value,d=$('dd-d').value,box=$('dd-r');var x=C.D(s),y=C.D(d);if(x==null||y==null){box.innerHTML=C.note('날짜를 확인해 주세요.','bad');return;}
+var diff=Math.round((y-x)/864e5),lab;if(diff>0)lab='D-'+diff;else if(diff===0)lab='D-Day';else lab='D+'+(-diff+($('dd-1').checked?1:0));
+var h=C.big((t?t+' · ':'')+d+' ('+C.weekday(d)+')',lab,diff>0?'남은 날 '+diff.toLocaleString()+'일 · 약 '+Math.floor(diff/7)+'주':diff===0?'오늘입니다':'지난 날 '+(-diff).toLocaleString()+'일'+($('dd-1').checked?' (시작일 1일 포함)':''));
+var ms=[100,200,300,365,500,1000].map(function(k){var dt=C.addDays(d,$('dd-1').checked?k-1:k);return ['기념일 '+k+'일',dt+' ('+C.weekday(dt)+')'];});
+h+=C.table([['기준일',s]].concat(ms));
+h+=C.note('D-Day 숫자는 목표일 당일이 0입니다. 연인·금연처럼 시작한 날을 1일로 세는 기념일은 위 칸을 켜면 100일·1000일 날짜가 하루 앞당겨집니다.');
+box.innerHTML=h;C.copyBtn('dd-r');}
+C.bindHash(['dd-t','dd-d','dd-s','dd-1'],run);})();
+</script>

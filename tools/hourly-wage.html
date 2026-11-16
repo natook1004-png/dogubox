@@ -1,0 +1,29 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-hw">
+<div class="cx-card"><div class="cx-seg"><label><input type="radio" name="hw-d" id="hw-d1" checked>시급 → 월급</label><label><input type="radio" name="hw-d" id="hw-d2">월급 → 시급</label></div>
+<div class="cx-grid" style="margin-top:10px">
+<div class="cx-f" id="hw-a1"><label for="hw-w">시급</label><div class="cx-u"><input type="text" id="hw-w" data-money value="10,320"><em>원</em></div><small>2026년 최저 10,320원 · 2027년 10,700원</small></div>
+<div class="cx-f" id="hw-a2" hidden><label for="hw-m">월급(세전)</label><div class="cx-u"><input type="text" id="hw-m" data-money value="2,500,000"><em>원</em></div></div>
+<div class="cx-f"><label for="hw-h">하루 근무시간</label><div class="cx-u"><input type="number" id="hw-h" min="0.5" max="24" step="0.5" value="8" inputmode="decimal"><em>시간</em></div></div>
+<div class="cx-f"><label for="hw-n">일주일 근무일</label><div class="cx-u"><input type="number" id="hw-n" min="1" max="7" value="5" inputmode="numeric"><em>일</em></div></div>
+</div></div>
+<div class="cx-res" id="hw-r" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/savings-interest/">예적금 이자</a><a href="/pyeong-calculator/">평수</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 금융회사·기관 산정이 기준입니다. 기준일 2026년 11월.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-hw'));
+function run(){var rev=$('hw-d2').checked;$('hw-a1').hidden=rev;$('hw-a2').hidden=!rev;var dh=C.n($('hw-h').value),wd=C.n($('hw-n').value),wh=dh*wd,mw=C.minWageFor(C.today()),h='';
+if(rev){var f=C.hourlyFromMonthly($('hw-m').value,wh);h+='<div class="cx-bigs">'+C.big('환산 시급',C.won(f.hourly),'월 '+f.monthHours+'시간(주휴 포함) 기준')+C.big('올해 최저시급과 비교',f.hourly>=mw?'이상':'미달',C.won(mw)+(f.hourly>=mw?' 이상입니다':' 보다 '+C.won(mw-f.hourly)+' 적습니다'))+'</div>';
+h+=C.table([['주 근무시간',wh+'시간'],['월 소정근로시간(주휴 포함)',f.monthHours+'시간'],['시급 = 월급 ÷ 월 소정근로시간',C.won(f.hourly),1]]);
+h+=C.note('최저임금 비교에는 기본급과 매달 정기적으로 주는 수당만 넣습니다. 연장·야간수당과 복리후생비 일부는 빼고 비교해야 정확합니다.');}
+else{var r=C.hourlyConvert({hourly:$('hw-w').value,dayHours:dh,weekDays:wd});h+='<div class="cx-bigs">'+C.big('월급(주휴 포함, 세전)',C.won(r.monthPay),'월 '+r.monthHours+'시간')+C.big('연봉 환산',C.won(r.yearPay),'월급 × 12')+'</div>';
+h+=C.table([['일급('+dh+'시간)',C.won(r.dayPay)],['주급(근무만)',C.won(r.weekPay)],['주휴수당',r.holiday.eligible?C.won(r.holiday.pay):'없음(주 15시간 미만)'],['주급(주휴 포함)',C.won(r.weekWithHoliday)],['월급 = 시급 × '+r.monthHours+'시간',C.won(r.monthPay),1],['연봉',C.won(r.yearPay)]]);
+if(C.n($('hw-w').value)&&C.n($('hw-w').value)<mw)h+=C.note('입력한 시급이 올해 최저임금('+C.won(mw)+')보다 낮습니다.','bad');}
+h+=C.note('월 소정근로시간 = (주 근무시간 + 주휴시간) × 365 ÷ 7 ÷ 12. 주 40시간이면 209시간입니다.');
+$('hw-r').innerHTML=h;C.copyBtn('hw-r');}
+C.bindHash(['hw-d1','hw-d2','hw-w','hw-m','hw-h','hw-n'],run);})();
+</script>

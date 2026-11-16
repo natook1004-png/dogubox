@@ -1,0 +1,26 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-dc">
+<div class="cx-card"><div class="cx-seg"><label><input type="radio" name="dc-d" id="dc-d1" checked>할인율로 할인가 계산</label><label><input type="radio" name="dc-d" id="dc-d2">할인가로 할인율 계산</label></div>
+<div class="cx-grid" style="margin-top:10px">
+<div class="cx-f"><label for="dc-p">정가</label><div class="cx-u"><input type="text" id="dc-p" data-money value="59,000"><em>원</em></div></div>
+<div class="cx-f" id="dc-rw"><label for="dc-r">할인율</label><div class="cx-u"><input type="number" id="dc-r" min="0" max="100" step="0.1" value="30" inputmode="decimal"><em>%</em></div></div>
+<div class="cx-f" id="dc-sw" hidden><label for="dc-s">할인가(판매가)</label><div class="cx-u"><input type="text" id="dc-s" data-money value="45,000"><em>원</em></div></div>
+<div class="cx-f"><label for="dc-x">추가 할인율(선택)</label><div class="cx-u"><input type="number" id="dc-x" min="0" max="100" step="0.1" inputmode="decimal"><em>%</em></div><small>쿠폰·카드 할인처럼 할인가에서 한 번 더</small></div>
+</div></div>
+<div class="cx-res" id="dc-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/savings-interest/">예적금 이자</a><a href="/pyeong-calculator/">평수</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 금융회사·기관 산정이 기준입니다. 기준일 2026년 11월.</p></div>
+
+</div>
+<script>
+(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-dc'));
+function run(){var rev=$('dc-d2').checked;$('dc-rw').hidden=rev;$('dc-sw').hidden=!rev;var r=rev?C.discount($('dc-p').value,null,$('dc-s').value):C.discount($('dc-p').value,$('dc-r').value);
+var x=C.n($('dc-x').value),fin=x?Math.round(r.sale*(1-x/100)):r.sale,tot=r.price?(r.price-fin)/r.price*100:0,h='';
+h+='<div class="cx-bigs">'+C.big(rev?'할인율':'할인가',rev?r.rate.toFixed(1)+'%':C.won(r.sale),'할인 금액 '+C.won(r.off))+(x?C.big('추가 할인 뒤 최종가',C.won(fin),'총 할인율 '+tot.toFixed(1)+'% (단순 합 '+(r.rate+x).toFixed(1)+'%가 아님)'):'')+'</div>';
+h+=C.table([['정가',C.won(r.price)],['할인율',r.rate.toFixed(2)+'%'],['할인 금액',C.won(r.off)],['할인가',C.won(r.sale),1]].concat(x?[['추가 '+x+'% 할인',C.won(r.sale-fin)],['최종가',C.won(fin),1],['정가 대비 총 할인율',tot.toFixed(2)+'%']]:[]));
+h+=C.note('30% 할인 뒤 20% 추가 할인은 50%가 아니라 44%입니다. 두 번째 할인은 이미 깎인 금액에 적용되기 때문입니다.');
+$('dc-o').innerHTML=h;C.copyBtn('dc-o');}
+C.bindHash(['dc-d1','dc-d2','dc-p','dc-r','dc-s','dc-x'],run);})();
+</script>
