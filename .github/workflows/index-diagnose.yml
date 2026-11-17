@@ -1,0 +1,46 @@
+name: Index Diagnose
+
+# 색인 원인 진단(읽기 전용). 수동 실행 + 매주 월 10:07 KST(주간 보고 다음).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 1 * * 1'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: 준비
+        run: pip install --quiet google-auth requests
+      - name: 진단
+        env:
+          GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
+          GSC_SITE: sc-domain:dogubox.kr
+          SITE_HOST: dogubox.kr
+          OUT_CSV: index-diagnose.csv
+          SUMMARY_MD: index-diagnose.md
+        run: python3 .github/scripts/index_diagnose.py
+      - name: 원인표 올리기
+        uses: actions/upload-artifact@v4
+        with:
+          name: index-diagnose
+          path: index-diagnose.csv
+          retention-days: 30
+      - name: 이슈에 요약 남기기
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '\n\n결과물: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> index-diagnose.md
+          n=$(gh issue list --label index-diagnose --state open --json number --jq '.[0].number')
+          if [ -z "$n" ]; then
+            gh label create index-diagnose --color FBCA04 2>/dev/null || true
+            gh issue create --title "색인 원인 진단" --label index-diagnose --body-file index-diagnose.md
+          else
+            gh issue comment "$n" --body-file index-diagnose.md
+          fi
