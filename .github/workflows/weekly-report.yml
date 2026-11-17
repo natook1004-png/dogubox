@@ -1,0 +1,29 @@
+name: Weekly Report
+
+# 매주 월요일 09:07 KST(= 월 00:07 UTC). 수동 실행도 가능.
+on:
+  schedule:
+    - cron: '7 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 준비
+        run: pip install --quiet google-auth requests
+      - name: 숫자 모으기
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: eea7d1053f4b9e486bf0502dbe8e7c03
+          GSC_SITE: sc-domain:dogubox.kr
+          SITE_HOST: dogubox.kr
+        run: python3 .github/scripts/weekly_report.py
