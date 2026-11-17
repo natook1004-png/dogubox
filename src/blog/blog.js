@@ -666,6 +666,27 @@ function blogSitemapXml(o, bp) {
   return blogIndexEntries(o, bp).map(e => '<url><loc>' + xmlEsc(e.loc) + '</loc>' + (e.lastmod ? '<lastmod>' + xmlEsc(e.lastmod) + '</lastmod>' : '') + '</url>').join('');
 }
 const B_H = {'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin'};
+// 글마다 '다른 글' 링크를 앞뒤 이웃으로 고른다. 최신 4편만 고르면 오래된 글은 목록 2곳에서만 링크를 받아
+// 구글이 찾지 못한다(점검13: 내부 링크 2개 이하 41개). 같은 분류 앞뒤 4편 + 다른 분류 앞뒤 2편.
+function bNeighbors(pub, meta, nSame = 4, nAll = 6) {
+  const pick = (list, from, n, seen) => {
+    const out = [], i = list.findIndex(x => x.id === meta.id);
+    const at = i < 0 ? from : i;
+    for (let d = i < 0 ? 0 : 1; out.length < n && d <= list.length; d++) {
+      for (const j of d ? [at - d, at + d] : [at]) {
+        const x = list[(j % list.length + list.length) % list.length];
+        if (x && x.id !== meta.id && !seen.has(x.id) && out.length < n) { seen.add(x.id); out.push(x); }
+      }
+    }
+    return out;
+  };
+  const seen = new Set();
+  const gi = pub.findIndex(x => x.id === meta.id);
+  const same = pick(pub.filter(x => x.cat === meta.cat), 0, nSame, seen);
+  const other = pub.filter(x => x.cat !== meta.cat);
+  const rest = pick(other, Math.round(Math.max(0, gi) * other.length / Math.max(1, pub.length)), nAll - same.length, seen);
+  return same.concat(rest);
+}
 async function blogPublicIndex(env) { if (!env || !env.BLOG) return []; return (await bJSON(env, 'idx', [])).filter(x => x.status === 'pub'); }
 async function handleBlog(request, env, url) {
   const o = url.origin, p = url.pathname;
@@ -717,7 +738,7 @@ async function handleBlog(request, env, url) {
     if (!meta) return bNotFound(o, p);
     const d = await bJSON(env, 'post:' + meta.id, null);
     if (!d) return bNotFound(o, p);
-    const others = pub.filter(x => x.id !== meta.id).sort((a, b) => (b.cat === meta.cat) - (a.cat === meta.cat)).slice(0, 4);
+    const others = bNeighbors(pub, meta);
     return new Response(bShell(o, p, d.art.title + ' | 도구박스', d.art.desc, bArticleHtml(o, d.meta.status === 'pub' ? d.meta : meta, d.art, others, false), false, ((d.art.photos || [])[0] || {}).src), {headers: B_H});
   }
   if (/^\/blog\/[^/]+$/.test(p)) return Response.redirect(o + p + '/', 301);
