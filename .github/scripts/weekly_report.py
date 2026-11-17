@@ -50,8 +50,15 @@ def gsc_perf(tok, start, end, dims=None, limit=10):
 
 
 def sitemap_urls():
-    with urllib.request.urlopen(f'https://{HOST}/sitemap.xml', timeout=60) as r:
-        xml = r.read().decode('utf-8', 'replace')
+    # 기본 Python-urllib 표시는 Cloudflare 봇 차단에 걸려 403이 난다 → 이름을 밝힌 UA로 요청
+    req = urllib.request.Request(f'https://{HOST}/sitemap.xml', headers={
+        'user-agent': 'Mozilla/5.0 (compatible; dogubox-weekly-report/1.0; +https://github.com/natook1004-png/dogubox)',
+        'accept': 'application/xml,text/xml;q=0.9,*/*;q=0.8'})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            xml = r.read().decode('utf-8', 'replace')
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f'사이트맵 읽기 실패 HTTP {e.code}') from None
     return re.findall(r'<loc>([^<]+)</loc>', xml)
 
 
