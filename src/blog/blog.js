@@ -86,7 +86,7 @@ function gmUrl(env, path, direct) {
 async function bGemini(env, prompt, log) {
   const models = (await bModels(env)).slice(0, 3);
   let last = '', gwOff = false;
-  for (let i = 0; i < models.length; i++) {
+  models: for (let i = 0; i < models.length; i++) {
     for (let t = 0; t < 2; t++) {
       if (i || t) await new Promise(r => setTimeout(r, t ? 20000 : 8000));
       const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 100000);
@@ -105,11 +105,22 @@ async function bGemini(env, prompt, log) {
           if (![429, 500, 502, 503, 504].includes(r.status)) throw new Error('Gemini ' + last);
         }
       } catch (e) {
-        if (String(e).startsWith('Error: Gemini')) throw e;
+        if (String(e).startsWith('Error: Gemini')) { last = String(e.message || e).replace(/^Gemini /, ''); break models; }   // 키·권한 오류 → 재시도 없이 예비 모델로
         last = models[i] + ' ' + (e.name === 'AbortError' ? '시간 초과' : String(e).slice(0, 80));
       } finally { clearTimeout(timer); }
       log.push('재시도: ' + last);
     }
+  }
+  // Gemini가 모두 실패하면 Workers AI(무료 하루 1만 뉴런, 무료 요금제라 넘으면 오류만·과금 없음)로 한 번 더. 끄려면 WAI_FALLBACK="0".
+  // 품질은 Gemini보다 낮을 수 있어 글 검수(점수·숫자 검증)를 그대로 통과해야만 공개된다.
+  if (env.WAI_FALLBACK !== '0' && env.AI && typeof env.AI.run === 'function' && typeof iaiRun === 'function') {
+    try {
+      const w = await iaiRun(env, 'draft', [
+        {role: 'system', content: '너는 한국어 편집자다. 사용자가 요청한 형식의 JSON 하나만 출력한다. 설명 문장이나 코드 블록 표시는 쓰지 않는다.'},
+        {role: 'user', content: prompt}], 4096);
+      log.push('Gemini 실패 → Workers AI ' + w.model);
+      return {text: w.text, model: 'workers-ai:' + w.model};
+    } catch (e) { last += ' / Workers AI ' + ((e && (e.code || e.message)) || 'ERR'); }
   }
   throw new Error('Gemini 모두 실패: ' + last);
 }
@@ -310,6 +321,8 @@ async function bQualityBody(env, opt, idx, today, daily, log, cfg) {
   const decision = bQualityStatus(score, verify, v.issues);
   // 관리 화면 '자동 공개'(Kill Switch)가 꺼져 있으면 기준을 넘어도 공개하지 않고 승인 대기로 둔다.
   if (decision.status === 'pub' && !(cfg && cfg.auto)) { decision.status = 'draft'; decision.reasons = ['자동 공개 꺼짐 — 승인 대기']; }
+  // 예비 모델(Workers AI)로 쓴 글은 기준을 넘어도 자동 공개하지 않고 사람 확인을 기다린다.
+  if (decision.status === 'pub' && log.some(l => /→ Workers AI/.test(String(l)))) { decision.status = 'draft'; decision.reasons = ['Workers AI 예비 모델로 작성 — 사람 확인 후 공개']; }
   v.flags = v.flags.concat(decision.reasons);
   const saved = await bStorePost(env, idx, v, tp, {today, log, status: decision.status, model: 'quality', topics: q.slice(1), score: score.score, reasons: decision.reasons, breakdown: score.checks.map(c => ({id: c.id, pass: c.pass, points: c.points, max: c.max, reason: c.reason})), photos});
   log.push('점수 ' + score.score + (decision.status === 'pub' ? ' 공개' : decision.pass ? ' 승인 대기(자동 공개 꺼짐)' : ' 보류'));
@@ -360,6 +373,7 @@ async function blogRun(env, opt = {}) {
     v.art.slug = slug;
     const cap = await bAttachCapture(env, v.art, slug, log);
     if (cap && cap.hold) v.flags.push('단계 수·사진 수·본문 번호 불일치 — 자동 공개 보류');
+    if (String(r.model || '').startsWith('workers-ai:')) v.flags.push('Workers AI 예비 모델로 작성 — 자동 공개 보류');
     // '비공식 출처 N개 제외'는 이미 걸러낸 결과를 알려 주는 표시라 공개를 막지 않는다
     const block = v.flags.filter(f => !/^비공식 출처/.test(f));
     const status = v.issues.length ? 'hold' : (cfg.auto && !block.length ? 'pub' : 'draft');
