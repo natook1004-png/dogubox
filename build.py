@@ -842,6 +842,8 @@ pages['/keyword/compare/'] = page(f'선택 키워드 비교·랭킹 — 최대 2
     kxsub((ROOT / 'src/keyword/compare.body.html').read_text(encoding='utf-8').replace('__RNAV__', kw_rnav('c'))) + _c_faq, '/keyword/compare/', kind='tool', extra_ld=_c_ld, foot=RT_FOOT, wide=True)
 pages['/keyword/saved/'] = page(f'관심 키워드 목록 | {site["name"]}', '저장한 관심 키워드와 메모를 이 기기 브라우저에서 확인하고 비교·분석으로 이어갑니다.',
     kxsub((ROOT / 'src/keyword/saved.body.html').read_text(encoding='utf-8')), '/keyword/saved/', kind='doc', foot=RT_FOOT, wide=True)
+# 관심 키워드는 기기마다 다른 개인 목록이라 검색 결과로 쓸 내용이 없다 → 검색 제외(사이트맵에서도 자동 제외, 점검13 얇은 페이지)
+pages['/keyword/saved/'] = pages['/keyword/saved/'].replace('<meta name="description"', '<meta name="robots" content="noindex,follow"><meta name="description"', 1)
 _y_faq, _y_ld = kw_page_ld('/realtime/youtube/', '유튜브 키워드', 'yt')
 pages['/realtime/youtube/'] = page(f'유튜브 키워드 분석·랭킹 — 급상승 키워드·쇼츠·구독자 대비 성과 무료 | {site["name"]}', '한국 유튜브 인기 급상승 영상에서 뽑은 키워드 순위(분야별·일간·주간·쇼츠/롱폼)와, 키워드별 상위 영상 조회수·하루 조회수·구독자 대비 성과·경쟁도·기회 점수, 네이버 월 검색수를 무료로 확인합니다.',
     kxsub((ROOT / 'src/realtime/youtube.body.html').read_text(encoding='utf-8').replace('__RNAV__', kw_rnav('y'))) + _y_faq, '/realtime/youtube/', kind='tool', extra_ld=_y_ld, foot='유튜브 데이터는 YouTube Data API로 조회하며 영상 정보는 30일 안에만 보관합니다. 입력한 키워드는 저장하지 않습니다.', wide=True)
