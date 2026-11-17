@@ -76,15 +76,22 @@ async function bModels(env) {
   if (list.length) await bPut(env, 'models', {at: Date.now(), list});
   return [primary].concat(list);
 }
+// Gemini 호출 주소. CF_ACCOUNT_ID·AI_GATEWAY_ID가 있으면 Cloudflare AI Gateway(요청·오류·토큰 기록)를 거치고,
+// direct=true(재시도)이거나 설정이 없으면 Google로 바로 간다. 키는 그대로 우리 키(x-goog-api-key)라 Cloudflare 과금 없음.
+function gmUrl(env, path, direct) {
+  const a = env && env.CF_ACCOUNT_ID, g = env && env.AI_GATEWAY_ID;
+  return (!direct && a && g) ? 'https://gateway.ai.cloudflare.com/v1/' + a + '/' + g + '/google-ai-studio/v1beta/' + path
+    : 'https://generativelanguage.googleapis.com/v1beta/' + path;
+}
 async function bGemini(env, prompt, log) {
   const models = (await bModels(env)).slice(0, 3);
-  let last = '';
+  let last = '', gwOff = false;
   for (let i = 0; i < models.length; i++) {
     for (let t = 0; t < 2; t++) {
       if (i || t) await new Promise(r => setTimeout(r, t ? 20000 : 8000));
       const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 100000);
       try {
-        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent', {
+        const r = await fetch(gmUrl(env, 'models/' + models[i] + ':generateContent', gwOff || t > 0), {
           method: 'POST', signal: ac.signal, headers: {'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY},
           body: JSON.stringify({contents: [{parts: [{text: prompt}]}], generationConfig: {temperature: 0.6, maxOutputTokens: 8192, responseMimeType: 'application/json'}})});
         if (r.ok) {
@@ -93,6 +100,7 @@ async function bGemini(env, prompt, log) {
           last = models[i] + ' 빈 응답';
         } else {
           last = models[i] + ' HTTP ' + r.status;
+          if (!gwOff && t === 0 && env.AI_GATEWAY_ID && [400, 401, 403, 404].includes(r.status)) { gwOff = true; log.push('게이트웨이 ' + r.status + ' → Google 직접 호출'); t = -1; continue; }   // 게이트웨이 설정 문제면 직접 호출로 같은 모델 다시
           if (r.status === 404 || r.status === 400) break;               // 이 모델은 못 씀 → 다음 모델
           if (![429, 500, 502, 503, 504].includes(r.status)) throw new Error('Gemini ' + last);
         }

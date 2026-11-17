@@ -152,7 +152,7 @@ async function qAi(env, id) {
     for (const m of models) {
       const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 22000);
       try {
-        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {method: 'POST', signal: ac.signal, headers: {'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY},
+        const r = await fetch((typeof gmUrl === 'function' ? gmUrl(env, 'models/' + m + ':generateContent') : 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent'), {method: 'POST', signal: ac.signal, headers: {'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY},
           body: JSON.stringify({contents: [{parts: [{text: prompt}]}], generationConfig: {temperature: 0.3, maxOutputTokens: 2048, responseMimeType: 'application/json'}})});
         if (!r.ok) { last = m + ' HTTP ' + r.status; continue; }
         const j = await r.json(), t = (((((j.candidates || [])[0] || {}).content || {}).parts || [])[0] || {}).text || '';
