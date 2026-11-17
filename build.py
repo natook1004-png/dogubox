@@ -185,7 +185,7 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
     d = html.escape(desc)
     if kind == 'home':
         lds_obj = [
-            {"@context": "https://schema.org", "@type": "WebSite", "name": site['name'], "alternateName": ["도구박스.kr", "dogubox"], "url": ORIGIN + '/', "inLanguage": "ko", "description": desc},
+            {"@context": "https://schema.org", "@type": "WebSite", "name": site['name'], "alternateName": ["dogubox.kr", "도구박스.kr", "도구박스 장부", "dogubox"], "url": ORIGIN + '/', "inLanguage": "ko", "description": desc},
             {"@context": "https://schema.org", "@type": "Organization", "name": site['name'], "url": ORIGIN + '/', "logo": OG},
         ]
     elif kind == 'guide':
