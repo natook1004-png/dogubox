@@ -20,8 +20,8 @@
       f: ['id', 'kind', 'name', 'brn', 'ceo', 'contact', 'tel', 'email', 'addr', 'term', 'memo', 'st', 'at', 'biz', 'item']},
     products: {t: '품목', h: ['ID', '품목코드', '품명', '규격', '단위', '매입단가', '판매단가', '기초재고', '안전재고', '메모', '상태'],
       f: ['id', 'code', 'name', 'spec', 'unit', 'cost', 'price', 'open', 'safe', 'memo', 'st']},
-    docs: {t: '전표', h: ['ID', '종류', '번호', '날짜', '거래처ID', '거래처', '부가세', '공급가액', '세액', '합계', '원전표ID', '상태', '결제기한', '메모', '제목', '부제목', '작성자', '작성자번호', '받는분', '받는분번호', '추가칸', '추가항목', '칸순서', '반품', '반품원전표ID', '반품사유', '택배사', '송장번호', '보낸링크'],
-      f: ['id', 'type', 'no', 'date', 'pid', 'pname', 'vat', 'sup', 'tax', 'total', 'src', 'st', 'due', 'memo', 'title', 'sub', 'wname', 'wtel', 'rname', 'rtel', 'xcols', 'xrows', 'xorder', 'ret', 'rsrc', 'rwhy', 'ship', 'track', 'share']},
+    docs: {t: '전표', h: ['ID', '종류', '번호', '날짜', '거래처ID', '거래처', '부가세', '공급가액', '세액', '합계', '원전표ID', '상태', '결제기한', '메모', '제목', '부제목', '작성자', '작성자번호', '받는분', '받는분번호', '추가칸', '추가항목', '칸순서', '반품', '반품원전표ID', '반품사유', '택배사', '송장번호', '보낸링크', '사진'],
+      f: ['id', 'type', 'no', 'date', 'pid', 'pname', 'vat', 'sup', 'tax', 'total', 'src', 'st', 'due', 'memo', 'title', 'sub', 'wname', 'wtel', 'rname', 'rtel', 'xcols', 'xrows', 'xorder', 'ret', 'rsrc', 'rwhy', 'ship', 'track', 'share', 'pics']},
     lines: {t: '전표품목', h: ['전표ID', '순번', '품목ID', '품명', '규격', '수량', '단가', '공급가액', '세액', '비고', '추가값'],
       f: ['did', 'n', 'prod', 'name', 'spec', 'qty', 'price', 'sup', 'tax', 'note', 'xvals']},
     pays: {t: '수금지급', h: ['ID', '날짜', '구분', '거래처ID', '거래처', '금액', '방법', '전표ID', '메모', '상태'],
@@ -1441,11 +1441,109 @@
       apply(moveColKeyBy(formOrder(), key, e.key === 'ArrowLeft' ? -1 : 1), key, h.tagName);
     });
   }
+  // ---------- 문서 사진 (2026-11-18) ----------
+  // 견적서·거래명세서·발주서·입고에 사진을 붙인다(붙여넣기·고르기). 구글 시트 모드는 내 구글 드라이브 장부 폴더, 체험·브라우저 모드는 이 브라우저(IndexedDB)에 저장.
+  // 문서에는 사진 위치(품목표 위·아래·메모 아래)·크기·설명만 'pics' 칸에 JSON으로 남는다.
+  var PIC = {}, PIC_MAX = 6, PIC_POS = [['after', '품목표 아래'], ['top', '품목표 위'], ['bottom', '메모 아래']], PIC_W = [[33, '작게'], [50, '중간'], [100, '크게']];
+  function picParse(s) { try { var a = JSON.parse(s || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && /^[gi]:[\w-]{4,80}$/.test(x.r); }).slice(0, PIC_MAX).map(function (x) { return {r: x.r, pos: /^(top|after|bottom)$/.test(x.pos) ? x.pos : 'after', w: [33, 50, 100].indexOf(+x.w) >= 0 ? +x.w : 50, c: String(x.c || '').slice(0, 60)}; }) : []; } catch (e) { return []; } }
+  function picDb() { return new Promise(function (res, rej) { var q = indexedDB.open('dgb-ledger-pics', 1); q.onupgradeneeded = function () { q.result.createObjectStore('p'); }; q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; }); }
+  function picIdb(op, k, v) { return picDb().then(function (db) { return new Promise(function (res, rej) { var t = db.transaction('p', op === 'get' ? 'readonly' : 'readwrite'), s = t.objectStore('p'), r = op === 'get' ? s.get(k) : s.put(v, k); r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }); }
+  function picShrink(file) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { var s = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function (b) { b ? res({blob: b, url: c.toDataURL('image/jpeg', 0.85)}) : rej(new Error('PIC')); }, 'image/jpeg', 0.85); };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('PIC_READ')); }; im.src = u;
+    });
+  }
+  function picStore(file) {
+    return picShrink(file).then(function (p) {
+      if (mode === 'sheet') return getToken().then(folderId).then(function (fid) {
+        var fd = new FormData(); fd.append('metadata', new Blob([JSON.stringify({name: '문서사진_' + today() + '.jpg', parents: [fid]})], {type: 'application/json'})); fd.append('file', p.blob, 'photo.jpg');
+        return apiFetch('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {body: fd}).then(function (j) { var r = 'g:' + j.id; PIC[r] = p.url; return r; });
+      });
+      var k = 'i:' + uid('P'); return picIdb('put', k, p.url).then(function () { PIC[k] = p.url; return k; });
+    });
+  }
+  function picLoad(r) {
+    if (PIC[r]) return Promise.resolve(PIC[r]);
+    if (r.indexOf('i:') === 0) return picIdb('get', r).then(function (u) { if (u) PIC[r] = u; return u || ''; }).catch(function () { return ''; });
+    if (mode !== 'sheet') return Promise.resolve('');
+    return getToken().then(function () { return apiFetch('GET', DRIVE + '/' + r.slice(2) + '?alt=media'); }).then(function (blob) { return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { PIC[r] = /^data:image\//.test(fr.result) ? fr.result : ''; res(PIC[r]); }; fr.onerror = function () { res(''); }; fr.readAsDataURL(blob); }); }).catch(function () { return ''; });
+  }
+  function picsReady(d) { var a = picParse(d && d.pics); return a.length ? Promise.all(a.map(function (x) { return picLoad(x.r); })) : Promise.resolve([]); }
+  function picHtml(d, pos) {
+    var a = picParse(d && d.pics).filter(function (x) { return x.pos === pos && PIC[x.r]; }); if (!a.length) return '';
+    return '<div class="pics">' + a.map(function (x) { return '<figure style="width:' + (x.w === 100 ? 100 : x.w - 2) + '%"><img src="' + esc(PIC[x.r]) + '" alt="' + esc(x.c || '첨부 사진') + '">' + (x.c ? '<figcaption>' + esc(x.c) + '</figcaption>' : '') + '</figure>'; }).join('') + '</div>';
+  }
+  function picsBox(d) {
+    return '<div class="wide lg-pics" id="lg-pics"><input type="hidden" name="pics" value="' + esc(JSON.stringify(picParse(d.pics))) + '"><div class="lg-pich"><b>사진</b> <button type="button" class="lg-btn sm" data-act="pic-add">' + ico('plus') + '사진 추가</button><input type="file" id="lg-pic-file" accept="image/*" multiple hidden><span class="lg-mute">복사한 사진은 이 창 아무 곳에서 붙여넣기(Ctrl+V) · 문서마다 ' + PIC_MAX + '장</span></div><div id="lg-picl"></div></div>';
+  }
+  function picsWire(form) {
+    var box = $('#lg-pics', form); if (!box) return;
+    var hid = form.elements.pics, fi = $('#lg-pic-file', form);
+    function get() { return picParse(hid.value); }
+    function set(a) { hid.value = JSON.stringify(a); paint(); form.dispatchEvent(new Event('input', {bubbles: true})); }
+    function paint() {
+      var a = get();
+      $('#lg-picl', form).innerHTML = a.map(function (x, i) {
+        return '<div class="lg-pici" data-i="' + i + '"><img src="' + esc(PIC[x.r] || '') + '" alt="첨부 사진 ' + (i + 1) + '"><div class="lg-pico">'
+          + '<select data-pk="pos" aria-label="사진 위치">' + PIC_POS.map(function (p) { return '<option value="' + p[0] + '"' + (x.pos === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>'
+          + '<select data-pk="w" aria-label="사진 크기">' + PIC_W.map(function (p) { return '<option value="' + p[0] + '"' + (x.w === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>'
+          + '<input data-pk="c" maxlength="60" placeholder="설명 (선택)" value="' + esc(x.c) + '" aria-label="사진 설명">'
+          + '<span><button type="button" class="lg-btn sm" data-pm="-1" aria-label="앞으로"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="lg-btn sm" data-pm="1" aria-label="뒤로"' + (i < a.length - 1 ? '' : ' disabled') + '>↓</button><button type="button" class="lg-btn sm danger" data-pm="x" aria-label="사진 빼기">×</button></span></div></div>';
+      }).join('');
+      a.forEach(function (x) { if (!PIC[x.r]) picLoad(x.r).then(function (u) { if (u) { var im = $('[data-i] img[src=""]', form); if (im) paint(); } }); });
+    }
+    function add(files) {
+      var room = PIC_MAX - get().length; files = files.filter(function (f) { return /^image\//.test(f.type); }).slice(0, Math.max(0, room));
+      if (!files.length) { toast(room > 0 ? '사진 파일만 넣을 수 있습니다.' : '사진은 문서마다 ' + PIC_MAX + '장까지입니다.', true); return; }
+      toast('사진 ' + files.length + '장 넣는 중…');
+      files.reduce(function (p, f) { return p.then(function () { return picStore(f).then(function (r) { var a = get(); a.push({r: r, pos: 'after', w: files.length > 1 ? 50 : 100, c: ''}); set(a); }); }); }, Promise.resolve())
+        .then(function () { toast('사진을 넣었습니다. 위치·크기를 고를 수 있습니다.'); })
+        .catch(function () { toast(mode === 'sheet' ? '사진을 구글 드라이브에 저장하지 못했습니다. 연결을 확인하세요.' : '사진을 저장하지 못했습니다.', true); });
+    }
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('[data-act="pic-add"]')) { e.stopPropagation(); fi.click(); return; }
+      var b = e.target.closest('[data-pm]'); if (!b) return; e.stopPropagation();
+      var i = +b.closest('[data-i]').getAttribute('data-i'), a = get(), m = b.getAttribute('data-pm');
+      if (m === 'x') a.splice(i, 1); else { var j = i + (+m); if (j < 0 || j >= a.length) return; var t = a[i]; a[i] = a[j]; a[j] = t; }
+      set(a);
+    }, true);
+    box.addEventListener('change', function (e) { var k = e.target.getAttribute('data-pk'); if (!k) return; var i = +e.target.closest('[data-i]').getAttribute('data-i'), a = get(); a[i][k] = k === 'w' ? +e.target.value : e.target.value; hid.value = JSON.stringify(a); form.dispatchEvent(new Event('input', {bubbles: true})); });
+    box.addEventListener('input', function (e) { if (e.target.getAttribute('data-pk') !== 'c') return; var i = +e.target.closest('[data-i]').getAttribute('data-i'), a = get(); a[i].c = e.target.value.slice(0, 60); hid.value = JSON.stringify(a); });
+    fi.onchange = function () { add([].slice.call(fi.files)); fi.value = ''; };
+    form.addEventListener('paste', function (e) { var fs = [].slice.call((e.clipboardData || {}).items || []).filter(function (x) { return x.kind === 'file' && /^image\//.test(x.type); }).map(function (x) { return x.getAsFile(); }); if (fs.length) { e.preventDefault(); add(fs); } });
+    form.addEventListener('dragover', function (e) { if (e.dataTransfer && [].some.call(e.dataTransfer.types || [], function (t) { return t === 'Files'; }) && e.target.closest('#lg-pics')) e.preventDefault(); });
+    box.addEventListener('drop', function (e) { var fs = [].slice.call((e.dataTransfer || {}).files || []).filter(function (f) { return /^image\//.test(f.type); }); if (fs.length) { e.preventDefault(); e.stopPropagation(); add(fs); } });
+    paint();
+  }
+  // ---------- 문서 모양 그대로 보며 작성 (2026-11-18) ----------
+  function formDoc(form, d, type) {
+    var k = captureDoc() || {}, pid = form.pid.value, pt = byId('partners', pid) || {}, vat = form.vat.value, s1 = 0, s2 = 0, xn = JSON.parse(k.xcols || '[]').length;
+    var L = $$('#lg-lb tr', form).map(function (tr) { return readLine(tr, xn); }).filter(function (l) { return String(l.name || '').trim() || num(l.qty) || num(l.price); }).map(function (l) { var c = calcLine(num(l.qty), num(l.price), vat); s1 += c.sup; s2 += c.tax; return {name: l.name, spec: l.spec, note: l.note, xvals: l.xvals || '[]', qty: num(l.qty), price: num(l.price), sup: c.sup, tax: c.tax}; });
+    return {id: '_pv', type: type, no: d.no || '(저장 때 번호)', date: k.date, pid: pid, pname: pt.name || '', vat: vat, sup: s1, tax: s2, total: s1 + s2, memo: k.memo || '', title: k.title || '', sub: k.sub || '', wname: k.wname || '', wtel: k.wtel || '', rname: k.rname || '', rtel: k.rtel || '', xcols: k.xcols, xrows: k.xrows, xorder: k.xorder, pics: form.elements.pics ? form.elements.pics.value : '', ret: d.ret || '', _L: L};
+  }
+  function pvWire(form, d, type) {
+    var dlg = form.closest('.lg-dlg') || $('#lg-dlg'), btn = $('[data-act="pv-toggle"]', form), tmr = null, frame = null;
+    if (!btn || !dlg) return;
+    function draw() { if (!frame) return; var td = formDoc(form, d, type); picsReady(td).then(function () { try { frame.srcdoc = docHtml(td); } catch (e) {} }); }
+    function fit() { if (!frame) return; var w = frame.parentNode.clientWidth; frame.style.transform = 'scale(' + Math.min(1, w / 794) + ')'; frame.parentNode.style.height = Math.round(1123 * Math.min(1, w / 794)) + 'px'; }
+    btn.onclick = function () {
+      var on = !dlg.classList.contains('lg-pvon');
+      dlg.classList.toggle('lg-pvon', on); btn.setAttribute('aria-pressed', on); btn.innerHTML = on ? '문서 모양 닫기' : '문서 모양으로 보며 쓰기';
+      var pane = $('#lg-pvpane', dlg);
+      if (on && !pane) { pane = document.createElement('div'); pane.id = 'lg-pvpane'; pane.className = 'lg-pvpane'; pane.innerHTML = '<div class="lg-pvh"><b>보낼 문서 모양</b><span class="lg-mute">왼쪽에서 고치면 바로 바뀝니다</span><button type="button" class="lg-btn sm lg-pvx">닫기</button></div><div class="lg-pvbox"><iframe title="문서 미리보기" tabindex="-1" sandbox="allow-same-origin"></iframe></div>'; dlg.appendChild(pane); frame = $('iframe', pane); $('.lg-pvx', pane).onclick = function () { btn.click(); }; }
+      if (on) { frame = $('iframe', pane); fit(); draw(); } else if (pane) { pane.remove(); frame = null; }
+    };
+    form.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(draw, 350); });
+    form.addEventListener('change', function () { clearTimeout(tmr); tmr = setTimeout(draw, 200); });
+    window.addEventListener('resize', fit);
+  }
   function docForm(type, d, from, copy) {
     var T = DOCT[type], isNew = !d, isBizDoc = type === 'quote' || type === 'stmt' || type === 'po';
     if (!d) {
       d = {type: type, date: today(), vat: from && from.vat || 'ex', pid: from && from.pid || '', memo: from && from.memo || '', title: '', sub: '', wname: S.meta.ceo || '', wtel: S.meta.tel || '', rname: '', rtel: '', xcols: '', xrows: '', xorder: ''};
-      if (from && copy) { d.title = from.title || ''; d.sub = from.sub || ''; d.wname = from.wname || d.wname; d.wtel = from.wtel || d.wtel; d.rname = from.rname || ''; d.rtel = from.rtel || ''; d.vat = from.vat; d.pid = from.pid; d.memo = from.memo || ''; d.xcols = from.xcols || ''; d.xrows = from.xrows || ''; d.xorder = from.xorder || ''; }
+      if (from && copy) { d.pics = from.pics || ''; d.title = from.title || ''; d.sub = from.sub || ''; d.wname = from.wname || d.wname; d.wtel = from.wtel || d.wtel; d.rname = from.rname || ''; d.rtel = from.rtel || ''; d.vat = from.vat; d.pid = from.pid; d.memo = from.memo || ''; d.xcols = from.xcols || ''; d.xrows = from.xrows || ''; d.xorder = from.xorder || ''; }
     }
     var lines = d.id ? linesOf(d.id) : (from ? (from._lines || linesOf(from.id)) : []);
     if (!lines.length) lines = [{}, {}];
@@ -1463,6 +1561,7 @@
       + '<label class="lg-btn lg-file lg-fill-cam">사진 찍기<input type="file" id="lg-fill-cam" accept="image/*" capture="environment"></label>'
       + '<span class="lg-mute">엑셀·CSV·PDF·워드(docx)·사진(JPG·PNG·WEBP·HEIC)을 끌어다 놓거나 고르세요. 휴대폰은 카메라·사진에서 고를 수 있습니다. 파일은 이 브라우저 안에서만 읽고 서버로 보내지 않습니다. 적용해도 자동으로 저장되지 않습니다.</span></div><div id="lg-fill-box" hidden></div></div>';
     openModal(dlgHead((isNew ? '새 ' : '') + T.nm + (d.no ? ' <small>' + esc(d.no) + '</small>' : '')) + '<form id="lg-df" class="lg-form">'
+      + (showCols ? '<div class="wide lg-pvbar"><button type="button" class="lg-btn" data-act="pv-toggle" aria-pressed="false">문서 모양으로 보며 쓰기</button></div>' : '')
       + aiBar
       + '<datalist id="lg-pl">' + S.products.filter(live).map(function (p) { return '<option value="' + esc(p.name) + '">' + esc((p.spec ? p.spec + ' · ' : '') + won(T.side === 'sale' ? p.price : p.cost) + '원') + '</option>'; }).join('') + '</datalist>'
       + '<label class="wide2"><span>거래처 *</span><select name="pid" required autofocus>' + partnerOptions(T.side, d.pid) + '</select></label>'
@@ -1473,9 +1572,11 @@
       + '<div class="wide lg-lines"><table><thead>' + lineHead(xcols, order) + '</thead><tbody id="lg-lb">' + lines.map(function (l) { return lineRow(l, xcols, order); }).join('') + '</tbody></table><button type="button" class="lg-link" data-act="line-add">+ 줄 추가</button></div>'
       + '<div class="wide lg-sum"><span>공급가액 <b id="lg-s1">0</b></span><span>세액 <b id="lg-s2">0</b></span><span class="tot">합계 <b id="lg-s3">0</b>원</span></div>'
       + xrowBox
+      + (showCols ? picsBox(d) : '')
       + fld('memo', '메모 (문서 하단 특이사항)', d.memo, 'maxlength="300"', 'wide')
       + '<p class="lg-err" hidden></p>' + (type === 'quote' || type === 'stmt' || type === 'po' ? '<p class="lg-mute wide">보내기는 상대의 메일·문자 앱만 엽니다. 도구박스가 문서를 대신 보내거나 보관하지 않습니다.</p>' : '') + '<div class="lg-fa"><button type="button" class="lg-btn" data-act="close">닫기</button>' + (type === 'quote' || type === 'stmt' || type === 'po' ? '<button type="submit" class="lg-btn" data-then="send">저장하고 보내기</button><button type="submit" class="lg-btn" data-then="print">저장하고 인쇄</button>' : '') + '<button class="lg-btn pri" type="submit">저장</button></div></form>', true);
     var form = $('#lg-df');
+    if (showCols) { picsWire(form); pvWire(form, d, type); }
     function sums() {
       var vat = form.vat.value, s1 = 0, s2 = 0;
       $$('#lg-lb tr').forEach(function (tr) { var c = calcLine($('.l-qty', tr).value, $('.l-price', tr).value, vat); s1 += c.sup; s2 += c.tax; $('.l-amt', tr).textContent = won(c.sup + c.tax); });
@@ -1554,7 +1655,7 @@
       var rec = d.id ? byId('docs', d.id) : {id: uid('D'), type: type, no: nextNo(type, date), st: '', src: from && !copy ? from.id : ''};
       var s1 = 0, s2 = 0;
       var newLines = L.map(function (l, i) { var c = calcLine(l.qty, l.price, vat); s1 += c.sup; s2 += c.tax; return {did: rec.id, n: i + 1, prod: l.prod, name: l.name, spec: l.spec, note: l.note || '', xvals: l.xvals || '[]', qty: l.qty, price: Math.round(l.price), sup: c.sup, tax: c.tax}; });
-      rec.date = date; rec.pid = pid; rec.pname = partner.name; rec.vat = vat; rec.sup = s1; rec.tax = s2; rec.total = s1 + s2; rec.memo = form.memo.value.trim();
+      rec.date = date; rec.pid = pid; rec.pname = partner.name; rec.vat = vat; rec.sup = s1; rec.tax = s2; rec.total = s1 + s2; rec.memo = form.memo.value.trim(); if (form.elements.pics) rec.pics = JSON.stringify(picParse(form.elements.pics.value));
       if (isBizDoc) {
         rec.title = (form.title && form.title.value.trim()) || ''; rec.sub = (form.sub && form.sub.value.trim()) || ''; rec.wname = (form.wname && form.wname.value.trim()) || ''; rec.wtel = (form.wtel && form.wtel.value.trim()) || ''; rec.rname = (form.rname && form.rname.value.trim()) || ''; rec.rtel = (form.rtel && form.rtel.value.trim()) || '';
         rec.xcols = JSON.stringify(xc); rec.xrows = JSON.stringify(readXrows()); rec.xorder = JSON.stringify(normalizeColOrder(formOrder(), xc)); S.meta.xcols = rec.xcols; S.meta.xorder = rec.xorder; touch('info');
@@ -2389,7 +2490,7 @@
     var xc = docXcols(d), order = docXorder(d, xc, false), plan = docColPlan(order, xc);
     var left = d.type === 'po' ? {t: '수신', o: pt, seal: false} : {t: '공급받는자', o: pt, seal: false};
     var right = d.type === 'po' ? {t: '발주자', o: me, seal: true} : {t: '공급자', o: me, seal: true};
-    return {T: T, me: me, pt: pt, L: linesOf(d.id), xc: xc, order: order, plan: plan, xrows: docXrows(d), left: left, right: right, widths: docItemColWidths(plan)};
+    return {T: T, me: me, pt: pt, L: d._L || linesOf(d.id), xc: xc, order: order, plan: plan, xrows: docXrows(d), left: left, right: right, widths: docItemColWidths(plan)};
   }
   function docMemoText(d, me) {
     me = me || {};
@@ -2454,16 +2555,18 @@
       + '.items td{font-size:11.5px}.wrap{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.c{text-align:center}'
       + '.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.n.sm{font-size:10px;padding:4px 2px}.n.xs{font-size:9px;letter-spacing:-0.2px;padding:4px 1px}'
       + '.tot td{font-weight:700;background:#fafafa}.xrows{margin:8px 0 0;font-size:12px}.xrows p{margin:2px 0}'
-      + '.memo{margin-top:8px;border:1px solid #222;padding:8px;min-height:36px;white-space:pre-wrap;font-size:12px}.foot{margin:6px 0 0;color:#555;font-size:11px}';
+      + '.memo{margin-top:8px;border:1px solid #222;padding:8px;min-height:36px;white-space:pre-wrap;font-size:12px}.foot{margin:6px 0 0;color:#555;font-size:11px}'
+      + '.pics{display:flex;flex-wrap:wrap;gap:2%;margin:8px 0;page-break-inside:avoid}.pics figure{margin:0 0 6px;page-break-inside:avoid}.pics img{width:100%;height:auto;max-height:520px;object-fit:contain;border:1px solid #bbb;display:block}.pics figcaption{font-size:11px;text-align:center;color:#333;margin-top:2px}';
     return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(T.nm + '_' + (d.pname || '') + '_' + (d.no || '')) + '</title><style>' + css + '</style></head><body>'
       + '<h1>' + (d.ret === 'y' ? '반 품 ' : '') + T.title + '</h1>' + (d.sub ? '<p class="docsu">' + esc(d.sub) + '</p>' : '')
       + '<div class="meta"><span>' + esc(docNoLabel(d.type)) + ': ' + esc(d.no || '') + '</span><span>' + esc(docDateLabel(d.type)) + ': ' + dot(d.date) + '</span></div>'
       + (d.title ? '<p class="dt">제목: ' + esc(d.title) + '</p>' : '') + who
       + '<div class="two">' + partyBox(B.left) + partyBox(B.right) + '</div>'
+      + picHtml(d, 'top')
       + '<div class="sum"><span>' + esc(T.say || '') + '</span><b>합계금액: 일금 ' + hangul(d.total) + '원정 (\u20A9' + won(d.total) + ')</b></div>'
       + '<table class="items">' + cgrp + '<thead>' + iHead + '</thead><tbody>' + rows + tot + '</tbody></table>'
-      + xrowHtml
-      + '<div class="memo">' + esc(docMemoText(d, me)) + '</div>'
+      + xrowHtml + picHtml(d, 'after')
+      + '<div class="memo">' + esc(docMemoText(d, me)) + '</div>' + picHtml(d, 'bottom')
       + (d.type === 'quote' ? '<p class="foot">견적 유효기간: 견적일로부터 30일</p>' : '')
       + '<p class="foot">도구박스 장부(dogubox.kr/ledger/)로 작성</p></body></html>';
   }
@@ -2485,7 +2588,8 @@
       body.appendChild(img);
     });
   }
-  function docCanvas(d) { // 문서 HTML → 캔버스 (PDF·JPG·클립보드 공용). docHtml과 같은 날인·칸 순서를 그린다.
+  function docCanvas(d) { return picsReady(d).then(function () { return docCanvas0(d); }); }
+  function docCanvas0(d) { // 문서 HTML → 캔버스 (PDF·JPG·클립보드 공용). docHtml과 같은 날인·칸 순서를 그린다.
     return load('h2c').then(function () {
       return new Promise(function (res, rej) {
         var f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.setAttribute('sandbox', 'allow-same-origin');
@@ -2887,7 +2991,7 @@
   function canShareFile(fl) { try { return !!(navigator.share && navigator.canShare && navigator.canShare({files: [fl || new File(['x'], 'a.pdf', {type: 'application/pdf'})]})); } catch (e) { return false; } }
   function sendDoc(d) { // 보내기 창: 받는 사람·제목·본문을 고치고 문서를 미리 본 뒤 Gmail·메일 앱·문자·복사 중 고름. 서버로 보내지 않음
     if (!d || !docSendable(d.type)) return;
-    ensureSealThen(function () { sendDocOpen(d); });
+    ensureSealThen(function () { picsReady(d).then(function () { sendDocOpen(d); }); });
   }
   function sendDocOpen(d) {
     var pt = byId('partners', d.pid) || {}, msg = docMessage(d), T = DOCT[d.type], tel = String(pt.tel || '').replace(/[^\d+]/g, '');
@@ -2988,7 +3092,8 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }).catch(manual);
     else manual();
   }
-  function printDoc(d) {
+  function printDoc(d) { picsReady(d).then(function () { printDoc0(d); }); }
+  function printDoc0(d) {
     var html = docHtml(d);
     var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f);
     var dd = f.contentWindow.document; dd.open(); dd.write(html); dd.close();
