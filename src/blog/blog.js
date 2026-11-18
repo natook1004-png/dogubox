@@ -9,6 +9,28 @@
 // 바인딩·키가 없으면 /blog/는 '준비 중'(noindex)만 보여 주고 아무것도 호출하지 않는다.
 const BLOG_MAX_POSTS = 400;
 const BLOG_PER_DAY = 2;
+// 2026-11-18 사용자 결정(점검15): 자동 글은 주 3편·하루 1편까지. 공개 기준 강화(3,000자·같은 제목 틀·상투어·확인 안 된 단정).
+const BLOG_WEEKLY = 3;
+const BLOG_PUB_MIN_CHARS = 3000;
+const BLOG_CLICHE = /(중요합니다|손쉽게|간편하게|다양한|효율적으로|효율적인|필수적|완벽하게|한눈에)/g;
+const BLOG_STYLE_RULE = '확인하지 않은 일을 단정하지 않는다(예: "채용 시스템이 자동으로 오류를 낸다" 대신 "제출처에 따라 열리지 않을 수 있다"). "중요합니다·손쉽게·간편하게·다양한·효율적" 같은 상투어는 글 전체에서 3번 이하. 다른 글과 같은 제목 틀("[서류명] PDF [작업] 방법")을 피하고, 이 주제에만 있는 상황·예시를 넣는다. 본문은 3,000자 이상.';
+function bWeeklyCap(env, cfg) { const n = parseInt((cfg && cfg.weekly) || (env && env.BLOG_WEEKLY_POSTS) || BLOG_WEEKLY, 10); return Number.isFinite(n) && n >= 1 && n <= 14 ? n : BLOG_WEEKLY; }
+function bWeekCount(idx, today) {
+  const from = new Date(Date.parse(today + 'T00:00:00Z') - 6 * 86400e3).toISOString().slice(0, 10);
+  return idx.filter(x => x.status !== 'trash' && x.created && x.created.slice(0, 10) >= from && x.created.slice(0, 10) <= today).length;
+}
+// 제목 틀: 'PDF' 뒤의 작업 말이 기존 공개 글과 같으면 같은 틀로 본다 (서류 이름만 바꾼 글 방지)
+function bTitleFrame(t) { const m = String(t || '').replace(/\s+/g, ' ').match(/PDF\s*(.*)$/i); return m ? m[1].replace(/[^가-힣a-z0-9]/gi, '') : ''; }
+function bPubGate(art, chars, idx) {
+  const why = [];
+  if ((chars || 0) < BLOG_PUB_MIN_CHARS) why.push('본문 ' + (chars || 0) + '자(자동 공개는 ' + BLOG_PUB_MIN_CHARS + '자 이상)');
+  const text = [art.title, art.desc].concat(art.summary || [], ...(art.sections || []).map(x => [x.h2].concat(x.p || [], x.steps || [], [x.tip || ''])), ...(art.faq || []).map(f => [f.q, f.a])).join(' ');
+  const cl = (text.match(BLOG_CLICHE) || []).length;
+  if (cl > 3) why.push('상투어 ' + cl + '번(3번까지)');
+  const fr = bTitleFrame(art.title);
+  if (fr && fr.length >= 4) { const same = (idx || []).find(x => x.status === 'pub' && x.title !== art.title && bTitleFrame(x.title) && bSim(bTitleFrame(x.title), fr) >= 0.6); if (same) why.push('같은 제목 틀: ' + String(same.title).slice(0, 30)); }
+  return why;
+}
 const BLOG_CAT_SLUG = {'서류·민원': 'documents', 'PDF·문서': 'pdf', '사진·이미지': 'photo', '온라인 판매': 'seller', '경제': 'money'};
 const bCatOf = slug => Object.keys(BLOG_CAT_SLUG).find(k => BLOG_CAT_SLUG[k] === slug) || '';
 const BLOG_DEFAULT_MODEL = 'gemini-3.6-flash';
@@ -156,9 +178,10 @@ function bArticlePrompt(tp, today) {
     '5. 과장·광고 문구, 근거 없는 "100%", "무조건" 금지. 존댓말, 짧은 문장.',
     '6. 다른 사이트(정부24·홈택스 등)의 출력·저장·다운로드 방법을 단정하지 않는다. 예: 정부24 문서는 위·변조 방지 출력이라 일반 "PDF로 저장" 프린터가 막힐 수 있다 → "공식 안내에서 전자문서 발급·저장 방법을 확인"으로 쓴다.',
     '7. 유효기간·제출 기한·용량 제한처럼 기관마다 다른 기준은 "제출처마다 다르니 공고문·안내 확인"으로 쓰고, 숫자는 예시로만 든다.',
+    '8. ' + BLOG_STYLE_RULE,
     '', '[구성]', '- title: 45자 이내, 핵심 검색어로 시작', '- desc: 80~150자 요약 (검색결과 설명)',
     '- slug: 영문 소문자·숫자·하이픈 3~8단어 (예: merge-resident-registration-pdf)',
-    '- summary: 핵심 3줄 (각 60자 이내)', '- sections: 5~7개. 각 {h2, p:[문단 2~3개, 각 80~220자], steps:[선택, 순서가 있으면 3~6단계], tip:선택 한 문장, tool:선택 도구 slug}',
+    '- summary: 핵심 3줄 (각 60자 이내)', '- sections: 5~7개. 각 {h2, p:[문단 3~4개, 각 120~300자], steps:[선택, 순서가 있으면 3~6단계], tip:선택 한 문장, tool:선택 도구 slug}',
     '  첫 섹션은 "어떤 경우에 필요한가", 마지막 섹션은 "자주 하는 실수와 확인할 것"',
     '- faq: 3~5개 {q, a} (a는 60~200자)', '- tools: 연결할 도구 slug 1~3개 (아래 목록에서만)', '- sources: [{name, url}]',
     '- photo_queries: 무료 사진 검색용 영어 검색어 3개 (예: "office documents desk", "laptop paperwork"). 상황을 보여 주는 일반 장면. 상표·로고·글자·특정 인물 금지',
@@ -298,7 +321,7 @@ async function bQualityBody(env, opt, idx, today, daily, log, cfg) {
   if (!q.length) throw new Error('주제 대기열이 비었습니다');
   const tp = q[0];
   log.push('주제 ' + tp.t);
-  const learned = await bJSON(env, 'learned', []);
+  const learned = [{rule: BLOG_STYLE_RULE}].concat(await bJSON(env, 'learned', []));
   const pipe = await bWritePipeline(tp, async (prompt) => (await bGemini(env, prompt, log)).text, {learned, today, tools: BLOG_TOOLS, hosts: BLOG_OFFICIAL});
   const parsed = bParseJSON(pipe.raw);
   parsed.examples = pipe.art.examples;
@@ -323,6 +346,7 @@ async function bQualityBody(env, opt, idx, today, daily, log, cfg) {
   if (decision.status === 'pub' && !(cfg && cfg.auto)) { decision.status = 'draft'; decision.reasons = ['자동 공개 꺼짐 — 승인 대기']; }
   // 예비 모델(Workers AI)로 쓴 글은 기준을 넘어도 자동 공개하지 않고 사람 확인을 기다린다.
   if (decision.status === 'pub' && log.some(l => /→ Workers AI/.test(String(l)))) { decision.status = 'draft'; decision.reasons = ['Workers AI 예비 모델로 작성 — 사람 확인 후 공개']; }
+  if (decision.status === 'pub') { const g = bPubGate(v.art, v.chars, idx); if (g.length) { decision.status = 'draft'; decision.reasons = ['공개 기준 강화 — 사람 확인 후 공개'].concat(g); } }
   v.flags = v.flags.concat(decision.reasons);
   const saved = await bStorePost(env, idx, v, tp, {today, log, status: decision.status, model: 'quality', topics: q.slice(1), score: score.score, reasons: decision.reasons, breakdown: score.checks.map(c => ({id: c.id, pass: c.pass, points: c.points, max: c.max, reason: c.reason})), photos});
   log.push('점수 ' + score.score + (decision.status === 'pub' ? ' 공개' : decision.pass ? ' 승인 대기(자동 공개 꺼짐)' : ' 보류'));
@@ -343,6 +367,9 @@ async function blogRun(env, opt = {}) {
   const qualityOn = String(env.BLOG_QUALITY || '') === '1';
   const todayN = bTodayCount(idx, today, qualityOn);
   if (!opt.force && todayN >= daily) return {state: 'SKIP', msg: '오늘 ' + todayN + '편 완료'};
+  const weekly = bWeeklyCap(env, cfg), weekN = bWeekCount(idx, today);
+  if (!opt.force && weekN >= weekly) return {state: 'SKIP', msg: '최근 7일 ' + weekN + '편 — 주 ' + weekly + '편 한도'};
+  if (!opt.force && todayN >= 1) return {state: 'SKIP', msg: '오늘 1편 완료(하루 1편까지)'};
   if (!opt.force && !bSlotAllowed(bCronSlotIndex(new Date()), todayN, daily)) return {state: 'SKIP', msg: '이 시각은 발행 슬롯이 아님 (' + todayN + '/' + daily + ')'};
   let res;
   try {
@@ -376,7 +403,9 @@ async function blogRun(env, opt = {}) {
     if (String(r.model || '').startsWith('workers-ai:')) v.flags.push('Workers AI 예비 모델로 작성 — 자동 공개 보류');
     // '비공식 출처 N개 제외'는 이미 걸러낸 결과를 알려 주는 표시라 공개를 막지 않는다
     const block = v.flags.filter(f => !/^비공식 출처/.test(f));
-    const status = v.issues.length ? 'hold' : (cfg.auto && !block.length ? 'pub' : 'draft');
+    const gate = bPubGate(v.art, v.chars, idx);
+    if (gate.length) v.flags.push('공개 기준 강화 — ' + gate.join(', '));
+    const status = v.issues.length ? 'hold' : (cfg.auto && !block.length && !gate.length ? 'pub' : 'draft');
     const meta = {id, slug, title: v.art.title, desc: v.art.desc, cat: v.art.cat, kw: v.art.kw, tools: v.art.tools, img: (v.art.photos[0] || {}).tiny || '', status, created: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '),
       published: status === 'pub' ? today : '', updated: today, issues: v.issues, flags: v.flags, chars: v.chars, model: r.model, topic: tp.t};
     await bPut(env, 'post:' + id, {meta, art: v.art});
