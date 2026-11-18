@@ -20,8 +20,8 @@
       f: ['id', 'kind', 'name', 'brn', 'ceo', 'contact', 'tel', 'email', 'addr', 'term', 'memo', 'st', 'at', 'biz', 'item']},
     products: {t: '품목', h: ['ID', '품목코드', '품명', '규격', '단위', '매입단가', '판매단가', '기초재고', '안전재고', '메모', '상태'],
       f: ['id', 'code', 'name', 'spec', 'unit', 'cost', 'price', 'open', 'safe', 'memo', 'st']},
-    docs: {t: '전표', h: ['ID', '종류', '번호', '날짜', '거래처ID', '거래처', '부가세', '공급가액', '세액', '합계', '원전표ID', '상태', '결제기한', '메모', '제목', '부제목', '작성자', '작성자번호', '받는분', '받는분번호', '추가칸', '추가항목', '칸순서', '반품', '반품원전표ID', '반품사유', '택배사', '송장번호'],
-      f: ['id', 'type', 'no', 'date', 'pid', 'pname', 'vat', 'sup', 'tax', 'total', 'src', 'st', 'due', 'memo', 'title', 'sub', 'wname', 'wtel', 'rname', 'rtel', 'xcols', 'xrows', 'xorder', 'ret', 'rsrc', 'rwhy', 'ship', 'track']},
+    docs: {t: '전표', h: ['ID', '종류', '번호', '날짜', '거래처ID', '거래처', '부가세', '공급가액', '세액', '합계', '원전표ID', '상태', '결제기한', '메모', '제목', '부제목', '작성자', '작성자번호', '받는분', '받는분번호', '추가칸', '추가항목', '칸순서', '반품', '반품원전표ID', '반품사유', '택배사', '송장번호', '보낸링크'],
+      f: ['id', 'type', 'no', 'date', 'pid', 'pname', 'vat', 'sup', 'tax', 'total', 'src', 'st', 'due', 'memo', 'title', 'sub', 'wname', 'wtel', 'rname', 'rtel', 'xcols', 'xrows', 'xorder', 'ret', 'rsrc', 'rwhy', 'ship', 'track', 'share']},
     lines: {t: '전표품목', h: ['전표ID', '순번', '품목ID', '품명', '규격', '수량', '단가', '공급가액', '세액', '비고', '추가값'],
       f: ['did', 'n', 'prod', 'name', 'spec', 'qty', 'price', 'sup', 'tax', 'note', 'xvals']},
     pays: {t: '수금지급', h: ['ID', '날짜', '구분', '거래처ID', '거래처', '금액', '방법', '전표ID', '메모', '상태'],
@@ -778,6 +778,7 @@
   }
   function render() {
     if (!mode) return;
+    if (inPending() && inOpened !== inPending()) setTimeout(inShow, 200);
     $('#lg-co').textContent = S.meta.name || '회사 이름 없음';
     $('#lg-where').textContent = mode === 'sheet' ? '내 구글 시트에 저장' : '체험 모드 · 이 브라우저에만 저장';
     var sh = $('#lg-sheet'); if (sh) { sh.hidden = mode !== 'sheet'; sh.href = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit'; }
@@ -1443,7 +1444,7 @@
       d = {type: type, date: today(), vat: from && from.vat || 'ex', pid: from && from.pid || '', memo: from && from.memo || '', title: '', sub: '', wname: S.meta.ceo || '', wtel: S.meta.tel || '', rname: '', rtel: '', xcols: '', xrows: '', xorder: ''};
       if (from && copy) { d.title = from.title || ''; d.sub = from.sub || ''; d.wname = from.wname || d.wname; d.wtel = from.wtel || d.wtel; d.rname = from.rname || ''; d.rtel = from.rtel || ''; d.vat = from.vat; d.pid = from.pid; d.memo = from.memo || ''; d.xcols = from.xcols || ''; d.xrows = from.xrows || ''; d.xorder = from.xorder || ''; }
     }
-    var lines = d.id ? linesOf(d.id) : (from ? linesOf(from.id) : []);
+    var lines = d.id ? linesOf(d.id) : (from ? (from._lines || linesOf(from.id)) : []);
     if (!lines.length) lines = [{}, {}];
     var showCols = isBizDoc || type === 'rcpt';
     var xcols = showCols ? docXcols(d) : [], xrows = isBizDoc ? docXrows(d) : [];
@@ -2082,6 +2083,108 @@
       d.ship = v.ship; d.track = t; touch('docs', d); commit(); toast('운송장을 저장했습니다.'); docView(d.id);
     };
   }
+  // ---------- 업체끼리 문서 보내기 (2026-11-18) ----------
+  // 견적서·발주서·거래명세서를 링크로 보낸다. 내용은 브라우저에서 AES-GCM 암호화, 열쇠는 링크 # 뒤에만(근로계약서와 같은 /api/esign/*).
+  // 받는 업체: 링크를 열면 문서 확인 → 승인·거절(1회, 보낸 쪽 문서 화면에 표시) → [내 장부에 넣기]: 견적→발주서, 발주→거래명세서, 거래명세서→입고로 채운 작성 화면.
+  var SHARE_MAP = {quote: 'po', po: 'stmt', stmt: 'rcpt'}, INBOX = 'dgb-ledger-in', inOpened = '';
+  function xb64(bytes) { var s = ''; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function xunb64(s) { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function xrnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  function xkey(raw) { return crypto.subtle.importKey('raw', xunb64(raw), {name: 'AES-GCM'}, false, ['encrypt', 'decrypt']); }
+  function xseal(raw, obj) { var iv = xrnd(12); return xkey(raw).then(function (k) { return crypto.subtle.encrypt({name: 'AES-GCM', iv: iv}, k, new TextEncoder().encode(JSON.stringify(obj))); }).then(function (c) { return {ct: xb64(new Uint8Array(c)), iv: xb64(iv)}; }); }
+  function xopen(raw, ct, iv) { return xkey(raw).then(function (k) { return crypto.subtle.decrypt({name: 'AES-GCM', iv: xunb64(iv)}, k, xunb64(ct)); }).then(function (p) { return JSON.parse(new TextDecoder().decode(p)); }); }
+  function xapi(path, body) { return fetch(path, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body), credentials: 'same-origin'} : {cache: 'no-store', credentials: 'same-origin'}).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); }); }
+  function shareParts(s) { var m = String(s || '').match(/^([\w-]{22})\.([\w-]{43})\.([\w-]{32})$/); return m ? {id: m[1], key: m[2], admin: m[3]} : null; }
+  function shareLink(sp) { return location.origin + '/ledger/#in=' + sp.id + '.' + sp.key; }
+  function shareDoc(d) {
+    var sp = shareParts(d.share); if (sp) { shareBoxModal(d, sp); return; }
+    if (!(window.crypto && crypto.subtle)) { toast('이 브라우저는 암호화를 지원하지 않아 링크를 만들 수 없습니다.', true); return; }
+    var me = S.meta || {}, pt = byId('partners', d.pid) || {};
+    var body = {v: 1, k: 'doc', at: new Date().toISOString(),
+      me: {name: me.name || '', brn: me.brn || '', ceo: me.ceo || '', addr: me.addr || '', tel: me.tel || '', email: me.email || '', bank: me.bank || '', biz: me.biz || '', item: me.item || ''},
+      to: {name: pt.name || d.pname || '', brn: pt.brn || ''},
+      d: {type: d.type, no: d.no, date: d.date, vat: d.vat, sup: num(d.sup), tax: num(d.tax), total: num(d.total), due: d.due || '', memo: d.memo || '', title: d.title || '', sub: d.sub || '', wname: d.wname || '', wtel: d.wtel || ''},
+      L: linesOf(d.id).map(function (l) { return {name: l.name, spec: l.spec || '', qty: num(l.qty), price: num(l.price), sup: num(l.sup), tax: num(l.tax), note: l.note || ''}; })};
+    toast('링크를 만드는 중…');
+    var key = xb64(xrnd(32));
+    xseal(key, body).then(function (c) { return xapi('/api/esign/new', c); }).then(function (r) {
+      if (r.state !== 'OK') { toast(r.state === 'TOO_MANY' ? '오늘 만들 수 있는 링크 수(30건)를 넘었습니다.' : '링크를 만들지 못했습니다. 잠시 뒤 다시 해 주세요.', true); return; }
+      d.share = r.id + '.' + key + '.' + r.admin; touch('docs', d); commit();
+      shareBoxModal(d, shareParts(d.share));
+    }).catch(function () { toast('링크를 만들지 못했습니다. 인터넷 연결을 확인하세요.', true); });
+  }
+  function shareBoxModal(d, sp) {
+    var T = DOCT[d.type], wl = shareLink(sp), pt = byId('partners', d.pid) || {name: d.pname};
+    var txt = (S.meta.name ? S.meta.name + '에서 ' : '') + T.nm + ' ' + d.no + '을(를) 보냈습니다. 확인 후 승인해 주세요.\n' + wl;
+    openModal(dlgHead('링크로 보내기 · ' + esc(T.nm) + ' <span class="lg-no">' + esc(d.no) + '</span>', esc(pt.name || ''))
+      + '<div class="lg-dv"><div class="lg-sub"><b>받는 업체에 보낼 링크</b><input class="lg-share-in" readonly value="' + esc(wl) + '" aria-label="보낼 링크" onclick="this.select()"></div>'
+      + '<p class="lg-mute">받는 쪽은 링크에서 문서를 보고 <b>승인·거절</b>할 수 있고, 도구박스 장부를 쓰면 <b>' + DOCT[SHARE_MAP[d.type]].nm + '</b>로 바로 넣을 수 있습니다. 내용은 암호화되어 30일 보관 뒤 지워지며, 열쇠는 링크에만 있어 도구박스도 읽을 수 없습니다.</p></div>'
+      + '<div class="lg-fa sticky"><button type="button" class="lg-btn pri" data-act="share-copy" data-v="' + esc(txt) + '">링크 복사</button><a class="lg-btn" href="sms:?&body=' + esc(encodeURIComponent(txt)) + '">문자로</a>' + (navigator.share ? '<button type="button" class="lg-btn" data-act="share-native" data-v="' + esc(txt) + '">카톡 등 공유</button>' : '') + '<button type="button" class="lg-btn" data-act="doc-open" data-id="' + esc(d.id) + '">문서로 돌아가기</button></div>', false, true);
+  }
+  // 보낸 문서의 회신(승인·거절) 확인 → 문서 화면의 #lg-share-st 에 표시
+  function shareStatus(d) {
+    var sp = shareParts(d.share), el = $('#lg-share-st'); if (!sp || !el) return;
+    xapi('/api/esign/doc?id=' + sp.id).then(function (r) {
+      var el2 = $('#lg-share-st'); if (!el2) return;
+      if (r.state === 'NOT_FOUND') { el2.innerHTML = '링크로 보냄 · <span class="lg-mute">30일이 지나 링크가 지워졌습니다</span>'; return; }
+      if (r.state !== 'OK') { el2.textContent = '링크로 보냄 · 회신 확인 실패'; return; }
+      if (!r.signed) { el2.innerHTML = '링크로 보냄 · <b>회신 기다리는 중</b> <button type="button" class="lg-link" data-act="share" data-id="' + esc(d.id) + '">링크 다시 보기</button>'; return; }
+      xopen(sp.key, r.sct, r.siv).then(function (a) {
+        var t = new Date(r.sat * 1000 + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+        el2.innerHTML = (a.ok ? '<span class="lg-b green">승인</span>' : '<span class="lg-b red">거절</span>') + ' ' + esc(a.name || '') + ' · ' + esc(t) + (a.note ? '<br><small>' + esc(a.note) + '</small>' : '');
+      }).catch(function () { el2.textContent = '회신을 열지 못했습니다'; });
+    }).catch(function () {});
+  }
+  function inPending() { try { return sessionStorage.getItem(INBOX) || ''; } catch (e) { return ''; } }
+  function inShow() {
+    var pend = inPending(); if (!pend) return; var m = pend.match(/^([\w-]{22})\.([\w-]{43})$/); if (!m) return;
+    inOpened = mode ? pend : '';
+    xapi('/api/esign/doc?id=' + m[1]).then(function (r) {
+      if (r.state === 'NOT_FOUND') { try { sessionStorage.removeItem(INBOX); } catch (e) {} openModal(dlgHead('받은 문서') + '<div class="lg-dv"><p>링크가 만료(30일)되었거나 보낸 업체가 지웠습니다.</p></div>'); return; }
+      if (r.state !== 'OK') { toast('받은 문서를 불러오지 못했습니다. 잠시 뒤 새로고침하세요.', true); return; }
+      return xopen(m[2], r.ct, r.iv).then(function (p) {
+        if (!p || p.k !== 'doc' || !DOCT[p.d.type]) throw new Error('kind');
+        if (r.signed) return xopen(m[2], r.sct, r.siv).then(function (a) { inView(m, p, a, r.sat); });
+        inView(m, p, null, 0);
+      });
+    }).catch(function () { openModal(dlgHead('받은 문서') + '<div class="lg-dv"><p>링크가 잘렸거나 맞지 않습니다. 받은 링크 전체(# 뒤까지)를 그대로 여세요.</p></div>'); });
+  }
+  function inView(m, p, ans, sat) {
+    var T = DOCT[p.d.type], to = SHARE_MAP[p.d.type], me = p.me || {};
+    var rows = (p.L || []).map(function (l) { return '<tr><td>' + esc(l.name) + (l.spec ? '<small>' + esc(l.spec) + '</small>' : '') + '</td><td class="n">' + won(l.qty) + '</td><td class="n">' + won(l.price) + '</td><td class="n">' + won(l.sup) + '</td></tr>'; }).join('');
+    var st = ans ? '<p>' + (ans.ok ? '<span class="lg-b green">승인함</span>' : '<span class="lg-b red">거절함</span>') + ' ' + esc(ans.name || '') + ' · ' + esc(new Date(sat * 1000 + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ')) + '</p>' : '';
+    openModal(dlgHead('받은 ' + esc(T.nm) + ' <span class="lg-no">' + esc(p.d.no) + '</span>', esc(me.name) + '에서 보냄')
+      + '<div class="lg-dv"><div class="lg-dv-amt"><span>합계 · 부가세 ' + esc(ENC.docs.vat[p.d.vat] || '') + '</span><b class="lg-tot">' + won(p.d.total) + '<small>원</small></b></div>'
+      + '<dl class="lg-dl"><div><dt>보낸 업체</dt><dd>' + esc(me.name) + '</dd></div><div><dt>사업자번호</dt><dd>' + esc(me.brn || '–') + '</dd></div><div><dt>대표자</dt><dd>' + esc(me.ceo || '–') + '</dd></div><div><dt>전화</dt><dd>' + esc(me.tel || '–') + '</dd></div><div><dt>날짜</dt><dd>' + dot(p.d.date) + '</dd></div>' + (p.d.due ? '<div><dt>결제 기한</dt><dd>' + dot(p.d.due) + '</dd></div>' : '') + (p.d.title ? '<div class="w"><dt>제목</dt><dd>' + esc(p.d.title) + '</dd></div>' : '') + (me.bank ? '<div class="w"><dt>입금 계좌</dt><dd>' + esc(me.bank) + '</dd></div>' : '') + '</dl>'
+      + '<div class="lg-tw"><table class="lg-tbl"><thead><tr><th>품목</th><th class="n">수량</th><th class="n">단가</th><th class="n">공급가액</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      + (p.d.memo ? '<div class="lg-sub"><b>메모</b><p>' + esc(p.d.memo) + '</p></div>' : '') + st
+      + (ans ? '' : '<form id="lg-inf" class="lg-form"><p class="wide lg-mute">승인·거절은 한 번만 보낼 수 있고, 보낸 업체의 문서 화면에 표시됩니다.</p>' + fld('name', '확인한 사람 *', S.meta.ceo || '', 'maxlength="30" required') + fld('note', '메모 (선택)', '', 'maxlength="200" placeholder="예: 12월 3일 납품 가능"', 'wide') + '<p class="lg-err" hidden></p></form>')
+      + (mode ? '' : '<p class="lg-mute">내 장부에 넣으려면 아래 [닫기] 후 장부를 열거나 체험으로 시작하세요. 이 문서는 다시 보여 드립니다.</p>')
+      + '</div><div class="lg-fa sticky">' + (ans ? '' : '<button type="button" class="lg-btn" data-act="in-ans" data-v="0">거절</button><button type="button" class="lg-btn" data-act="in-ans" data-v="1">승인</button>')
+      + (mode ? '<button type="button" class="lg-btn pri" data-act="in-import">내 장부에 ' + DOCT[to].nm + '로 넣기</button>' : '') + '<button type="button" class="lg-btn" data-act="in-close">닫기</button></div>', false, true);
+    inCur = {m: m, p: p};
+  }
+  var inCur = null;
+  function inAnswer(ok) {
+    if (!inCur) return; var f = $('#lg-inf'); if (!f) return; var v = formVals(f);
+    if (!v.name) return err(f, '확인한 사람 이름을 적어 주세요.');
+    xseal(inCur.m[2], {ok: !!ok, name: v.name, note: v.note || '', at: new Date().toISOString()}).then(function (c) { return xapi('/api/esign/sign', {id: inCur.m[1], sct: c.ct, siv: c.iv}); }).then(function (r) {
+      if (r.state === 'OK' || r.state === 'ALREADY_SIGNED') { toast(ok ? '승인을 보냈습니다.' : '거절을 보냈습니다.'); inShow(); return; }
+      err(f, '보내지 못했습니다. 잠시 뒤 다시 해 주세요.');
+    }).catch(function () { err(f, '보내지 못했습니다. 인터넷 연결을 확인하세요.'); });
+  }
+  function inImport() {
+    if (!inCur || !mode) return; var p = inCur.p, me = p.me || {}, to = SHARE_MAP[p.d.type], digits = String(me.brn || '').replace(/\D/g, '');
+    var pt = S.partners.filter(function (x) { return live(x) && ((digits && String(x.brn || '').replace(/\D/g, '') === digits) || (!digits && x.name === me.name)); })[0];
+    if (!pt) {
+      pt = {id: uid('C'), kind: DOCT[to].side === 'buy' ? 'buy' : 'sale', name: me.name || '이름 없는 업체', brn: me.brn || '', ceo: me.ceo || '', contact: '', tel: me.tel || '', email: me.email || '', addr: me.addr || '', term: 30, memo: '받은 문서에서 추가', st: '', at: today(), biz: me.biz || '', item: me.item || ''};
+      S.partners.push(pt); touch('partners', pt); commit(); toast('거래처 "' + pt.name + '"을(를) 새로 추가했습니다.');
+    } else if (pt.kind !== 'both' && pt.kind !== DOCT[to].side) { pt.kind = 'both'; touch('partners', pt); commit(); }
+    var src = {id: '_in', vat: p.d.vat, pid: pt.id, memo: '받은 ' + DOCT[p.d.type].nm + ' ' + p.d.no + (p.d.memo ? ' · ' + p.d.memo : ''), title: p.d.title || '', sub: p.d.sub || '', wname: S.meta.ceo || '', wtel: S.meta.tel || '', rname: '', rtel: '', xcols: '', xrows: '', xorder: '',
+      _lines: (p.L || []).map(function (l) { var pr = S.products.filter(function (x) { return live(x) && x.name === l.name && String(x.spec || '').trim() === String(l.spec || '').trim(); })[0]; return {name: l.name, spec: l.spec, qty: l.qty, price: l.price, note: l.note, prod: pr ? pr.id : ''}; })};
+    try { sessionStorage.removeItem(INBOX); } catch (e) {}
+    inCur = null; closeModal(); docForm(to, null, src, true);
+  }
   function docView(id) {
     var d = byId('docs', id); if (!d) return; balances();
     var T = DOCT[d.type], L = linesOf(d.id), pays = S.pays.filter(function (p) { return p.did === d.id && live(p); });
@@ -2093,6 +2196,7 @@
       if (d.type === 'stmt' && d._rem > 0) acts.push('<button type="button" class="lg-btn pri" data-act="pay-new" data-kind="in" data-pid="' + esc(d.pid) + '" data-did="' + esc(d.id) + '" data-amt="' + d._rem + '">' + ico('pays') + '수금 등록</button>');
       if (d.type === 'rcpt' && d.ret !== 'y') acts.push('<button type="button" class="lg-btn" data-act="pay-new" data-kind="out" data-pid="' + esc(d.pid) + '" data-did="' + esc(d.id) + '" data-amt="' + num(d.total) + '">' + ico('pays') + '지급 등록</button>');
       if (docExportable(d.type)) acts.push('<button type="button" class="lg-btn" data-act="print" data-id="' + esc(d.id) + '">' + ico('print') + '인쇄·파일 받기</button>');
+      if (SHARE_MAP[d.type] && d.ret !== 'y') acts.push('<button type="button" class="lg-btn" data-act="share" data-id="' + esc(d.id) + '">링크로 보내기</button>');
       if (docSendable(d.type)) acts.push('<button type="button" class="lg-btn" data-act="send" data-id="' + esc(d.id) + '">보내기</button>');
       if (d.ret !== 'y') acts.push('<button type="button" class="lg-btn" data-act="copy" data-id="' + esc(d.id) + '">복사해서 새로</button>');
       if (d.st !== 'done' && d.ret !== 'y') acts.push('<button type="button" class="lg-btn" data-act="doc-edit" data-id="' + esc(d.id) + '">수정</button>');
@@ -2112,12 +2216,14 @@
       + (xrows.length ? '<div class="lg-sub lg-dv-xrows">' + xrows.map(function (p) { return '<p><b>' + esc(p[0]) + '</b>: ' + esc(p[1]) + '</p>'; }).join('') + '</div>' : '')
       + (pays.length ? '<div class="lg-sub"><b>연결된 ' + (d.type === 'rcpt' ? '지급' : '수금') + '</b>' + pays.map(function (p) { return '<p>' + dot(p.date) + ' · ' + esc(p.method || '') + ' · <b>' + won(p.amt) + '원</b></p>'; }).join('') + '</div>' : '')
       + (d.memo ? '<div class="lg-sub"><b>메모</b><p>' + esc(d.memo) + '</p></div>' : '')
+      + (d.share ? '<div class="lg-sub"><b>업체 회신</b><p id="lg-share-st">확인 중…</p></div>' : '')
       + (d.type !== 'quote' ? shipHtml(d) : '')
       + (d.ret === 'y' && byId('docs', d.rsrc) ? '<p class="lg-mute">반품한 원래 문서: <button type="button" class="lg-link" data-act="doc-open" data-id="' + esc(d.rsrc) + '">' + esc(DOCT[d.type].nm + ' ' + byId('docs', d.rsrc).no) + '</button></p>' : '')
       + S.docs.filter(function (x) { return live(x) && x.ret === 'y' && x.rsrc === d.id; }).map(function (x) { return '<p class="lg-mute">반품: <button type="button" class="lg-link" data-act="doc-open" data-id="' + esc(x.id) + '">' + esc(x.no) + ' · ' + won(-num(x.total)) + '원</button></p>'; }).join('')
       + (src ? '<p class="lg-mute">원래 문서: <button type="button" class="lg-link" data-act="doc-open" data-id="' + esc(src.id) + '">' + esc(DOCT[src.type].nm + ' ' + src.no) + '</button></p>' : '')
       + (child ? '<p class="lg-mute">이어진 문서: <button type="button" class="lg-link" data-act="doc-open" data-id="' + esc(child.id) + '">' + esc(DOCT[child.type].nm + ' ' + child.no) + '</button></p>' : '')
       + '</div><div class="lg-fa sticky">' + acts.join('') + '</div>', false, true);
+    if (d.share) shareStatus(d);
   }
 
   // ---------- 수금·지급 편집 ----------
@@ -4322,6 +4428,12 @@
       case 'adj': adjForm(id); break;
       case 'doc-new': docForm(b.getAttribute('data-type')); var dpid = b.getAttribute('data-pid'), dsl = dpid && $('#lg-df [name=pid]'); if (dsl) { dsl.value = dpid; dsl.dispatchEvent(new Event('change', {bubbles: true})); } break;
       case 'doc-open': docView(id); break;
+      case 'share': shareDoc(byId('docs', id)); break;
+      case 'share-copy': var sv = b.getAttribute('data-v'); (navigator.clipboard ? navigator.clipboard.writeText(sv) : Promise.reject()).then(function () { toast('링크를 복사했습니다. 카톡·문자에 붙여넣으세요.'); }, function () { var si = $('.lg-share-in'); if (si) { si.focus(); si.select(); } toast('위 칸을 길게 눌러 복사하세요.'); }); break;
+      case 'share-native': navigator.share({text: b.getAttribute('data-v')}).catch(function () {}); break;
+      case 'in-ans': inAnswer(b.getAttribute('data-v') === '1'); break;
+      case 'in-import': inImport(); break;
+      case 'in-close': inCur = null; closeModal(); break;
       case 'ret-new': returnForm(byId('docs', id)); break;
       case 'ship-edit': shipForm(byId('docs', id)); break;
       case 'ship-clear': var sd = byId('docs', id); sd.ship = ''; sd.track = ''; touch('docs', sd); commit(); toast('운송장을 지웠습니다.'); docView(id); break;
@@ -4411,6 +4523,7 @@
     setTimeout(function () { toast('지난번 장부를 이어서 열었습니다. 다른 기기에서 바꾼 내용까지 보려면 위쪽 "다시 연결"을 누르세요. 지금 입력한 것은 연결 뒤 시트에 저장됩니다.'); }, 300);
     return true;
   }
+  (function () { var m = location.hash.match(/^#in=([\w-]{22}\.[\w-]{43})$/); if (!m) return; try { sessionStorage.setItem(INBOX, m[1]); } catch (e) {} try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} })();
   (function resume() {
     if (/[?&]demo=1(&|$)/.test(location.search)) { startScreen(); return; }
     var m = lsGet(MODE_KEY), last = lsGet(LAST_KEY);
@@ -4423,4 +4536,5 @@
   })();
   // 홈의 "예시로 둘러보기": /ledger/?demo=1 → 체험 장부를 바로 열고, 비어 있으면 예시 데이터를 넣는다
   if (/[?&]demo=1(&|$)/.test(location.search)) { openDemo(); if (!S.docs.length && !S.partners.length) sample(); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+  if (inPending()) setTimeout(inShow, 400);
 })();
