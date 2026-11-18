@@ -2181,7 +2181,7 @@
       S.partners.push(pt); touch('partners', pt); commit(); toast('거래처 "' + pt.name + '"을(를) 새로 추가했습니다.');
     } else if (pt.kind !== 'both' && pt.kind !== DOCT[to].side) { pt.kind = 'both'; touch('partners', pt); commit(); }
     var src = {id: '_in', vat: p.d.vat, pid: pt.id, memo: '받은 ' + DOCT[p.d.type].nm + ' ' + p.d.no + (p.d.memo ? ' · ' + p.d.memo : ''), title: p.d.title || '', sub: p.d.sub || '', wname: S.meta.ceo || '', wtel: S.meta.tel || '', rname: '', rtel: '', xcols: '', xrows: '', xorder: '',
-      _lines: (p.L || []).map(function (l) { var pr = S.products.filter(function (x) { return live(x) && x.name === l.name && (!l.spec || !x.spec || x.spec === l.spec); })[0]; return {name: l.name, spec: l.spec, qty: l.qty, price: l.price, note: l.note, prod: pr ? pr.id : ''}; })};
+      _lines: (p.L || []).map(function (l) { var pr = S.products.filter(function (x) { return live(x) && x.name === l.name && String(x.spec || '').trim() === String(l.spec || '').trim(); })[0]; return {name: l.name, spec: l.spec, qty: l.qty, price: l.price, note: l.note, prod: pr ? pr.id : ''}; })};
     try { sessionStorage.removeItem(INBOX); } catch (e) {}
     inCur = null; closeModal(); docForm(to, null, src, true);
   }
