@@ -1607,6 +1607,38 @@
     return {id: '_pv', type: type, no: d.no || '(저장 때 번호)', date: k.date, pid: pid, pname: pt.name || '', vat: vat, sup: s1, tax: s2, total: s1 + s2, memo: k.memo || '', title: k.title || '', sub: k.sub || '', wname: k.wname || '', wtel: k.wtel || '', rname: k.rname || '', rtel: k.rtel || '', xcols: k.xcols, xrows: k.xrows, xorder: k.xorder, pics: form.elements.pics ? form.elements.pics.value : '', ret: d.ret || '', _L: L};
   }
   // H = {side, edit(f, v, el), img(f, files, el), move(fromTi, toTi), pick(f, p, el), done()}
+  // 문서 모양 확대·축소: [−][맞춤][+] 버튼, 두 손가락 벌리기·오므리기, Ctrl+휠. 1배 = 화면 폭에 맞춤
+  function pvZoom(box, sz, frame, bar) {
+    var z = 1, k = 1, off = 0, lab = bar && bar.querySelector('[data-zl]');
+    function docH() { try { var b = frame.contentDocument && frame.contentDocument.body; if (b) return Math.max(1123, Math.ceil(b.scrollHeight) + 40); } catch (e) {} return 1123; }
+    function zmax() { return 2.5 / Math.min(1, (box.clientWidth || 600) / 794); }
+    function apply() {
+      var w = box.clientWidth || 600, fk = Math.min(1, w / 794), h = docH(); k = fk * z; off = Math.max(0, (w - 794 * k) / 2);
+      frame.style.width = '794px'; frame.style.height = h + 'px'; frame.style.transformOrigin = '0 0'; frame.style.transform = 'translateX(' + off + 'px) scale(' + k + ')';
+      sz.style.width = (794 * k > w ? Math.ceil(794 * k) + 'px' : '100%'); sz.style.height = Math.ceil(h * k) + 'px';
+      if (lab) lab.textContent = Math.round(k * 100) + '%';
+      if (bar) { var mi = bar.querySelector('[data-z="-"]'), pl = bar.querySelector('[data-z="+"]'); if (mi) mi.disabled = z <= 1.001; if (pl) pl.disabled = z >= zmax() - 0.001; }
+    }
+    function set(nz, dx, dy, bx, by) { // (dx,dy) 문서 위 점이 상자 안 (bx,by) 자리에 그대로 있도록
+      nz = Math.max(1, Math.min(zmax(), nz)); if (Math.abs(nz - z) < 0.001) return;
+      if (dx == null) { bx = box.clientWidth / 2; by = Math.min(box.clientHeight, window.innerHeight) / 2; dx = (box.scrollLeft + bx - off) / k; dy = (box.scrollTop + by) / k; }
+      z = nz; apply(); box.scrollLeft = Math.max(0, dx * k + off - bx); box.scrollTop = Math.max(0, dy * k - by);
+    }
+    if (bar) bar.addEventListener('click', function (e) { var b = e.target.closest('[data-z]'); if (!b) return; var c = b.getAttribute('data-z'); if (c === '0') { z = 1; apply(); box.scrollLeft = 0; } else set(c === '+' ? z * 1.4 : z / 1.4); });
+    frame.addEventListener('load', function () {
+      apply(); setTimeout(apply, 80); setTimeout(apply, 300);
+      var fd; try { fd = frame.contentDocument; } catch (e) { return; } if (!fd) return;
+      var p0 = null;
+      function mid(t) { return {x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2, d: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1}; }
+      fd.addEventListener('touchstart', function (e) { if (e.touches.length !== 2) { p0 = null; return; } var m = mid(e.touches); p0 = {m: m, z: z, bx: m.x * k + off - box.scrollLeft, by: m.y * k - box.scrollTop}; }, {passive: true});
+      fd.addEventListener('touchmove', function (e) { if (!p0 || e.touches.length !== 2) return; e.preventDefault(); var m = mid(e.touches); set(p0.z * m.d / p0.m.d, p0.m.x, p0.m.y, p0.bx, p0.by); }, {passive: false});
+      fd.addEventListener('touchend', function (e) { if (e.touches.length < 2) p0 = null; });
+      fd.addEventListener('wheel', function (e) { if (!e.ctrlKey) return; e.preventDefault(); set(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY, e.clientX * k + off - box.scrollLeft, e.clientY * k - box.scrollTop); }, {passive: false});
+    });
+    window.addEventListener('resize', apply);
+    return {fit: apply};
+  }
+  function zoomBar() { return '<span class="lg-zoom" role="group" aria-label="문서 확대·축소"><button type="button" class="lg-btn sm" data-z="-" aria-label="축소">−</button><button type="button" class="lg-btn sm" data-z="0" title="화면 폭에 맞추기">맞춤</button><span data-zl aria-live="polite">100%</span><button type="button" class="lg-btn sm" data-z="+" aria-label="확대">+</button></span>'; }
   function pvEditable(frame, H) {
     var ac = null, dg = null;
     function fdoc() { try { return frame.contentDocument; } catch (e) { return null; } }
@@ -1694,7 +1726,8 @@
       picsReady(td).then(function () { if (!frame || ed.editing()) return; ed.keepScroll(); try { frame.srcdoc = docHtml(td); } catch (e) {} });
     }
     function later(ms) { clearTimeout(tmr); tmr = setTimeout(draw, ms); }
-    function fit() { if (!frame) return; var w = frame.parentNode.clientWidth; frame.style.transform = 'scale(' + Math.min(1, w / 794) + ')'; frame.parentNode.style.height = Math.round(1123 * Math.min(1, w / 794)) + 'px'; }
+    var zm = null;
+    function fit() { if (zm) zm.fit(); }
     function rowFor(f) { // l:<입력칸 줄 번호> 는 그 줄, n:<빈 줄 번호> 는 비어 있는 입력칸 줄을 먼저 쓰고 없으면 줄을 더한다.
       var m = /^(l|n):(\d+):/.exec(f || ''); if (!m) return null;
       var trs = $$('#lg-lb tr', form);
@@ -1733,7 +1766,7 @@
       var on = !dlg.classList.contains('lg-pvon');
       dlg.classList.toggle('lg-pvon', on); btn.setAttribute('aria-pressed', on); btn.innerHTML = on ? '문서 모양 닫기' : '문서 모양으로 보며 쓰기';
       var pane = $('#lg-pvpane', dlg);
-      if (on && !pane) { pane = document.createElement('div'); pane.id = 'lg-pvpane'; pane.className = 'lg-pvpane'; pane.innerHTML = '<div class="lg-pvh"><b>문서에서 바로 쓰기</b><span class="lg-mute">점선 칸은 눌러 쓰기 · 주황 칸(거래처·날짜·부가세)은 눌러 고르기 · ⋮⋮ 끌어 순서 · 그림 Ctrl+V</span><button type="button" class="lg-btn sm" data-pvmode>입력칸도 보기</button><button type="button" class="lg-btn sm pri" data-pvsave>저장</button><button type="button" class="lg-btn sm lg-pvx">닫기</button></div><div class="lg-pvbox"><iframe title="문서 모양 (눌러서 고치기)"></iframe></div>'; dlg.appendChild(pane); frame = $('iframe', pane); ed = pvEditable(frame, H); $('.lg-pvx', pane).onclick = function () { btn.click(); };
+      if (on && !pane) { pane = document.createElement('div'); pane.id = 'lg-pvpane'; pane.className = 'lg-pvpane'; pane.innerHTML = '<div class="lg-pvh"><b>문서에서 바로 쓰기</b><span class="lg-mute">점선 칸은 눌러 쓰기 · 주황 칸(거래처·날짜·부가세)은 눌러 고르기 · ⋮⋮ 끌어 순서 · 그림 Ctrl+V</span><button type="button" class="lg-btn sm" data-pvmode>입력칸도 보기</button><button type="button" class="lg-btn sm pri" data-pvsave>저장</button><button type="button" class="lg-btn sm lg-pvx">닫기</button></div><div class="lg-pvzb">' + zoomBar() + '<span class="lg-mute">두 손가락으로 벌려 확대</span></div><div class="lg-pvbox"><div class="lg-pvsz"><iframe title="문서 모양 (눌러서 고치기)"></iframe></div></div>'; dlg.appendChild(pane); frame = $('iframe', pane); ed = pvEditable(frame, H); zm = pvZoom($('.lg-pvbox', pane), $('.lg-pvsz', pane), frame, $('.lg-zoom', pane)); $('.lg-pvx', pane).onclick = function () { btn.click(); };
         $('[data-pvsave]', pane).onclick = function () { var sb = form.querySelector('.lg-fa button.pri[type=submit]'); if (form.requestSubmit) form.requestSubmit(sb); else sb.click(); };
         $('[data-pvmode]', pane).onclick = function () { docFirst(!dlg.classList.contains('lg-docfirst'), true); }; }
       if (on) { frame = $('iframe', pane); fit(); draw(); } else if (pane) { pane.remove(); frame = null; }
@@ -3213,7 +3246,7 @@
       + (pt.id ? '<label class="wide lg-chk sm" id="lg-send-keep"' + (pt.email ? ' hidden' : '') + '><input type="checkbox" name="keep" checked> 이 이메일을 거래처 "' + esc(pt.name || '') + '"에 저장</label>' : '')
       + fld('su', '제목', msg.subject, 'maxlength="120"', 'wide')
       + '<label class="wide"><span>본문 (고칠 수 있음)</span><textarea name="body" rows="6" maxlength="3000">' + esc(msg.body) + '</textarea></label>'
-      + '<div class="wide lg-sendpv-h"><span>문서 미리보기 · 파일 <b id="lg-pdfname">' + esc(docFileName(d)) + '</b></span><span class="lg-sendfiles">파일 받기: <button type="button" class="lg-link sm" data-send="jpg">사진</button><button type="button" class="lg-link sm" data-send="pdf">PDF</button><button type="button" class="lg-link sm" data-send="xlsx">엑셀</button><button type="button" class="lg-link sm" data-send="docx">워드</button></span></div>'
+      + '<div class="wide lg-sendpv-h"><span>문서 미리보기 · 파일 <b id="lg-pdfname">' + esc(docFileName(d)) + '</b></span>' + zoomBar() + '<span class="lg-sendfiles">파일 받기: <button type="button" class="lg-link sm" data-send="jpg">사진</button><button type="button" class="lg-link sm" data-send="pdf">PDF</button><button type="button" class="lg-link sm" data-send="xlsx">엑셀</button><button type="button" class="lg-link sm" data-send="docx">워드</button></span></div>'
       + (d.st !== 'void' ? '<p class="wide lg-mute lg-sendpv-tip">점선 칸을 눌러 바로 고치면 장부에도 저장됩니다 · 번호 칸(⋮⋮)을 끌어 순서 · 그림은 Ctrl+V</p>' : '') + '<div class="lg-sendpv" id="lg-sendpv"><div class="lg-sendpv-in" id="lg-sendpv-in"><iframe title="문서 미리보기 (눌러서 고치기)"' + (d.st === 'void' ? ' sandbox="" tabindex="-1"' : ' class="ed"') + '></iframe></div></div>'
       + '<p class="lg-err wide" hidden></p>'
       + '<p class="lg-mute wide" id="lg-send-how">' + (MOBILE ? '"PDF 첨부해서 보내기"를 누르고 Gmail(또는 메일·카카오톡)을 고르면 PDF가 붙은 채로 열립니다.' : '"Gmail로 보내기"를 누르면 PDF 파일을 내려받고 Gmail 작성 창이 열립니다. 화면 아래·오른쪽 위에 뜬 PDF 파일을 Gmail 창에 끌어다 놓거나 클립(첨부) 단추로 붙인 뒤 보내기를 누르세요.') + ' 도구박스는 문서를 대신 보내거나 보관하지 않습니다.</p>'
@@ -3237,13 +3270,7 @@
     getPdf().then(function () { if (shb) { shb.disabled = false; shb.textContent = shLabel; } }, function () { if (shb) { shb.disabled = false; shb.textContent = 'PDF'; shb.setAttribute('data-send', 'pdf'); } }); // 창을 여는 동안 미리 만들어 둠(누르면 바로 첨부·공유)
     var form = $('#lg-send'), pv = $('#lg-sendpv'), inn = $('#lg-sendpv-in'), fr = inn && inn.querySelector('iframe');
     if (fr) {
-      var fit = function () {
-        var w = pv.clientWidth || 600, k = Math.min(1, w / 794), docH = 1123;
-        try { var bd = fr.contentDocument && fr.contentDocument.body; if (bd) docH = Math.max(1123, bd.scrollHeight + 80); } catch (e) {}
-        inn.style.height = Math.ceil(docH * k) + 'px';
-        fr.style.width = '794px'; fr.style.height = docH + 'px'; fr.style.transform = 'translateX(' + Math.max(0, (w - 794 * k) / 2) + 'px) scale(' + k + ')'; fr.style.transformOrigin = '0 0';
-      };
-      fr.addEventListener('load', function () { fit(); setTimeout(fit, 80); setTimeout(fit, 300); });
+      pvZoom(pv, inn, fr, $('#lg-send .lg-zoom'));
       fr.srcdoc = docHtml(d);
       if (d.st !== 'void') sendEditWire(fr);
     }
