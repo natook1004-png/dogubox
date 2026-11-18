@@ -28,12 +28,13 @@
       f: ['id', 'date', 'kind', 'pid', 'pname', 'amt', 'method', 'did', 'memo', 'st']},
     adj: {t: '재고조정', h: ['ID', '날짜', '품목ID', '품명', '수량', '사유', '상태'], f: ['id', 'date', 'prod', 'pname', 'qty', 'reason', 'st']},
     cal: {t: '일정', h: ['ID', '날짜', '구분', '내용', '금액', '완료', '메모', '상태'], f: ['id', 'date', 'kind', 'title', 'amt', 'done', 'memo', 'st']},
+    hist: {t: '단가이력', h: ['ID', '품목ID', '품명', '규격', '단위', '구분', '단가', '이전단가', '결정일', '출처', '메모'], f: ['id', 'prod', 'name', 'spec', 'unit', 'side', 'price', 'prev', 'date', 'src', 'memo']},
     ex: {t: '비용·영수증', h: ['ID', '날짜', '구분', '증빙', '항목', '거래처', '공급가액', '세액', '매입세액공제', '메모', '상태'], f: ['id', 'date', 'side', 'kind', 'cat', 'pname', 'sup', 'tax', 'ded', 'memo', 'st']}
   };
-  var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex'];
-  var RECS = ['partners', 'products', 'docs', 'pays', 'adj', 'cal', 'ex'];
-  var DATA = ['partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex'];
-  var NUMF = {term: 1, cost: 1, price: 1, open: 1, safe: 1, sup: 1, tax: 1, total: 1, n: 1, qty: 1, amt: 1};
+  var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist'];
+  var RECS = ['partners', 'products', 'docs', 'pays', 'adj', 'cal', 'ex', 'hist'];
+  var DATA = ['partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist'];
+  var NUMF = {term: 1, cost: 1, price: 1, open: 1, safe: 1, sup: 1, tax: 1, total: 1, n: 1, qty: 1, amt: 1, prev: 1};
   var ST = {'': '정상', void: '취소', done: '전환완료'};
   var ENC = {
     partners: {kind: {sale: '매출처', buy: '매입처', both: '매출·매입'}, st: ST},
@@ -42,6 +43,7 @@
     pays: {kind: {'in': '수금', out: '지급'}, st: ST},
     adj: {st: ST},
     cal: {kind: {sale: '매출', buy: '매입', etc: '기타'}, done: {y: '완료'}, st: ST},
+    hist: {side: {buy: '매입', sale: '판매'}},
     ex: {side: {sale: '매출', buy: '비용'}, kind: {tax: '세금계산서', card: '카드', cash: '현금영수증', none: '증빙없음'}, ded: {y: '공제', n: '불공제'}, st: ST}
   };
   var DEC = {};
@@ -92,11 +94,11 @@
   }
 
   // ---------- 상태 ----------
-  function empty() { return {meta: {name: '', brn: '', ceo: '', addr: '', biz: '', item: '', tel: '', email: '', bank: '', schema: SCHEMA}, partners: [], products: [], docs: [], lines: [], pays: [], adj: [], cal: [], ex: []}; }
+  function empty() { return {meta: {name: '', brn: '', ceo: '', addr: '', biz: '', item: '', tel: '', email: '', bank: '', schema: SCHEMA}, partners: [], products: [], docs: [], lines: [], pays: [], adj: [], cal: [], ex: [], hist: []}; }
   var S = empty();
   var mode = null;          // 'sheet' | 'demo' | null
   var sheetId = '', sheetName = '';
-  var dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, lines: {}, info: false};
+  var dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, lines: {}, info: false};
 
   function byId(tab, id) { for (var i = 0; i < S[tab].length; i++) if (S[tab][i].id === id) return S[tab][i]; return null; }
   function live(r) { return r && r.st !== 'void'; }
@@ -668,7 +670,7 @@
     saving = true; setSave('saving');
     var job = {info: dirty.info, lines: Object.keys(dirty.lines)}, tabs = {};
     RECS.forEach(function (t) { tabs[t] = Object.keys(dirty[t]); });
-    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, lines: {}, info: false};
+    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, lines: {}, info: false};
     var need = RECS.filter(function (t) { return tabs[t].length; });
     if (job.lines.length) need.push('lines');
     return getToken().then(function () {
@@ -918,10 +920,10 @@
     var list = all.filter(function (p) { return !qq || (p.name + ' ' + p.code + ' ' + p.spec).toLowerCase().indexOf(qq) >= 0; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
     var CO = costing(), val = 0, lowN = 0; all.forEach(function (p) { var s = stockOf(p.id); val += Math.max(0, s) * CO.avg(p.id); if (num(p.safe) > 0 && s < num(p.safe)) lowN++; });
     return '<div class="lg-stats">' + stat('품목', all.length + '개', '') + stat('재고 금액', won(val) + '원', '평균 원가 기준 (입고 단가 이동평균)') + stat('재고 부족', lowN + '품목', '안전재고보다 적음', lowN ? 'a' : '') + '</div>'
-      + '<div class="lg-toolbar">' + search('품명·코드·규격 검색') + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="paste" data-tab="products">엑셀에서 붙여넣기</button><button type="button" class="lg-btn pri" data-act="item-new">' + ico('plus') + '품목</button></div></div>'
+      + '<div class="lg-toolbar">' + search('품명·코드·규격 검색') + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="pb-open">' + ico('dl', 'up') + '단가표 불러오기</button><button type="button" class="lg-btn" data-act="paste" data-tab="products">엑셀에서 붙여넣기</button><button type="button" class="lg-btn pri" data-act="item-new">' + ico('plus') + '품목</button></div></div>'
       + '<section class="lg-card flush">' + (list.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>품명</th><th>코드</th><th class="n">판매 단가</th><th class="n">매입 단가</th><th class="n">현재고</th><th>상태</th></tr></thead><tbody>' + list.map(function (p) {
-        var s = stockOf(p.id), lowS = num(p.safe) > 0 && s < num(p.safe);
-        return '<tr class="lg-row" data-act="item-edit" data-id="' + esc(p.id) + '" tabindex="0"><td class="c-main"><b>' + esc(p.name) + '</b>' + (p.spec ? '<small class="c-sub">' + esc(p.spec) + '</small>' : '') + '<small class="c-meta">판매 ' + won(p.price) + '원 · 매입 ' + won(p.cost) + '원</small></td><td class="c-no">' + esc(p.code || '—') + '</td><td class="n c-date">' + won(p.price) + '</td><td class="n c-sup">' + won(p.cost) + '</td><td class="n c-amt"><b>' + won(s) + '</b> <small>' + esc(p.unit || '') + '</small></td><td class="c-st">' + (s < 0 ? '<span class="lg-b red">마이너스</span>' : lowS ? '<span class="lg-b amber">부족</span>' : '<span class="lg-b gray">정상</span>') + '</td></tr>';
+        var s = stockOf(p.id), lowS = num(p.safe) > 0 && s < num(p.safe), pl = pbLast(p.id);
+        return '<tr class="lg-row" data-act="item-edit" data-id="' + esc(p.id) + '" tabindex="0"><td class="c-main"><b>' + esc(p.name) + '</b>' + (p.spec ? '<small class="c-sub">' + esc(p.spec) + '</small>' : '') + '<small class="c-meta">판매 ' + won(p.price) + '원 · 매입 ' + won(p.cost) + '원' + (pl.sale || pl.buy ? ' · 결정 ' + esc((pl.sale && pl.buy ? (pl.sale.date > pl.buy.date ? pl.sale : pl.buy) : (pl.sale || pl.buy)).date) : '') + '</small></td><td class="c-no">' + esc(p.code || '—') + '</td><td class="n c-date">' + won(p.price) + (pl.sale ? '<small class="c-sub">' + esc(pl.sale.date) + '</small>' : '') + '</td><td class="n c-sup">' + won(p.cost) + (pl.buy ? '<small class="c-sub">' + esc(pl.buy.date) + '</small>' : '') + '</td><td class="n c-amt"><b>' + won(s) + '</b> <small>' + esc(p.unit || '') + '</small></td><td class="c-st">' + (s < 0 ? '<span class="lg-b red">마이너스</span>' : lowS ? '<span class="lg-b amber">부족</span>' : '<span class="lg-b gray">정상</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div>' : empt('items', all.length ? '검색 결과가 없습니다' : '품목이 없습니다', all.length ? '' : '품목 없이 거래명세서에 품명을 직접 써도 됩니다. 재고를 관리하려면 품목을 추가하세요.', all.length ? '' : '<button type="button" class="lg-btn pri" data-act="item-new">' + ico('plus') + '품목 추가</button>')) + '</section>';
   }
 
@@ -1046,6 +1048,83 @@
     };
   }
 
+  // ---------- 단가표 (2026-11-18): 엑셀·PDF·사진 단가표 → 품목 단가 반영 + 단가이력(결정일·출처) ----------
+  function pbKey(name, spec) { return (String(name || '') + '|' + String(spec || '')).replace(/\s+/g, '').toLowerCase(); }
+  function pbFind(name, spec) {
+    var k = pbKey(name, spec), k0 = pbKey(name, '');
+    var live1 = S.products.filter(live);
+    return live1.filter(function (x) { return pbKey(x.name, x.spec) === k; })[0] || (spec ? null : live1.filter(function (x) { return pbKey(x.name, '') === k0; })[0]) || null;
+  }
+  function pbLog(prod, side, price, prev, date, src) {
+    var h = {id: uid('H'), prod: prod.id, name: prod.name, spec: prod.spec || '', unit: prod.unit || '', side: side, price: Math.round(num(price)), prev: Math.round(num(prev)), date: date || today(), src: String(src || '').slice(0, 60), memo: ''};
+    S.hist.push(h); touch('hist', h); return h;
+  }
+  function pbLast(pid) {
+    var o = {}; S.hist.forEach(function (h) { if (h.prod !== pid) return; var c = o[h.side]; if (!c || String(h.date) >= String(c.date)) o[h.side] = h; }); return o;
+  }
+  function pbHistHtml(pid) {
+    var rows = S.hist.filter(function (h) { return h.prod === pid; }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    if (!rows.length) return '<p class="lg-mute wide">단가 이력이 없습니다. 단가를 바꾸거나 단가표를 불러오면 결정일과 함께 남습니다.</p>';
+    return '<div class="wide"><b>단가 이력</b> <span class="lg-mute">최근 ' + Math.min(rows.length, 12) + '건</span><div class="lg-tw"><table class="lg-itbl"><thead><tr><th>결정일</th><th>구분</th><th class="n">단가</th><th class="n">이전</th><th>출처</th></tr></thead><tbody>'
+      + rows.slice(0, 12).map(function (h) { return '<tr><td>' + esc(h.date) + '</td><td>' + (h.side === 'buy' ? '매입' : '판매') + '</td><td class="n">' + won(h.price) + '</td><td class="n">' + (h.prev ? won(h.prev) : '-') + '</td><td>' + esc(h.src) + '</td></tr>'; }).join('')
+      + '</tbody></table></div></div>';
+  }
+  function pbForm() {
+    openModal(dlgHead('단가표 불러오기') + '<form id="lg-pbf" class="lg-form" onsubmit="return false">'
+      + '<p class="lg-mute wide">거래처·자재상에서 받은 단가표(엑셀·CSV·PDF·사진)를 올리면 품명·규격·단위·단가를 표로 읽습니다. 확인하고 고친 뒤 <b>단가 반영</b>을 누르면 품목 단가가 바뀌고, 언제 정한 단가인지 <b>단가 이력</b>에 남습니다. 파일은 이 브라우저 안에서만 읽고 서버로 보내지 않습니다.</p>'
+      + '<label>구분<select name="pbside"><option value="buy">매입 단가 (자재·외주에서 사 오는 값)</option><option value="sale">판매 단가 (견적에 쓰는 값)</option></select></label>'
+      + '<label>단가 결정일<input type="date" name="pbdate" value="' + today() + '"></label>'
+      + '<label class="wide">출처 (거래처·문서 이름)<input name="pbsrc" maxlength="60" placeholder="예: ○○자재 11월 단가표"></label>'
+      + '<div class="wide lg-fill"><div class="lg-drop" id="lg-fill-drop">' + fileBtn('lg-fill-f', '.xlsx,.xls,.csv,.tsv,.pdf,.docx,image/*,.heic,.heif,.jpg,.jpeg,.png,.webp', false, '단가표 파일 고르기', '')
+      + '<label class="lg-btn lg-file lg-fill-cam">사진 찍기<input type="file" id="lg-fill-cam" accept="image/*" capture="environment"></label>'
+      + '<span class="lg-mute">엑셀이 가장 정확합니다. 사진은 밝고 반듯하게 찍어 주세요.</span></div><div id="lg-fill-box" hidden></div></div>'
+      + '<div class="lg-fa"><button type="button" class="lg-btn" data-act="close">닫기</button></div></form>', true);
+    var f = $('#lg-pbf');
+    function side() { return f.pbside.value === 'sale' ? 'sale' : 'buy'; }
+    var pbw = wireDocFill(f, {
+      render: function (d) {
+        if (!f.pbsrc.value && d.file) f.pbsrc.value = String(d.file).replace(/\.[^.]+$/, '').slice(0, 60);
+        var ocr = d.how === 'ocr', cls = ocr ? ' class="ocr"' : '', sd = side(), nNew = 0, nUp = 0;
+        var h = '<div class="lg-fillrev"><p class="lg-fillnote"><b>' + esc(d.file || '파일') + '</b>에서 ' + d.lines.length + '줄을 읽었습니다. 고친 뒤 <b>단가 반영</b>을 누르세요.</p>';
+        if (ocr) h += '<p class="lg-fillwarn">사진에서 읽은 값은 틀릴 수 있습니다. 단가를 원본과 꼭 대조하세요.</p>';
+        (d.warnings || []).forEach(function (w) { h += '<p class="lg-fillwarn">' + esc(w) + '</p>'; });
+        h += '<div class="lg-tw lg-fill-tw"><table class="lg-itbl"><thead><tr><th>품명</th><th>규격</th><th>단위</th><th class="n">단가</th><th>장부 품목</th><th></th></tr></thead><tbody>';
+        d.lines.forEach(function (l, i) {
+          var m = pbFind(l.name, l.spec), cur = m ? num(sd === 'buy' ? m.cost : m.price) : 0, last = m ? pbLast(m.id)[sd] : null;
+          var st = !m ? '<span class="lg-b">새 품목</span>' : cur === num(l.price) ? '<span class="lg-b gray">같음</span>' : '<span class="lg-b a">' + won(cur) + ' → ' + won(l.price) + '</span>';
+          if (m && last) st += '<small class="c-sub">지난 결정 ' + esc(last.date) + '</small>';
+          if (!m) nNew++; else if (cur !== num(l.price)) nUp++;
+          h += '<tr><td><input data-i="' + i + '" data-k="name" value="' + esc(l.name) + '" maxlength="60"' + cls + '></td><td><input data-i="' + i + '" data-k="spec" value="' + esc(l.spec || '') + '" maxlength="40"' + cls + '></td>'
+            + '<td><input data-i="' + i + '" data-k="unit" value="' + esc(l.unit || (m && m.unit) || '') + '" maxlength="8" size="4"' + cls + '></td>'
+            + '<td><input data-i="' + i + '" data-k="price" value="' + esc(l.price) + '" inputmode="decimal" class="lg-fill-num' + (ocr ? ' ocr' : '') + '"></td>'
+            + '<td>' + st + '</td><td><button type="button" class="lg-x" data-fill="rm" data-i="' + i + '" aria-label="이 줄 빼기">×</button></td></tr>';
+        });
+        h += '</tbody></table></div><p class="lg-mute">새 품목 ' + nNew + '개 · 단가 바뀜 ' + nUp + '개 · 결정일 ' + esc(f.pbdate.value || today()) + '</p>';
+        h += '<div class="lg-fa"><button type="button" class="lg-btn" data-fill="cancel">다시 고르기</button><button type="button" class="lg-btn pri" data-fill="apply">단가 반영</button></div></div>';
+        return h;
+      },
+      apply: function (d) {
+        var sd = side(), date = /^\d{4}-\d{2}-\d{2}$/.test(f.pbdate.value) ? f.pbdate.value : today(), src = f.pbsrc.value.trim() || d.file || '단가표';
+        var rows = d.lines.filter(function (l) { return String(l.name || '').trim() && num(l.price) > 0; });
+        if (!rows.length) { toast('품명과 단가가 있는 줄이 없습니다.', true); return false; }
+        var nNew = 0, nUp = 0, nSame = 0;
+        rows.forEach(function (l) {
+          var name = String(l.name).trim().slice(0, 60), spec = String(l.spec || '').trim().slice(0, 40), price = Math.round(num(l.price)), unit = String(l.unit || '').trim().slice(0, 8);
+          var m = pbFind(name, spec);
+          if (!m) { m = {id: uid('I'), name: name, spec: spec, unit: unit || '개', price: 0, cost: 0, open: 0, safe: 0, code: '', memo: '', st: ''}; S.products.push(m); nNew++; }
+          var key = sd === 'buy' ? 'cost' : 'price', prev = num(m[key]);
+          if (prev === price) { nSame++; return; }
+          if (prev) nUp++;
+          m[key] = price; if (unit && !m.unit) m.unit = unit; touch('products', m);
+          pbLog(m, sd, price, prev, date, src);
+        });
+        closeModal(); commit();
+        toast('단가 반영: 새 품목 ' + nNew + '개 · 바뀐 단가 ' + nUp + '개 · 같음 ' + nSame + '개 (결정일 ' + date + ')');
+      }
+    });
+    f.pbside.addEventListener('change', function () { if (pbw) pbw.rerender(); });
+    f.pbdate.addEventListener('change', function () { if (pbw) pbw.rerender(); });
+  }
   // ---------- 품목 편집 ----------
   function itemForm(p) {
     p = p || {unit: '개'};
@@ -1053,12 +1132,16 @@
       + fld('name', '품명 *', p.name, 'required maxlength="60" autofocus') + fld('spec', '규격', p.spec, 'maxlength="40"') + fld('unit', '단위', p.unit, 'maxlength="8" placeholder="개, EA, box"') + fld('code', '품목코드', p.code, 'maxlength="30"')
       + fld('price', '판매 단가 (원)', p.price ? won(p.price) : '', 'inputmode="numeric" class="lg-num"') + fld('cost', '매입 단가 (원)', p.cost ? won(p.cost) : '', 'inputmode="numeric" class="lg-num"')
       + fld('open', p.id ? '기초 재고 (처음 수량)' : '현재 재고', p.open || '', 'inputmode="decimal"') + fld('safe', '안전 재고 (이보다 적으면 알림)', p.safe || '', 'inputmode="decimal"') + fld('memo', '메모', p.memo, 'maxlength="200"', 'wide')
+      + (p.id ? pbHistHtml(p.id) : '')
       + (p.id ? '<p class="lg-mute wide">현재 재고: <b>' + won(stockOf(p.id)) + esc(p.unit || '') + '</b> <button type="button" class="lg-link" data-act="adj" data-id="' + esc(p.id) + '">재고 수량 맞추기</button></p>' : '')
       + '<p class="lg-err" hidden></p><div class="lg-fa">' + (p.id ? '<button type="button" class="lg-btn danger" data-act="item-del" data-id="' + esc(p.id) + '">품목 숨기기</button>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
     $('#lg-if').onsubmit = function (e) {
       e.preventDefault(); var v = formVals(this); if (!v.name) return err(this, '품명을 입력하세요.');
       var rec = p.id ? byId('products', p.id) : {id: uid('I'), st: ''};
+      var oldP = p.id ? num(rec.price) : 0, oldC = p.id ? num(rec.cost) : 0;
       rec.name = v.name; rec.spec = v.spec; rec.unit = v.unit; rec.code = v.code; rec.price = Math.round(num(v.price)); rec.cost = Math.round(num(v.cost)); rec.open = num(v.open); rec.safe = num(v.safe); rec.memo = v.memo;
+      if (rec.price && rec.price !== oldP) pbLog(rec, 'sale', rec.price, oldP, today(), '직접 입력');
+      if (rec.cost && rec.cost !== oldC) pbLog(rec, 'buy', rec.cost, oldC, today(), '직접 입력');
       if (!p.id) S.products.push(rec); touch('products', rec); closeModal(); commit(); toast(p.id ? '품목을 고쳤습니다.' : '"' + rec.name + '"을(를) 추가했습니다.');
     };
   }
@@ -1443,7 +1526,8 @@
 
   // 작성 중인 전표에 엑셀·PDF·워드·사진을 올려 품목 줄을 채운다. 적용 전 확인 표만 고치고, 저장은 하지 않는다.
   var fillTok = 0, fillWorker = null, FILL_LANG = 'https://tessdata.projectnaptha.com/4.0.0';
-  function wireDocFill(form) {
+  function wireDocFill(form, opt) {
+    opt = opt || {};
     var drop = $('#lg-fill-drop', form), box = $('#lg-fill-box', form), input = $('#lg-fill-f', form), cam = $('#lg-fill-cam', form);
     if (!drop || !box || !input || !window.DgbFill) return;
     var draft = null;
@@ -1482,6 +1566,7 @@
     }
     function renderReview() {
       if (!draft || !alive()) return;
+      if (opt.render) { box.hidden = false; box.innerHTML = opt.render(draft); return; }
       var vat = form.vat ? form.vat.value : 'ex', ocr = draft.how === 'ocr';
       var how = {sheet: '엑셀', docx: '워드', pdf: 'PDF', ocr: '사진 인식'}[draft.how] || '파일';
       var h = '<div class="lg-fillrev"><p class="lg-fillnote"><b>' + esc(draft.file || '파일') + '</b> · ' + esc(how) + '에서 읽었습니다. 표를 고친 뒤 <b>적용</b>을 누르세요. 아래 품목 줄이 바뀌고, 저장은 되지 않습니다.</p>';
@@ -1552,6 +1637,7 @@
     function applyFill() {
       if (!draft) return;
       syncFromDom();
+      if (opt.apply) { if (opt.apply(draft) === false) return; box.hidden = true; box.innerHTML = ''; draft = null; return; }
       var rows = draft.lines.filter(function (l) { return String(l.name || '').trim(); });
       if (!rows.length) { toast('품명이 있는 줄을 한 줄 이상 남겨 주세요.', true); return; }
       var xcols = formXcols();
@@ -1736,6 +1822,7 @@
       renderReview();
     });
     form.addEventListener('change', function (e) { if (e.target && e.target.name === 'vat' && draft && !box.hidden) paintAmounts(); });
+    return {rerender: function () { if (draft && !box.hidden) { syncFromDom(); renderReview(); } }};
   }
 
   // 견적 → 거래명세서, 발주 → 입고: 한 번 클릭으로 바로 만들고(오늘 날짜), 필요하면 이어서 수정
@@ -2701,7 +2788,7 @@
     var cached = null; try { cached = JSON.parse(lsGet(CACHE_PRE + id) || 'null'); } catch (e) {}
     (fresh ? Promise.resolve({data: S, title: name}) : loadSheet(id)).then(function (r) {
       S = r.data; sheetId = id; sheetName = r.title || name; mode = 'sheet';
-      dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, lines: {}, info: false};
+      dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, lines: {}, info: false};
       // 저장 못 하고 닫았던 변경이 있으면 다시 적용
       if (cached && cached.dirty) {
         var cd = cached.data || {}, n = 0;
@@ -3935,6 +4022,7 @@
       case 'bk-f': var tbl = $('.lg-bk'); if (tbl) tbl.classList.toggle('todo', b.getAttribute('data-v') === 'todo'); $$('[data-act=bk-f]').forEach(function (x) { x.classList.toggle('on', x === b); }); break;
       case 'partner-del': var p = byId('partners', id); if (confirm('"' + p.name + '"을(를) 목록에서 숨길까요? 지난 거래 기록은 그대로 남습니다.')) { p.st = 'void'; touch('partners', p); closeModal(); commit(); toast('거래처를 숨겼습니다.', false, function () { p.st = ''; touch('partners', p); commit(); }); } break;
       case 'item-new': itemForm(); break;
+      case 'pb-open': pbForm(); break;
       case 'item-edit': itemForm(byId('products', id)); break;
       case 'item-del': var it = byId('products', id); if (confirm('"' + it.name + '"을(를) 목록에서 숨길까요? 지난 거래 기록은 그대로 남습니다.')) { it.st = 'void'; touch('products', it); closeModal(); commit(); toast('품목을 숨겼습니다.', false, function () { it.st = ''; touch('products', it); commit(); }); } break;
       case 'adj': adjForm(id); break;
@@ -4017,7 +4105,7 @@
     load('gis').catch(function () {}); // "다시 연결"을 누르면 바로 구글 창이 뜨도록 미리 불러 둠
     S = empty(); S.meta = Object.assign(S.meta, c.data.meta || {}); DATA.forEach(function (t) { S[t] = c.data[t] || []; });
     mode = 'sheet'; sheetId = id; sheetName = c.name || ''; stale = true;
-    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, lines: {}, info: false};
+    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, lines: {}, info: false};
     if (c.dirty) Object.keys(dirty).forEach(function (t) { if (c.dirty[t]) dirty[t] = c.dirty[t]; });
     shell(); view = NAV.some(function (x) { return '#' + x[0] === location.hash; }) ? location.hash.slice(1) : 'home';
     render(); setSave('auth');
