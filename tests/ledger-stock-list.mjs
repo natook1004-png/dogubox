@@ -243,10 +243,9 @@ async function main() {
   const notSaved = await evalJson('var A=window.__dgbLedger, stmt=A.state().docs.filter(d=>d.type==="stmt")[0]; JSON.stringify({stock:A.stockOf("I1"), qty:A.state().lines.filter(l=>l.did===stmt.id)[0].qty})');
   assert(notSaved === '{"stock":-1,"qty":3}', '수정 취소 ' + notSaved);
 
-  await noDialog(async function () {
-    await evalJson('var q=document.querySelector("#lg-df .l-qty"); q.value="1"; q.dispatchEvent(new Event("input",{bubbles:true})); "ok"');
-    await click('#lg-df button.lg-btn.pri[type="submit"]');
-  });
+  await evalJson('var q=document.querySelector("#lg-df .l-qty"); q.value="1"; q.dispatchEvent(new Event("input",{bubbles:true})); "ok"');
+  const moneyMsg = await clickConfirm('#lg-df button.lg-btn.pri[type="submit"]', true); // 저장된 명세서 금액이 바뀌면 최종 합계·미수금 확인(2026-11-18)
+  assert(moneyMsg.indexOf('최종 합계: 3,300원 → 1,100원') >= 0 && moneyMsg.indexOf('받을 돈(미수금)') >= 0, '금액 변경 확인 문구: ' + moneyMsg);
   const reduced = await evalJson('window.__dgbLedger.stockOf("I1")');
   assert(reduced === 1, '수량 1로 줄인 재고 ' + reduced);
 
