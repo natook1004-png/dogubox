@@ -426,6 +426,12 @@ body.lg-lock{overflow:hidden}
   #lg .lg-dv-amt b.lg-tot.sm{font-size:20px}
   #lg .lg-dv-amt b.lg-tot.xs{font-size:17px}
 }
+.lg-ac{position:fixed;z-index:10000;margin:0;padding:4px;list-style:none;background:#fff;border:1px solid #d5dbe5;border-radius:10px;box-shadow:0 12px 32px rgba(15,23,42,.18);max-height:300px;overflow:auto;max-width:calc(100vw - 8px);font-size:14px}
+.lg-ac li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 10px;border-radius:7px;cursor:pointer;min-height:40px;align-items:center}
+.lg-ac li b{font-weight:600;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-ac li span{grid-column:1;color:#64748b;font-size:12.5px}
+.lg-ac li em{grid-column:2;grid-row:1/span 2;font-style:normal;color:#334155;font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+.lg-ac li.on,.lg-ac li:hover{background:#eef4ff}
 </style>
 <div id="lg"><noscript>도구박스 장부는 자바스크립트가 필요합니다.</noscript><p class="lg-mute">장부를 준비하는 중…</p></div>
 <script src="{{asset:ledger-ai.js}}" defer></script>
