@@ -4,7 +4,8 @@
 // - 저장: D1 바인딩 QNA (테이블 q·c·cfg, 처음 요청 때 자동 생성). 글 비밀번호는 PBKDF2 변환값만 저장
 // - 스팸 방지: 접속 주소의 변환값(iph)으로 10분 작성 횟수 제한, 7일 지나면 iph 삭제(qnaCron)
 // - 운영자: /admin/qna/ (관리자 로그인 세션) — 숨김·복원·AI 답변 켜기/끄기
-const QNA_PER = 20, QNA_AI_DAY = 30, QNA_Q_10M = 3, QNA_C_10M = 10;
+const QNA_PER = 20, QNA_AI_DAY = 30, QNA_Q_10M = 3, QNA_C_10M = 10, QNA_IMG_10M = 12, QNA_IMG_MAX = 600000, QNA_IMG_POST = 4;
+const QNA_IMG_RE = /\[사진:(\d{1,9})\]/g;
 const QNA_CATS = [['pdf', 'PDF'], ['image', '이미지'], ['convert', '변환'], ['stamp', '도장·서명'], ['write', '글쓰기'], ['keyword', '키워드 분석'], ['etc', '기타']];
 const QNA_CAT = Object.fromEntries(QNA_CATS);
 const QNA_CAT_LINK = {pdf: '/pdf-tools/', image: '/image-tools/', convert: '/convert-tools/', stamp: '/stamp-sign-tools/', write: '/char-count/', keyword: '/keyword/blog-rank/'};
@@ -21,7 +22,9 @@ async function qDb(env) {
     env.QNA.prepare('CREATE TABLE IF NOT EXISTS c (id INTEGER PRIMARY KEY AUTOINCREMENT, qid INTEGER, body TEXT, nick TEXT, pw TEXT, ai INTEGER DEFAULT 0, created INTEGER, hidden INTEGER DEFAULT 0, iph TEXT)'),
     env.QNA.prepare('CREATE TABLE IF NOT EXISTS cfg (k TEXT PRIMARY KEY, v TEXT)'),
     env.QNA.prepare('CREATE INDEX IF NOT EXISTS q_created ON q (hidden, created)'),
-    env.QNA.prepare('CREATE INDEX IF NOT EXISTS c_qid ON c (qid, created)')]);
+    env.QNA.prepare('CREATE INDEX IF NOT EXISTS c_qid ON c (qid, created)'),
+    env.QNA.prepare('CREATE TABLE IF NOT EXISTS img (id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT, created INTEGER, iph TEXT, ref TEXT)'),
+    env.QNA.prepare('CREATE INDEX IF NOT EXISTS img_iph ON img (iph, created)')]);
   qReady = true; return env.QNA;
 }
 function qB64(bytes) { let s = ''; bytes.forEach(b => { s += String.fromCharCode(b); }); return btoa(s); }
@@ -45,9 +48,10 @@ function qCheck(text) {
   if ((text.match(/https?:\/\//gi) || []).length > 2) return '링크는 2개까지만 넣을 수 있습니다.';
   return '';
 }
+function qPlain(s) { return String(s || '').replace(QNA_IMG_RE, '(사진)'); }
 function qDate(ms) { const d = new Date(ms + 9 * 3600e3); return d.toISOString().slice(0, 10) + ' ' + d.toISOString().slice(11, 16); }
 function qText(s) {
-  return qEsc(s).replace(/https?:\/\/[^\s<]+/g, u => /^https:\/\/dogubox\.kr\//.test(u) ? '<a href="' + u.slice(18) + '">' + u + '</a>' : '<a href="' + u + '" rel="ugc nofollow noopener" target="_blank">' + u + '</a>').replace(/\n/g, '<br>');
+  return qEsc(s).replace(/\[사진:(\d{1,9})\]/g, (m, id) => '<a class="qn-img" href="/qna/img/' + id + '.jpg" target="_blank" rel="noopener"><img src="/qna/img/' + id + '.jpg" alt="첨부 사진" loading="lazy" decoding="async"></a>').replace(/https?:\/\/[^\s<]+/g, u => /^https:\/\/dogubox\.kr\//.test(u) ? '<a href="' + u.slice(18) + '">' + u + '</a>' : '<a href="' + u + '" rel="ugc nofollow noopener" target="_blank">' + u + '</a>').replace(/\n/g, '<br>');
 }
 function qShell(title, desc, body, path, robots) {
   let h = QNA_SHELL.replace(/@@T@@/g, qEsc(title)).replace(/@@D@@/g, qEsc(desc)).replace('@@B@@', () => body);
@@ -70,7 +74,18 @@ const QNA_CSS = '<style>.qn-list{list-style:none;margin:0;padding:0;border:1px s
   + '.qn-badge{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;background:#eef2ff;color:#3730a3;margin-right:6px}.qn-del{font-size:13px}.qn-del summary{cursor:pointer;color:var(--muted)}.qn-del form{display:flex;gap:6px;margin-top:6px}.qn-del input{width:140px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:6px 8px}'
   + '.qn-tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}.qn-tools a,.qn-pg a{font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;color:var(--ink);background:#fff}.qn-tools a.on{background:var(--navy,#111827);color:#fff;border-color:transparent}'
   + '.qn-pg{display:flex;gap:6px;justify-content:center;margin:16px 0}.qn-search{display:flex;gap:8px;margin:0 0 12px}.qn-search input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}'
+  + '.qn-img{display:block;margin:10px 0}.qn-img img{max-width:100%;max-height:520px;height:auto;border-radius:10px;border:1px solid var(--line)}'
+  + '.qn-ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}.qn-ph button.add{font:inherit;font-size:14px;font-weight:700;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc;padding:8px 12px;min-height:40px;cursor:pointer}.qn-ph figure{position:relative;margin:0}.qn-ph img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}.qn-ph figure button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#111827;color:#fff;font-size:14px;line-height:1;cursor:pointer}.qn-ph .st{font-size:13px;color:var(--muted)}'
   + '@media(max-width:520px){.qn-row{grid-template-columns:1fr}}</style>';
+
+// 질문·답변 내용에 사진 붙여넣기·끌어놓기·고르기 → 브라우저에서 줄이고(위치 등 사진 정보 제거) 올린 뒤 [사진:번호]를 넣는다
+const QNA_PHOTO_JS = '<script>(function(){function wire(ta){if(!ta||ta.dataset.ph)return;ta.dataset.ph=1;var box=document.createElement("div");box.className="qn-ph";box.innerHTML="<button type=\\"button\\" class=\\"add\\">📷 사진 넣기</button><input type=\\"file\\" accept=\\"image/*\\" multiple hidden><span class=\\"st\\" role=\\"status\\" aria-live=\\"polite\\">사진은 붙여넣기(Ctrl+V)나 끌어놓기도 됩니다 · 글 하나에 ' + QNA_IMG_POST + '장까지</span>";ta.parentNode.insertBefore(box,ta.nextSibling);var fi=box.querySelector("input"),st=box.querySelector(".st");box.querySelector(".add").onclick=function(){fi.click()};fi.onchange=function(){add([].slice.call(fi.files));fi.value=""};'
+  + 'ta.addEventListener("paste",function(e){var it=[].slice.call((e.clipboardData||{}).items||[]).filter(function(x){return x.kind==="file"&&/^image\\//.test(x.type)}).map(function(x){return x.getAsFile()});if(it.length){e.preventDefault();add(it)}});ta.addEventListener("dragover",function(e){e.preventDefault()});ta.addEventListener("drop",function(e){var f=[].slice.call((e.dataTransfer||{}).files||[]).filter(function(x){return/^image\\//.test(x.type)});if(f.length){e.preventDefault();add(f)}});'
+  + 'function count(){return(ta.value.match(/\\[사진:\\d+\\]/g)||[]).length}function shrink(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);var q=.82,d=c.toDataURL("image/jpeg",q);while(d.length>' + QNA_IMG_MAX + '&&q>.4){q-=.12;d=c.toDataURL("image/jpeg",q)}ok(d)};im.onerror=function(){URL.revokeObjectURL(u);no()};im.src=u})}'
+  + 'function put(tok){var a=ta.selectionStart||ta.value.length,b=ta.selectionEnd||a,pre=ta.value.slice(0,a),nl=pre&&!/\\n$/.test(pre)?"\\n":"";ta.value=pre+nl+tok+"\\n"+ta.value.slice(b);ta.dispatchEvent(new Event("input"))}'
+  + 'function thumb(id,src){var f=document.createElement("figure");f.innerHTML="<img alt=\\"첨부 사진\\"><button type=\\"button\\" aria-label=\\"사진 빼기\\">×</button>";f.querySelector("img").src=src;f.querySelector("button").onclick=function(){ta.value=ta.value.replace(new RegExp("\\\\n?\\\\[사진:"+id+"\\\\]"),"");f.remove()};box.insertBefore(f,st)}'
+  + 'function add(files){files=files.slice(0,Math.max(0,' + QNA_IMG_POST + '-count()));if(!files.length){st.textContent="사진은 글 하나에 ' + QNA_IMG_POST + '장까지입니다.";return}var n=0;st.textContent="사진 올리는 중…";files.reduce(function(p,f){return p.then(function(){return shrink(f).then(function(d){return fetch("/qna/img",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({data:d.split(",")[1]})}).then(function(r){return r.json()}).then(function(j){if(!j.id)throw new Error(j.msg||"x");put("[사진:"+j.id+"]");thumb(j.id,d);n++})})})},Promise.resolve()).then(function(){st.textContent=n+"장 넣었습니다. 글을 올리면 함께 공개됩니다."}).catch(function(e){st.textContent=(e&&e.message&&e.message!=="x"?e.message:"사진을 올리지 못했습니다. 잠시 뒤 다시 해 주세요.")})}}'
+  + '["qa-b","an-b"].forEach(function(i){wire(document.getElementById(i))})})();</script>';
 
 function qAskForm(open) {
   return '<details class="qn-form"' + (open ? ' open' : '') + '><summary>✏️ 질문하기 (로그인 없음, 바로 공개)</summary>'
@@ -80,8 +95,8 @@ function qAskForm(open) {
     + '<label for="qa-b">내용</label><textarea id="qa-b" name="body" required minlength="10" maxlength="3000" placeholder="어떤 파일로 무엇을 하려다 어떤 문제가 생겼는지 적어 주세요."></textarea>'
     + '<div class="qn-row"><div><label for="qa-n">별명</label><input id="qa-n" name="nick" required maxlength="20" placeholder="별명"></div><div><label for="qa-p">글 비밀번호 (수정·삭제용)</label><input id="qa-p" name="pw" type="password" required minlength="4" maxlength="40" autocomplete="new-password"></div></div>'
     + '<div class="qn-hp" aria-hidden="true"><label>홈페이지<input name="website" tabindex="-1" autocomplete="off"></label></div>'
-    + '<p class="qn-note">글은 바로 공개되고 검색에 나올 수 있습니다. 전화번호·주민번호·이메일은 자동으로 가려지지만, 개인정보는 쓰지 마세요. 새 질문에는 AI가 먼저 참고 답변을 답니다.</p>'
-    + '<button class="kx-btn" type="submit" style="height:48px;font-size:16px">질문 올리기</button></form></details>';
+    + '<p class="qn-note">글과 사진은 바로 공개되고 검색에 나올 수 있습니다. 전화번호·주민번호·이메일은 자동으로 가려지지만(사진 속 글자는 가려지지 않음), 개인정보는 쓰거나 찍지 마세요. 새 질문에는 AI가 먼저 참고 답변을 답니다.</p>'
+    + '<button class="kx-btn" type="submit" style="height:48px;font-size:16px">질문 올리기</button></form></details>' + QNA_PHOTO_JS;
 }
 
 async function qList(env, url) {
@@ -128,11 +143,11 @@ async function qView(env, id) {
     + '<label for="an-b">내용</label><textarea id="an-b" name="body" required minlength="2" maxlength="1000" placeholder="알고 계신 방법을 알려 주세요"></textarea>'
     + '<div class="qn-row"><div><label for="an-n">별명</label><input id="an-n" name="nick" required maxlength="20"></div><div><label for="an-p">글 비밀번호 (삭제용)</label><input id="an-p" name="pw" type="password" required minlength="4" maxlength="40" autocomplete="new-password"></div></div>'
     + '<div class="qn-hp" aria-hidden="true"><label>홈페이지<input name="website" tabindex="-1" autocomplete="off"></label></div>'
-    + '<p class="qn-note">답변은 바로 공개됩니다. 개인정보는 쓰지 마세요.</p><button class="kx-btn" type="submit" style="height:46px;font-size:16px">답변 올리기</button></form>'
+    + '<p class="qn-note">답변은 바로 공개됩니다. 개인정보는 쓰지 마세요.</p><button class="kx-btn" type="submit" style="height:46px;font-size:16px">답변 올리기</button></form>' + QNA_PHOTO_JS
     + '<p><a class="kx-btn2" href="/qna/">← Q&amp;A 목록</a> <a class="kx-btn2" href="/qna/?ask=1">✏️ 새 질문</a></p>';
-  const ld = cs.length ? '<script type="application/ld+json">' + JSON.stringify({'@context': 'https://schema.org', '@type': 'QAPage', mainEntity: {'@type': 'Question', name: q.title, text: q.body.slice(0, 1000), dateCreated: new Date(q.created).toISOString(), author: {'@type': 'Person', name: q.nick}, answerCount: cs.length,
-    suggestedAnswer: cs.slice(0, 10).map(c => ({'@type': 'Answer', text: c.body.slice(0, 1000), dateCreated: new Date(c.created).toISOString(), url: 'https://dogubox.kr/qna/' + id + '/#c' + c.id, author: {'@type': c.ai ? 'Organization' : 'Person', name: c.ai ? '도구박스 AI 도우미' : c.nick}}))}}).replace(/</g, '\\u003c') + '</script>' : '';
-  return qPage(q.title + ' | 도구박스 Q&A', q.body.replace(/\s+/g, ' ').slice(0, 140), body + ld, '/qna/' + id + '/', 200, cs.length ? '' : 'noindex,follow');
+  const ld = cs.length ? '<script type="application/ld+json">' + JSON.stringify({'@context': 'https://schema.org', '@type': 'QAPage', mainEntity: {'@type': 'Question', name: q.title, text: qPlain(q.body).slice(0, 1000), dateCreated: new Date(q.created).toISOString(), author: {'@type': 'Person', name: q.nick}, answerCount: cs.length,
+    suggestedAnswer: cs.slice(0, 10).map(c => ({'@type': 'Answer', text: qPlain(c.body).slice(0, 1000), dateCreated: new Date(c.created).toISOString(), url: 'https://dogubox.kr/qna/' + id + '/#c' + c.id, author: {'@type': c.ai ? 'Organization' : 'Person', name: c.ai ? '도구박스 AI 도우미' : c.nick}}))}}).replace(/</g, '\\u003c') + '</script>' : '';
+  return qPage(q.title + ' | 도구박스 Q&A', qPlain(q.body).replace(/\s+/g, ' ').slice(0, 140), body + ld, '/qna/' + id + '/', 200, cs.length ? '' : 'noindex,follow');
 }
 
 async function qAi(env, id) {
@@ -146,7 +161,7 @@ async function qAi(env, id) {
     if ((await db.prepare('SELECT COUNT(*) AS n FROM c WHERE qid = ? AND ai = 1').bind(id).first()).n) return 'DONE';
     const tools = (typeof BLOG_TOOLS !== 'undefined' ? BLOG_TOOLS : []).map(t => t.slug + ': ' + t.short).join('\n');
     const prompt = '너는 무료 웹도구 사이트 "도구박스(dogubox.kr)"의 Q&A 도우미다. 아래 질문에 한국어로 답하라.\n규칙:\n- 쉬운 말, 300~700자, 단계가 있으면 1. 2. 3. 번호로.\n- 확실하지 않은 사실(제도·요금·법)은 단정하지 말고 공식 출처 확인을 권하라. 모르면 모른다고 하라.\n- 도구박스 도구가 실제로 도움이 될 때만 tool에 slug 하나를 넣어라(아니면 null). 다른 사이트 주소·전화번호·이메일을 쓰지 마라.\n- 질문이 광고·불법·개인정보 요청이면 answer를 빈 문자열로 하라.\n도구 목록(slug: 이름):\n' + tools
-      + '\n\n질문 분류: ' + (QNA_CAT[q.cat] || '기타') + '\n제목: ' + q.title + '\n내용: ' + q.body + '\n\n출력은 JSON 하나: {"answer": "...", "tool": "slug 또는 null"}';
+      + '\n\n질문 분류: ' + (QNA_CAT[q.cat] || '기타') + '\n제목: ' + q.title + '\n내용: ' + qPlain(q.body) + '\n\n출력은 JSON 하나: {"answer": "...", "tool": "slug 또는 null"}';
     const models = (await bModels(env)).slice(0, 2);
     let out = null, last = '';
     for (const m of models) {
@@ -171,10 +186,41 @@ async function qAi(env, id) {
   } catch (e) { return 'ERR ' + String(e).slice(0, 80); }
 }
 
+const QNA_IMG_H = {'content-type': 'image/jpeg', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'", 'x-robots-tag': 'noindex'};
+async function qImgPost(request, env) {
+  const J = (o, s) => new Response(JSON.stringify(o), {status: s || 200, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}});
+  if (!qSame(request)) return J({msg: '허용되지 않은 요청입니다.'}, 403);
+  const t = await request.text(); if (t.length > QNA_IMG_MAX + 200) return J({msg: '사진이 너무 큽니다.'}, 413);
+  let d = ''; try { d = String(JSON.parse(t).data || ''); } catch (e) {}
+  if (!/^[A-Za-z0-9+/]+=*$/.test(d) || d.length < 200 || d.length > QNA_IMG_MAX || !d.startsWith('/9j/')) return J({msg: 'JPG 사진만 올릴 수 있습니다.'}, 400);
+  const db = await qDb(env), now = Date.now(), iph = await qIph(request);
+  if ((await db.prepare('SELECT COUNT(*) AS n FROM img WHERE iph = ? AND created > ?').bind(iph, now - 600000).first()).n >= QNA_IMG_10M) return J({msg: '사진은 10분에 ' + QNA_IMG_10M + '장까지 올릴 수 있습니다.'}, 429);
+  const r = await db.prepare('INSERT INTO img (data, created, iph, ref) VALUES (?, ?, ?, NULL)').bind(d, now, iph).run();
+  return J({id: r.meta && r.meta.last_row_id});
+}
+async function qImgGet(env, id) {
+  const db = await qDb(env), r = await db.prepare('SELECT data, created, ref FROM img WHERE id = ?').bind(id).first();
+  let ok = false;
+  if (r) {
+    if (!r.ref) ok = Date.now() - r.created < 86400e3;   // 올리고 아직 글에 붙지 않은 사진(작성 중 미리보기)
+    else if (r.ref.startsWith('q:')) ok = !!(await db.prepare('SELECT 1 FROM q WHERE id = ? AND hidden = 0').bind(+r.ref.slice(2)).first());
+    else if (r.ref.startsWith('c:')) ok = !!(await db.prepare('SELECT 1 FROM c JOIN q ON q.id = c.qid WHERE c.id = ? AND c.hidden = 0 AND q.hidden = 0').bind(+r.ref.slice(2)).first());
+  }
+  if (!ok) return new Response('Not found', {status: 404, headers: {'cache-control': 'no-store'}});
+  const b = atob(r.data), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+  return new Response(a, {headers: QNA_IMG_H});
+}
+async function qImgLink(db, body, ref, iph) {
+  const ids = [...new Set([...String(body || '').matchAll(QNA_IMG_RE)].map(m => +m[1]))].slice(0, QNA_IMG_POST);
+  if (ids.length) await db.prepare('UPDATE img SET ref = ? WHERE ref IS NULL AND iph = ? AND id IN (' + ids.map(() => '?').join(',') + ')').bind(ref, iph, ...ids).run();
+}
 async function handleQna(request, env, url, ctx) {
   if (!env.QNA) return qPage('Q&A 준비 중 | 도구박스', '게시판을 준비하고 있습니다.', '<div class="yh-head"><h1>Q&amp;A 준비 중</h1><p class="lead">게시판 저장소를 연결하고 있습니다. 잠시 뒤 다시 와 주세요.</p></div>', '/qna/', 503, 'noindex');
   const p = url.pathname, M = request.method;
   if (p === '/qna') return Response.redirect('https://dogubox.kr/qna/' + url.search, 301);
+  let mi = p.match(/^\/qna\/img\/(\d{1,9})\.jpg$/);
+  if (M === 'GET' && mi) return qImgGet(env, +mi[1]);
+  if (M === 'POST' && p === '/qna/img') return qImgPost(request, env);
   if (M === 'GET' && p === '/qna/') return qList(env, url);
   let m = p.match(/^\/qna\/(\d{1,9})\/?$/);
   if (M === 'GET' && m) { if (!p.endsWith('/')) return Response.redirect('https://dogubox.kr/qna/' + m[1] + '/', 301); return qView(env, +m[1]); }
@@ -193,6 +239,7 @@ async function handleQna(request, env, url, ctx) {
     if ((await db.prepare('SELECT COUNT(*) AS n FROM q WHERE iph = ? AND created > ?').bind(iph, now - 600000).first()).n >= QNA_Q_10M) return qErr('질문은 10분에 ' + QNA_Q_10M + '개까지 올릴 수 있습니다. 잠시 뒤 다시 시도하세요.');
     const r = await db.prepare('INSERT INTO q (cat, title, body, nick, pw, created, iph) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(cat, qMask(title), qMask(body), qMask(nick), await qPwHash(pw), now, iph).run();
     const id = r.meta && r.meta.last_row_id;
+    await qImgLink(db, body, 'q:' + id, iph);
     const job = qAi(env, id);
     if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
     return Response.redirect('https://dogubox.kr/qna/' + id + '/', 303);
@@ -206,6 +253,7 @@ async function handleQna(request, env, url, ctx) {
     const bad = qCheck(body + '\n' + nick); if (bad) return qErr(bad, '/qna/' + id + '/');
     if ((await db.prepare('SELECT COUNT(*) AS n FROM c WHERE iph = ? AND created > ?').bind(iph, now - 600000).first()).n >= QNA_C_10M) return qErr('답변은 10분에 ' + QNA_C_10M + '개까지 올릴 수 있습니다.', '/qna/' + id + '/');
     const r = await db.prepare('INSERT INTO c (qid, body, nick, pw, ai, created, iph) VALUES (?, ?, ?, ?, 0, ?, ?)').bind(id, qMask(body), qMask(nick), await qPwHash(pw), now, iph).run();
+    await qImgLink(db, body, 'c:' + (r.meta && r.meta.last_row_id), iph);
     await db.prepare('UPDATE q SET ncom = ncom + 1 WHERE id = ?').bind(id).run();
     return Response.redirect('https://dogubox.kr/qna/' + id + '/#c' + (r.meta && r.meta.last_row_id), 303);
   }
@@ -282,5 +330,6 @@ async function qnaSitemapXml(env, o) {
 async function qnaCron(env) {
   if (!env.QNA) return;
   const db = await qDb(env), cut = Date.now() - 7 * 86400e3;
-  await db.batch([db.prepare('UPDATE q SET iph = NULL WHERE created < ? AND iph IS NOT NULL').bind(cut), db.prepare('UPDATE c SET iph = NULL WHERE created < ? AND iph IS NOT NULL').bind(cut)]);
+  await db.batch([db.prepare('UPDATE q SET iph = NULL WHERE created < ? AND iph IS NOT NULL').bind(cut), db.prepare('UPDATE c SET iph = NULL WHERE created < ? AND iph IS NOT NULL').bind(cut),
+    db.prepare('DELETE FROM img WHERE ref IS NULL AND created < ?').bind(Date.now() - 86400e3), db.prepare('UPDATE img SET iph = NULL WHERE created < ? AND iph IS NOT NULL').bind(cut)]);
 }
