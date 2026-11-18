@@ -102,7 +102,7 @@
             : Promise.resolve(f);
           return src.then(shrink).then(function (s) {
             var it = {id: uid(), blob: s.blob, w: s.w, h: s.h, shot: shot, name: f.name, work: last ? last.work : '', place: last ? last.place : '', note: '', ord: items.length};
-            items.push(it); done++; msg('사진 ' + done + '/' + files.length + '장 정리 중…');
+            items.push(it); last = it; done++; msg('사진 ' + done + '/' + files.length + '장 정리 중…');
             return put(it);
           });
         }).catch(function (e) { msg(f.name + ': ' + e.message, true); });

@@ -9,13 +9,13 @@
 .ps-msg{font-size:14px;color:#475569;margin:6px 0 10px}.ps-msg.bad{color:#b91c1c}
 .ps-empty{border:2px dashed var(--line,#dde3ec);border-radius:16px;padding:40px 16px;text-align:center;color:#475569;line-height:1.7}
 .ps-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.ps-row{display:grid;grid-template-columns:28px 120px 1fr auto;gap:10px;align-items:start;border:1px solid var(--line,#dde3ec);border-radius:14px;padding:10px;background:#fff}
+.ps-row{display:grid;grid-template-columns:28px 120px minmax(0,1fr) auto;gap:10px;align-items:start;border:1px solid var(--line,#dde3ec);border-radius:14px;padding:10px;background:#fff}
 .ps-no{font-weight:700;text-align:center;padding-top:8px}
 .ps-row img{width:120px;height:90px;object-fit:cover;border-radius:8px;background:#f3f4f6}
-.ps-f{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.ps-f .wide{grid-column:1/-1}
+.ps-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}.ps-f label,.ps-top label{min-width:0}.ps-f input,.ps-top input,.ps-top select{width:100%;min-width:0;box-sizing:border-box}.ps-f .wide{grid-column:1/-1}
 .ps-b{display:flex;flex-direction:column;gap:6px}.ps-b button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line,#dde3ec);background:#fff;font-size:18px;cursor:pointer}
 .ps-b button:disabled{opacity:.35;cursor:default}
-@media(max-width:700px){.ps-top{grid-template-columns:1fr}.ps-row{grid-template-columns:90px 1fr;}.ps-no{display:none}.ps-row img{width:90px;height:90px}.ps-f{grid-column:1/-1;grid-template-columns:1fr 1fr}.ps-b{grid-column:1/-1;flex-direction:row;justify-content:flex-end}}
+@media(max-width:800px){.ps-top{grid-template-columns:1fr}.ps-row{grid-template-columns:90px minmax(0,1fr);}.ps-no{display:none}.ps-row img{width:90px;height:90px}.ps-f{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.ps-b{grid-column:1/-1;flex-direction:row;justify-content:flex-end}}
 </style>
 <div id="ps"><noscript>이 도구는 자바스크립트가 필요합니다.</noscript></div>
 <script src="{{asset:photo-sheet.js}}" defer></script>
