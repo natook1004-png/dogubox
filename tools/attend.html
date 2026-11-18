@@ -1,0 +1,33 @@
+<style>
+#at{max-width:1100px;margin:0 auto}
+.at-two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.at-card{background:#fff;border:1px solid var(--line,#dde3ec);border-radius:14px;padding:14px 16px;margin:0 0 12px;min-width:0}
+.at-card h2,.at-card h3{font-size:17px;margin:0 0 10px}.at-card h3 small{font-size:12.5px;color:#64748b;font-weight:400}
+#at label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#475569;margin:0 0 10px;min-width:0}
+#at input:not([type=checkbox]):not([type=file]),#at textarea{font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line,#dde3ec);border-radius:10px;min-height:42px;background:#fff;color:#172033;width:100%;box-sizing:border-box}
+#at .at-chk{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:#172033}.at-chk input{width:20px;height:20px}
+.at-c2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.at-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line,#dde3ec);background:#fff;font:inherit;font-weight:600;cursor:pointer;color:#172033;text-decoration:none}
+.at-btn.pri{background:#d0281c;border-color:#d0281c;color:#fff}.at-btn.sm{min-height:36px;font-size:13px;padding:0 12px}.at-btn.danger{color:#b91c1c}.at-btn:disabled{opacity:.5;cursor:wait}
+.at-big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}.at-big .at-btn{min-height:72px;font-size:22px;border-radius:16px}.at-btn.in{background:#13805c;border-color:#13805c;color:#fff}.at-btn.out{background:#16213a;border-color:#16213a;color:#fff}
+.at-acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.at-msg{font-size:14px;color:#334155;margin:8px 0}.at-msg.bad{color:#b91c1c;font-weight:600}.at-note{font-size:13px;color:#64748b;line-height:1.6;margin:4px 0}
+.at-list,.at-mine{list-style:none;margin:0;padding:0}.at-list a{display:flex;justify-content:space-between;gap:10px;padding:11px 4px;border-top:1px solid var(--line,#dde3ec);text-decoration:none;color:#172033}.at-list li:first-child a{border-top:0}.at-list span{font-size:13px;color:#64748b}.at-mine li{padding:6px 0;border-top:1px dashed #e5e7eb}
+.at-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}.at-head h2{margin:0;font-size:20px}
+.at-share input{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line,#dde3ec);border-radius:10px}
+.at-card summary{cursor:pointer;min-height:28px}
+.at-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}#at .at-bar label{flex-direction:row;align-items:center;margin:0;gap:6px}#at .at-bar input{min-height:36px;width:auto}.at-sp{flex:1}
+.at-paper{background:#fff;border:1px solid var(--line,#dde3ec);border-radius:8px;padding:22px;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#111}
+.at-paper h3{text-align:center;font-size:22px;letter-spacing:.2em;margin:0 0 12px}
+.at-meta,.at-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 10px}.at-meta th,.at-meta td,.at-tbl th,.at-tbl td{border:1px solid #999;padding:6px 7px;text-align:left;vertical-align:top}.at-meta th,.at-tbl th{background:#f3f4f6;white-space:nowrap}.at-tbl td.n{text-align:right}.at-tbl em{font-style:normal;color:#b45309;font-size:12px}
+.at-ack{display:block;font-size:11px;color:#13805c}
+.at-ph{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.at-ph figure{margin:0}.at-ph img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid #ddd;display:block}.at-ph figcaption{font-size:10.5px;color:#555;text-align:center}
+.at-ft{font-size:11px;color:#555;margin:6px 0 0}.at-del{margin-top:18px;text-align:right}
+.at-empty{text-align:center;border:2px dashed var(--line,#dde3ec);border-radius:14px;padding:30px 14px;color:#475569}
+.at-one{max-width:560px;margin:0 auto}.at-one h2{margin:0}.at-notice{background:#fff7e6;border:1px solid #f3d9a4;border-radius:14px;padding:12px 14px;margin:10px 0}.at-notice.ok{background:#f1f5f9;border-color:#e2e8f0}.at-notice p{margin:4px 0 8px}.at-notice small{color:#13805c;font-weight:600}
+body.at-linked .g-art,body.at-linked .yh-head .lead,body.at-linked .yh-more,body.at-linked .g-rel{display:none}
+@media(max-width:860px){.at-two{grid-template-columns:1fr}.at-tbl{font-size:12px}.at-paper{padding:12px;overflow-x:auto}}
+@media print{body *{visibility:hidden!important}#at-print,#at-print *{visibility:visible!important}#at-print{position:absolute;left:0;top:0;width:100%}.at-paper{border:0;padding:0}@page{size:A4;margin:12mm}}
+</style>
+<div id="at"><noscript>이 도구는 자바스크립트가 필요합니다.</noscript></div>
+<script src="{{asset:attend.js}}" defer></script>

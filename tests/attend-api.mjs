@@ -1,0 +1,45 @@
+// 현장 출퇴근 API 시험 (D1은 node:sqlite, KV는 메모리 흉내)
+import {readFileSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+const src = readFileSync(new URL('../src/esign/esign.js', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('../src/attend/attend.js', import.meta.url), 'utf8');
+const handleAttend = new Function(src + '\nreturn handleAttend;')();
+const sq = new DatabaseSync(':memory:');
+const stmt = (sql, args = []) => ({bind: (...a) => stmt(sql, a), first: async () => sq.prepare(sql).get(...args) || null, run: async () => sq.prepare(sql).run(...args), all: async () => ({results: sq.prepare(sql).all(...args)}), _x: () => sq.prepare(sql).run(...args)});
+const D1 = {prepare: sql => stmt(sql), batch: async arr => { for (const s of arr) s._x(); return []; }};
+const kv = new Map();
+const env = {QNA: D1, USERS: {get: async k => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); }, delete: async k => kv.delete(k)}};
+const O = 'https://dogubox.kr';
+const call = async (path, body, origin = O, ip = '1.1.1.1') => { const init = body ? {method: 'POST', headers: {'content-type': 'application/json', origin, 'cf-connecting-ip': ip}, body: JSON.stringify(body)} : {headers: {'cf-connecting-ip': ip}}; const r = await handleAttend(new Request(O + path, init), env, new URL(O + path)); return {s: r.status, j: await r.json()}; };
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.error('실패:', m); } else console.log('통과:', m); };
+ok((await handleAttend(new Request(O + '/api/att/site'), {}, new URL(O + '/api/att/site'))).status === 503, 'D1 없으면 503');
+let r = await call('/api/att/site', {ct: 'cfg_1', iv: 'aaaaaaaaaaaaaaaa'});
+ok(r.s === 200 && /^[\w-]{22}$/.test(r.j.id) && /^[\w-]{32}$/.test(r.j.admin), '현장 만들기');
+const {id, admin} = r.j;
+const row = sq.prepare('SELECT * FROM att_site WHERE id = ?').get(id);
+ok(row.ah !== admin && row.exp - row.at === 180 * 86400, '관리값 원문 미저장·180일');
+ok((await call('/api/att/site', {ct: 'x', iv: 'y'}, 'https://evil.example')).s === 403, '다른 사이트 POST 거부');
+r = await call('/api/att/site?id=' + id); ok(r.s === 200 && r.j.ct === 'cfg_1' && !('ah' in r.j), '설정 조회(관리값 해시 안 내보냄)');
+r = await call('/api/att/punch', {id, ct: 'p_1', iv: 'bbbbbbbbbbbbbbbb'}); ok(r.s === 200 && r.j.ts > 0, '출근 기록(서버 시각)');
+await call('/api/att/punch', {id, ct: 'p_2', iv: 'bbbbbbbbbbbbbbbb'});
+ok((await call('/api/att/punch', {id: 'A'.repeat(22), ct: 'p', iv: 'bbbbbbbbbbbbbbbb'})).s === 404, '없는 현장 기록 거부');
+ok((await call('/api/att/list', {id, admin: 'B'.repeat(32)})).s === 403, '틀린 관리값 목록 거부');
+r = await call('/api/att/list', {id, admin}); ok(r.s === 200 && r.j.rows.length === 2 && r.j.rows[0].ct === 'p_1', '관리자 목록 2건');
+ok((await call('/api/att/site/update', {id, admin: 'B'.repeat(32), ct: 'c2', iv: 'aaaaaaaaaaaaaaaa'})).s === 403, '설정 수정 권한');
+ok((await call('/api/att/site/update', {id, admin, ct: 'cfg_2', iv: 'aaaaaaaaaaaaaaaa'})).s === 200 && (await call('/api/att/site?id=' + id)).j.ct === 'cfg_2', '공지 수정');
+ok((await call('/api/att/punch', {id, ct: 'a'.repeat(150001), iv: 'bbbbbbbbbbbbbbbb'})).s === 400, '너무 큰 기록 거부');
+ok((await call('/api/att/site/del', {id, admin})).s === 200 && !sq.prepare('SELECT 1 FROM att_punch WHERE site = ?').get(id) && (await call('/api/att/site?id=' + id)).s === 404, '현장·기록 함께 삭제');
+// 만료 정리
+r = await call('/api/att/site', {ct: 'old', iv: 'aaaaaaaaaaaaaaaa'}); const oid = r.j.id; await call('/api/att/punch', {id: oid, ct: 'p', iv: 'bbbbbbbbbbbbbbbb'});
+sq.prepare('UPDATE att_site SET exp = 1 WHERE id = ?').run(oid);
+ok((await call('/api/att/site?id=' + oid)).s === 404, '만료 현장 조회 404');
+await call('/api/att/site', {ct: 'new', iv: 'aaaaaaaaaaaaaaaa'});
+ok(!sq.prepare('SELECT 1 FROM att_site WHERE id = ?').get(oid) && !sq.prepare('SELECT 1 FROM att_punch WHERE site = ?').get(oid), '만료 현장·기록 자동 정리');
+for (let i = 0; i < 17; i++) await call('/api/att/site', {ct: 'c', iv: 'aaaaaaaaaaaaaaaa'});
+ok((await call('/api/att/site', {ct: 'c', iv: 'aaaaaaaaaaaaaaaa'})).s === 429, '하루 현장 만들기 20건 제한');
+ok([...kv.keys()].every(k => !k.includes('1.1.1.1')), '접속 주소 원문 미저장');
+r = await call('/api/att/site', {ct: 'f', iv: 'aaaaaaaaaaaaaaaa'}, O, '7.7.7.7'); sq.prepare('UPDATE att_site SET n = 6000 WHERE id = ?').run(r.j.id);
+ok((await call('/api/att/punch', {id: r.j.id, ct: 'p', iv: 'bbbbbbbbbbbbbbbb'}, O, '7.7.7.7')).s === 409, '현장당 6,000건 넘으면 FULL');
+sq.prepare('UPDATE att_site SET n = 0 WHERE id = ?').run(r.j.id);
+let last = 0; for (let i = 0; i < 301; i++) last = (await call('/api/att/punch', {id: r.j.id, ct: 'p', iv: 'bbbbbbbbbbbbbbbb'}, O, '8.8.8.8')).s;
+ok(last === 429, '같은 접속 주소 하루 기록 300건 넘으면 거부');
+if (fails) { console.error(fails + '건 실패'); process.exit(1); }
