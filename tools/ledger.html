@@ -448,6 +448,14 @@ body.lg-lock{overflow:hidden}
 #lg .lg-hrl{list-style:none;margin:0;padding:0}#lg .lg-hrl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}#lg .lg-hrl li:first-child{border-top:0}#lg .lg-hrl a{text-decoration:none;color:inherit;min-width:0}
 #lg .lg-labor{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px;padding:12px 14px;border:1px solid #f3d9a4;background:#fff7e6;border-radius:12px}#lg .lg-labor .lg-acts{margin-left:auto;display:flex;gap:6px}
 #lg .lg-lbt td small{display:block;color:var(--muted);font-size:12px}#lg .lg-lbt .lg-warn{color:#b45309}#lg .lg-lbt input{width:96px;text-align:right;min-height:38px}#lg .lg-lbt .n{text-align:right;white-space:nowrap}#lg .lg-lbt tfoot td{font-weight:700}
+#lg .lg-pics{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;background:#fcfcfa}#lg .lg-pich{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}#lg .lg-pich .lg-mute{font-size:12.5px}
+#lg .lg-pici{display:flex;gap:10px;align-items:flex-start;margin-top:10px}#lg .lg-pici img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#f1f5f9;flex:none}
+#lg .lg-pico{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0;flex:1}#lg .lg-pico select,#lg .lg-pico input{min-height:38px;font-size:14px}#lg .lg-pico input{flex:1 1 140px;min-width:0}#lg .lg-pico span{display:flex;gap:4px}
+#lg .lg-pvbar{display:flex;justify-content:flex-end;margin-bottom:-4px}
+#lg .lg-pvpane{background:#eef1f5;border-radius:14px;padding:10px}#lg .lg-pvh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}#lg .lg-pvh .lg-mute{font-size:12.5px;flex:1}
+#lg .lg-pvbox{position:relative;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}#lg .lg-pvbox iframe{position:absolute;left:0;top:0;width:794px;height:1123px;border:0;transform-origin:0 0;background:#fff}
+@media(min-width:1200px){#lg .lg-dlg.lg-pvon{max-width:1560px;display:grid;grid-template-columns:minmax(0,880px) minmax(380px,1fr);column-gap:18px;align-items:start}#lg .lg-dlg.lg-pvon>*{grid-column:1}#lg .lg-dlg.lg-pvon>.lg-pvpane{grid-column:2;grid-row:1/span 20;position:sticky;top:0;max-height:calc(100vh - 40px);overflow:auto}#lg .lg-dlg.lg-pvon .lg-pvx{display:none}}
+@media(max-width:1199px){#lg .lg-pvpane{position:fixed;inset:0;z-index:60;border-radius:0;overflow:auto;padding:12px}}
 </style>
 <div id="lg"><noscript>도구박스 장부는 자바스크립트가 필요합니다.</noscript><p class="lg-mute">장부를 준비하는 중…</p></div>
 <script src="{{asset:ledger-ai.js}}" defer></script>
