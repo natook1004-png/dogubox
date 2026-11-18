@@ -32,6 +32,8 @@ r = await call('/api/esign/sign', {id, sct: 'sig_2', siv: 'bbbbbbbbbbbbbbbb'});
 ok(r.status === 409, '서명은 한 번만(덮어쓰기 거부)');
 r = await call('/api/esign/doc?id=' + id);
 ok(r.j.signed === true && r.j.sct === 'sig_1', '조회: 첫 서명 유지');
+ok((await call('/api/esign/del', {id, admin}, 'https://evil.example')).status === 403 && store.has('es:' + id), '다른 사이트에서 삭제 거부');
+ok((await call('/api/esign/sign', {id, sct: 'x', siv: 'bbbbbbbbbbbbbbbb'}, 'https://evil.example')).status === 403, '다른 사이트에서 서명 거부');
 ok((await call('/api/esign/del', {id, admin: 'A'.repeat(32)})).status === 403, '틀린 관리값으로 삭제 거부');
 ok((await call('/api/esign/del', {id, admin})).status === 200 && !store.has('es:' + id), '관리값으로 삭제');
 for (let i = 0; i < 29; i++) await call('/api/esign/new', {ct: 'abc', iv: 'aaaaaaaaaaaaaaaa'}, O, '9.9.9.9');

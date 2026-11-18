@@ -174,7 +174,7 @@
     $('#lc-sf').onsubmit = function (e) {
       e.preventDefault(); var fm = this, wn = fm.wn.value.trim();
       if (!wn) return msg('성명을 적어 주세요.', true);
-      if (doc.d.wName && wn.replace(/\s/g, '') !== String(doc.d.wName).replace(/\s/g, '')) return msg('계약서의 근로자 이름(' + doc.d.wName + ')과 다릅니다. 본인이 맞는지 확인하세요.', true);
+      if (doc.d.wName && nm(wn) !== nm(doc.d.wName)) return msg('계약서의 근로자 이름(' + doc.d.wName + ')과 다릅니다. 본인이 맞는지 확인하세요.', true);
       if (!fm.ok.checked) return msg('동의 칸에 체크해 주세요.', true);
       if (!P2.has()) return msg('서명 칸에 서명해 주세요.', true);
       var btn = fm.querySelector('button[type=submit]'); btn.disabled = true; msg('제출하는 중…');
@@ -184,6 +184,7 @@
       }).catch(function () { btn.disabled = false; msg('제출하지 못했습니다. 인터넷 연결을 확인하세요.', true); });
     };
   }
+  function nm(v) { v = String(v || ''); try { v = v.normalize('NFC'); } catch (e) {} return v.replace(/\s/g, '').toLowerCase(); }
   function kst(sec) { var d = new Date((sec + 9 * 3600) * 1000); return d.toISOString().slice(0, 16).replace('T', ' ').replace(/-/g, '.'); }
   function vWait(L, doc) {
     root.innerHTML = '<div class="lc-one"><div class="lc-state wait"><b>아직 서명 전입니다</b><p>' + esc(doc.d.wName) + '님에게 아래 링크를 보내 주세요.</p></div>'
