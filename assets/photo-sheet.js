@@ -137,19 +137,21 @@
       + (items.length ? '<button type="button" class="ps-btn" data-a="sort">촬영 순서로 정렬</button><button type="button" class="ps-btn" data-a="sortwork">공종별로 묶기</button>' : '') + '</div>'
       + '<p class="ps-msg" role="status" aria-live="polite">' + (busy ? '사진을 정리하는 중입니다…' : items.length ? '사진 ' + items.length + '장 · 이 브라우저에만 저장됩니다.' : '현장에서 사진을 찍거나, 찍어 둔 사진을 여러 장 한 번에 고르세요. 사진은 서버로 보내지 않습니다.') + '</p>'
       + dl + (items.length ? '<ol class="ps-list">' + rows + '</ol>' : '<div class="ps-empty">아직 사진이 없습니다.<br>위의 <b>사진 찍기</b>(휴대폰 카메라) 또는 <b>사진 고르기</b>를 누르세요.</div>')
+      + (items.length ? '<section class="ps-pv" aria-live="polite"></section>' : '')
       + (items.length ? '<div class="ps-out"><button type="button" class="ps-btn pri" data-a="pdf">사진대지 PDF 받기</button><button type="button" class="ps-btn" data-a="jpg">쪽마다 JPG 받기</button><button type="button" class="ps-btn" data-a="csv">목록 엑셀(CSV) 받기</button><button type="button" class="ps-btn danger" data-a="clear">목록 비우기</button></div>' : '');
+    if (items.length && !busy) preview();
   }
   root.addEventListener('input', function (e) {
     var t = e.target;
-    if (t.id === 'ps-site') { meta.site = t.value; lsSet(); return; }
-    if (t.id === 'ps-co') { meta.company = t.value; lsSet(); return; }
+    if (t.id === 'ps-site') { meta.site = t.value; lsSet(); preview(); return; }
+    if (t.id === 'ps-co') { meta.company = t.value; lsSet(); preview(); return; }
     var row = t.closest('.ps-row'); if (!row || !t.dataset.k) return;
     var it = items.find(function (x) { return x.id === row.dataset.id; }); if (!it) return;
-    it[t.dataset.k] = t.value; put(it);
+    it[t.dataset.k] = t.value; put(it); preview();
   });
   root.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.id === 'ps-lay') { meta.layout = t.value; lsSet(); return; }
+    if (t.id === 'ps-lay') { meta.layout = t.value; lsSet(); preview(); return; }
     if (t.id === 'ps-cam' || t.id === 'ps-pick') { addFiles(t.files); t.value = ''; }
   });
   root.addEventListener('click', function (e) {
@@ -167,63 +169,111 @@
   root.addEventListener('dragover', function (e) { e.preventDefault(); });
   root.addEventListener('drop', function (e) { e.preventDefault(); addFiles(e.dataTransfer && e.dataTransfer.files); });
 
-  // ---------- A4 쪽 그리기 (150dpi: 1240×1754) ----------
-  var PW = 1240, PH = 1754, M = 60, FONT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
-  function fit(ctx, im, x, y, w, h) {
-    ctx.fillStyle = '#f3f4f6'; ctx.fillRect(x, y, w, h);
-    var s = Math.min(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+  // ---------- A4 쪽 그리기 (200dpi: 1654×2339) — 관공서·원청 제출용 표 양식 ----------
+  var PW = 1654, PH = 2339, M = 96, FONT = '"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+  var INK = '#111111', HEAD = '#eef0f3', LINE = 2, OUT = 4;
+  function font(ctx, size, bold) { ctx.font = (bold ? '700 ' : '400 ') + size + 'px ' + FONT; }
+  function clip1(ctx, s, w) { s = String(s == null ? '' : s); if (ctx.measureText(s).width <= w) return s; while (s && ctx.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
+  function lines(ctx, s, w, max) { // 한글은 글자 단위로 줄바꿈
+    var out = [], cur = ''; String(s == null ? '' : s).replace(/\s+/g, ' ').trim().split('').forEach(function (ch) { if (ctx.measureText(cur + ch).width > w && cur) { out.push(cur); cur = ch.trim() ? ch : ''; } else cur += ch; });
+    if (cur) out.push(cur);
+    if (out.length > max) { out = out.slice(0, max); out[max - 1] = clip1(ctx, out[max - 1] + '…', w); }
+    return out;
+  }
+  function box(ctx, x, y, w, h, fill, lw) { if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } ctx.strokeStyle = INK; ctx.lineWidth = lw || LINE; ctx.strokeRect(x, y, w, h); }
+  function label(ctx, s, x, y, w, h, size) { box(ctx, x, y, w, h, HEAD); font(ctx, size, true); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(clip1(ctx, s, w - 12), x + w / 2, y + h / 2 + 1); ctx.textAlign = 'left'; }
+  function value(ctx, s, x, y, w, h, size, maxLines) {
+    box(ctx, x, y, w, h); font(ctx, size, false); ctx.fillStyle = INK; ctx.textBaseline = 'middle';
+    var ls = lines(ctx, s, w - 28, maxLines || 1), lh = size * 1.35, y0 = y + h / 2 - (ls.length - 1) * lh / 2 + 1;
+    ls.forEach(function (t, i) { ctx.fillText(t, x + 14, y0 + i * lh); });
+  }
+  function photo(ctx, im, x, y, w, h) {
+    box(ctx, x, y, w, h, '#ffffff');
+    var pad = 10, s = Math.min((w - 2 * pad) / im.naturalWidth, (h - 2 * pad) / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
     ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
-    ctx.strokeStyle = '#111827'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
-  }
-  function text(ctx, s, x, y, w, size, bold) {
-    ctx.font = (bold ? '700 ' : '400 ') + size + 'px ' + FONT; ctx.fillStyle = '#111827';
-    s = String(s || ''); while (s && ctx.measureText(s).width > w) s = s.slice(0, -1);
-    ctx.fillText(s, x, y);
-  }
-  function cells(ctx, x, y, w, rows, rh, lw) {
-    ctx.strokeStyle = '#111827'; ctx.lineWidth = 2;
-    rows.forEach(function (r, k) {
-      var yy = y + k * rh;
-      ctx.fillStyle = '#eef1f6'; ctx.fillRect(x, yy, lw, rh); ctx.strokeRect(x, yy, lw, rh); ctx.strokeRect(x + lw, yy, w - lw, rh);
-      text(ctx, r[0], x + 14, yy + rh / 2 + 9, lw - 20, 26, true); text(ctx, r[1], x + lw + 14, yy + rh / 2 + 9, w - lw - 24, 26, false);
-    });
   }
   function header(ctx, page, pages) {
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, PW, PH);
-    text(ctx, '사 진 대 지', PW / 2 - 110, M + 52, 400, 54, true);
-    text(ctx, '공사명: ' + (meta.site || ''), M, M + 112, PW - 2 * M - 220, 28, false);
-    text(ctx, (meta.company || ''), M, M + 152, PW - 2 * M - 220, 28, false);
-    text(ctx, page + ' / ' + pages + '쪽', PW - M - 150, M + 152, 150, 26, false);
-    return M + 180;
+    font(ctx, 64, true); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    var t = '사 진 대 지'; ctx.fillText(t, PW / 2, M + 66);
+    var tw = ctx.measureText(t).width; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(PW / 2 - tw / 2 - 20, M + 90); ctx.lineTo(PW / 2 + tw / 2 + 20, M + 90); ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(PW / 2 - tw / 2 - 20, M + 98); ctx.lineTo(PW / 2 + tw / 2 + 20, M + 98); ctx.stroke();
+    ctx.textAlign = 'left';
+    var y = M + 136, W = PW - 2 * M, rh = 66, lw = 200, pw = 150, pv = 190;
+    label(ctx, '공 사 명', M, y, lw, rh, 28); value(ctx, meta.site, M + lw, y, W - lw, rh, 28);
+    label(ctx, '업 체 명', M, y + rh, lw, rh, 28); value(ctx, meta.company, M + lw, y + rh, W - lw - pw - pv, rh, 28);
+    label(ctx, '쪽', M + W - pw - pv, y + rh, pw, rh, 28); value(ctx, page + ' / ' + pages, M + W - pv, y + rh, pv, rh, 28);
+    box(ctx, M, y, W, rh * 2, null, OUT);
+    return y + rh * 2 + 36;
   }
-  function info(it, n) { return [['번호', String(n)], ['공종', it.work], ['위치', it.place], ['일시', it.shot], ['내용', it.note]]; }
   function drawPage(ctx, group, start, page, pages, ims) {
     var top = header(ctx, page, pages), L = meta.layout, W = PW - 2 * M, H = PH - top - M;
     if (L === '2') {
-      var sh = H / 2;
-      group.forEach(function (it, k) { var y = top + k * sh, ph = sh - 5 * 44 - 30; fit(ctx, ims[k], M, y, W, ph); cells(ctx, M, y + ph, W, info(it, start + k), 44, 140); });
-    } else if (L === '3') {
-      var sh3 = H / 3, iw = W * 0.6;
-      group.forEach(function (it, k) { var y = top + k * sh3; fit(ctx, ims[k], M, y, iw, sh3 - 24); cells(ctx, M + iw, y, W - iw, info(it, start + k), (sh3 - 24) / 5, 110); });
-    } else {
-      var cw = W / 2, ch = H / 3;
+      var gap = 36, bh = (H - gap) / 2, rh = 64, lw = 150, vw = (W - 3 * lw) / 3;
       group.forEach(function (it, k) {
-        var x = M + (k % 2) * cw, y = top + Math.floor(k / 2) * ch;
-        fit(ctx, ims[k], x + 6, y, cw - 12, ch - 110);
-        text(ctx, (start + k) + '. ' + [it.work, it.place].filter(Boolean).join(' · '), x + 10, y + ch - 72, cw - 20, 26, true);
-        text(ctx, [it.shot, it.note].filter(Boolean).join(' · '), x + 10, y + ch - 36, cw - 20, 24, false);
+        var y = top + k * (bh + gap), ph = bh - rh * 2, n = start + k;
+        photo(ctx, ims[k], M, y, W, ph);
+        var r1 = y + ph, r2 = r1 + rh;
+        label(ctx, '번 호', M, r1, lw, rh, 27); value(ctx, String(n), M + lw, r1, vw, rh, 27);
+        label(ctx, '공 종', M + lw + vw, r1, lw, rh, 27); value(ctx, it.work, M + 2 * lw + vw, r1, vw, rh, 27);
+        label(ctx, '위 치', M + 2 * lw + 2 * vw, r1, lw, rh, 27); value(ctx, it.place, M + 3 * lw + 2 * vw, r1, vw, rh, 27);
+        label(ctx, '일 시', M, r2, lw, rh, 27); value(ctx, it.shot, M + lw, r2, vw, rh, 27);
+        label(ctx, '내 용', M + lw + vw, r2, lw, rh, 27); value(ctx, it.note, M + 2 * lw + vw, r2, W - 2 * lw - vw, rh, 27);
+        box(ctx, M, y, W, bh, null, OUT);
+      });
+    } else if (L === '3') {
+      var gap3 = 30, bh3 = (H - 2 * gap3) / 3, pw3 = Math.round(W * 0.6), tw3 = W - pw3, lw3 = 132, rh3 = Math.round(bh3 / 6);
+      group.forEach(function (it, k) {
+        var y = top + k * (bh3 + gap3), x = M + pw3;
+        photo(ctx, ims[k], M, y, pw3, bh3);
+        [['번 호', String(start + k)], ['공 종', it.work], ['위 치', it.place], ['일 시', it.shot]].forEach(function (r, j) { label(ctx, r[0], x, y + j * rh3, lw3, rh3, 26); value(ctx, r[1], x + lw3, y + j * rh3, tw3 - lw3, rh3, 26); });
+        var ny = y + 4 * rh3, nh = bh3 - 4 * rh3;
+        label(ctx, '내 용', x, ny, lw3, nh, 26); value(ctx, it.note, x + lw3, ny, tw3 - lw3, nh, 26, 3);
+        box(ctx, M, y, W, bh3, null, OUT);
+      });
+    } else {
+      var gx = 28, gy = 28, cw = (W - gx) / 2, ch = (H - 2 * gy) / 3, rh6 = 56, lw6 = 104;
+      group.forEach(function (it, k) {
+        var x = M + (k % 2) * (cw + gx), y = top + Math.floor(k / 2) * (ch + gy), ph = ch - 2 * rh6;
+        photo(ctx, ims[k], x, y, cw, ph);
+        var r1 = y + ph, half = (cw - 2 * lw6) / 2;
+        label(ctx, '번호', x, r1, lw6, rh6, 24); value(ctx, String(start + k), x + lw6, r1, half, rh6, 24);
+        label(ctx, '공종', x + lw6 + half, r1, lw6, rh6, 24); value(ctx, it.work, x + 2 * lw6 + half, r1, half, rh6, 24);
+        label(ctx, '위치·내용', x, r1 + rh6, lw6 + 40, rh6, 22); value(ctx, [it.place, it.note].filter(Boolean).join(' · '), x + lw6 + 40, r1 + rh6, cw - lw6 - 40, rh6, 24);
+        box(ctx, x, y, cw, ch, null, OUT);
       });
     }
+    font(ctx, 20, false); ctx.fillStyle = '#6b7280'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right';
+    ctx.fillText('dogubox.kr 사진대지', PW - M, PH - M / 2); ctx.textAlign = 'left';
   }
   function pagesOf() { var n = +meta.layout || 2, out = []; for (var i = 0; i < items.length; i += n) out.push(items.slice(i, i + n)); return out; }
   function fileBase() { return ('사진대지_' + (meta.site || '현장') + '_' + fmtTime(Date.now()).slice(0, 10)).replace(/[\\/:*?"<>|]+/g, '_'); }
-  function render1(group, start, page, pages) {
+  function render1(group, start, page, pages, scale) {
     return Promise.all(group.map(function (it) { return toImage(it.blob); })).then(function (rs) {
-      var c = document.createElement('canvas'); c.width = PW; c.height = PH;
-      drawPage(c.getContext('2d'), group, start, page, pages, rs.map(function (r) { return r.im; }));
+      var s = scale || 1, c = document.createElement('canvas'); c.width = Math.round(PW * s); c.height = Math.round(PH * s);
+      var ctx = c.getContext('2d'); ctx.scale(s, s);
+      drawPage(ctx, group, start, page, pages, rs.map(function (r) { return r.im; }));
       rs.forEach(function (r) { URL.revokeObjectURL(r.u); });
       return c;
     });
+  }
+  // ---------- 미리보기 (입력이 멈추고 0.6초 뒤 다시 그림, 앞 4쪽) ----------
+  var pvTimer = null, pvTok = 0;
+  function preview() {
+    clearTimeout(pvTimer);
+    pvTimer = setTimeout(function () {
+      var el = root.querySelector('.ps-pv'); if (!el) return;
+      var ps = pagesOf(), n = +meta.layout || 2, tok = ++pvTok, show = ps.slice(0, 4);
+      if (!ps.length) { el.innerHTML = ''; return; }
+      var chain = Promise.resolve(), cv = [];
+      show.forEach(function (g, p) { chain = chain.then(function () { return render1(g, p * n + 1, p + 1, ps.length, 0.42); }).then(function (c) { cv.push(c); }); });
+      chain.then(function () {
+        if (tok !== pvTok) return;
+        el.innerHTML = '<div class="ps-pvh"><b>미리보기</b><span>' + ps.length + '쪽' + (ps.length > 4 ? ' · 앞 4쪽만 보여 줍니다' : '') + ' · 받는 파일은 더 선명합니다</span></div><div class="ps-pvg"></div>';
+        var g = el.querySelector('.ps-pvg');
+        cv.forEach(function (c, i) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', (i + 1) + '쪽 미리보기'); g.appendChild(c); });
+      });
+    }, 600);
   }
   function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
   function out(kind) {
