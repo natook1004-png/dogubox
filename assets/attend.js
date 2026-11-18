@@ -77,7 +77,7 @@
     root.innerHTML = '<div class="at-head"><div><h2>' + esc(c.site) + '</h2><p class="at-note">' + esc(c.co) + ' · 기준 ' + esc(c.tin) + '~' + esc(c.tout) + ' · 휴게 ' + c.brk + '분 · 1공수 ' + c.unit + '시간 · ' + kdate(CUR.exp) + '까지 보관</p></div><a class="at-btn" href="#">내 현장 목록</a></div>'
       + '<details class="at-card at-share"><summary><b>근로자에게 보낼 링크</b></summary><input readonly value="' + esc(wl) + '" onclick="this.select()" aria-label="근로자 링크"><div class="at-acts"><button type="button" class="at-btn pri" data-a="copy" data-v="' + esc(txt) + '">링크 복사</button><a class="at-btn" href="sms:?&body=' + encodeURIComponent(txt) + '">문자로</a>' + (navigator.share ? '<button type="button" class="at-btn" data-a="share" data-v="' + esc(txt) + '">카톡 등 공유</button>' : '') + '</div><p class="at-note">링크를 가진 사람은 출퇴근을 남길 수 있습니다. 기록 목록은 이 관리자 화면에서만 볼 수 있습니다.</p></details>'
       + '<details class="at-card"><summary><b>관리자 전달사항</b> ' + (c.notice ? '<span class="at-note">' + esc(c.notice.slice(0, 40)) + (c.notice.length > 40 ? '…' : '') + '</span>' : '<span class="at-note">없음</span>') + '</summary><textarea id="at-notice" maxlength="500" rows="3">' + esc(c.notice || '') + '</textarea><div class="at-acts"><button type="button" class="at-btn pri" data-a="notice">저장 (근로자 화면에 바로 표시)</button></div></details>'
-      + '<div class="at-bar"><label>날짜 <input type="date" id="at-day" value="' + CUR.day + '"></label><button type="button" class="at-btn sm" data-a="reload">새로 고침</button><span class="at-sp"></span><button type="button" class="at-btn sm" data-a="print">출력일보 인쇄·PDF</button><button type="button" class="at-btn sm" data-a="csv">이 날 CSV</button><button type="button" class="at-btn sm" data-a="month">월 공수표 CSV</button></div>'
+      + '<div class="at-bar"><label>날짜 <input type="date" id="at-day" value="' + CUR.day + '"></label><button type="button" class="at-btn sm" data-a="reload">새로 고침</button><span class="at-sp"></span><button type="button" class="at-btn sm" data-a="print">출력일보 인쇄·PDF</button><button type="button" class="at-btn sm" data-a="csv">이 날 CSV</button><button type="button" class="at-btn sm" data-a="month">월 공수표 CSV</button><button type="button" class="at-btn sm pri" data-a="toledger">장부 노무비로 보내기</button></div>'
       + '<div id="at-print"><p class="at-msg">기록 불러오는 중…</p></div>'
       + '<p class="at-del"><button type="button" class="at-btn sm danger" data-a="del">현장과 기록 모두 지우기</button></p>';
     $('#at-day').onchange = function () { CUR.day = this.value || todayK(); loadRows(); };
@@ -121,6 +121,19 @@
     var u = URL.createObjectURL(new Blob([s], {type: 'text/csv;charset=utf-8'})), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
   }
   function fname(s) { return String(s).replace(/[\\/:*?"<>|\s]/g, ''); }
+  function monthRows() {
+    var m = CUR.day.slice(0, 7), days = {}, P = {};
+    CUR.rows.forEach(function (o) { var d = kdate(o.ts); if (d.slice(0, 7) === m) days[d] = 1; });
+    Object.keys(days).sort().forEach(function (d) { dayRows(d).forEach(function (p) { var x = P[p.name] || (P[p.name] = {name: p.name, job: '', days: 0, gong: 0, open: 0}); if (p.job) x.job = p.job; if (p.gong != null) { x.gong += p.gong; if (p.gong > 0) x.days++; } else x.open++; }); });
+    return {month: m, rows: Object.keys(P).sort().map(function (k) { var x = P[k]; x.gong = Math.round(x.gong * 10) / 10; return x; })};
+  }
+  function toLedger() {
+    var M = monthRows(); if (!M.rows.length) { window.alert('이 달 출퇴근 기록이 없습니다.'); return; }
+    var open = M.rows.filter(function (x) { return x.open; }).length;
+    if (open && !window.confirm('퇴근을 누르지 않아 공수가 빠진 날이 있는 근로자가 ' + open + '명 있습니다. 그대로 보낼까요? (장부에서 공수를 고칠 수 있습니다)')) return;
+    lsSet('dgb-att-labor', {site: CUR.cfg.site, co: CUR.cfg.co, unit: CUR.cfg.unit, month: M.month, at: Date.now(), rows: M.rows});
+    var w = window.open('/ledger/#hr', '_blank'); if (!w) location.href = '/ledger/#hr';
+  }
   function monthCsv() {
     var m = CUR.day.slice(0, 7), days = {}, names = {};
     CUR.rows.forEach(function (o) { var d = kdate(o.ts); if (d.slice(0, 7) === m) days[d] = 1; });
@@ -183,6 +196,7 @@
     else if (a === 'print') window.print();
     else if (a === 'csv') { var rs = dayRows(CUR.day); if (!rs.length) { window.alert('이 날 기록이 없습니다.'); return; } csvOut('출력일보_' + fname(CUR.cfg.site) + '_' + CUR.day + '.csv', [['일자', '성명', '직종', '출근', '퇴근', '근무(분)', '공수', '특이사항']].concat(rs.map(function (p) { return [CUR.day, p.name, p.job, p.inT != null ? ktime(p.inT) : '', p.outT != null ? ktime(p.outT) : '', p.mins == null ? '' : p.mins, p.gong == null ? '' : p.gong, p.notes.join(' / ')]; }))); }
     else if (a === 'month') monthCsv();
+    else if (a === 'toledger') toLedger();
     else if (a === 'notice') {
       var c = Object.assign({}, CUR.cfg, {notice: $('#at-notice').value.trim(), nat: Date.now()});
       seal(CUR.L.key, c).then(function (x) { return api('/api/att/site/update', {id: CUR.L.id, admin: CUR.L.admin, ct: x.ct, iv: x.iv}); }).then(function (r) { if (r.state !== 'OK') { window.alert('저장하지 못했습니다.'); return; } CUR.cfg = c; var rows = CUR.rows; drawManage(); CUR.rows = rows; drawDay(); });
