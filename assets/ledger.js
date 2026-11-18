@@ -206,6 +206,26 @@
     else if (hits.every(function (h) { return h.kind === 'rcpt-edit'; })) tail = '입고 수량을 줄여도 진행하려면 확인, 그만두려면 취소를 누르세요.';
     return '재고가 0보다 적어집니다.\n\n' + body + '\n\n' + tail;
   }
+  // 이미 저장된 거래명세서·입고의 금액(또는 거래처)을 바꿀 때: 최종 합계와 미수·미지급이 어떻게 바뀌는지 보여 주고 확인받는다
+  function moneyCheckMsg(rec, nt, npid) {
+    if (!rec || !rec.id || (rec.type !== 'stmt' && rec.type !== 'rcpt') || rec.st === 'void') return '';
+    var ot = num(rec.total), op = rec.pid; npid = npid || op; nt = Math.round(nt);
+    if (ot === nt && op === npid) return '';
+    var isS = rec.type === 'stmt', B = balances(), nm = isS ? '받을 돈(미수금)' : '줄 돈(미지급금)';
+    function bal(id) { var b = B[id] || {}; return num(isS ? b.ar : b.ap); }
+    function show(v) { return v < 0 ? won(-v) + '원 더 ' + (isS ? '받음' : '줬음') : won(v) + '원'; }
+    var out = ['최종 합계: ' + won(ot) + '원 → ' + won(nt) + '원 (' + (nt - ot >= 0 ? '+' : '-') + won(Math.abs(nt - ot)) + '원)'];
+    if (isS && ot > 0 && rec._rem != null) {
+      var got = ot - num(rec._rem);
+      if (got > 0) out.push('이 명세서에 이미 받은 돈: ' + won(got) + '원 → ' + (nt >= got ? '남은 미수 ' + won(nt - got) + '원' : won(got - nt) + '원 더 받은 상태(돌려주거나 다음 거래에서 빼기)'));
+    }
+    if (op === npid) out.push((byId('partners', op) || {}).name ? '"' + byId('partners', op).name + '" 전체 ' + nm + ': ' + show(bal(op)) + ' → ' + show(bal(op) - ot + nt) : nm + ': ' + show(bal(op)) + ' → ' + show(bal(op) - ot + nt));
+    else {
+      out.push('"' + ((byId('partners', op) || {}).name || '이전 거래처') + '" ' + nm + ': ' + show(bal(op)) + ' → ' + show(bal(op) - ot));
+      out.push('"' + ((byId('partners', npid) || {}).name || '새 거래처') + '" ' + nm + ': ' + show(bal(npid)) + ' → ' + show(bal(npid) + nt));
+    }
+    return out.join('\n') + '\n\n이대로 저장할까요?';
+  }
   function confirmStock(hits) { return !hits || !hits.length || window.confirm(stockWarnMessage(hits)); }
   // 목록에 보이는 행 중, 금액 합계에 넣을 문서. 취소·이미 전환된 원본(견적→명세서, 발주→입고)은 빼서 한 거래가 두 번 들어가지 않게 한다.
   function listMoney(list) {
@@ -1843,6 +1863,7 @@
       var rec = d.id ? byId('docs', d.id) : {id: uid('D'), type: type, no: nextNo(type, date), st: '', src: from && !copy ? from.id : ''};
       var s1 = 0, s2 = 0;
       var newLines = L.map(function (l, i) { var c = calcLine(l.qty, l.price, vat); s1 += c.sup; s2 += c.tax; return {did: rec.id, n: i + 1, prod: l.prod, name: l.name, spec: l.spec, note: l.note || '', xvals: l.xvals || '[]', pic: /^[gi]:[\w-]{4,80}$/.test(l.pic || '') ? l.pic : '', qty: l.qty, price: Math.round(l.price), sup: c.sup, tax: c.tax}; });
+      if (d.id) { var mmsg = moneyCheckMsg(rec, s1 + s2, pid); if (mmsg && !window.confirm(mmsg)) return; }
       rec.date = date; rec.pid = pid; rec.pname = partner.name; rec.vat = vat; rec.sup = s1; rec.tax = s2; rec.total = s1 + s2; rec.memo = form.memo.value.trim(); if (form.elements.pics) rec.pics = JSON.stringify(picParse(form.elements.pics.value));
       if (isBizDoc) {
         rec.title = (form.title && form.title.value.trim()) || ''; rec.sub = (form.sub && form.sub.value.trim()) || ''; rec.wname = (form.wname && form.wname.value.trim()) || ''; rec.wtel = (form.wtel && form.wtel.value.trim()) || ''; rec.rname = (form.rname && form.rname.value.trim()) || ''; rec.rtel = (form.rtel && form.rtel.value.trim()) || '';
@@ -3245,6 +3266,8 @@
           var o = strip(l); o.did = rec.id; o.n = i + 1; o.qty = neg ? -Math.abs(q) : q; o.price = pr; o.sup = neg ? -c.sup : c.sup; o.tax = neg ? -c.tax : c.tax; s1 += o.sup; s2 += o.tax; return o;
         });
         if (!nl.length) { toast('품목이 한 줄은 있어야 합니다. 고친 내용을 되돌렸습니다.', true); return redraw(); }
+        var mmsg = moneyCheckMsg(rec, s1 + s2, w.pid || rec.pid);
+        if (mmsg && !window.confirm(mmsg)) { toast('저장하지 않고 원래대로 되돌렸습니다.'); return redraw(); }
         var KS = ['title', 'sub', 'memo', 'pics', 'date', 'vat', 'pid', 'rname', 'rtel', 'wname', 'wtel'];
         function sig(L) { return JSON.stringify(KS.map(function (k) { return rec[k] || ''; }).concat([L])); }
         var before = sig(linesOf(rec.id).map(strip));
@@ -3260,7 +3283,8 @@
         var m2 = docMessage(rec); if (form.body.value === body0) { form.body.value = m2.body; body0 = m2.body; } msg = m2;
         var sub = $('.lg-dh small', form.closest('.lg-dlg')); if (sub) sub.textContent = (pt.name || rec.pname || '') + ' · ' + rec.no + ' · 합계 ' + won(rec.total) + '원';
         getPdf().catch(function () {});
-        toast('고친 내용을 장부에 저장했습니다. 합계 ' + won(rec.total) + '원');
+        var bb = (rec.type === 'stmt' || rec.type === 'rcpt') ? balances()[rec.pid] : null;
+        toast('장부에 저장했습니다. 최종 합계 ' + won(rec.total) + '원' + (bb ? ' · ' + (rec.type === 'stmt' ? '미수금 ' : '미지급금 ') + (num(rec.type === 'stmt' ? bb.ar : bb.ap) < 0 ? won(-num(rec.type === 'stmt' ? bb.ar : bb.ap)) + '원 더 ' + (rec.type === 'stmt' ? '받음' : '줬음') : won(rec.type === 'stmt' ? bb.ar : bb.ap) + '원') : ''));
         redraw();
       }
       ed = pvEditable(fr, {
