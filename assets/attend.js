@@ -47,7 +47,7 @@
       + '<label><span>관리자 전달사항 (근로자 화면 맨 위에 표시)</span><textarea name="notice" maxlength="500" rows="3" placeholder="예: 내일 07시 안전교육, 안전모 필수"></textarea></label>'
       + '<p class="at-note">위치(GPS) 확인은 위치정보법 신고 확인 뒤에 켭니다. 지금은 서버 시각 + 사진으로 확인합니다.</p>'
       + '<p id="at-msg" class="at-msg" hidden role="status" aria-live="polite"></p><button type="submit" class="at-btn pri">현장 링크 만들기</button></form>'
-      + '<section class="at-card"><h2>내 현장</h2>' + (list.length ? '<ul class="at-list">' + list.map(function (x) { return '<li><a href="#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '"><b>' + esc(x.n) + '</b><span>' + esc(x.d) + ' 만듦</span></a></li>'; }).join('') + '</ul>' : '<p class="at-note">아직 만든 현장이 없습니다. 왼쪽에서 만들면 여기에 쌓입니다(이 브라우저).</p>') + '</section></div>';
+      + '<section class="at-card"><h2>내 현장</h2><p class="at-note"><a href="/ledger/#hr">장부 ERP의 인사·현장</a>에서도 열 수 있습니다.</p>' + (list.length ? '<ul class="at-list">' + list.map(function (x) { return '<li><a href="#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '"><b>' + esc(x.n) + '</b><span>' + esc(x.d) + ' 만듦</span></a></li>'; }).join('') + '</ul>' : '<p class="at-note">아직 만든 현장이 없습니다. 왼쪽에서 만들면 여기에 쌓입니다(이 브라우저).</p>') + '</section></div>';
     $('#at-new').onsubmit = function (e) {
       e.preventDefault(); var f = this, v = {site: f.site.value.trim(), co: f.co.value.trim(), tin: f.tin.value, tout: f.tout.value, brk: Math.max(0, +f.brk.value || 0), unit: Math.max(1, +f.unit.value || 8), photo: f.photo.checked, notice: f.notice.value.trim(), nat: Date.now()};
       if (!v.site || !v.co) return msg('현장명과 업체명을 적어 주세요.', true);
