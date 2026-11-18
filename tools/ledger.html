@@ -429,8 +429,8 @@ body.lg-lock{overflow:hidden}
 .lg-ac{position:fixed;z-index:10000;margin:0;padding:4px;list-style:none;background:#fff;border:1px solid #d5dbe5;border-radius:10px;box-shadow:0 12px 32px rgba(15,23,42,.18);max-height:300px;overflow:auto;max-width:calc(100vw - 8px);font-size:14px}
 .lg-ac li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 10px;border-radius:7px;cursor:pointer;min-height:40px;align-items:center}
 .lg-ac li b{font-weight:600;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lg-ac li span{grid-column:1;color:#64748b;font-size:12.5px}
-.lg-ac li em{grid-column:2;grid-row:1/span 2;font-style:normal;color:#334155;font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+.lg-ac li span{grid-column:1/-1;color:#64748b;font-size:12.5px}.lg-ac li span i{font-style:normal;font-weight:600;color:#334155}.lg-ac li span i.a{color:#b45309}.lg-ac li span i.r{color:#b91c1c}.lg-ac li.hd{display:block;min-height:0;padding:6px 10px 4px;font-size:12px;color:#64748b;cursor:default;background:none!important}
+.lg-ac li em{grid-column:2;grid-row:1;font-style:normal;color:#334155;font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
 .lg-ac li.on,.lg-ac li:hover{background:#eef4ff}
 #lg .lg-vseg{margin:14px 0 10px}
 #lg .lg-tlbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}#lg .lg-tlbar .lg-chips{flex-wrap:wrap}#lg .lg-tlq{flex:0 1 240px;min-width:0}
@@ -441,6 +441,8 @@ body.lg-lock{overflow:hidden}
 #lg .lg-b.purple{background:#f1ecfd;color:#6d3fd1}#lg .lg-dv-amt p.purple{color:#d9c8ff}
 #lg .lg-ship .lg-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#lg .lg-ship p{margin:4px 0}#lg .lg-mono{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 #lg .lg-rt td small{display:block;color:var(--muted);font-size:12px}#lg .lg-rt .n{text-align:right;white-space:nowrap}#lg .lg-rt input{min-height:40px}
+#lg .lg-psq{font:inherit;font-size:14px;padding:8px 10px;border:1px dashed #cbd5e1;border-radius:10px;margin-bottom:6px;min-height:40px;width:100%;box-sizing:border-box;background:#fafaf8}
+#lg .lg-table .c-x{white-space:nowrap}@media(max-width:860px){#lg .lg-table .c-x{display:none}}
 </style>
 <div id="lg"><noscript>도구박스 장부는 자바스크립트가 필요합니다.</noscript><p class="lg-mute">장부를 준비하는 중…</p></div>
 <script src="{{asset:ledger-ai.js}}" defer></script>
