@@ -83,8 +83,8 @@
     $('#at-day').onchange = function () { CUR.day = this.value || todayK(); loadRows(); };
   }
   function loadRows() {
-    var d = CUR.day, from = dayStart(d.slice(0, 7) + '-01'), nm = new Date(Date.parse(d.slice(0, 7) + '-01T00:00:00+09:00')); nm.setUTCMonth(nm.getUTCMonth() + 1);
-    api('/api/att/list', {id: CUR.L.id, admin: CUR.L.admin, from: from, to: Math.floor(nm.getTime() / 1000)}).then(function (r) {
+    var d = CUR.day, y = +d.slice(0, 4), mo = +d.slice(5, 7), nx = (mo === 12 ? (y + 1) + '-01' : y + '-' + ('0' + (mo + 1)).slice(-2)) + '-01';
+    api('/api/att/list', {id: CUR.L.id, admin: CUR.L.admin, from: dayStart(d.slice(0, 7) + '-01'), to: dayStart(nx)}).then(function (r) {
       if (r.state !== 'OK') { $('#at-print').innerHTML = '<p class="at-msg bad">기록을 불러오지 못했습니다(' + esc(r.state || r._status) + ').</p>'; return; }
       return Promise.all(r.rows.map(function (x) { return open(CUR.L.key, x.ct, x.iv).then(function (o) { o.ts = x.ts; return o; }, function () { return null; }); })).then(function (rows) { CUR.rows = rows.filter(Boolean); drawDay(); });
     }).catch(function () { $('#at-print').innerHTML = '<p class="at-msg bad">인터넷 연결을 확인하세요.</p>'; });

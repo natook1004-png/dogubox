@@ -37,4 +37,9 @@ ok(!sq.prepare('SELECT 1 FROM att_site WHERE id = ?').get(oid) && !sq.prepare('S
 for (let i = 0; i < 17; i++) await call('/api/att/site', {ct: 'c', iv: 'aaaaaaaaaaaaaaaa'});
 ok((await call('/api/att/site', {ct: 'c', iv: 'aaaaaaaaaaaaaaaa'})).s === 429, '하루 현장 만들기 20건 제한');
 ok([...kv.keys()].every(k => !k.includes('1.1.1.1')), '접속 주소 원문 미저장');
+r = await call('/api/att/site', {ct: 'f', iv: 'aaaaaaaaaaaaaaaa'}, O, '7.7.7.7'); sq.prepare('UPDATE att_site SET n = 6000 WHERE id = ?').run(r.j.id);
+ok((await call('/api/att/punch', {id: r.j.id, ct: 'p', iv: 'bbbbbbbbbbbbbbbb'}, O, '7.7.7.7')).s === 409, '현장당 6,000건 넘으면 FULL');
+sq.prepare('UPDATE att_site SET n = 0 WHERE id = ?').run(r.j.id);
+let last = 0; for (let i = 0; i < 301; i++) last = (await call('/api/att/punch', {id: r.j.id, ct: 'p', iv: 'bbbbbbbbbbbbbbbb'}, O, '8.8.8.8')).s;
+ok(last === 429, '같은 접속 주소 하루 기록 300건 넘으면 거부');
 if (fails) { console.error(fails + '건 실패'); process.exit(1); }
