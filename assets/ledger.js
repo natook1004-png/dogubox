@@ -35,7 +35,7 @@
   var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff'];
   var RECS = ['partners', 'products', 'docs', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff'];
   var DATA = ['partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff'];
-  var NUMF = {term: 1, cost: 1, price: 1, open: 1, safe: 1, sup: 1, tax: 1, total: 1, n: 1, qty: 1, amt: 1, prev: 1};
+  var NUMF = {term: 1, cost: 1, price: 1, open: 1, safe: 1, sup: 1, tax: 1, total: 1, n: 1, qty: 1, amt: 1, prev: 1, pay: 1};
   var ST = {'': '정상', void: '취소', done: '전환완료'};
   var ENC = {
     partners: {kind: {sale: '매출처', buy: '매입처', both: '매출·매입'}, st: ST},
@@ -4354,6 +4354,7 @@
     try { if (me.name) localStorage.setItem('dgb-att-me-co', JSON.stringify({co: me.name})); } catch (e) {}
   }
   function hrSync() {
+    if (!S.staff) S.staff = [];
     // 보낸 근로계약서마다 서명 상태를 확인하고, 서명된 계약은 직원 명부에 한 번만 넣는다
     var sent = hrLs('dgb-lc-sent', []); if (!sent.length || !(window.crypto && crypto.subtle)) return;
     sent.forEach(function (x) {
@@ -4365,7 +4366,7 @@
         hrState[x.id] = 'signed';
         if (S.staff.some(function (s) { return s.cid === x.id; })) return hrPaint();
         return xopen(x.k, r.ct, r.iv).then(function (doc) {
-          var d = doc.d || {}, rec = {id: uid('W'), name: d.wName || x.n, tel: d.wTel || '', job: d.job || '', ctype: d.type || x.t || '', start: d.start || '', end: d.end || '', paytype: d.payType || '', pay: num(d.pay), place: d.place || '', signed: new Date(r.sat * 1000 + 9 * 3600e3).toISOString().slice(0, 10), cid: x.id, memo: '', st: ''};
+          var d = doc.d || {}, rec = {id: uid('W'), name: d.wName || x.n, tel: d.wTel || '', job: d.job || '', ctype: d.type || x.t || '', start: d.start || '', end: d.end || '', paytype: d.payType || '', pay: num(d.pay), place: d.place || '', signed: r.sat > 0 ? new Date(r.sat * 1000 + 9 * 3600e3).toISOString().slice(0, 10) : today(), cid: x.id, memo: '', st: ''};
           if (S.staff.some(function (s) { return s.cid === x.id; })) return;
           S.staff.push(rec); touch('staff', rec); commit(); toast(rec.name + ' 님 근로계약 서명 확인 → 직원 명부에 넣었습니다.');
         }).then(hrPaint);
@@ -4374,6 +4375,7 @@
   }
   function hrPaint() { if (view === 'hr') render(); }
   function vHr() {
+    if (!S.staff) S.staff = [];
     hrPrefill(); setTimeout(hrSync, 0);
     var sent = hrLs('dgb-lc-sent', []), sites = hrLs('dgb-att-sites', []), qq = filter.q.trim();
     var staff = S.staff.filter(live).filter(function (s) { return !qq || hit(s.name + ' ' + s.job + ' ' + s.place + ' ' + s.tel, qq); }).sort(function (a, b) { return String(b.start).localeCompare(String(a.start)); });
@@ -4390,6 +4392,7 @@
       + '<section class="lg-card"><h3 class="lg-ch">현장 출퇴근 <small>출력일보·월 공수표</small></h3>' + (sites.length ? '<ul class="lg-hrl">' + sites.map(function (x) { return '<li><a href="/attend/#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '" target="_blank" rel="noopener"><b>' + esc(x.n) + '</b> <span class="lg-mute">' + esc(x.d) + ' 만듦</span></a><span class="lg-b gray">출력일보 열기</span></li>'; }).join('') + '</ul>' : '<p class="lg-mute">아직 없습니다. <b>새 현장 출퇴근</b>으로 링크를 만들어 근로자에게 보내세요. 업체명은 장부 회사 정보로 채워집니다.</p>') + '</section></div>';
   }
   function staffForm(s) {
+    var sc = s && s.cid ? hrLs('dgb-lc-sent', []).filter(function (x) { return x.id === s.cid; })[0] : null;
     s = s || {id: '', name: '', tel: '', job: '', ctype: 'day', start: today(), end: '', paytype: '일급', pay: '', place: '', memo: ''};
     openModal(dlgHead(s.id ? '직원 정보' : '직원 추가', s.cid ? '서명된 근로계약에서 들어온 직원입니다' : '') + '<form id="lg-wf" class="lg-form">'
       + fld('name', '성명 *', s.name, 'required maxlength="30"') + fld('tel', '연락처', s.tel, 'maxlength="20" inputmode="tel"')
@@ -4397,7 +4400,7 @@
       + fld('job', '직종', s.job, 'maxlength="30"') + fld('place', '근무장소', s.place, 'maxlength="60"') + fld('start', '시작일', s.start, 'type="date"') + fld('end', '종료일', s.end, 'type="date"')
       + '<label><span>임금 형태</span><select name="paytype">' + ['일급', '시급', '월급'].map(function (k) { return '<option' + (s.paytype === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></label>' + fld('pay', '임금 (원)', s.pay ? won(s.pay) : '', 'inputmode="numeric"') + fld('memo', '메모', s.memo, 'maxlength="200"', 'wide')
       + '<p class="lg-mute wide">주민등록번호는 장부에 적지 마세요. 4대보험 신고 등은 공단 사이트에서 직접 하세요.</p><p class="lg-err" hidden></p>'
-      + '<div class="lg-fa">' + (s.id ? '<button type="button" class="lg-btn danger" data-act="staff-del" data-id="' + esc(s.id) + '">삭제</button>' : '') + (s.cid ? '<a class="lg-btn" href="/labor-contract/#m=' + esc((hrLs('dgb-lc-sent', []).filter(function (x) { return x.id === s.cid; })[0] || {}).id ? s.cid + '.' + hrLs('dgb-lc-sent', []).filter(function (x) { return x.id === s.cid; })[0].k + '.' + hrLs('dgb-lc-sent', []).filter(function (x) { return x.id === s.cid; })[0].a : '') + '" target="_blank" rel="noopener">계약서 보기</a>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
+      + '<div class="lg-fa">' + (s.id ? '<button type="button" class="lg-btn danger" data-act="staff-del" data-id="' + esc(s.id) + '">삭제</button>' : '') + (sc ? '<a class="lg-btn" href="/labor-contract/#m=' + esc(sc.id + '.' + sc.k + '.' + sc.a) + '" target="_blank" rel="noopener">계약서 보기</a>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
     $('#lg-wf').onsubmit = function (e) {
       e.preventDefault(); var v = formVals(this);
       if (!v.name) return err(this, '성명을 적어 주세요.');
