@@ -4077,7 +4077,7 @@
   }
 
   // ---------- 비용·영수증 (판매비와관리비, 카드·현금영수증 매출) ----------
-  var EXCAT = ['임차료', '급여·상여', '4대보험(회사분)', '통신비', '수도광열비', '소모품비', '차량유지비', '여비교통비', '복리후생비', '접대비', '광고선전비', '지급수수료', '운반비', '보험료', '세금과공과', '수선비', '교육훈련비', '기타'];
+  var EXCAT = ['임차료', '급여·상여', '4대보험(회사분)', '통신비', '수도광열비', '소모품비', '차량유지비', '여비교통비', '복리후생비', '접대비', '광고선전비', '지급수수료', '운반비', '보험료', '세금과공과', '수선비', '교육훈련비', '노무비(일용직)', '기타'];
   var EXK = {tax: '세금계산서', card: '카드', cash: '현금영수증', none: '증빙없음'};
   var NODED = {'급여·상여': 1, '4대보험(회사분)': 1, '접대비': 1, '세금과공과': 1, '보험료': 1};
   function exCost(x) { return num(x.sup) + (x.side === 'buy' && x.ded !== 'y' ? num(x.tax) : 0); } // 공제 못 받는 부가세는 비용에 포함
@@ -4381,7 +4381,7 @@
     var staff = S.staff.filter(live).filter(function (s) { return !qq || hit(s.name + ' ' + s.job + ' ' + s.place + ' ' + s.tel, qq); }).sort(function (a, b) { return String(b.start).localeCompare(String(a.start)); });
     var t = today(), active = S.staff.filter(function (s) { return live(s) && (!s.end || s.end >= t); }).length, wait = sent.filter(function (x) { return hrState[x.id] === 'wait'; }).length;
     var stLabel = function (k) { return {load: '<span class="lg-b gray">확인 중</span>', wait: '<span class="lg-b blue">서명 대기</span>', signed: '<span class="lg-b green">서명 완료</span>', gone: '<span class="lg-b gray">만료(30일)</span>', err: '<span class="lg-b gray">확인 실패</span>'}[k] || '<span class="lg-b gray">확인 중</span>'; };
-    return '<div class="lg-stats">' + stat('직원', S.staff.filter(live).length + '명', '근무 중 ' + active + '명') + stat('서명 대기', wait + '건', '보낸 계약서 ' + sent.length + '건', wait ? 'b' : '') + stat('현장', sites.length + '곳', '출퇴근 링크') + '</div>'
+    return laborBanner() + '<div class="lg-stats">' + stat('직원', S.staff.filter(live).length + '명', '근무 중 ' + active + '명') + stat('서명 대기', wait + '건', '보낸 계약서 ' + sent.length + '건', wait ? 'b' : '') + stat('현장', sites.length + '곳', '출퇴근 링크') + '</div>'
       + '<div class="lg-toolbar">' + search('이름·직종·현장·전화 검색') + '<div class="lg-acts"><a class="lg-btn" href="/attend/" target="_blank" rel="noopener">' + ico('cal') + '새 현장 출퇴근</a><a class="lg-btn pri" href="/labor-contract/" target="_blank" rel="noopener">' + ico('plus') + '근로계약서 보내기</a></div></div>'
       + '<section class="lg-card flush"><h3 class="lg-ch">직원 명부 <small>서명이 끝난 근로계약은 자동으로 들어옵니다</small></h3>' + (staff.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>성명</th><th>계약</th><th>직종·현장</th><th>기간</th><th class="n">임금</th><th>서명일</th></tr></thead><tbody>' + staff.map(function (s) {
         var on = !s.end || s.end >= t;
@@ -4390,6 +4390,38 @@
       + (staff.length ? '<p class="lg-mute pad"><button type="button" class="lg-link" data-act="staff-new">직원 직접 추가</button> · <button type="button" class="lg-link" data-act="staff-csv">명부 CSV</button></p>' : '') + '</section>'
       + '<div class="lg-grid2"><section class="lg-card"><h3 class="lg-ch">보낸 근로계약서 <small>이 브라우저에서 보낸 것</small></h3>' + (sent.length ? '<ul class="lg-hrl">' + sent.map(function (x) { return '<li><a href="/labor-contract/#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '" target="_blank" rel="noopener"><b>' + esc(x.n) + '</b> <span class="lg-mute">' + esc(LC_TYPES[x.t] || '') + ' · ' + esc(x.d) + '</span></a>' + stLabel(hrState[x.id]) + '</li>'; }).join('') + '</ul>' : '<p class="lg-mute">아직 없습니다. 사업주 정보는 장부 설정의 회사 정보로 자동 채워집니다.</p>') + '</section>'
       + '<section class="lg-card"><h3 class="lg-ch">현장 출퇴근 <small>출력일보·월 공수표</small></h3>' + (sites.length ? '<ul class="lg-hrl">' + sites.map(function (x) { return '<li><a href="/attend/#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '" target="_blank" rel="noopener"><b>' + esc(x.n) + '</b> <span class="lg-mute">' + esc(x.d) + ' 만듦</span></a><span class="lg-b gray">출력일보 열기</span></li>'; }).join('') + '</ul>' : '<p class="lg-mute">아직 없습니다. <b>새 현장 출퇴근</b>으로 링크를 만들어 근로자에게 보내세요. 업체명은 장부 회사 정보로 채워집니다.</p>') + '</section></div>';
+  }
+// 현장 출퇴근 월 공수표 → 비용(노무비) (2026-11-18). /attend/ 관리자 화면이 같은 브라우저에 남긴 'dgb-att-labor'를 읽는다.
+  function laborPending() { var o = hrLs('dgb-att-labor', null); return o && o.rows && o.rows.length && Date.now() - (o.at || 0) < 14 * 86400e3 ? o : null; }
+  function laborBanner() {
+    var o = laborPending(); if (!o) return '';
+    return '<div class="lg-note lg-labor"><b>출퇴근 공수표가 도착했습니다</b> ' + esc(o.site) + ' · ' + esc(o.month) + ' · ' + o.rows.length + '명 · ' + Math.round(o.rows.reduce(function (s, x) { return s + num(x.gong); }, 0) * 10) / 10 + '공수 <span class="lg-acts"><button type="button" class="lg-btn pri sm" data-act="labor-open">노무비로 넣기</button><button type="button" class="lg-btn sm" data-act="labor-drop">버리기</button></span></div>';
+  }
+  function laborModal() {
+    var o = laborPending(); if (!o) { toast('가져올 공수표가 없습니다.', true); return; }
+    var wage = function (n) { var st = S.staff.filter(function (x) { return live(x) && x.name === n && num(x.pay) > 0; }).sort(function (a, b) { return String(b.start).localeCompare(String(a.start)); })[0]; if (!st) return 0; return st.paytype === '시급' ? Math.round(num(st.pay) * (num(o.unit) || 8)) : st.paytype === '월급' ? 0 : num(st.pay); };
+    var last = o.month + '-' + ('0' + new Date(+o.month.slice(0, 4), +o.month.slice(5, 7), 0).getDate()).slice(-2), t = today();
+    openModal(dlgHead('노무비로 넣기', esc(o.site) + ' · ' + esc(o.month) + ' 공수표') + '<form id="lg-lbf" class="lg-form"><div class="wide lg-tw"><table class="lg-tbl lg-lbt"><thead><tr><th>성명</th><th class="n">출근일</th><th class="n">공수</th><th class="n">일당(1공수)</th><th class="n">금액</th></tr></thead><tbody>'
+      + o.rows.map(function (x, i) { var w = wage(x.name); return '<tr><td><b>' + esc(x.name) + '</b>' + (x.job ? '<small>' + esc(x.job) + '</small>' : '') + (x.open ? '<small class="lg-warn">퇴근 누락 ' + x.open + '일</small>' : '') + '</td><td class="n">' + x.days + '</td><td class="n"><input class="lg-num" data-g="' + i + '" inputmode="decimal" value="' + esc(x.gong) + '" aria-label="' + esc(x.name) + ' 공수"></td><td class="n"><input class="lg-num" data-w="' + i + '" inputmode="numeric" value="' + (w ? won(w) : '') + '" placeholder="일당" aria-label="' + esc(x.name) + ' 일당"></td><td class="n" data-a="' + i + '">0</td></tr>'; }).join('')
+      + '</tbody><tfoot><tr><td>합계</td><td></td><td class="n" id="lg-lbg">0</td><td></td><td class="n" id="lg-lbs">0</td></tr></tfoot></table></div>'
+      + '<p class="lg-mute wide">일당은 직원 명부(일급·시급)에서 채웠습니다. 비어 있으면 적어 주세요. 금액 = 공수 × 일당(원 단위 반올림). 원천징수(일용근로소득세)는 빼지 않은 지급 총액이니 실제 지급액·신고는 따로 확인하세요.</p>'
+      + fld('date', '기록 날짜', last < t ? last : t, 'type="date" required') + '<label><span>기록 방법</span><select name="how"><option value="each">근로자별로 한 줄씩</option><option value="one">현장 합계 한 줄</option></select></label>'
+      + '<p class="lg-err" hidden></p><div class="lg-fa"><button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">비용(노무비)으로 기록</button></div></form>', false, true);
+    var f = $('#lg-lbf');
+    function calc() { var g = 0, s = 0; o.rows.forEach(function (x, i) { var q = num($('[data-g="' + i + '"]', f).value), w = num($('[data-w="' + i + '"]', f).value), a = Math.round(q * w); g += q; s += a; $('[data-a="' + i + '"]', f).textContent = won(a); }); $('#lg-lbg').textContent = Math.round(g * 10) / 10; $('#lg-lbs').textContent = won(s); return s; }
+    f.addEventListener('input', calc); calc();
+    f.onsubmit = function (e) {
+      e.preventDefault(); var v = formVals(f), items = [];
+      o.rows.forEach(function (x, i) { var q = num($('[data-g="' + i + '"]', f).value), w = num($('[data-w="' + i + '"]', f).value), a = Math.round(q * w); if (q > 0 && a > 0) items.push({name: x.name, q: q, w: w, a: a}); });
+      if (!items.length) return err(f, '공수와 일당을 한 명 이상 채워 주세요.');
+      var miss = o.rows.length - items.length;
+      if (miss && !f.getAttribute('data-ok')) { f.setAttribute('data-ok', '1'); return err(f, miss + '명은 일당이 없어 빠집니다. 그대로 기록하려면 한 번 더 누르세요.'); }
+      var recs = v.how === 'one' ? [{id: uid('X'), date: v.date, side: 'buy', kind: 'none', cat: '노무비(일용직)', pname: o.site, sup: items.reduce(function (s, x) { return s + x.a; }, 0), tax: 0, ded: 'n', memo: o.month + ' 공수표 ' + items.length + '명 ' + Math.round(items.reduce(function (s, x) { return s + x.q; }, 0) * 10) / 10 + '공수', st: ''}]
+        : items.map(function (x) { return {id: uid('X'), date: v.date, side: 'buy', kind: 'none', cat: '노무비(일용직)', pname: x.name, sup: x.a, tax: 0, ded: 'n', memo: o.site + ' ' + o.month + ' ' + x.q + '공수 × ' + won(x.w), st: ''}; });
+      recs.forEach(function (r) { S.ex.push(r); touch('ex', r); });
+      try { localStorage.removeItem('dgb-att-labor'); } catch (x) {}
+      closeModal(); commit(); toast('노무비 ' + recs.length + '건(' + won(recs.reduce(function (s, r) { return s + r.sup; }, 0)) + '원)을 비용·영수증에 기록했습니다.');
+    };
   }
   function staffForm(s) {
     var sc = s && s.cid ? hrLs('dgb-lc-sent', []).filter(function (x) { return x.id === s.cid; })[0] : null;
@@ -4504,6 +4536,8 @@
       case 'doc-new': docForm(b.getAttribute('data-type')); var dpid = b.getAttribute('data-pid'), dsl = dpid && $('#lg-df [name=pid]'); if (dsl) { dsl.value = dpid; dsl.dispatchEvent(new Event('change', {bubbles: true})); } break;
       case 'doc-open': docView(id); break;
       case 'staff-new': staffForm(); break;
+      case 'labor-open': laborModal(); break;
+      case 'labor-drop': if (window.confirm('가져온 공수표를 버릴까요? 출퇴근 화면에서 다시 보낼 수 있습니다.')) { try { localStorage.removeItem('dgb-att-labor'); } catch (x) {} render(); } break;
       case 'staff-edit': staffForm(byId('staff', id)); break;
       case 'staff-csv': staffCsv(); break;
       case 'staff-del': var sd0 = byId('staff', id); if (sd0 && window.confirm(sd0.name + ' 님을 직원 명부에서 지울까요?')) { sd0.st = 'void'; touch('staff', sd0); closeModal(); commit(); toast('직원 명부에서 지웠습니다.'); } break;
