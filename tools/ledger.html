@@ -432,6 +432,12 @@ body.lg-lock{overflow:hidden}
 .lg-ac li span{grid-column:1;color:#64748b;font-size:12.5px}
 .lg-ac li em{grid-column:2;grid-row:1/span 2;font-style:normal;color:#334155;font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
 .lg-ac li.on,.lg-ac li:hover{background:#eef4ff}
+#lg .lg-vseg{margin:14px 0 10px}
+#lg .lg-tlbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}#lg .lg-tlbar .lg-chips{flex-wrap:wrap}#lg .lg-tlq{flex:0 1 240px;min-width:0}
+#lg .lg-tlx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;margin:4px 0 8px}#lg .lg-tlx .lg-mute{margin-right:auto;font-size:13px}
+#lg .lg-tl th,#lg .lg-tl td{text-align:left}#lg .lg-tl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#lg .lg-tl tr.lk{cursor:pointer}#lg .lg-tl tr.lk:hover td{background:#faf9f5}
+#lg .lg-tl .ck{width:40px;padding-right:0}#lg .lg-tl .ck input{width:20px;height:20px;margin:0;vertical-align:middle;cursor:pointer}#lg .lg-tl td small{display:block;color:var(--muted);font-size:12px}
+@media (max-width:600px){#lg .lg-tlq{flex:1 1 100%}#lg .lg-tl th:nth-child(6),#lg .lg-tl td:nth-child(6){display:none}}
 </style>
 <div id="lg"><noscript>도구박스 장부는 자바스크립트가 필요합니다.</noscript><p class="lg-mute">장부를 준비하는 중…</p></div>
 <script src="{{asset:ledger-ai.js}}" defer></script>

@@ -27,7 +27,7 @@
     pays: {t: '수금지급', h: ['ID', '날짜', '구분', '거래처ID', '거래처', '금액', '방법', '전표ID', '메모', '상태'],
       f: ['id', 'date', 'kind', 'pid', 'pname', 'amt', 'method', 'did', 'memo', 'st']},
     adj: {t: '재고조정', h: ['ID', '날짜', '품목ID', '품명', '수량', '사유', '상태'], f: ['id', 'date', 'prod', 'pname', 'qty', 'reason', 'st']},
-    cal: {t: '일정', h: ['ID', '날짜', '구분', '내용', '금액', '완료', '메모', '상태'], f: ['id', 'date', 'kind', 'title', 'amt', 'done', 'memo', 'st']},
+    cal: {t: '일정', h: ['ID', '날짜', '구분', '내용', '금액', '완료', '메모', '상태', '거래처ID', '거래처'], f: ['id', 'date', 'kind', 'title', 'amt', 'done', 'memo', 'st', 'pid', 'pname']},
     hist: {t: '단가이력', h: ['ID', '품목ID', '품명', '규격', '단위', '구분', '단가', '이전단가', '결정일', '출처', '메모'], f: ['id', 'prod', 'name', 'spec', 'unit', 'side', 'price', 'prev', 'date', 'src', 'memo']},
     ex: {t: '비용·영수증', h: ['ID', '날짜', '구분', '증빙', '항목', '거래처', '공급가액', '세액', '매입세액공제', '메모', '상태'], f: ['id', 'date', 'side', 'kind', 'cat', 'pname', 'sup', 'tax', 'ded', 'memo', 'st']}
   };
@@ -3603,7 +3603,8 @@
   }
   function ledgerView(pid, side) {
     var p = byId('partners', pid); if (!p) return;
-    if (ledP.id !== pid) ledP = {id: pid, side: side || (p.kind === 'buy' ? 'buy' : 'sale'), from: today().slice(0, 4) + '-01-01', to: today()};
+    if (ledP.id !== pid) ledP = {id: pid, side: side || (p.kind === 'buy' ? 'buy' : 'sale'), from: today().slice(0, 4) + '-01-01', to: today(), view: 'all', f: 'all', q: '', sel: {}};
+    if (!ledP.view) ledP.view = 'all';
     if (side) ledP.side = side;
     var L = ledgerRows(pid, ledP.side, ledP.from, ledP.to), B = balances()[pid] || {}, sale = ledP.side === 'sale';
     var head = '<div class="lg-led-h"><dl class="lg-dl"><div><dt>사업자번호</dt><dd>' + esc(p.brn || '–') + '</dd></div><div><dt>대표자</dt><dd>' + esc(p.ceo || '–') + '</dd></div><div><dt>전화</dt><dd>' + esc(p.tel || '–') + '</dd></div><div><dt>결제 기한</dt><dd>' + won(p.term) + '일</dd></div>' + (p.biz || p.item ? '<div><dt>업태·종목</dt><dd>' + esc([p.biz, p.item].filter(Boolean).join(' · ')) + '</dd></div>' : '') + (p.addr ? '<div class="w"><dt>주소</dt><dd>' + esc(p.addr) + '</dd></div>' : '') + '</dl></div>';
@@ -3617,7 +3618,84 @@
       + (L.rows.length ? '' : '<p class="lg-mute pad">이 기간에 ' + (sale ? '거래명세서·수금' : '입고·지급') + ' 기록이 없습니다.</p>');
     var acts = (sale ? '<button type="button" class="lg-btn pri" data-act="pay-new" data-kind="in" data-pid="' + esc(pid) + '">' + ico('pays') + '수금 등록</button><button type="button" class="lg-btn" data-act="doc-new" data-type="stmt" data-pid="' + esc(pid) + '">' + ico('plus') + '거래명세서</button>' : '<button type="button" class="lg-btn pri" data-act="pay-new" data-kind="out" data-pid="' + esc(pid) + '">' + ico('pays') + '지급 등록</button>')
       + '<button type="button" class="lg-btn" data-act="led-print">' + ico('print') + '원장 인쇄·PDF</button><button type="button" class="lg-btn" data-act="led-xlsx">엑셀</button><button type="button" class="lg-btn" data-act="partner-edit" data-id="' + esc(pid) + '">정보 수정</button>';
-    openModal(dlgHead(esc(p.name) + ' <span class="lg-no">' + esc(ENC.partners.kind[p.kind] || '') + '</span>', '거래처 원장') + '<div class="lg-dv lg-ledger">' + head + kp + tabs + per + tb + '</div><div class="lg-fa sticky">' + acts + '</div>', false, true);
+    var vseg = '<div class="lg-seg lg-vseg" role="tablist" aria-label="보기">' + [['all', '전체 기록'], ['led', (sale ? '받을 돈' : '줄 돈') + ' 원장']].map(function (o) { return '<button type="button" role="tab" data-act="led-view" data-v="' + o[0] + '" aria-selected="' + (ledP.view === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    var body = ledP.view === 'all' ? tlHtml(p) : tabs + per + tb;
+    if (ledP.view === 'all') acts = '<button type="button" class="lg-btn pri" data-act="doc-new" data-type="' + (sale ? 'quote' : 'po') + '" data-pid="' + esc(pid) + '">' + ico('plus') + (sale ? '견적서' : '발주서') + '</button><button type="button" class="lg-btn" data-act="pay-new" data-kind="' + (sale ? 'in' : 'out') + '" data-pid="' + esc(pid) + '">' + ico('pays') + (sale ? '수금' : '지급') + '</button><button type="button" class="lg-btn" data-act="cal-new" data-pid="' + esc(pid) + '">' + ico('cal') + '일정</button><button type="button" class="lg-btn" data-act="partner-edit" data-id="' + esc(pid) + '">정보 수정</button>';
+    openModal(dlgHead(esc(p.name) + ' <span class="lg-no">' + esc(ENC.partners.kind[p.kind] || '') + '</span>', ledP.view === 'all' ? '거래처 한눈에 보기' : '거래처 원장') + '<div class="lg-dv lg-ledger">' + head + kp + vseg + body + '</div><div class="lg-fa sticky">' + acts + '</div>', false, true);
+  }
+  // ---------- 거래처 전체 기록 (2026-11-18): 견적·명세서·발주·입고·수금·지급·일정·비용을 한 화면에, 골라서 엑셀·CSV·PDF ----------
+  var TLK = [['all', '전체'], ['quote', '견적'], ['stmt', '명세서'], ['po', '발주'], ['rcpt', '입고'], ['in', '수금'], ['out', '지급'], ['cal', '일정'], ['ex', '비용']];
+  function tlRows(p) {
+    var r = [];
+    S.docs.forEach(function (d) {
+      if (!live(d) || d.pid !== p.id || !DOCT[d.type]) return;
+      var nm = linesOf(d.id).map(function (l) { return l.name; }).filter(Boolean);
+      r.push({key: 'd' + d.id, k: d.type, date: d.date, kind: DOCT[d.type].nm, ref: d.no, memo: nm.slice(0, 2).join(', ') + (nm.length > 2 ? ' 외 ' + (nm.length - 2) : ''), amt: num(d.total), badge: badge(d), act: 'doc-open', id: d.id});
+    });
+    S.pays.forEach(function (y) {
+      if (!live(y) || y.pid !== p.id) return;
+      r.push({key: 'y' + y.id, k: y.kind === 'in' ? 'in' : 'out', date: y.date, kind: y.kind === 'in' ? '수금' : '지급', ref: y.method || '', memo: y.memo || '', amt: num(y.amt), badge: '<span class="lg-b ' + (y.kind === 'in' ? 'green' : 'gray') + '">' + (y.kind === 'in' ? '받음' : '줌') + '</span>', act: 'pay-edit', id: y.id});
+    });
+    S.cal.forEach(function (c) {
+      if (!live(c) || !(c.pid === p.id || (!c.pid && p.name && String(c.title).indexOf(p.name) >= 0))) return;
+      r.push({key: 'c' + c.id, k: 'cal', date: c.date, kind: '일정', ref: c.title, memo: c.memo || '', amt: num(c.amt), badge: c.done === 'y' ? '<span class="lg-b gray">완료</span>' : '<span class="lg-b blue">' + (c.date < today() ? '지남' : '예정') + '</span>', act: 'cal-edit', id: c.id});
+    });
+    S.ex.forEach(function (x) {
+      if (!live(x) || !p.name || x.pname !== p.name) return;
+      r.push({key: 'x' + x.id, k: 'ex', date: x.date, kind: x.side === 'sale' ? '카드·현금 매출' : '비용', ref: x.cat || '', memo: x.memo || '', amt: num(x.sup) + num(x.tax), badge: '<span class="lg-b gray">' + esc(ENC.ex.kind[x.kind] || '') + '</span>', act: 'ex-edit', id: x.id});
+    });
+    return r.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  }
+  function tlPlain(h) { return String(h || '').replace(/<[^>]+>/g, '').trim(); }
+  function tlCur(p) {
+    var all = tlRows(p), f = ledP.f || 'all', q = String(ledP.q || '').trim().toLowerCase();
+    var list = all.filter(function (e) { return (f === 'all' || e.k === f) && (!q || (e.kind + ' ' + e.ref + ' ' + e.memo).toLowerCase().indexOf(q) >= 0); });
+    return {all: all, list: list};
+  }
+  function tlPicked(p) { var C = tlCur(p), sel = ledP.sel || {}, s = C.list.filter(function (e) { return sel[e.key]; }); return s.length ? s : C.list; }
+  function tlCountText() { var n = Object.keys(ledP.sel || {}).length; return n ? n + '건 선택' : '선택 안 하면 보이는 목록 전체'; }
+  function tlHtml(p) {
+    var C = tlCur(p), cnt = {}; C.all.forEach(function (e) { cnt[e.k] = (cnt[e.k] || 0) + 1; });
+    var sel = ledP.sel || {}, allOn = C.list.length && C.list.every(function (e) { return sel[e.key]; });
+    var chips = '<div class="lg-chips lg-tlf" role="group" aria-label="기록 종류">' + TLK.filter(function (o) { return o[0] === 'all' || cnt[o[0]]; }).map(function (o) { return '<button type="button" data-act="tl-f" data-v="' + o[0] + '" aria-pressed="' + ((ledP.f || 'all') === o[0]) + '">' + o[1] + ' ' + (o[0] === 'all' ? C.all.length : cnt[o[0]]) + '</button>'; }).join('') + '</div>';
+    var srch = '<label class="lg-search lg-tlq">' + ico('search') + '<input type="search" data-act="tl-q" placeholder="번호·품명·메모 검색" value="' + esc(ledP.q || '') + '" aria-label="기록 검색"></label>';
+    if (!C.all.length) return chips + '<p class="lg-mute pad">아직 이 거래처와 주고받은 기록이 없습니다. 아래에서 견적서나 일정을 바로 추가하세요.</p>';
+    var tb = '<div class="lg-tw"><table class="lg-tbl lg-tl"><thead><tr><th class="ck"><input type="checkbox" data-act="tl-all" aria-label="보이는 기록 모두 선택"' + (allOn ? ' checked' : '') + '></th><th>날짜</th><th>종류</th><th>내용</th><th class="n">금액</th><th>상태</th></tr></thead><tbody>'
+      + C.list.map(function (e) { return '<tr class="lk" data-act="' + e.act + '" data-id="' + esc(e.id) + '"><td class="ck"><input type="checkbox" data-act="tl-ck" data-k="' + esc(e.key) + '" aria-label="' + esc(e.kind + ' ' + e.ref) + ' 선택"' + (sel[e.key] ? ' checked' : '') + '></td><td>' + dot(e.date) + '</td><td><b>' + esc(e.kind) + '</b></td><td>' + esc(e.ref) + (e.memo ? '<small>' + esc(e.memo) + '</small>' : '') + '</td><td class="n">' + (e.amt ? won(e.amt) : '') + '</td><td>' + e.badge + '</td></tr>'; }).join('')
+      + '</tbody></table></div>' + (C.list.length ? '' : '<p class="lg-mute pad">조건에 맞는 기록이 없습니다.</p>');
+    var ex = '<div class="lg-tlx"><span class="lg-mute" id="lg-tln">' + tlCountText() + '</span><button type="button" class="lg-btn sm" data-act="tl-xlsx">엑셀</button><button type="button" class="lg-btn sm" data-act="tl-csv">CSV</button><button type="button" class="lg-btn sm" data-act="tl-pdf">' + ico('print') + '인쇄·PDF</button></div>';
+    return '<div class="lg-tlbar">' + chips + srch + '</div>' + ex + tb;
+  }
+  function tlCheck(t, da) {
+    ledP.sel = ledP.sel || {};
+    var tb = t.closest('table');
+    if (da === 'tl-all') { $$('input[data-act="tl-ck"]', tb).forEach(function (c) { c.checked = t.checked; if (t.checked) ledP.sel[c.getAttribute('data-k')] = 1; else delete ledP.sel[c.getAttribute('data-k')]; }); }
+    else { if (t.checked) ledP.sel[t.getAttribute('data-k')] = 1; else delete ledP.sel[t.getAttribute('data-k')]; var al = $('input[data-act="tl-all"]', tb), cs = $$('input[data-act="tl-ck"]', tb); if (al) al.checked = cs.length && cs.every(function (c) { return c.checked; }); }
+    var n = $('#lg-tln'); if (n) n.textContent = tlCountText();
+  }
+  function tlTable(p) { return [['날짜', '종류', '번호·내용', '메모', '금액', '상태']].concat(tlPicked(p).map(function (e) { return [e.date, e.kind, e.ref, e.memo, e.amt || '', tlPlain(e.badge)]; })); }
+  function tlName(p, ext) { return '거래처기록_' + p.name.replace(/[\\/:*?"<>|\s]/g, '') + '_' + today().replace(/-/g, '') + '.' + ext; }
+  function tlExport(kind) {
+    var p = byId('partners', ledP.id); if (!p) return; var a = tlTable(p);
+    if (a.length < 2) { toast('내보낼 기록이 없습니다.', true); return; }
+    if (kind === 'csv') {
+      var csv = '﻿' + a.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (/^[=+\-@\t\r]/.test(c)) c = "'" + c; return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
+      var u = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'})), l = document.createElement('a'); l.href = u; l.download = tlName(p, 'csv'); document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+      toast((a.length - 1) + '건을 CSV로 저장했습니다.'); return;
+    }
+    if (kind === 'xlsx') {
+      load('xlsx').then(function () { var X = window.XLSX, wb = X.utils.book_new(), ws = X.utils.aoa_to_sheet([['거래처 기록', p.name, p.brn || '', '출력 ' + today()], []].concat(a)); ws['!cols'] = [{wch: 11}, {wch: 10}, {wch: 26}, {wch: 30}, {wch: 13}, {wch: 12}]; X.utils.book_append_sheet(wb, ws, '거래처기록'); X.writeFile(wb, tlName(p, 'xlsx')); toast((a.length - 1) + '건을 엑셀로 저장했습니다.'); })
+        .catch(function () { toast('엑셀 도구를 불러오지 못했습니다. 인터넷 연결을 확인하세요.', true); });
+      return;
+    }
+    var w = window.open('', '_blank'); if (!w) { toast('팝업이 막혀 인쇄 창을 열지 못했습니다. 팝업을 허용해 주세요.', true); return; }
+    var me = S.meta || {}, sum = 0; a.slice(1).forEach(function (r) { if (r[1] !== '일정') sum += num(r[4]); });
+    w.document.write('<!doctype html><meta charset="utf-8"><title>거래처 기록 - ' + esc(p.name) + '</title><style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:26px;color:#111}h1{font-size:21px;text-align:center;letter-spacing:.2em;margin:0 0 14px}.hd{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;line-height:1.6}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #999;padding:6px 7px;vertical-align:top}th{background:#f2f2f2}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}p{font-size:11px;color:#666}@page{size:A4;margin:14mm}</style>'
+      + '<h1>거래처 기록</h1><div class="hd"><div><b>' + esc(p.name) + '</b><br>사업자번호 ' + esc(p.brn || '-') + (p.tel ? ' · ' + esc(p.tel) : '') + '</div><div style="text-align:right"><b>' + esc(me.name || '') + '</b><br>출력 ' + dot(today()) + ' · ' + (a.length - 1) + '건</div></div>'
+      + '<table><thead><tr>' + a[0].map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + a.slice(1).map(function (r) { return '<tr><td>' + dot(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td><td class="n">' + (r[4] ? won(r[4]) : '') + '</td><td>' + esc(r[5]) + '</td></tr>'; }).join('')
+      + '</tbody></table><p>금액 칸은 각 기록의 합계입니다(견적·명세서·발주·입고·수금·지급이 섞여 있으면 단순 합계는 의미가 없습니다). — 도구박스 장부</p>');
+    w.document.close(); w.focus(); setTimeout(function () { w.print(); }, 250);
   }
   function ledgerPrint() {
     var p = byId('partners', ledP.id), L = ledgerRows(ledP.id, ledP.side, ledP.from, ledP.to), sale = ledP.side === 'sale', me = S.meta;
@@ -4011,6 +4089,7 @@
     openModal(dlgHead(isNew ? '일정 메모 추가' : '일정 고치기', '장부와 함께 ' + (mode === 'sheet' ? '내 구글 시트 "일정" 탭' : '이 브라우저') + '에 저장됩니다') + '<form id="lg-cf" class="lg-form">'
       + fld('date', '날짜 *', c.date || today(), 'type="date" required')
       + '<label><span>구분</span><select name="kind">' + [['sale', '매출 (받을 일·납품)'], ['buy', '매입 (줄 일·입고)'], ['etc', '메모']].map(function (o) { return '<option value="' + o[0] + '"' + ((c.kind || 'etc') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'
+      + '<label><span>거래처 (선택)</span><select name="pid">' + partnerOptions(c.kind === 'buy' ? 'buy' : 'sale', c.pid || '').replace('거래처 선택', '없음') + '</select></label>'
       + fld('title', '내용 *', c.title, 'required maxlength="80" autofocus placeholder="예: 한빛상사 납품, 대한포장 잔금"', 'wide') + fld('amt', '금액 (선택)', c.amt ? won(c.amt) : '', 'inputmode="numeric" maxlength="15"')
       + '<label class="lg-chk"><input type="checkbox" name="done"' + (c.done === 'y' ? ' checked' : '') + '><span>완료</span></label>' + fld('memo', '메모', c.memo, 'maxlength="200"', 'wide')
       + '<p class="lg-err" hidden></p><div class="lg-fa">' + (!isNew ? '<button type="button" class="lg-btn danger" data-act="cal-del" data-id="' + esc(c.id) + '">지우기</button>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
@@ -4018,9 +4097,9 @@
       e.preventDefault(); var v = formVals(this);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return err(this, '날짜를 고르세요.'); if (!v.title) return err(this, '내용을 입력하세요.');
       var rec = isNew ? {id: uid('E'), st: ''} : byId('cal', c.id);
-      rec.date = v.date; rec.kind = v.kind; rec.title = v.title; rec.amt = Math.round(num(v.amt)); rec.done = v.done ? 'y' : ''; rec.memo = v.memo;
+      rec.date = v.date; rec.kind = v.kind; rec.title = v.title; rec.amt = Math.round(num(v.amt)); rec.done = v.done ? 'y' : ''; rec.memo = v.memo; var cp = v.pid ? byId('partners', v.pid) : null; rec.pid = cp ? cp.id : ''; rec.pname = cp ? cp.name : '';
       if (isNew) S.cal.push(rec); touch('cal', rec); calM = rec.date.slice(0, 7);
-      closeModal(); commit(); toast(isNew ? '일정을 저장했습니다.' : '일정을 고쳤습니다.');
+      closeModal(); commit(); toast(isNew ? '일정을 저장했습니다.' : '일정을 고쳤습니다.'); if (c._back) { ledP.f = 'all'; ledP.q = ''; ledgerView(c._back); }
     };
   }
   function vCal() {
@@ -4081,6 +4160,11 @@
       case 'led-side': ledgerView(ledP.id, b.getAttribute('data-v')); break;
       case 'led-all': ledP.from = '2000-01-01'; ledP.to = today(); ledgerView(ledP.id); break;
       case 'led-print': ledgerPrint(); break;
+      case 'led-view': ledP.view = b.getAttribute('data-v'); ledgerView(ledP.id); break;
+      case 'tl-f': ledP.f = b.getAttribute('data-v'); ledP.sel = {}; ledgerView(ledP.id); break;
+      case 'tl-xlsx': tlExport('xlsx'); break;
+      case 'tl-csv': tlExport('csv'); break;
+      case 'tl-pdf': tlExport('pdf'); break;
       case 'led-xlsx': ledgerXlsx(); break;
       case 'imp-open': importForm(); break;
       case 'gcontact': gcontactForm(); break;
@@ -4126,7 +4210,7 @@
       case 'cal-m': calM = shiftM(calM, +b.getAttribute('data-d')); render(); break;
       case 'cal-today': calM = today().slice(0, 7); render(); break;
       case 'cal-day': dayView(b.getAttribute('data-date')); break;
-      case 'cal-new': calForm({date: b.getAttribute('data-date') || today(), kind: b.getAttribute('data-kind') || 'etc'}); break;
+      case 'cal-new': var cpp = byId('partners', b.getAttribute('data-pid') || ''); calForm({date: b.getAttribute('data-date') || today(), kind: b.getAttribute('data-kind') || (cpp ? (cpp.kind === 'buy' ? 'buy' : 'sale') : 'etc'), pid: cpp ? cpp.id : '', _back: cpp ? cpp.id : ''}); break;
       case 'cal-edit': calForm(byId('cal', id)); break;
       case 'cal-done': var cd0 = byId('cal', id); cd0.done = cd0.done === 'y' ? '' : 'y'; touch('cal', cd0); commit(); if (!$('#lg-modal').hidden) dayView(cd0.date); break;
       case 'cal-del': var cv = byId('cal', id); cv.st = 'void'; touch('cal', cv); closeModal(); commit(); toast('일정을 지웠습니다.', false, function () { cv.st = ''; touch('cal', cv); commit(); }); break;
@@ -4150,8 +4234,9 @@
       case 'retry': fails = 0; flush(); break;
     }
   });
-  root.addEventListener('change', function (e) { var da = e.target.getAttribute('data-act'); if ((da === 'led-from' || da === 'led-to') && e.target.value) { ledP[da === 'led-from' ? 'from' : 'to'] = e.target.value; ledgerView(ledP.id); return; } if (e.target.getAttribute('data-act') === 'vat-y') { var vc = vatCur(); vatP = {y: +e.target.value, k: vc.k}; render(); } });
+  root.addEventListener('change', function (e) { var da = e.target.getAttribute('data-act'); if (da === 'tl-ck' || da === 'tl-all') { tlCheck(e.target, da); return; } if ((da === 'led-from' || da === 'led-to') && e.target.value) { ledP[da === 'led-from' ? 'from' : 'to'] = e.target.value; ledgerView(ledP.id); return; } if (e.target.getAttribute('data-act') === 'vat-y') { var vc = vatCur(); vatP = {y: +e.target.value, k: vc.k}; render(); } });
   root.addEventListener('input', function (e) {
+    if (e.target.getAttribute('data-act') === 'tl-q') { ledP.q = e.target.value; ledP.sel = {}; var tp = e.target.selectionStart; ledgerView(ledP.id); var tq = $('[data-act="tl-q"]'); if (tq) { tq.focus(); try { tq.setSelectionRange(tp, tp); } catch (x) {} } return; }
     if (e.target.getAttribute('data-act') === 'q') { filter.q = e.target.value; var pos = e.target.selectionStart; render(); var n = $('.lg-q'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} } }
     if (e.target.form && e.target.form.id === 'lg-co-form' && e.target.name === 'brn') { var v = brnFmt(e.target.value); if (v !== e.target.value) e.target.value = v; }
   });
