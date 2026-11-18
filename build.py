@@ -102,8 +102,8 @@ footer .in{max-width:1200px}
 
 
 # 2026-11-03 4대 메뉴 개편(분석7): 문서 도구 · 업무 서식 · 키워드 분석 · 가이드
-TOOL_FOOT = {'labor-contract': '작성 내용은 브라우저 안에서 처리됩니다. 서명 링크를 만든 경우에만 계약서와 서명이 브라우저에서 암호화된 뒤 암호문만 30일간 보관되고, 열쇠는 링크에만 있어 운영자도 읽을 수 없습니다. 주민등록번호는 받지 않습니다.'}
-FORM_CORE = ['ledger', 'quotation', 'transaction-statement', 'purchase-order', 'photo-sheet', 'business-nameplate', 'labor-contract', 'resignation-letter', 'leave-request', 'incident-report', 'employment-certificate', 'career-certificate', 'loan-agreement', 'power-of-attorney', 'written-apology', 'certified-letter']
+TOOL_FOOT = {'attend': '현장 설정과 출퇴근 기록(이름·사진·특이사항)은 브라우저에서 암호화된 뒤 암호문만 180일간 보관되고, 열쇠는 링크에만 있어 운영자도 읽을 수 없습니다. 위치(GPS)와 주민등록번호는 받지 않습니다.', 'labor-contract': '작성 내용은 브라우저 안에서 처리됩니다. 서명 링크를 만든 경우에만 계약서와 서명이 브라우저에서 암호화된 뒤 암호문만 30일간 보관되고, 열쇠는 링크에만 있어 운영자도 읽을 수 없습니다. 주민등록번호는 받지 않습니다.'}
+FORM_CORE = ['ledger', 'quotation', 'transaction-statement', 'purchase-order', 'photo-sheet', 'business-nameplate', 'labor-contract', 'attend', 'resignation-letter', 'leave-request', 'incident-report', 'employment-certificate', 'career-certificate', 'loan-agreement', 'power-of-attorney', 'written-apology', 'certified-letter']
 NAV4 = [('e', '/ledger/', '장부 ERP'), ('f', '/forms/', '업무 서식'), ('t', '/tools/', '문서 도구'), ('k', '/realtime/', '키워드 분석'), ('g', '/blog/', '가이드')]
 def main_nav(path):
     seg = (path or '/').strip('/').split('/')[0]
@@ -161,7 +161,7 @@ SEARCH_FORM = ('<form class="yh-sf" id="yh-sf" action="/search/" method="get" ro
     '<div class="yh-sl" id="yh-sl" role="listbox" aria-label="검색 결과" hidden></div></form>')
 FOOT_DEFAULT = '무료 도구(PDF·이미지·도장 등)는 브라우저 안에서 처리되어 파일과 입력한 글이 서버로 전송·저장되지 않습니다. 키워드 분석은 입력한 키워드만 네이버 API 조회에 사용합니다.'
 
-LEGAL = [('about', '도구박스 소개', '도구박스 운영자(바르고오르다)와 운영 원칙: 파일을 서버에 올리지 않는 무료 문서 도구 33개·계산기 20개·업무 서식 15개, 키워드 분석 데이터 출처, 블로그 작성 방식, 문의 방법을 안내합니다.'),
+LEGAL = [('about', '도구박스 소개', '도구박스 운영자(바르고오르다)와 운영 원칙: 파일을 서버에 올리지 않는 무료 문서 도구 33개·계산기 20개·업무 서식 16개, 키워드 분석 데이터 출처, 블로그 작성 방식, 문의 방법을 안내합니다.'),
          ('privacy', '개인정보처리방침', '도구박스 도구는 파일과 입력한 글을 서버로 보내지 않습니다(키워드 분석 제외). 어떤 정보를 처리하고 처리하지 않는지 안내합니다.'),
          ('terms', '이용약관', '도구박스 무료 도구의 이용 조건, 결과물 확인, 책임 범위, 금지하는 이용을 안내합니다.'),
          ('licenses', '오픈소스 고지', '도구박스가 사용하는 공개 소프트웨어와 글꼴의 라이선스 목록입니다.')]
@@ -271,6 +271,7 @@ TOOL_PICTO = {
     'image-compress': '<path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/>',
     'image-resize': '<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>',
     'image-crop': '<path d="M6 2.5V18h15.5M2.5 6H18v15.5"/>',
+    'attend': '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5M12 3v2.5"/>',
     'labor-contract': '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8 12h8M8 15.5h4"/><path d="M12.5 18.5c1-1.4 1.8-1.6 2.3-.6.4.8 1 .9 1.7.1"/>',
     'photo-sheet': '<rect x="3.5" y="3" width="17" height="18" rx="2"/><rect x="6.5" y="6" width="11" height="7" rx="1"/><path d="m7 12 3-3 2.5 2.5L14 10l3 3M6.5 16h11M6.5 18.5h7"/>',
     'image-dpi': '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9 3.5v17M15 3.5v17M3.5 9h17M3.5 15h17"/>',
@@ -651,7 +652,7 @@ il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": 
 pages['/tools/'] = page(f'무료 문서 도구 모음 — PDF·사진·한글 변환·글자수 | {site["name"]}', f'PDF 합치기, PDF 용량 줄이기, 사진 용량 줄이기, HEIC 변환, 한글(HWP)·워드·엑셀 PDF 변환, 글자수 세기 등 무료 문서 도구 {len(_doc)}개. 설치·가입 없이 브라우저에서 바로 씁니다.', body, '/tools/', kind='doc', extra_ld=[bc_ld, il])
 
 FORM_GROUPS = [('fm-trade', '견적·거래', '사업자등록증 PDF·사진을 올리면 공급자·공급받는자 칸이 자동으로 채워집니다', ['ledger', 'quotation', 'transaction-statement', 'purchase-order', 'photo-sheet', 'business-nameplate']),
-               ('fm-hr', '인사·근태', '근로계약서를 링크로 보내 서명받고, 사직서·휴가신청서·경위서·시말서, 재직·경력증명서를 바로 작성해 PDF·한글·워드·엑셀로 저장합니다', ['labor-contract', 'resignation-letter', 'leave-request', 'incident-report', 'written-apology', 'employment-certificate', 'career-certificate']),
+               ('fm-hr', '인사·근태', '근로계약서를 링크로 보내 서명받고, 현장 출퇴근을 링크로 기록해 출력일보를 만들고, 사직서·휴가신청서·경위서·시말서, 재직·경력증명서를 바로 작성해 PDF·한글·워드·엑셀로 저장합니다', ['labor-contract', 'attend', 'resignation-letter', 'leave-request', 'incident-report', 'written-apology', 'employment-certificate', 'career-certificate']),
                ('fm-life', '개인·계약', '차용증·위임장, 상대에게 공식적으로 알릴 때 쓰는 내용증명', ['loan-agreement', 'power-of-attorney', 'certified-letter']),
                ('fm-seal', '도장·서명', '서식에 넣을 도장·서명 이미지를 만들고 PDF에 바로 넣습니다', ['dojang', 'sign', 'pdf-sign', 'stamp-transparent'])]
 FORM_OFFICIAL = [('고용노동부', '표준 근로계약서·표준 취업규칙', '2025년 3월 7일 게시된 개정본(한글 파일)을 받을 수 있습니다', 'https://www.moel.go.kr/info/etc/dataroom/view.do?bbs_seq=20250300356'),
@@ -1063,6 +1064,7 @@ const ROUTER = {
     if (p === '/admin' || p.startsWith('/admin/')) return handleAdmin(request, env || {}, url);
     if (p.startsWith('/auth/') || p.startsWith('/api/user/')) return handleUser(request, env || {}, url);
     if (p.startsWith('/api/esign/')) return handleEsign(request, env || {}, url);
+    if (p.startsWith('/api/att/')) return handleAttend(request, env || {}, url);
     if (p === '/api/ev') return handleEv(request, env || {});
     if (p === '/api/kw') return handleKw(request, env || {}, url);
     if (p === '/api/kw-week') return handleKwWeek(request, env || {}, url);
@@ -1149,6 +1151,7 @@ ADMIN_BUNDLE = '\n'.join([
     '// ---- qna: src/qna/qna.js ----', (ROOT / 'src/qna/qna.js').read_text(encoding='utf-8'),
     '// ---- user: src/user/user-api.js ----', (ROOT / 'src/user/user-api.js').read_text(encoding='utf-8'),
     '// ---- esign: src/esign/esign.js ----', (ROOT / 'src/esign/esign.js').read_text(encoding='utf-8'),
+    '// ---- attend: src/attend/attend.js ----', (ROOT / 'src/attend/attend.js').read_text(encoding='utf-8'),
     '// ---- ev: src/ev.js ----', (ROOT / 'src/ev.js').read_text(encoding='utf-8'),
     (ROOT / 'src/realtime/kw-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/shop-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/rank-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/yt-api.js').read_text(encoding='utf-8'), (ROOT / 'src/realtime/brank-api.js').read_text(encoding='utf-8'),
     'const BLOG_SHELL = ' + json.dumps(BLOG_SHELL, ensure_ascii=False).replace('</', '<\\/') + ';',
