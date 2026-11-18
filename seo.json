@@ -1652,6 +1652,26 @@
     "percent-calculator",
     "discount-calculator"
    ]
+  },
+  "photo-sheet": {
+   "title": "사진대지 만들기 무료 — 공사 현장 사진 목록·A4 PDF",
+   "uses": [
+    "공사 현장 사진을 날짜순으로 정리해 사진대지로 낼 때",
+    "공종·위치·내용을 적은 시공 전·후 사진대지가 필요할 때",
+    "휴대폰으로 찍은 현장 사진을 한 번에 A4 PDF로 묶을 때"
+   ],
+   "kw": [
+    "사진대지",
+    "사진대지 양식",
+    "공사 사진대지",
+    "현장 사진 정리",
+    "사진대지 엑셀"
+   ],
+   "rel": [
+    "image-compress",
+    "pdf-merge",
+    "quotation"
+   ]
   }
  },
  "popular": [
