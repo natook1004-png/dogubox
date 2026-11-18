@@ -9,8 +9,9 @@
   var HEADERS = [
     ['name', /^(품명|품목|품목명|상품명|제품명|내역|item|items|description|product|goods|품명및규격|품목규격)$/],
     ['spec', /^(규격|사양|spec|specification|model|규격단위)$/],
+    ['unit', /^(단위|unit|uom)$/],
     ['qty', /^(수량|qty|quantity|qty)$/],
-    ['price', /^(단가|판매단가|매입단가|공급단가|price|unitprice|단가원)$/],
+    ['price', /^(단가|판매단가|매입단가|공급단가|price|unitprice|단가원|자재단가|재료단가|재료비단가|노무단가|노무비단가|합계단가|시공단가|견적단가|제품단가|납품단가|소비자가|납품가|판매가|매입가)$/],
     ['amount', /^(금액|공급가액|공급가|합계|합계금액|amount|amt|공급가액원|금액원)$/],
     ['note', /^(비고|메모|적요|note|remark|remarks|memo)$/]
   ];
@@ -126,6 +127,7 @@
       lines.push({
         name: name.slice(0, 200),
         spec: map.spec != null ? cellText(r[map.spec]).slice(0, 120) : '',
+        unit: map.unit != null ? cellText(r[map.unit]).slice(0, 8) : '',
         qty: roundQty(qty),
         price: roundPrice(price),
         note: map.note != null ? cellText(r[map.note]).slice(0, 60) : '',
