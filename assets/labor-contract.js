@@ -97,7 +97,7 @@
       + '<p id="lc-msg" class="lc-msg" hidden role="status" aria-live="polite"></p>'
       + '<div class="lc-acts"><button type="button" class="lc-btn pri" data-a="link">근로자에게 서명 링크 보내기</button><button type="button" class="lc-btn" data-a="print">인쇄·PDF (종이에 서명)</button></div>'
       + '<div id="lc-out"></div>'
-      + (sent.length ? '<section class="lc-sent"><h3>보낸 계약서 <small>이 브라우저에서 보낸 것 · 서버 보관 30일</small></h3><ul>' + sent.map(function (x) { return '<li><a href="#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '"><b>' + esc(x.n) + '</b> <span>' + esc(TYPES[x.t] ? TYPES[x.t][0] : '') + ' · ' + esc(x.d) + '</span></a></li>'; }).join('') + '</ul></section>' : '')
+      + (sent.length ? '<section class="lc-sent"><h3>보낸 계약서 <small>이 브라우저에서 보낸 것 · 서버 보관 30일 · <a href="/ledger/#hr">장부 인사·현장에서 직원 명부로 관리</a></small></h3><ul>' + sent.map(function (x) { return '<li><a href="#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '"><b>' + esc(x.n) + '</b> <span>' + esc(TYPES[x.t] ? TYPES[x.t][0] : '') + ' · ' + esc(x.d) + '</span></a></li>'; }).join('') + '</ul></section>' : '')
       + '</form><div class="lc-pv"><div class="lc-pvh">미리보기</div><div id="lc-print">' + docHtml(D) + '</div></div></div>';
     P1 = pad($('#lc-p1')); sync();
   }
