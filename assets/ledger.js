@@ -1122,7 +1122,7 @@
       else if (e.key === 'Enter' && cur >= 0) { e.preventDefault(); pick(list[cur]); }
       else if (e.key === 'Escape') { e.stopPropagation(); close(); }
     }, true);
-    form.addEventListener('focusout', function (e) { if (e.target === target) setTimeout(close, 120); });
+    form.addEventListener('focusout', function (e) { if (e.target === target) setTimeout(function () { if (document.activeElement !== target) close(); }, 120); });
     document.addEventListener('scroll', function (e) { if (pop && e.target !== pop) close(); }, true);
   }
   // ---------- 단가표 (2026-11-18): 엑셀·PDF·사진 단가표 → 품목 단가 반영 + 단가이력(결정일·출처) ----------
