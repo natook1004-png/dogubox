@@ -147,8 +147,11 @@ function tablesOf(xml) {
 }
 
 // --- 칸 순서: 옛 문서는 기본 순서, 저장된 순서는 유지, 추가 칸은 3개 ---
-assert(api.sheetFields().docs[api.sheetFields().docs.length - 1] === 'xorder', '칸순서는 전표 필드 맨 끝');
-assert(api.sheetFields().docsH[api.sheetFields().docsH.length - 1] === '칸순서', '칸순서 제목은 시트 맨 끝');
+// 전표 칸은 끝에만 덧붙인다(기존 시트 호환): 칸순서 뒤에는 2026-11-18 반품·운송장 칸만
+const DF = api.sheetFields().docs, DH = api.sheetFields().docsH;
+assert(DF.indexOf('xorder') === 22 && DH.indexOf('칸순서') === 22, '칸순서 위치(23번째)는 그대로');
+assert(JSON.stringify(DF.slice(23)) === JSON.stringify(['ret', 'rsrc', 'rwhy', 'ship', 'track']), '칸순서 뒤에는 반품·운송장 칸만 덧붙임');
+assert(JSON.stringify(DH.slice(23)) === JSON.stringify(['반품', '반품원전표ID', '반품사유', '택배사', '송장번호']), '반품·운송장 제목은 시트 끝');
 assert(api.sheetFields().info[api.sheetFields().info.length - 1] === 'xorder', '기본칸순서는 정보 항목 맨 끝');
 assert(JSON.stringify(api.defaultColOrder(['색상'])) === JSON.stringify(['name', 'spec', 'x0', 'qty', 'price', 'note', 'amt']), '기본 순서');
 assert(JSON.stringify(api.normalizeColOrder('', ['색상', '단위'])) === JSON.stringify(['name', 'spec', 'x0', 'x1', 'qty', 'price', 'note', 'amt']), '순서 없는 문서는 기본');
