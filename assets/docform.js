@@ -163,6 +163,15 @@
 
   // ---------- 미리보기 위에서 바로 고치기 (2026-11-19) ----------
   // 미리보기 그림의 칸을 누르면 그 자리에 입력칸이 뜨고, 쓰는 대로 위쪽 입력칸에도 들어간다.
+  // 배치(2026-11-19): 넓은 화면은 왼쪽 문서 미리보기(눌러서 고치기)·오른쪽 입력칸, 좁은 화면은 위 미리보기·아래 입력칸
+  (function(){
+    var pv=cv.closest('.qt-card'); if(!pv||pv.parentNode!==root) return;
+    var cards=Array.prototype.filter.call(root.children,function(el){ return el.classList&&el.classList.contains('qt-card')&&el!==pv; });
+    var sp=document.createElement('div'); sp.className='qt-split'; var L=document.createElement('div'); L.className='qt-left'; var Rt=document.createElement('div'); Rt.className='qt-right';
+    root.insertBefore(sp,cards[0]||pv); L.appendChild(pv); cards.forEach(function(c){ Rt.appendChild(c); }); sp.appendChild(L); sp.appendChild(Rt);
+    var h=pv.querySelector('.qt-h'); if(h) h.innerHTML='문서 미리보기 <small>칸을 눌러 바로 고치기</small>';
+    var m=root.closest('main'); if(m) m.classList.add('wide');
+  })();
   (function(){
     var wrapEl=document.createElement('div'); wrapEl.className='qt-cvw'; cv.parentNode.insertBefore(wrapEl,cv); wrapEl.appendChild(cv);
     var hl=document.createElement('div'); hl.className='qt-hl'; hl.hidden=true; wrapEl.appendChild(hl);
