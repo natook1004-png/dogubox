@@ -1858,15 +1858,18 @@
         sp.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var w0 = form.getBoundingClientRect().width, dir = (e.key === 'ArrowRight' ? 1 : -1) * (dlg.classList.contains('lg-pvswap') ? -1 : 1); lsSet('dgb-ledger-pvf', String(setW(w0 + dir * 40))); fit(); });
         var sv = +lsGet('dgb-ledger-pvf'); if (sv) setW(sv); if (lsGet('dgb-ledger-pvswap') === '1') dlg.classList.add('lg-pvswap'); }
       if (on) { frame = $('iframe', pane); fit(); draw(); } else if (pane) { pane.remove(); frame = null; }
+      if (pvInit) lsSet('dgb-ledger-pvoff', on ? '0' : '1');
     };
     form.addEventListener('input', function () { later(350); });
     form.addEventListener('change', function () { later(200); });
     window.addEventListener('resize', fit);
+    var pvInit = false; setTimeout(function () { pvInit = true; }, 0);
     function docFirst(on, remember) { // 문서 모양만 크게 보며 쓰기(기본). 입력칸은 [입력칸도 보기]로 펼친다
       dlg.classList.toggle('lg-docfirst', on); var mb = $('#lg-pvpane [data-pvmode]', dlg); if (mb) mb.textContent = on ? '입력칸도 보기' : '문서만 크게';
       if (remember) lsSet('dgb-ledger-docfirst', on ? '1' : '0'); setTimeout(fit, 0);
     }
     if (lsGet('dgb-ledger-docfirst') !== '0') { btn.click(); docFirst(true); }
+    else if (lsGet('dgb-ledger-pvoff') !== '1') btn.click(); // 입력칸 보기를 고른 사람도 문서 모양은 함께 연다(직접 닫으면 기억)
   }
   function docForm(type, d, from, copy) {
     var T = DOCT[type], isNew = !d, isBizDoc = type === 'quote' || type === 'stmt' || type === 'po';
