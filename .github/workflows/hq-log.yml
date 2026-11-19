@@ -1,0 +1,46 @@
+# PR이 main에 Merge되면 영학AI 운영실 업무판에 '완료' 기록을 자동으로 남긴다 (2026-11-19).
+# AI 호출 없음(토큰·비용 0). 운영실 MCP 주소(토큰 포함)는 저장소 비밀값 HQ_MCP_URL — 소유자만 넣는다. 없으면 아무것도 하지 않는다(꺼진 상태).
+name: hq-log
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  log:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: 운영실에 완료 기록
+        env:
+          HQ_MCP_URL: ${{ secrets.HQ_MCP_URL }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          if [ -z "$HQ_MCP_URL" ]; then echo "HQ_MCP_URL 비밀값이 없어 건너뜀"; exit 0; fi
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          url = os.environ['HQ_MCP_URL']
+          num, title, link, sha, repo = os.environ['PR_NUM'], os.environ['PR_TITLE'], os.environ['PR_URL'], os.environ['PR_SHA'][:7], os.environ['REPO']
+          body = os.environ.get('PR_BODY') or ''
+          m = re.search(r'^owner:\s*(\w+)', body, re.M); owner = m.group(1) if m else 'claude'
+          def call(name, args, i):
+              req = urllib.request.Request(url, data=json.dumps({'jsonrpc': '2.0', 'id': i, 'method': 'tools/call', 'params': {'name': name, 'arguments': args}}).encode(),
+                                           headers={'content-type': 'application/json', 'accept': 'application/json, text/event-stream', 'user-agent': 'dogubox-hq-log/1.0'})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  out = json.loads(r.read().decode('utf-8', 'replace'))
+              if 'error' in out: raise SystemExit('운영실 오류: ' + str(out['error'])[:200])
+              txt = ((out.get('result') or {}).get('content') or [{}])[0].get('text', '{}')
+              return json.loads(txt)
+          t = call('younghak_save_task', {'title': f'[{repo}] PR #{num} 배포: {title}'[:200], 'summary': f'GitHub Merge → 자동 배포. {link}', 'priority': '낮음', 'owner': owner}, 1)
+          tid = (t.get('task') or {}).get('id')
+          if not tid: raise SystemExit('업무 등록 실패: ' + json.dumps(t, ensure_ascii=False)[:200])
+          call('younghak_update_task', {'id': tid, 'status': '완료', 'result': f'Merge {sha} · {link} · 배포 확인과 기록은 PR·프로젝트 배포기록 참고', 'next_action': '없음'}, 2)
+          print('운영실 기록 완료')
+          PY
