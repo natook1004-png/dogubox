@@ -1885,7 +1885,7 @@
       var on = !dlg.classList.contains('lg-pvon');
       dlg.classList.toggle('lg-pvon', on); btn.setAttribute('aria-pressed', on); btn.innerHTML = on ? '문서 모양 닫기' : '문서 모양으로 보며 쓰기';
       var pane = $('#lg-pvpane', dlg);
-      if (on && !pane) { pane = document.createElement('div'); pane.id = 'lg-pvpane'; pane.className = 'lg-pvpane'; pane.innerHTML = '<div class="lg-pvh"><b>문서에서 바로 쓰기</b><span class="lg-mute">점선 칸은 눌러 쓰기 · 주황 칸(거래처·날짜·부가세)은 눌러 고르기 · ⋮⋮ 끌어 순서 · 그림 Ctrl+V</span><button type="button" class="lg-btn sm" data-pvswap title="문서와 입력칸 자리 바꾸기">좌우 바꾸기</button><button type="button" class="lg-btn sm" data-pvmode>입력칸도 보기</button><button type="button" class="lg-btn sm pri" data-pvsave>저장</button><button type="button" class="lg-btn sm lg-pvx">닫기</button></div><div class="lg-pvzb">' + zoomBar() + '<span class="lg-mute">두 손가락으로 벌려 확대</span></div><div class="lg-pvbox"><div class="lg-pvsz"><iframe title="문서 모양 (눌러서 고치기)"></iframe></div></div>'; dlg.appendChild(pane); frame = $('iframe', pane); ed = pvEditable(frame, H); zm = pvZoom($('.lg-pvbox', pane), $('.lg-pvsz', pane), frame, $('.lg-zoom', pane)); $('.lg-pvx', pane).onclick = function () { btn.click(); };
+      if (on && !pane) { pane = document.createElement('div'); pane.id = 'lg-pvpane'; pane.className = 'lg-pvpane'; pane.innerHTML = '<div class="lg-pvh"><b>문서에서 바로 쓰기</b><span class="lg-mute" title="점선 칸은 눌러 쓰기 · 주황 칸(거래처·날짜·부가세)은 눌러 고르기 · ⋮⋮ 끌어 순서 · 그림 Ctrl+V">칸을 눌러 바로 고치기</span><button type="button" class="lg-btn sm" data-pvswap title="문서와 입력칸 자리 바꾸기">좌우 바꾸기</button><button type="button" class="lg-btn sm" data-pvmode>입력칸도 보기</button><button type="button" class="lg-btn sm pri" data-pvsave>저장</button><button type="button" class="lg-btn sm lg-pvx">닫기</button></div><div class="lg-pvzb">' + zoomBar() + '<span class="lg-mute">두 손가락으로 벌려 확대</span></div><div class="lg-pvbox"><div class="lg-pvsz"><iframe title="문서 모양 (눌러서 고치기)"></iframe></div></div>'; dlg.appendChild(pane); frame = $('iframe', pane); ed = pvEditable(frame, H); zm = pvZoom($('.lg-pvbox', pane), $('.lg-pvsz', pane), frame, $('.lg-zoom', pane)); $('.lg-pvx', pane).onclick = function () { btn.click(); };
         $('[data-pvsave]', pane).onclick = function () { var sb = form.querySelector('.lg-fa button.pri[type=submit]'); if (form.requestSubmit) form.requestSubmit(sb); else sb.click(); };
         $('[data-pvmode]', pane).onclick = function () { docFirst(!dlg.classList.contains('lg-docfirst'), true); };
         $('[data-pvswap]', pane).onclick = function () { var sw = !dlg.classList.contains('lg-pvswap'); dlg.classList.toggle('lg-pvswap', sw); lsSet('dgb-ledger-pvswap', sw ? '1' : '0'); setTimeout(fit, 0); };
@@ -1897,7 +1897,7 @@
         function spEnd() { if (!sd) return; sd = null; sp.classList.remove('on'); lsSet('dgb-ledger-pvf', String(parseInt(dlg.style.getPropertyValue('--pvf'), 10) || '')); fit(); }
         sp.addEventListener('pointerup', spEnd); sp.addEventListener('pointercancel', spEnd);
         sp.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var w0 = form.getBoundingClientRect().width, dir = (e.key === 'ArrowRight' ? 1 : -1) * (dlg.classList.contains('lg-pvswap') ? -1 : 1); lsSet('dgb-ledger-pvf', String(setW(w0 + dir * 40))); fit(); });
-        var sv = +lsGet('dgb-ledger-pvf'); if (sv) setW(sv); if (lsGet('dgb-ledger-pvswap') === '1') dlg.classList.add('lg-pvswap'); }
+        var sv = +lsGet('dgb-ledger-pvf'); if (sv) setW(sv); if (lsGet('dgb-ledger-pvswap') !== '0') dlg.classList.add('lg-pvswap'); } // 기본: 왼쪽 문서, 오른쪽 입력칸
       if (on) { frame = $('iframe', pane); fit(); draw(); } else if (pane) { pane.remove(); frame = null; }
       if (pvInit) lsSet('dgb-ledger-pvoff', on ? '0' : '1');
     };
@@ -1909,7 +1909,7 @@
       dlg.classList.toggle('lg-docfirst', on); var mb = $('#lg-pvpane [data-pvmode]', dlg); if (mb) mb.textContent = on ? '입력칸도 보기' : '문서만 크게';
       if (remember) lsSet('dgb-ledger-docfirst', on ? '1' : '0'); setTimeout(fit, 0);
     }
-    if (lsGet('dgb-ledger-docfirst') !== '0') { btn.click(); docFirst(true); }
+    if (lsGet('dgb-ledger-docfirst') === '1') { btn.click(); docFirst(true); } // 기본(2026-11-19): 문서 미리보기 + 입력칸 함께(PC 왼쪽 문서·오른쪽 입력칸, 휴대폰 위 문서·아래 입력칸)
     else if (lsGet('dgb-ledger-pvoff') !== '1') btn.click(); // 입력칸 보기를 고른 사람도 문서 모양은 함께 연다(직접 닫으면 기억)
   }
   function docForm(type, d, from, copy) {

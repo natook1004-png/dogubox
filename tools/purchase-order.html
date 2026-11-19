@@ -70,6 +70,8 @@
 #yh-qt .qt-gd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 #yh-qt .qt-gd .yh-btn{background:#fff;color:#1a73e8;border-color:#1a73e8}
 #yh-qt .qt-prev{background:#eef0f3;border-radius:12px;padding:14px;display:flex;justify-content:center}
+#yh-qt .qt-split{display:grid;grid-template-columns:minmax(0,1fr);gap:0 18px}#yh-qt .qt-left .qt-card{margin-top:14px}
+@media(min-width:1000px){#yh-qt .qt-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#yh-qt .qt-left{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}#yh-qt .qt-left canvas,#yh-qt .qt-left .qt-cvw{max-width:none}}
 #yh-qt .qt-cvw{position:relative;width:100%;max-width:640px}#yh-qt .qt-cvw canvas{display:block}
 #yh-qt .qt-hl{position:absolute;pointer-events:none;outline:2px dashed #2563eb;background:rgba(37,99,235,.06);border-radius:2px}
 #yh-qt .qt-ed{position:absolute;z-index:5;box-sizing:border-box;font:inherit;font-size:16px;padding:6px 8px;border:2px solid #2563eb;border-radius:6px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.18)}
