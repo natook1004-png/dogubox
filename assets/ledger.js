@@ -18,8 +18,8 @@
     info: {t: '정보', h: ['항목', '값']},
     partners: {t: '거래처', h: ['ID', '구분', '상호', '사업자번호', '대표자', '담당자', '전화', '이메일', '주소', '결제기한(일)', '메모', '상태', '등록일', '업태', '종목'],
       f: ['id', 'kind', 'name', 'brn', 'ceo', 'contact', 'tel', 'email', 'addr', 'term', 'memo', 'st', 'at', 'biz', 'item']},
-    products: {t: '품목', h: ['ID', '품목코드', '품명', '규격', '단위', '매입단가', '판매단가', '기초재고', '안전재고', '메모', '상태'],
-      f: ['id', 'code', 'name', 'spec', 'unit', 'cost', 'price', 'open', 'safe', 'memo', 'st']},
+    products: {t: '품목', h: ['ID', '품목코드', '품명', '규격', '단위', '매입단가', '판매단가', '기초재고', '안전재고', '메모', '상태', '등록일'],
+      f: ['id', 'code', 'name', 'spec', 'unit', 'cost', 'price', 'open', 'safe', 'memo', 'st', 'at']},
     docs: {t: '전표', h: ['ID', '종류', '번호', '날짜', '거래처ID', '거래처', '부가세', '공급가액', '세액', '합계', '원전표ID', '상태', '결제기한', '메모', '제목', '부제목', '작성자', '작성자번호', '받는분', '받는분번호', '추가칸', '추가항목', '칸순서', '반품', '반품원전표ID', '반품사유', '택배사', '송장번호', '보낸링크', '사진'],
       f: ['id', 'type', 'no', 'date', 'pid', 'pname', 'vat', 'sup', 'tax', 'total', 'src', 'st', 'due', 'memo', 'title', 'sub', 'wname', 'wtel', 'rname', 'rtel', 'xcols', 'xrows', 'xorder', 'ret', 'rsrc', 'rwhy', 'ship', 'track', 'share', 'pics']},
     lines: {t: '전표품목', h: ['전표ID', '순번', '품목ID', '품명', '규격', '수량', '단가', '공급가액', '세액', '비고', '추가값', '사진'],
@@ -30,12 +30,17 @@
     cal: {t: '일정', h: ['ID', '날짜', '구분', '내용', '금액', '완료', '메모', '상태', '거래처ID', '거래처'], f: ['id', 'date', 'kind', 'title', 'amt', 'done', 'memo', 'st', 'pid', 'pname']},
     hist: {t: '단가이력', h: ['ID', '품목ID', '품명', '규격', '단위', '구분', '단가', '이전단가', '결정일', '출처', '메모'], f: ['id', 'prod', 'name', 'spec', 'unit', 'side', 'price', 'prev', 'date', 'src', 'memo']},
     staff: {t: '직원', h: ['ID', '성명', '연락처', '직종', '계약종류', '시작일', '종료일', '임금형태', '임금', '근무장소', '서명일', '계약링크ID', '메모', '상태'], f: ['id', 'name', 'tel', 'job', 'ctype', 'start', 'end', 'paytype', 'pay', 'place', 'signed', 'cid', 'memo', 'st']},
+    classes: {t: '강좌', h: ['ID', '강좌명', '요일', '시간', '강사', '월수강료', '정원', '메모', '상태'], f: ['id', 'name', 'days', 'time', 'teacher', 'fee', 'cap', 'memo', 'st']},
+    students: {t: '수강생', h: ['ID', '이름', '연락처', '보호자', '보호자연락처', '학교·소속', '강좌ID', '등록일', '수강상태', '메모', '상태'], f: ['id', 'name', 'tel', 'gname', 'gtel', 'org', 'cids', 'start', 'state', 'memo', 'st']},
+    attn: {t: '출석', h: ['ID', '날짜', '강좌ID', '수강생ID', '이름', '출결', '메모', '상태'], f: ['id', 'date', 'cid', 'sid', 'sname', 'mark', 'memo', 'st']},
+    fees: {t: '수강료', h: ['ID', '수강생ID', '이름', '대상월', '금액', '납부일', '방법', '메모', '상태'], f: ['id', 'sid', 'sname', 'mon', 'amt', 'paid', 'method', 'memo', 'st']},
+    slog: {t: '상담기록', h: ['ID', '날짜', '수강생ID', '이름', '구분', '내용', '상태'], f: ['id', 'date', 'sid', 'sname', 'kind', 'text', 'st']},
     ex: {t: '비용·영수증', h: ['ID', '날짜', '구분', '증빙', '항목', '거래처', '공급가액', '세액', '매입세액공제', '메모', '상태'], f: ['id', 'date', 'side', 'kind', 'cat', 'pname', 'sup', 'tax', 'ded', 'memo', 'st']}
   };
-  var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff'];
-  var RECS = ['partners', 'products', 'docs', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff'];
-  var DATA = ['partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff'];
-  var NUMF = {term: 1, cost: 1, price: 1, open: 1, safe: 1, sup: 1, tax: 1, total: 1, n: 1, qty: 1, amt: 1, prev: 1, pay: 1};
+  var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog'];
+  var RECS = ['partners', 'products', 'docs', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog'];
+  var DATA = ['partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog'];
+  var NUMF = {term: 1, cost: 1, price: 1, open: 1, safe: 1, sup: 1, tax: 1, total: 1, n: 1, qty: 1, amt: 1, prev: 1, pay: 1, fee: 1, cap: 1};
   var ST = {'': '정상', void: '취소', done: '전환완료'};
   var ENC = {
     partners: {kind: {sale: '매출처', buy: '매입처', both: '매출·매입'}, st: ST},
@@ -96,11 +101,11 @@
   }
 
   // ---------- 상태 ----------
-  function empty() { return {meta: {name: '', brn: '', ceo: '', addr: '', biz: '', item: '', tel: '', email: '', bank: '', schema: SCHEMA}, partners: [], products: [], docs: [], lines: [], pays: [], adj: [], cal: [], ex: [], hist: [], staff: []}; }
+  function empty() { return {meta: {name: '', brn: '', ceo: '', addr: '', biz: '', item: '', tel: '', email: '', bank: '', schema: SCHEMA}, partners: [], products: [], docs: [], lines: [], pays: [], adj: [], cal: [], ex: [], hist: [], staff: [], classes: [], students: [], attn: [], fees: [], slog: []}; }
   var S = empty();
   var mode = null;          // 'sheet' | 'demo' | null
   var sheetId = '', sheetName = '';
-  var dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, lines: {}, info: false};
+  var dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, lines: {}, info: false};
 
   function byId(tab, id) { for (var i = 0; i < S[tab].length; i++) if (S[tab][i].id === id) return S[tab][i]; return null; }
   function live(r) { return r && r.st !== 'void'; }
@@ -272,7 +277,7 @@
   }
 
   // ---------- 변경 기록 → 저장 ----------
-  function touch(tab, rec) { if (tab === 'info') dirty.info = true; else if (tab === 'lines') dirty.lines[rec] = 1; else dirty[tab][rec.id] = 1; }
+  function touch(tab, rec) { if (tab === 'products' && rec && !rec.at) rec.at = today(); if (tab === 'info') dirty.info = true; else if (tab === 'lines') dirty.lines[rec] = 1; else dirty[tab][rec.id] = 1; }
   function commit() { cacheSave(); if (mode === 'demo') { demoSave(); setSave('saved'); } else if (mode === 'sheet') schedule(); render(); }
   function strip(o) { var r = {}; Object.keys(o).forEach(function (k) { if (k.charAt(0) !== '_') r[k] = o[k]; }); return r; }
   function snapshot() { var o = {meta: S.meta}; DATA.forEach(function (t) { o[t] = S[t].map(strip); }); return o; }
@@ -700,7 +705,7 @@
     saving = true; setSave('saving');
     var job = {info: dirty.info, lines: Object.keys(dirty.lines)}, tabs = {};
     RECS.forEach(function (t) { tabs[t] = Object.keys(dirty[t]); });
-    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, lines: {}, info: false};
+    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, lines: {}, info: false};
     var need = RECS.filter(function (t) { return tabs[t].length; });
     if (job.lines.length) need.push('lines');
     return getToken().then(function () {
@@ -759,6 +764,7 @@
     partners: '<path d="M4 21V4.5h9.5V21M13.5 9h6.5v12M2.5 21h19M7 8h3M7 12h3M7 16h3M16.5 13h1M16.5 16.5h1"/>',
     items: '<path d="M21 7.5 12 3 3 7.5v9L12 21l9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9M7.5 5.2l9 4.6"/>',
     pays: '<rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+    class: '<rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9h17M8 2.5v4M16 2.5v4M7.5 13l1.5 1.5 3-3M14 14.5h3"/>',
     hr: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M18 14.6c1.6.7 2.6 2.4 3 4.9"/>',
     settings: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.6 4.6l1.9 1.9M17.5 17.5l1.9 1.9M2.5 12h2.6M18.9 12h2.6M4.6 19.4l1.9-1.9M17.5 6.5l1.9-1.9"/>',
     plus: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9"/>',
@@ -773,8 +779,8 @@
     left: '<path d="m14.5 6-6 6 6 6"/>', right: '<path d="m9.5 6 6 6-6 6"/>'
   };
   function ico(k, cls) { return '<svg class="lg-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON[k] || '') + '</svg>'; }
-  var NAV = [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처'], ['items', '품목·재고'], ['pays', '수금·지급'], ['ex', '비용·영수증'], ['reports', '보고서'], ['cal', '일정'], ['hr', '인사·현장'], ['settings', '설정']];
-  var TITLE = {home: '오늘의 장부', sales: '판매', buy: '구매', partners: '거래처', items: '품목·재고', pays: '수금·지급', ex: '비용·영수증', reports: '보고서', cal: '일정·메모', hr: '인사·현장', settings: '설정'};
+  var NAV = [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처'], ['items', '품목·재고'], ['pays', '수금·지급'], ['ex', '비용·영수증'], ['reports', '보고서'], ['cal', '일정'], ['hr', '인사·현장'], ['class', '출석부'], ['settings', '설정']];
+  var TITLE = {home: '오늘의 장부', sales: '판매', buy: '구매', partners: '거래처', items: '품목·재고', pays: '수금·지급', ex: '비용·영수증', reports: '보고서', cal: '일정·메모', hr: '인사·현장', class: '출석부·수강생', settings: '설정'};
   var NEWS = [['file', '파일로 등록 (엑셀·사진·PDF)', 'up'], ['quote', '견적서', 'sales'], ['stmt', '거래명세서', 'sales'], ['po', '발주서', 'buy'], ['rcpt', '입고', 'buy'], ['pin', '수금 (받은 돈)', 'pays'], ['pout', '지급 (준 돈)', 'pays'], ['partner', '거래처', 'partners'], ['item', '품목', 'items'], ['exb', '비용 (영수증)', 'ex'], ['exs', '카드·현금 매출', 'ex'], ['cal', '일정 메모', 'cal']];
   function setSave(s, extra) {
     saveState = s;
@@ -819,7 +825,7 @@
     var cnt = {sales: S.docs.filter(function (x) { return x.type === 'stmt' && live(x) && x._rem > 0; }).length, buy: S.docs.filter(function (x) { return x.type === 'po' && live(x) && x.st !== 'done'; }).length,
       items: S.products.filter(function (p) { return live(p) && num(p.safe) > 0 && stockOf(p.id) < num(p.safe); }).length};
     $$('[data-cnt]').forEach(function (e) { var n = cnt[e.getAttribute('data-cnt')] || 0; e.textContent = n ? n : ''; e.hidden = !n; });
-    var f = {home: vHome, sales: function () { return vDocs('sales'); }, buy: function () { return vDocs('buy'); }, partners: vPartners, items: vItems, pays: vPays, ex: vEx, reports: vReports, cal: vCal, hr: vHr, settings: vSettings}[view] || vHome;
+    var f = {home: vHome, sales: function () { return vDocs('sales'); }, buy: function () { return vDocs('buy'); }, partners: vPartners, items: vItems, pays: vPays, ex: vEx, reports: vReports, cal: vCal, hr: vHr, class: vClass, settings: vSettings}[view] || vHome;
     $('#lg-main').innerHTML = f();
     var mc = $('#lg-mcal'); if (mc) mc.innerHTML = miniCal();
     setSave(mode === 'demo' ? 'demo' : saveState);
@@ -951,12 +957,14 @@
   function vItems() {
     var qq = filter.q.trim().toLowerCase(), all = S.products.filter(live);
     var list = all.filter(function (p) { return !qq || hit(p.name + ' ' + p.code + ' ' + p.spec, qq); }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
+    var FD = {}, DD = {}; S.docs.forEach(function (d) { if (live(d)) DD[d.id] = d.date; }); S.lines.forEach(function (l) { var dt = DD[l.did]; if (l.prod && dt && (!FD[l.prod] || dt < FD[l.prod])) FD[l.prod] = dt; });
     var CO = costing(), ST = prodStats(), val = 0, lowN = 0; all.forEach(function (p) { var s = stockOf(p.id); val += Math.max(0, s) * CO.avg(p.id); if (num(p.safe) > 0 && s < num(p.safe)) lowN++; });
     return '<div class="lg-stats">' + stat('품목', all.length + '개', '') + stat('재고 금액', won(val) + '원', '평균 원가 기준 (입고 단가 이동평균)') + stat('재고 부족', lowN + '품목', '안전재고보다 적음', lowN ? 'a' : '') + '</div>'
       + '<div class="lg-toolbar">' + search('품명·코드·규격 검색') + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="pb-open">' + ico('dl', 'up') + '단가표 불러오기</button><button type="button" class="lg-btn" data-act="paste" data-tab="products">엑셀에서 붙여넣기</button><button type="button" class="lg-btn pri" data-act="item-new">' + ico('plus') + '품목</button></div></div>'
-      + '<section class="lg-card flush">' + (list.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>품명</th><th>코드</th><th class="n">판매 단가</th><th class="n">매입 단가</th><th class="n">현재고</th><th class="n c-x">판매량</th><th class="n c-x">구매량</th><th>상태</th></tr></thead><tbody>' + list.map(function (p) {
+      + '<section class="lg-card flush">' + (list.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>일자</th><th class="n">No</th><th>코드</th><th>품명</th><th>규격</th><th>단위</th><th class="n">판매 단가</th><th class="n">매입 단가</th><th class="n">현재고</th><th class="n c-x">판매량</th><th class="n c-x">구매량</th><th>상태</th></tr></thead><tbody>' + list.map(function (p, pi) {
         var s = stockOf(p.id), lowS = num(p.safe) > 0 && s < num(p.safe), pl = pbLast(p.id);
-        return '<tr class="lg-row" data-act="item-edit" data-id="' + esc(p.id) + '" tabindex="0"><td class="c-main"><b>' + esc(p.name) + '</b>' + (p.spec ? '<small class="c-sub">' + esc(p.spec) + '</small>' : '') + '<small class="c-meta">판매 ' + won(p.price) + '원 · 매입 ' + won(p.cost) + '원 · 판매량 ' + qn((ST[p.id] || {}).sold || 0) + ' · 구매량 ' + qn((ST[p.id] || {}).bought || 0) + (pl.sale || pl.buy ? ' · 결정 ' + esc((pl.sale && pl.buy ? (pl.sale.date > pl.buy.date ? pl.sale : pl.buy) : (pl.sale || pl.buy)).date) : '') + '</small></td><td class="c-no">' + esc(p.code || '—') + '</td><td class="n c-date">' + won(p.price) + (pl.sale ? '<small class="c-sub">' + esc(pl.sale.date) + '</small>' : '') + '</td><td class="n c-sup">' + won(p.cost) + (pl.buy ? '<small class="c-sub">' + esc(pl.buy.date) + '</small>' : '') + '</td><td class="n c-amt"><b>' + won(s) + '</b> <small>' + esc(p.unit || '') + '</small></td><td class="n c-x">' + qn((ST[p.id] || {}).sold || 0) + '</td><td class="n c-x">' + qn((ST[p.id] || {}).bought || 0) + '</td><td class="c-st">' + (s < 0 ? '<span class="lg-b red">마이너스</span>' : lowS ? '<span class="lg-b amber">부족</span>' : '<span class="lg-b gray">정상</span>') + '</td></tr>';
+        var at = p.at || FD[p.id] || '';
+        return '<tr class="lg-row" data-act="item-edit" data-id="' + esc(p.id) + '" tabindex="0"><td class="c-date">' + (at ? dot(at) + (p.at ? '' : '<small class="c-sub" title="등록일이 없어 첫 거래일을 보여 줍니다">첫 거래</small>') : '—') + '</td><td class="n c-no">' + (pi + 1) + '</td><td class="c-no">' + esc(p.code || '—') + '</td><td class="c-main"><b>' + esc(p.name) + '</b><small class="c-meta">' + (p.code ? esc(p.code) + ' · ' : '') + (p.spec ? esc(p.spec) + ' · ' : '') + '판매 ' + won(p.price) + '원 · 매입 ' + won(p.cost) + '원 · 판매량 ' + qn((ST[p.id] || {}).sold || 0) + ' · 구매량 ' + qn((ST[p.id] || {}).bought || 0) + (pl.sale || pl.buy ? ' · 결정 ' + esc((pl.sale && pl.buy ? (pl.sale.date > pl.buy.date ? pl.sale : pl.buy) : (pl.sale || pl.buy)).date) : '') + '</small></td><td class="c-no">' + esc(p.spec || '—') + '</td><td class="c-no">' + esc(p.unit || '') + '</td><td class="n c-date">' + won(p.price) + (pl.sale ? '<small class="c-sub">' + esc(pl.sale.date) + '</small>' : '') + '</td><td class="n c-sup">' + won(p.cost) + (pl.buy ? '<small class="c-sub">' + esc(pl.buy.date) + '</small>' : '') + '</td><td class="n c-amt"><b>' + won(s) + '</b></td><td class="n c-x">' + qn((ST[p.id] || {}).sold || 0) + '</td><td class="n c-x">' + qn((ST[p.id] || {}).bought || 0) + '</td><td class="c-st">' + (s < 0 ? '<span class="lg-b red">마이너스</span>' : lowS ? '<span class="lg-b amber">부족</span>' : '<span class="lg-b gray">정상</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div>' : empt('items', all.length ? '검색 결과가 없습니다' : '품목이 없습니다', all.length ? '' : '품목 없이 거래명세서에 품명을 직접 써도 됩니다. 재고를 관리하려면 품목을 추가하세요.', all.length ? '' : '<button type="button" class="lg-btn pri" data-act="item-new">' + ico('plus') + '품목 추가</button>')) + '</section>';
   }
 
@@ -3693,7 +3701,7 @@
     var cached = null; try { cached = JSON.parse(lsGet(CACHE_PRE + id) || 'null'); } catch (e) {}
     (fresh ? Promise.resolve({data: S, title: name}) : loadSheet(id)).then(function (r) {
       S = r.data; sheetId = id; sheetName = r.title || name; mode = 'sheet';
-      dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, lines: {}, info: false};
+      dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, lines: {}, info: false};
       // 저장 못 하고 닫았던 변경이 있으면 다시 적용
       if (cached && cached.dirty) {
         var cd = cached.data || {}, n = 0;
@@ -3719,7 +3727,7 @@
     toast('구글 계정 확인 중…');
     getToken().then(function () { return createSheet(co); }).then(function (r) {
       mode = 'sheet'; sheetId = r.id; sheetName = r.name;
-      S.meta = data.meta; DATA.forEach(function (t) { S[t] = data[t]; });
+      S.meta = data.meta; DATA.forEach(function (t) { S[t] = data[t] || []; });
       RECS.forEach(function (t) { S[t].forEach(function (x) { touch(t, x); }); });
       S.docs.forEach(function (d) { touch('lines', d.id); }); touch('info');
       lsSet(LAST_KEY, r.id); lsSet(MODE_KEY, 'sheet'); shell(); render(); cacheSave();
@@ -5034,6 +5042,174 @@
     var csv = '﻿' + a.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (/^[=+\-@\t\r]/.test(c)) c = "'" + c; return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
     var u = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'})), l = document.createElement('a'); l.href = u; l.download = '직원명부_' + today().replace(/-/g, '') + '.csv'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
   }
+  // ---------- 출석부 (학원·문화센터·교습소, 2026-11-19) ----------
+  // 강좌(반) → 수강생 → 날짜별 출결(○ 출석 · △ 지각 · ◇ 조퇴 · × 결석) → 수강생 이력카드(출결·수강료·상담 기록)
+  var ATT_MARK = {o: ['출석', '○'], l: ['지각', '△'], e: ['조퇴', '◇'], x: ['결석', '×']}, ATT_CYCLE = ['', 'o', 'l', 'e', 'x'], ATT_DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  var clsM = today().slice(0, 7), clsSel = '';
+  function acadInit() { ['classes', 'students', 'attn', 'fees', 'slog'].forEach(function (t) { if (!S[t]) S[t] = []; }); }
+  function clsDays(c) { return String((c && c.days) || '').split(/[,\s]+/).filter(function (x) { return ATT_DAYS.indexOf(x) >= 0; }); }
+  function stuCls(s) { return String(s.cids || '').split(',').filter(Boolean); }
+  function monDates(mon, c) { // 그 달에서 강좌 요일에 맞는 날짜(요일이 없으면 날마다)
+    var y = +mon.slice(0, 4), m = +mon.slice(5, 7), n = new Date(y, m, 0).getDate(), dd = clsDays(c), out = [];
+    for (var i = 1; i <= n; i++) { var dt = new Date(y, m - 1, i), w = ATT_DAYS[dt.getDay()]; if (!dd.length || dd.indexOf(w) >= 0) out.push({d: mon + '-' + String(i).padStart(2, '0'), w: w, n: i}); }
+    return out;
+  }
+  function attOf(cid, sid, d) { for (var i = S.attn.length - 1; i >= 0; i--) { var a = S.attn[i]; if (a.cid === cid && a.sid === sid && a.date === d && live(a)) return a; } return null; }
+  function attCount(sid, from, to, cid) { var o = {o: 0, l: 0, e: 0, x: 0}; S.attn.forEach(function (a) { if (live(a) && a.sid === sid && (!cid || a.cid === cid) && a.date >= from && a.date <= to && o[a.mark] != null) o[a.mark]++; }); return o; }
+  function feePaid(sid, mon) { return S.fees.filter(function (f) { return live(f) && f.sid === sid && f.mon === mon; }); }
+  function stuFee(s) { var t = 0; stuCls(s).forEach(function (cid) { var c = byId('classes', cid); if (c && live(c)) t += num(c.fee); }); return t; }
+  function vClass() {
+    acadInit();
+    var qq = filter.q.trim().toLowerCase(), cls = S.classes.filter(live).sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ko'); });
+    if (clsSel && !cls.some(function (c) { return c.id === clsSel; })) clsSel = '';
+    if (!clsSel && cls.length) clsSel = cls[0].id;
+    var c = byId('classes', clsSel), t = today(), mon = clsM;
+    var studs = S.students.filter(function (s) { return live(s) && s.state !== 'out'; });
+    var inCls = c ? studs.filter(function (s) { return stuCls(s).indexOf(c.id) >= 0; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); }) : [];
+    var unpaid = studs.filter(function (s) { return s.state !== 'pause' && stuFee(s) > 0 && !feePaid(s.id, t.slice(0, 7)).length; });
+    var todayN = 0, todayO = 0; S.attn.forEach(function (a) { if (live(a) && a.date === t && ATT_MARK[a.mark]) { todayN++; if (a.mark !== 'x') todayO++; } });
+    var dates = c ? monDates(mon, c) : [];
+    var grid = !c ? '' : (inCls.length ? '<div class="lg-tw"><table class="lg-att"><thead><tr><th class="nm">이름</th>' + dates.map(function (x) { return '<th class="' + (x.d === t ? 'td' : '') + (x.w === '일' ? ' sun' : x.w === '토' ? ' sat' : '') + '"><b>' + x.n + '</b><small>' + x.w + '</small></th>'; }).join('') + '<th class="sm">출석</th><th class="sm">결석</th></tr></thead><tbody>'
+      + inCls.map(function (s) {
+        var o = 0, xn = 0;
+        return '<tr><th class="nm"><button type="button" class="lg-link" data-act="stu-card" data-id="' + esc(s.id) + '">' + esc(s.name) + '</button>' + (s.state === 'pause' ? ' <span class="lg-b gray">휴원</span>' : '') + '</th>' + dates.map(function (x) {
+          var a = attOf(c.id, s.id, x.d), mk = a ? a.mark : ''; if (mk === 'x') xn++; else if (mk) o++;
+          return '<td><button type="button" class="att m-' + (mk || 'n') + (x.d === t ? ' td' : '') + '" data-act="att-mark" data-s="' + esc(s.id) + '" data-d="' + x.d + '" aria-label="' + esc(s.name) + ' ' + x.n + '일 ' + (mk ? ATT_MARK[mk][0] : '기록 없음') + ' (눌러서 바꾸기)">' + (mk ? ATT_MARK[mk][1] : '') + '</button></td>';
+        }).join('') + '<td class="sm">' + o + '</td><td class="sm' + (xn ? ' bad' : '') + '">' + xn + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<div class="lg-empty"><b>이 강좌에 수강생이 없습니다</b><p>수강생을 추가할 때 강좌를 고르면 출석부에 나옵니다.</p><button type="button" class="lg-btn pri" data-act="stu-new">' + ico('plus') + '수강생 추가</button></div>');
+    var rows = studs.concat(S.students.filter(function (s) { return live(s) && s.state === 'out'; })).filter(function (s) { return !qq || hit(s.name + ' ' + (s.tel || '') + ' ' + (s.gname || '') + ' ' + (s.org || ''), qq); });
+    return '<div class="lg-stats">' + stat('수강생', studs.length + '명', '휴원 ' + studs.filter(function (s) { return s.state === 'pause'; }).length + '명 포함') + stat('오늘 출석', todayN ? todayO + '/' + todayN : '기록 없음', dot(t), todayN ? 'g' : '') + stat('이번 달 수강료 미납', unpaid.length + '명', unpaid.length ? unpaid.slice(0, 3).map(function (s) { return s.name; }).join(', ') + (unpaid.length > 3 ? ' 외' : '') : '모두 납부', unpaid.length ? 'a' : '') + '</div>'
+      + '<div class="lg-toolbar">' + search('이름·연락처·보호자·학교 검색') + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="cls-new">' + ico('plus') + '강좌·반</button><button type="button" class="lg-btn" data-act="stu-csv">명부 CSV</button><button type="button" class="lg-btn pri" data-act="stu-new">' + ico('plus') + '수강생</button></div></div>'
+      + '<section class="lg-card"><div class="lg-atth"><h3 class="lg-ch">출석부</h3>'
+      + (cls.length ? '<div class="lg-chips" role="group" aria-label="강좌 고르기">' + cls.map(function (x) { return '<button type="button" aria-pressed="' + (x.id === clsSel) + '" data-act="cls-pick" data-id="' + esc(x.id) + '">' + esc(x.name) + (x.days ? ' <small>' + esc(x.days) + '</small>' : '') + '</button>'; }).join('') + '</div>' : '')
+      + (c ? '<div class="lg-attbar"><button type="button" class="lg-btn sm" data-act="cls-mon" data-d="-1" aria-label="이전 달">‹</button><b>' + mon.replace('-', '년 ') + '월</b><button type="button" class="lg-btn sm" data-act="cls-mon" data-d="1" aria-label="다음 달">›</button>'
+        + '<button type="button" class="lg-btn sm" data-act="att-all">오늘 모두 출석</button><button type="button" class="lg-btn sm" data-act="att-print">출석부 인쇄</button><button type="button" class="lg-btn sm" data-act="att-csv">출석부 CSV</button><button type="button" class="lg-link sm" data-act="cls-edit" data-id="' + esc(c.id) + '">강좌 고치기</button></div>'
+        + '<p class="lg-mute">칸을 누를 때마다 ○ 출석 → △ 지각 → ◇ 조퇴 → × 결석 → 빈칸으로 바뀝니다. ' + (c.days ? '수업 요일(' + esc(c.days) + ')만 보입니다.' : '요일을 정하면 수업 날만 보입니다.') + (c.time ? ' 시간 ' + esc(c.time) : '') + (c.teacher ? ' · 강사 ' + esc(c.teacher) : '') + '</p>' : '')
+      + '</div>' + (cls.length ? grid : '<div class="lg-empty"><b>먼저 강좌(반)를 만드세요</b><p>예: 초등 영어 A반 · 월수금 · 16:00 · 수강료 150,000원</p><button type="button" class="lg-btn pri" data-act="cls-new">' + ico('plus') + '강좌 만들기</button></div>') + '</section>'
+      + '<section class="lg-card flush"><h3 class="lg-ch">수강생 명부 <small>이름을 누르면 이력카드(출결·수강료·상담 기록)</small></h3>' + (rows.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>이름</th><th>강좌</th><th>보호자·연락처</th><th>등록일</th><th class="n">이번 달 출석</th><th>이번 달 수강료</th><th>상태</th></tr></thead><tbody>' + rows.map(function (s) {
+        var cc = attCount(s.id, mon + '-01', mon + '-31'), fee = stuFee(s), paid = feePaid(s.id, t.slice(0, 7)), cn = stuCls(s).map(function (id) { var x = byId('classes', id); return x && live(x) ? x.name : ''; }).filter(Boolean).join(', ');
+        return '<tr class="lg-row' + (s.state === 'out' ? ' void' : '') + '" data-act="stu-card" data-id="' + esc(s.id) + '" tabindex="0"><td class="c-main"><b>' + esc(s.name) + '</b><small class="c-meta">' + esc(cn || '강좌 없음') + (s.gtel || s.tel ? ' · ' + esc(s.gtel || s.tel) : '') + (fee ? ' · 이번 달 수강료 ' + (paid.length ? '납부' : '미납') : '') + '</small></td><td class="c-no">' + esc(cn || '—') + '</td><td class="c-no">' + esc([s.gname, s.gtel || s.tel].filter(Boolean).join(' · ') || '—') + '</td><td class="c-date">' + dot(s.start) + '</td><td class="n c-amt"><b>' + (cc.o + cc.l + cc.e) + '</b><small> / 결석 ' + cc.x + '</small></td><td class="c-no">' + (fee ? (paid.length ? '<span class="lg-b green">납부</span>' : '<button type="button" class="lg-btn sm" data-act="fee-quick" data-id="' + esc(s.id) + '">' + won(fee) + '원 받음</button>') : '—') + '</td><td class="c-st"><span class="lg-b ' + (s.state === 'out' ? 'gray">퇴원' : s.state === 'pause' ? 'amber">휴원' : 'green">수강') + '</span></td></tr>';
+      }).join('') + '</tbody></table></div>' : '<div class="lg-empty">' + (qq ? '조건에 맞는 수강생이 없습니다.' : '아직 수강생이 없습니다.') + '</div>') + '</section>';
+  }
+  function clsForm(c) {
+    acadInit();
+    c = c || {id: '', name: '', days: '', time: '', teacher: '', fee: '', cap: '', memo: ''};
+    var dd = clsDays(c);
+    openModal(dlgHead(c.id ? '강좌·반 고치기' : '강좌·반 만들기') + '<form id="lg-clf" class="lg-form">' + fld('name', '강좌·반 이름 *', c.name, 'required maxlength="40" placeholder="예: 초등 영어 A반"', 'wide')
+      + '<fieldset class="wide lg-days"><legend>수업 요일</legend>' + ATT_DAYS.map(function (w) { return '<label class="lg-ck"><input type="checkbox" name="d_' + w + '"' + (dd.indexOf(w) >= 0 ? ' checked' : '') + '> ' + w + '</label>'; }).join('') + '</fieldset>'
+      + fld('time', '시간', c.time, 'maxlength="30" placeholder="예: 16:00~17:30"') + fld('teacher', '강사', c.teacher, 'maxlength="30"') + fld('fee', '월 수강료 (원)', c.fee ? won(c.fee) : '', 'inputmode="numeric"') + fld('cap', '정원', c.cap || '', 'inputmode="numeric"') + fld('memo', '메모', c.memo, 'maxlength="200"', 'wide')
+      + '<p class="lg-err" hidden></p><div class="lg-fa">' + (c.id ? '<button type="button" class="lg-btn danger" data-act="cls-del" data-id="' + esc(c.id) + '">삭제</button>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
+    $('#lg-clf').onsubmit = function (e) {
+      e.preventDefault(); var v = formVals(this); if (!v.name) return err(this, '강좌 이름을 적어 주세요.');
+      var rec = c.id ? c : {id: uid('K'), st: ''};
+      rec.name = v.name; rec.days = ATT_DAYS.filter(function (w) { return v['d_' + w]; }).join(','); rec.time = v.time || ''; rec.teacher = v.teacher || ''; rec.fee = num(v.fee); rec.cap = num(v.cap); rec.memo = v.memo || '';
+      if (!c.id) S.classes.push(rec); clsSel = rec.id; touch('classes', rec); closeModal(); commit(); toast(c.id ? '강좌를 고쳤습니다.' : '강좌를 만들었습니다.');
+    };
+  }
+  function stuForm(s) {
+    acadInit();
+    var cls = S.classes.filter(live);
+    s = s || {id: '', name: '', tel: '', gname: '', gtel: '', org: '', cids: clsSel || '', start: today(), state: '', memo: ''};
+    var my = stuCls(s);
+    openModal(dlgHead(s.id ? '수강생 정보' : '수강생 추가') + '<form id="lg-suf" class="lg-form">' + fld('name', '이름 *', s.name, 'required maxlength="30"') + fld('tel', '본인 연락처', s.tel, 'maxlength="20" inputmode="tel"')
+      + fld('gname', '보호자', s.gname, 'maxlength="30" placeholder="학생이면 보호자 이름"') + fld('gtel', '보호자 연락처', s.gtel, 'maxlength="20" inputmode="tel"') + fld('org', '학교·소속', s.org, 'maxlength="40"') + fld('start', '등록일', s.start, 'type="date"')
+      + '<fieldset class="wide lg-days"><legend>수강 강좌</legend>' + (cls.length ? cls.map(function (c) { return '<label class="lg-ck"><input type="checkbox" name="c_' + esc(c.id) + '"' + (my.indexOf(c.id) >= 0 ? ' checked' : '') + '> ' + esc(c.name) + '</label>'; }).join('') : '<span class="lg-mute">강좌가 없습니다. 먼저 강좌·반을 만드세요.</span>') + '</fieldset>'
+      + '<label><span>상태</span><select name="state"><option value="">수강 중</option><option value="pause"' + (s.state === 'pause' ? ' selected' : '') + '>휴원</option><option value="out"' + (s.state === 'out' ? ' selected' : '') + '>퇴원</option></select></label>'
+      + fld('memo', '메모', s.memo, 'maxlength="200"', 'wide')
+      + '<p class="lg-mute wide">주민등록번호·생년월일·건강 정보는 적지 마세요. 연락에 필요한 것만 적습니다. 이 정보는 내 구글 시트(또는 체험 모드면 이 브라우저)에만 저장됩니다.</p><p class="lg-err" hidden></p>'
+      + '<div class="lg-fa">' + (s.id ? '<button type="button" class="lg-btn danger" data-act="stu-del" data-id="' + esc(s.id) + '">삭제</button>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
+    $('#lg-suf').onsubmit = function (e) {
+      e.preventDefault(); var v = formVals(this); if (!v.name) return err(this, '이름을 적어 주세요.');
+      if (/\d{6}\s*-?\s*[1-4]\d{6}/.test(JSON.stringify(v))) return err(this, '주민등록번호처럼 보이는 숫자가 있습니다. 지워 주세요.');
+      var rec = s.id ? s : {id: uid('U'), st: ''};
+      ['name', 'tel', 'gname', 'gtel', 'org', 'start', 'state', 'memo'].forEach(function (k) { rec[k] = v[k] || ''; });
+      rec.cids = cls.filter(function (c) { return v['c_' + c.id]; }).map(function (c) { return c.id; }).join(',');
+      if (!s.id) S.students.push(rec); touch('students', rec); closeModal(); commit(); toast(s.id ? '수강생 정보를 고쳤습니다.' : rec.name + ' 수강생을 추가했습니다.');
+    };
+  }
+  function stuCardHtml(s, forPrint) {
+    var cn = stuCls(s).map(function (id) { var x = byId('classes', id); return x && live(x) ? x : null; }).filter(Boolean), t = today(), months = [];
+    for (var i = 0; i < 6; i++) { var d = new Date(+t.slice(0, 4), +t.slice(5, 7) - 1 - i, 1); months.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
+    var fees = S.fees.filter(function (f) { return live(f) && f.sid === s.id; }).sort(function (a, b) { return String(b.mon + b.paid).localeCompare(String(a.mon + a.paid)); });
+    var logs = S.slog.filter(function (l) { return live(l) && l.sid === s.id; }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    return '<div class="lg-scard">'
+      + '<table class="kv"><tr><th>이름</th><td>' + esc(s.name) + '</td><th>상태</th><td>' + (s.state === 'out' ? '퇴원' : s.state === 'pause' ? '휴원' : '수강 중') + '</td></tr>'
+      + '<tr><th>학교·소속</th><td>' + esc(s.org || '') + '</td><th>등록일</th><td>' + dot(s.start) + '</td></tr>'
+      + '<tr><th>본인 연락처</th><td>' + esc(s.tel || '') + '</td><th>보호자</th><td>' + esc([s.gname, s.gtel].filter(Boolean).join(' · ')) + '</td></tr>'
+      + '<tr><th>수강 강좌</th><td colspan="3">' + (cn.map(function (c) { return esc(c.name) + (c.days ? ' (' + esc(c.days) + (c.time ? ' ' + esc(c.time) : '') + ')' : ''); }).join(', ') || '—') + '</td></tr>'
+      + (s.memo ? '<tr><th>메모</th><td colspan="3">' + esc(s.memo) + '</td></tr>' : '') + '</table>'
+      + '<h4>최근 6개월 출결</h4><table class="grid"><thead><tr><th>월</th><th>출석</th><th>지각</th><th>조퇴</th><th>결석</th><th>수강료</th></tr></thead><tbody>' + months.map(function (m) { var c = attCount(s.id, m + '-01', m + '-31'), p = feePaid(s.id, m); return '<tr><td>' + m.replace('-', '.') + '</td><td>' + c.o + '</td><td>' + c.l + '</td><td>' + c.e + '</td><td>' + c.x + '</td><td>' + (p.length ? won(p.reduce(function (a, f) { return a + num(f.amt); }, 0)) + '원 납부' : '—') + '</td></tr>'; }).join('') + '</tbody></table>'
+      + '<h4>수강료 기록</h4>' + (fees.length ? '<table class="grid"><thead><tr><th>대상 월</th><th>금액</th><th>납부일</th><th>방법</th><th>메모</th>' + (forPrint ? '' : '<th></th>') + '</tr></thead><tbody>' + fees.slice(0, 24).map(function (f) { return '<tr><td>' + esc(String(f.mon).replace('-', '.')) + '</td><td class="n">' + won(f.amt) + '</td><td>' + dot(f.paid) + '</td><td>' + esc(f.method || '') + '</td><td>' + esc(f.memo || '') + '</td>' + (forPrint ? '' : '<td><button type="button" class="lg-x sm" data-act="fee-del" data-id="' + esc(f.id) + '" aria-label="이 기록 지우기">×</button></td>') + '</tr>'; }).join('') + '</tbody></table>' : '<p class="mute">기록 없음</p>')
+      + '<h4>상담·진도 기록</h4>' + (logs.length ? '<ul class="logs">' + logs.slice(0, 40).map(function (l) { return '<li><b>' + dot(l.date) + '</b> <span class="k">' + esc(l.kind || '상담') + '</span> ' + esc(l.text) + (forPrint ? '' : ' <button type="button" class="lg-x sm" data-act="slog-del" data-id="' + esc(l.id) + '" aria-label="이 기록 지우기">×</button>') + '</li>'; }).join('') + '</ul>' : '<p class="mute">기록 없음</p>')
+      + '</div>';
+  }
+  function stuCard(s) {
+    acadInit(); if (!s) return;
+    var fee = stuFee(s), t = today();
+    openModal(dlgHead(esc(s.name) + ' 이력카드', '출결·수강료·상담 기록을 한 장에 모읍니다') + '<div class="lg-form"><div class="wide" id="lg-scard">' + stuCardHtml(s) + '</div>'
+      + '<form id="lg-fee" class="wide lg-inl"><b>수강료 받기</b><input name="mon" type="month" value="' + t.slice(0, 7) + '" aria-label="대상 월"><input name="amt" inputmode="numeric" value="' + (fee ? won(fee) : '') + '" placeholder="금액" aria-label="금액"><select name="method" aria-label="방법"><option>계좌이체</option><option>카드</option><option>현금</option></select><input name="paid" type="date" value="' + t + '" aria-label="납부일"><button class="lg-btn sm pri" type="submit">기록</button></form>'
+      + '<form id="lg-slog" class="wide lg-inl"><b>상담·진도</b><select name="kind" aria-label="구분"><option>상담</option><option>진도</option><option>보강</option><option>기타</option></select><input name="text" maxlength="300" placeholder="예: 3단원 마침, 다음 주 보강 약속" aria-label="내용" style="flex:1 1 220px"><input name="date" type="date" value="' + t + '" aria-label="날짜"><button class="lg-btn sm pri" type="submit">기록</button></form>'
+      + '<p class="lg-err wide" hidden></p><div class="lg-fa"><button type="button" class="lg-btn" data-act="stu-edit" data-id="' + esc(s.id) + '">정보 고치기</button><button type="button" class="lg-btn" data-act="stu-print" data-id="' + esc(s.id) + '">이력카드 인쇄</button><button type="button" class="lg-btn" data-act="close">닫기</button></div></div>', true);
+    $('#lg-fee').onsubmit = function (e) {
+      e.preventDefault(); var v = formVals(this); if (!/^\d{4}-\d{2}$/.test(v.mon) || !num(v.amt)) return err(this.parentNode, '대상 월과 금액을 적어 주세요.');
+      var f = {id: uid('F'), sid: s.id, sname: s.name, mon: v.mon, amt: num(v.amt), paid: v.paid || t, method: v.method, memo: '', st: ''}; S.fees.push(f); touch('fees', f); commit(); stuCard(s); toast(v.mon.replace('-', '년 ') + '월 수강료 ' + won(f.amt) + '원을 기록했습니다.');
+    };
+    $('#lg-slog').onsubmit = function (e) {
+      e.preventDefault(); var v = formVals(this); if (!v.text) return err(this.parentNode, '내용을 적어 주세요.');
+      var l = {id: uid('L'), date: v.date || t, sid: s.id, sname: s.name, kind: v.kind, text: v.text, st: ''}; S.slog.push(l); touch('slog', l); commit(); stuCard(s); toast('기록했습니다.');
+    };
+  }
+  function acadPrint(html, title) {
+    var doc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>body{font:12px/1.45 "Noto Sans KR","Malgun Gothic",sans-serif;color:#111;margin:14mm}h1{font-size:20px;text-align:center;margin:0 0 10px}h4{margin:14px 0 6px;font-size:13px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:4px 6px;text-align:center}.kv th{background:#f1f3f6;width:15%}.kv td{text-align:left}.grid th{background:#f1f3f6}.n{text-align:right}.logs{padding-left:16px}.logs .k{color:#555}.mute{color:#666}.att th.nm,.att td.nm{text-align:left;white-space:nowrap}.att th small{display:block;color:#666;font-weight:400}.sun{color:#c00}.sat{color:#05c}@page{size:A4 ' + (/출석부/.test(title) ? 'landscape' : 'portrait') + ';margin:10mm}</style></head><body><h1>' + esc(title) + '</h1>' + html + '<p class="mute">도구박스 장부(dogubox.kr/ledger/)로 작성 · ' + dot(today()) + '</p></body></html>';
+    var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f);
+    var dd = f.contentWindow.document; dd.open(); dd.write(doc); dd.close();
+    setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(function () { f.remove(); }, 3000); }, 250);
+  }
+  function attSheet(c, mon) { // 인쇄·CSV 공용: [헤더행, 행들]
+    var dates = monDates(mon, c), studs = S.students.filter(function (s) { return live(s) && s.state !== 'out' && stuCls(s).indexOf(c.id) >= 0; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
+    return {dates: dates, rows: studs.map(function (s) { var o = 0, x = 0; var cells = dates.map(function (d) { var a = attOf(c.id, s.id, d.d), mk = a ? a.mark : ''; if (mk === 'x') x++; else if (mk) o++; return mk ? ATT_MARK[mk][1] : ''; }); return {s: s, cells: cells, o: o, x: x}; })};
+  }
+  function dlCsv(rows, name) {
+    var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (/^[=+\-@\t\r]/.test(c)) c = "'" + c; return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
+    var u = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'})), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+  }
+  function acadAct(act, b, id) {
+    acadInit(); var t = today();
+    switch (act) {
+      case 'cls-new': clsForm(); return true;
+      case 'cls-edit': clsForm(byId('classes', id)); return true;
+      case 'cls-pick': clsSel = id; render(); return true;
+      case 'cls-mon': var d0 = new Date(+clsM.slice(0, 4), +clsM.slice(5, 7) - 1 + (+b.getAttribute('data-d')), 1); clsM = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0'); render(); return true;
+      case 'cls-del': var cd = byId('classes', id); if (cd && window.confirm(cd.name + ' 강좌를 지울까요? 출결 기록은 남습니다.')) { cd.st = 'void'; touch('classes', cd); closeModal(); commit(); } return true;
+      case 'stu-new': stuForm(); return true;
+      case 'stu-edit': stuForm(byId('students', id)); return true;
+      case 'stu-card': stuCard(byId('students', id)); return true;
+      case 'stu-del': var sd = byId('students', id); if (sd && window.confirm(sd.name + ' 수강생을 명부에서 지울까요? (퇴원 처리는 상태에서 고르세요)')) { sd.st = 'void'; touch('students', sd); closeModal(); commit(); } return true;
+      case 'stu-print': var sp = byId('students', id); if (sp) acadPrint(stuCardHtml(sp, true), sp.name + ' 이력카드'); return true;
+      case 'stu-csv':
+        dlCsv([['이름', '본인 연락처', '보호자', '보호자 연락처', '학교·소속', '강좌', '등록일', '상태', '메모']].concat(S.students.filter(live).map(function (s) { return [s.name, s.tel, s.gname, s.gtel, s.org, stuCls(s).map(function (k) { var x = byId('classes', k); return x ? x.name : ''; }).join(' / '), s.start, s.state === 'out' ? '퇴원' : s.state === 'pause' ? '휴원' : '수강', s.memo]; })), '수강생명부_' + t.replace(/-/g, '') + '.csv'); return true;
+      case 'att-mark':
+        var cm = byId('classes', clsSel), sid = b.getAttribute('data-s'), dd = b.getAttribute('data-d'); if (!cm) return true;
+        var a = attOf(cm.id, sid, dd), cur = a ? a.mark : '', nx = ATT_CYCLE[(ATT_CYCLE.indexOf(cur) + 1) % ATT_CYCLE.length], st = byId('students', sid);
+        if (a && !nx) { a.st = 'void'; touch('attn', a); } else if (a) { a.mark = nx; touch('attn', a); } else { a = {id: uid('A'), date: dd, cid: cm.id, sid: sid, sname: st ? st.name : '', mark: nx, memo: '', st: ''}; S.attn.push(a); touch('attn', a); }
+        commit(); var again = document.querySelector('[data-act="att-mark"][data-s="' + sid + '"][data-d="' + dd + '"]'); if (again) again.focus(); return true;
+      case 'att-all':
+        var ca = byId('classes', clsSel); if (!ca) return true;
+        if (monDates(t.slice(0, 7), ca).every(function (x) { return x.d !== t; }) && !window.confirm('오늘은 이 강좌 수업 요일이 아닙니다. 그래도 오늘 출석으로 기록할까요?')) return true;
+        var n = 0; S.students.filter(function (s) { return live(s) && !s.state && stuCls(s).indexOf(ca.id) >= 0; }).forEach(function (s) { if (attOf(ca.id, s.id, t)) return; var r = {id: uid('A'), date: t, cid: ca.id, sid: s.id, sname: s.name, mark: 'o', memo: '', st: ''}; S.attn.push(r); touch('attn', r); n++; });
+        if (clsM !== t.slice(0, 7)) clsM = t.slice(0, 7); commit(); toast(n ? n + '명을 오늘 출석으로 기록했습니다. 결석·지각만 눌러서 바꾸세요.' : '이미 모두 기록되어 있습니다.'); return true;
+      case 'att-print': case 'att-csv':
+        var cp = byId('classes', clsSel); if (!cp) return true; var A = attSheet(cp, clsM);
+        if (act === 'att-csv') { dlCsv([['이름'].concat(A.dates.map(function (d) { return d.n + '(' + d.w + ')'; }), ['출석', '결석'])].concat(A.rows.map(function (r) { return [r.s.name].concat(r.cells, [r.o, r.x]); })), '출석부_' + cp.name + '_' + clsM + '.csv'); return true; }
+        acadPrint('<p>' + esc(cp.name) + (cp.days ? ' · ' + esc(cp.days) : '') + (cp.time ? ' ' + esc(cp.time) : '') + (cp.teacher ? ' · 강사 ' + esc(cp.teacher) : '') + ' · ○ 출석 △ 지각 ◇ 조퇴 × 결석</p><table class="att"><thead><tr><th class="nm">이름</th>' + A.dates.map(function (d) { return '<th class="' + (d.w === '일' ? 'sun' : d.w === '토' ? 'sat' : '') + '">' + d.n + '<small>' + d.w + '</small></th>'; }).join('') + '<th>출석</th><th>결석</th></tr></thead><tbody>' + A.rows.map(function (r) { return '<tr><td class="nm">' + esc(r.s.name) + '</td>' + r.cells.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '<td>' + r.o + '</td><td>' + r.x + '</td></tr>'; }).join('') + '</tbody></table>', clsM.replace('-', '년 ') + '월 출석부'); return true;
+      case 'fee-quick':
+        var sq = byId('students', id); if (!sq) return true; var fa = stuFee(sq);
+        var fq = {id: uid('F'), sid: sq.id, sname: sq.name, mon: t.slice(0, 7), amt: fa, paid: t, method: '계좌이체', memo: '', st: ''}; S.fees.push(fq); touch('fees', fq); commit(); toast(sq.name + ' ' + t.slice(5, 7) + '월 수강료 ' + won(fa) + '원 받음으로 기록했습니다.'); return true;
+      case 'fee-del': var fd = byId('fees', id); if (fd && window.confirm('이 수강료 기록을 지울까요?')) { fd.st = 'void'; touch('fees', fd); commit(); var s1 = byId('students', fd.sid); if (s1) stuCard(s1); } return true;
+      case 'slog-del': var ld = byId('slog', id); if (ld && window.confirm('이 기록을 지울까요?')) { ld.st = 'void'; touch('slog', ld); commit(); var s2 = byId('students', ld.sid); if (s2) stuCard(s2); } return true;
+    }
+    return false;
+  }
   function vCal() {
     var G = monthGrid(calM), E = byDate(calEvents(G[0].d, G[G.length - 1].d)), t = today(), list = calEvents(calM + '-01', calM + '-31');
     var sum = {sale: 0, buy: 0, due: 0}; list.forEach(function (e) { if (sum[e.kind] != null && !e.done) sum[e.kind] += e.amt; });
@@ -5122,6 +5298,7 @@
       case 'doc-new': docForm(b.getAttribute('data-type')); var dpid = b.getAttribute('data-pid'), dsl = dpid && $('#lg-df [name=pid]'); if (dsl) { dsl.value = dpid; dsl.dispatchEvent(new Event('change', {bubbles: true})); } break;
       case 'doc-open': docView(id); break;
       case 'staff-new': staffForm(); break;
+      case 'cls-new': case 'cls-edit': case 'cls-pick': case 'cls-mon': case 'cls-del': case 'stu-new': case 'stu-edit': case 'stu-card': case 'stu-del': case 'stu-print': case 'stu-csv': case 'att-mark': case 'att-all': case 'att-print': case 'att-csv': case 'fee-quick': case 'fee-del': case 'slog-del': acadAct(a, b, id); break;
       case 'labor-open': laborModal(); break;
       case 'labor-drop': if (window.confirm('가져온 공수표를 버릴까요? 출퇴근 화면에서 다시 보낼 수 있습니다.')) { try { localStorage.removeItem('dgb-att-labor'); } catch (x) {} render(); } break;
       case 'staff-edit': staffForm(byId('staff', id)); break;
@@ -5216,7 +5393,7 @@
     load('gis').catch(function () {}); // "다시 연결"을 누르면 바로 구글 창이 뜨도록 미리 불러 둠
     S = empty(); S.meta = Object.assign(S.meta, c.data.meta || {}); DATA.forEach(function (t) { S[t] = c.data[t] || []; });
     mode = 'sheet'; sheetId = id; sheetName = c.name || ''; stale = true;
-    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, lines: {}, info: false};
+    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, lines: {}, info: false};
     if (c.dirty) Object.keys(dirty).forEach(function (t) { if (c.dirty[t]) dirty[t] = c.dirty[t]; });
     shell(); view = NAV.some(function (x) { return '#' + x[0] === location.hash; }) ? location.hash.slice(1) : 'home';
     render(); setSave('auth');
