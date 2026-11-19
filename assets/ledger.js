@@ -2896,8 +2896,47 @@
     end[0] = 0x50; end[1] = 0x4b; end[2] = 5; end[3] = 6; dv3.setUint16(8, files.length, true); dv3.setUint16(10, files.length, true); dv3.setUint32(12, cenSize, true); dv3.setUint32(16, off, true);
     return new Blob(parts.concat(central, [end]), {type: mime || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
   }
-  function docDocx(d) {
+  // 엑셀·워드에 넣을 사진: 줄 사진(품명 칸)과 문서 사진(위·표 아래·맨 아래)을 JPEG로 바꿔 둔다 (2026-11-19)
+  function picJpeg(url, maxPx) {
+    return new Promise(function (res) {
+      if (!url) return res(null);
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var W = im.naturalWidth || im.width, H = im.naturalHeight || im.height; if (!W || !H) return res(null);
+          var sc = Math.min(1, maxPx / Math.max(W, H)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(W * sc)); cv.height = Math.max(1, Math.round(H * sc));
+          var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+          cv.toBlob(function (b) { if (!b) return res(null); b.arrayBuffer().then(function (ab) { res({bytes: new Uint8Array(ab), w: cv.width, h: cv.height}); }, function () { res(null); }); }, 'image/jpeg', 0.85);
+        } catch (e) { res(null); }
+      };
+      im.onerror = function () { res(null); }; im.src = url;
+    });
+  }
+  function docImgs(d) {
+    var L = d._L || linesOf(d.id), A = picParse(d.pics);
+    return picsReady(d).then(function () {
+      return Promise.all([
+        Promise.all(L.map(function (l) { return /^[gi]:[\w-]{4,80}$/.test(l.pic || '') && PIC[l.pic] ? picJpeg(PIC[l.pic], 900) : null; })),
+        Promise.all(A.map(function (x) { return PIC[x.r] ? picJpeg(PIC[x.r], 1600).then(function (im) { return im ? {im: im, pos: x.pos, w: x.w, c: x.c} : null; }) : null; }))
+      ]);
+    }).then(function (r) { return {line: r[0], doc: r[1].filter(Boolean)}; }, function () { return {line: [], doc: []}; });
+  }
+  function docDocx(d) { return docImgs(d).then(function (I) { return docDocx0(d, I); }); }
+  function docXlsx(d) { return docImgs(d).then(function (I) { return docXlsx0(d, I); }); }
+  function docDocx0(d, I) {
     var B = docBundle(d), T = B.T, me = B.me, plan = B.plan, L = B.L, xc = B.xc, widths = B.widths;
+    I = I || {line: [], doc: []}; var media = [];
+    function inlineImg(im, cx, cy) { // 글자 줄 안에 들어가는 그림
+      media.push(im); var n = media.length;
+      return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + (100 + n) + '" name="사진 ' + n + '"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="' + (100 + n) + '" name="img' + n + '.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg' + n + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+    }
+    function fitEmu(im, maxW, maxH) { var cx = maxW, cy = Math.round(maxW * im.h / im.w); if (cy > maxH) { cy = maxH; cx = Math.round(maxH * im.w / im.h); } return [cx, cy]; }
+    function docPicParas(pos) {
+      return I.doc.filter(function (x) { return x.pos === pos; }).map(function (x) {
+        var e = fitEmu(x.im, Math.round(DOC_W * 635 * x.w / 100), 8229600);
+        return '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="80" w:after="40"/></w:pPr>' + inlineImg(x.im, e[0], e[1]) + '</w:p>' + (x.c ? '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>' + runsOf(x.c, {sz: 18, color: '555555'}) + '</w:p>' : '');
+      }).join('');
+    }
     var sealUrl = sealSafeDataUrl(sealDataUrl), sealBytes = null, wantSeal = false;
     if (sealUrl && sealWant()) {
       var sm = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(sealUrl);
@@ -2995,7 +3034,7 @@
         var base = {w: widths[i], sz: numC ? 18 : 18, align: numC || c.key === 'no' ? (c.key === 'no' ? 'center' : 'right') : null, nowrap: !!numC};
         if (empty) return wCell(Object.assign(base, {t: ''}));
         if (c.key === 'no') return wCell(Object.assign(base, {t: String(idx + 1), align: 'center'}));
-        if (c.key === 'name') return wCell(Object.assign(base, {t: l.name || ''}));
+        if (c.key === 'name') { var lim = I.line[idx]; if (!lim) return wCell(Object.assign(base, {t: l.name || ''})); var e = fitEmu(lim, Math.max(200000, (widths[i] - 120) * 635), 914400); return wCell(Object.assign(base, {runs: runsOf(l.name || '', {sz: 18}) + '<w:r><w:br/></w:r>' + inlineImg(lim, e[0], e[1])})); }
         if (c.key === 'spec') return wCell(Object.assign(base, {t: l.spec || ''}));
         if (c.key === 'note') return wCell(Object.assign(base, {t: l.note || ''}));
         if (c.kind === 'x') return wCell(Object.assign(base, {t: xv[+c.key.slice(1)] || ''}));
@@ -3027,36 +3066,53 @@
       + '<w:p>' + runsOf(meta, {sz: 20}) + '</w:p>'
       + (d.title ? '<w:p>' + runsOf('제목: ' + d.title, {bold: true, sz: 22}) + '</w:p>' : '')
       + (who ? '<w:p>' + runsOf(who, {sz: 20}) + '</w:p>' : '')
-      + outer
+      + outer + docPicParas('top')
       + '<w:p><w:pPr><w:spacing w:before="120" w:after="80"/></w:pPr></w:p>'
       + tblOpen([DOC_W], {thick: true}) + wRow([wCell({t: docSumText(d, T), w: DOC_W, bold: true, fill: 'F7F5F0', sz: 21})]) + '</w:tbl>'
       + '<w:p><w:pPr><w:spacing w:before="80" w:after="40"/></w:pPr></w:p>'
       + tblOpen(widths) + wRow(hdr, {h: true}) + itemRows + wRow(sumCells) + '</w:tbl>'
       + (B.xrows.length ? '<w:p>' + runsOf(B.xrows.map(function (p) { return p[0] + ': ' + p[1]; }).join('\n'), {sz: 20}) + '</w:p>' : '')
+      + docPicParas('after')
       + (docMemoText(d, me) ? tblOpen([DOC_W]) + wRow([wCell({t: docMemoText(d, me), w: DOC_W, sz: 20})]) + '</w:tbl>' : '')
+      + docPicParas('bottom')
       + (d.type === 'quote' ? '<w:p>' + runsOf('견적 유효기간: 견적일로부터 30일', {sz: 18, color: '555555'}) + '</w:p>' : '')
       + '<w:p>' + runsOf('도구박스 장부(dogubox.kr/ledger/)로 작성', {sz: 18, color: '555555'}) + '</w:p>'
       + sect + '</w:body></w:document>';
     var enc = new TextEncoder();
     var types = '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
-      + (wantSeal ? '<Default Extension="png" ContentType="image/png"/>' : '')
+      + (wantSeal ? '<Default Extension="png" ContentType="image/png"/>' : '') + (media.length ? '<Default Extension="jpg" ContentType="image/jpeg"/>' : '')
       + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
     var files = [
       {path: '[Content_Types].xml', data: enc.encode(types)},
       {path: '_rels/.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')},
       {path: 'word/document.xml', data: enc.encode(body)}
     ];
-    if (wantSeal) {
-      files.push({path: 'word/_rels/document.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdSeal" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/seal.png"/></Relationships>')});
-      files.push({path: 'word/media/seal.png', data: sealBytes});
+    if (wantSeal || media.length) {
+      var IMGT = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image';
+      files.push({path: 'word/_rels/document.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + (wantSeal ? '<Relationship Id="rIdSeal" Type="' + IMGT + '" Target="media/seal.png"/>' : '') + media.map(function (m, i) { return '<Relationship Id="rIdImg' + (i + 1) + '" Type="' + IMGT + '" Target="media/img' + (i + 1) + '.jpg"/>'; }).join('') + '</Relationships>')});
+      if (wantSeal) files.push({path: 'word/media/seal.png', data: sealBytes});
+      media.forEach(function (m, i) { files.push({path: 'word/media/img' + (i + 1) + '.jpg', data: m.bytes}); });
     }
     return Promise.resolve(zipStore(files));
   }
-  function docXlsx(d) {
+  function docXlsx0(d, I) {
     var B = docBundle(d), T = B.T, me = B.me, plan = B.plan, L = B.L, xc = B.xc;
     var nItem = plan.length;
     var halfW = [4, 8, 8, 8, 8, 8, 8, 8, 8, 14];
     var widths = halfW.concat(halfW), n = widths.length, half = halfW.length;
+    I = I || {line: [], doc: []}; var anchors = []; // 그림: {im, col, row, cx, cy}(EMU)
+    function colPx(c) { return Math.floor(widths[c] * 7 + 5); }
+    function spanPx(a, b) { var t = 0; for (var c = a; c <= b; c++) t += colPx(c); return t; }
+    function docPicRows(pos) { // 문서 사진 한 장 = 한 줄(높이를 사진에 맞춤) + 설명 줄
+      I.doc.filter(function (x) { return x.pos === pos; }).forEach(function (x) {
+        var wpx = Math.round(spanPx(0, n - 1) * x.w / 100), hpx = Math.round(wpx * x.im.h / x.im.w);
+        if (hpx > 540) { wpx = Math.round(wpx * 540 / hpx); hpx = 540; }
+        var left = Math.max(0, Math.round((spanPx(0, n - 1) - wpx) / 2));
+        merge(r, 0, r, n - 1); heights[r] = Math.ceil(hpx * 0.75) + 6; ensure(r);
+        anchors.push({im: x.im, col: 0, off: left * 9525, row: r, rowOff: 3 * 9525, cx: wpx * 9525, cy: hpx * 9525}); r++;
+        if (x.c) { put(r, 0, x.c, 10); merge(r, 0, r, n - 1); heights[r] = 16; r++; }
+      });
+    }
     function itemNeed(c) {
       if (c.key === 'no') return 5;
       if (c.key === 'name') return 16;
@@ -3125,6 +3181,7 @@
     party(0, B.left); party(half, B.right);
     heights[pr] = 20; heights[pr + 1] = 36; heights[pr + 2] = 22; heights[pr + 3] = 20;
     r = pr + 4;
+    docPicRows('top');
     r++;
     put(r, 0, docSumText(d, T), 8); merge(r, 0, r, n - 1); fill(r, 0, r, n - 1, 8); heights[r] = 36; r++;
     plan.forEach(function (c, i) { putSpan(r, spans[i], c.label, 4); });
@@ -3139,14 +3196,18 @@
             var raw = c.key === 'qty' ? l.qty : c.key === 'price' ? l.price : c.key === 'sup' ? l.sup : l.tax;
             putSpan(r, spans[i], Math.round(num(raw)), 6, true);
           } else if (c.key === 'no') putSpan(r, spans[i], String(li + 1), 11);
-          else if (c.key === 'name') putSpan(r, spans[i], l.name || '', 5);
+          else if (c.key === 'name') {
+            putSpan(r, spans[i], l.name || '', 5);
+            var lim = I.line[li];
+            if (lim) { var mw = spanPx(spans[i][0], spans[i][1]) - 8, ih = 64, iw = Math.round(ih * lim.w / lim.h); if (iw > mw * 0.5) { iw = Math.round(mw * 0.5); ih = Math.round(iw * lim.h / lim.w); } anchors.push({im: lim, col: spans[i][0], off: (mw - iw + 4) * 9525, row: r, rowOff: 3 * 9525, cx: iw * 9525, cy: ih * 9525}); heights[r] = Math.max(heights[r] || 0, Math.ceil(ih * 0.75) + 6); }
+          }
           else if (c.key === 'spec') putSpan(r, spans[i], l.spec || '', 5);
           else if (c.key === 'note') putSpan(r, spans[i], l.note || '', 5);
           else if (c.kind === 'x') putSpan(r, spans[i], xv[+c.key.slice(1)] || '', 5);
           else putSpan(r, spans[i], '', 5);
         });
       } else plan.forEach(function (c, i) { putSpan(r, spans[i], '', 5); });
-      heights[r] = 18; r++;
+      heights[r] = Math.max(18, heights[r] || 0); r++;
     }
     var supAt = 0; plan.forEach(function (c, i) { if (c.key === 'sup') supAt = i; });
     var labelEnd = spans[supAt][0] - 1;
@@ -3158,8 +3219,10 @@
     for (var ti = supAt + 2; ti < nItem; ti++) putSpan(r, spans[ti], '', 5);
     heights[r] = 22; r++;
     B.xrows.forEach(function (p) { put(r, 0, p[0] + ': ' + p[1], 3); merge(r, 0, r, n - 1); heights[r] = 18; r++; });
+    docPicRows('after');
     var memo = docMemoText(d, me);
     if (memo) { put(r, 0, memo, 5); merge(r, 0, r, n - 1); fill(r, 0, r, n - 1, 5); heights[r] = 40; r++; }
+    docPicRows('bottom');
     if (d.type === 'quote') { put(r, 0, '견적 유효기간: 견적일로부터 30일', 10); heights[r] = 16; r++; }
     put(r, 0, '도구박스 장부(dogubox.kr/ledger/)로 작성', 10); heights[r] = 16;
     function xEsc(s) { return xmlEsc(String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')); }
@@ -3179,10 +3242,10 @@
     var colXml = widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('');
     var mergeXml = merges.map(function (m) { return '<mergeCell ref="' + colL(m[1] + 1) + (m[0] + 1) + ':' + colL(m[3] + 1) + (m[2] + 1) + '"/>'; }).join('');
     var dim = 'A1:' + colL(maxC) + maxR;
-    var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="' + dim + '"/><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/>'
+    var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="' + dim + '"/><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/>'
       + '<cols>' + colXml + '</cols><sheetData>' + sheetRows + '</sheetData>'
       + (merges.length ? '<mergeCells count="' + merges.length + '">' + mergeXml + '</mergeCells>' : '')
-      + '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>';
+      + '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>' + (anchors.length ? '<drawing r:id="rIdDr1"/>' : '') + '</worksheet>';
     var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
       + '<fonts count="5"><font><sz val="11"/><name val="맑은 고딕"/><family val="2"/></font><font><b/><sz val="20"/><name val="맑은 고딕"/><family val="2"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/><family val="2"/></font><font><b/><sz val="13"/><name val="맑은 고딕"/><family val="2"/></font><font><sz val="9"/><color rgb="FF666666"/><name val="맑은 고딕"/><family val="2"/></font></fonts>'
       + '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1F3F6"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF7F5F0"/><bgColor indexed="64"/></patternFill></fill></fills>'
@@ -3206,13 +3269,25 @@
     var sheetName = String(T.nm || '문서').replace(/[\\/*?:\[\]]/g, ' ').slice(0, 31) || '문서';
     var enc = new TextEncoder();
     var files = [
-      {path: '[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>')},
+      {path: '[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + (anchors.length ? '<Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') + '</Types>')},
       {path: '_rels/.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
       {path: 'xl/workbook.xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + xmlEsc(sheetName) + '" sheetId="1" r:id="rId1"/></sheets></workbook>')},
       {path: 'xl/_rels/workbook.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
       {path: 'xl/worksheets/sheet1.xml', data: enc.encode(sheet)},
       {path: 'xl/styles.xml', data: enc.encode(styles)}
     ];
+    if (anchors.length) {
+      var RNS = 'http://schemas.openxmlformats.org/package/2006/relationships', RT = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+      var dx = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="' + RT.slice(0, -1) + '">'
+        + anchors.map(function (an, i) {
+          return '<xdr:oneCellAnchor><xdr:from><xdr:col>' + an.col + '</xdr:col><xdr:colOff>' + Math.max(0, Math.round(an.off)) + '</xdr:colOff><xdr:row>' + an.row + '</xdr:row><xdr:rowOff>' + an.rowOff + '</xdr:rowOff></xdr:from><xdr:ext cx="' + an.cx + '" cy="' + an.cy + '"/>'
+            + '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + (i + 2) + '" name="사진 ' + (i + 1) + '"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rIdP' + (i + 1) + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + an.cx + '" cy="' + an.cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
+        }).join('') + '</xdr:wsDr>';
+      files.push({path: 'xl/worksheets/_rels/sheet1.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="' + RNS + '"><Relationship Id="rIdDr1" Type="' + RT + 'drawing" Target="../drawings/drawing1.xml"/></Relationships>')});
+      files.push({path: 'xl/drawings/drawing1.xml', data: enc.encode(dx)});
+      files.push({path: 'xl/drawings/_rels/drawing1.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="' + RNS + '">' + anchors.map(function (an, i) { return '<Relationship Id="rIdP' + (i + 1) + '" Type="' + RT + 'image" Target="../media/p' + (i + 1) + '.jpg"/>'; }).join('') + '</Relationships>')});
+      anchors.forEach(function (an, i) { files.push({path: 'xl/media/p' + (i + 1) + '.jpg', data: an.im.bytes}); });
+    }
     return Promise.resolve(zipStore(files, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));
   }
   function docDownload(kind, d) {
