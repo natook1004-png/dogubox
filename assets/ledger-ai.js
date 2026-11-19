@@ -66,16 +66,24 @@
     required: ['readable', 'lines']
   };
 
-  function readKey(get) { try { var v = get(KEY_NAME); return v ? String(v).trim() : ''; } catch (e) { return ''; } }
+  function readKey(get) { try { var v = get(KEY_NAME); return v ? cleanKey(v) : ''; } catch (e) { return ''; } }
   function hasKey(get) { return !!readKey(get); }
-  function saveKey(set, key) { try { var r = set(KEY_NAME, String(key).trim()); return r !== false; } catch (e) { return false; } }
+  function saveKey(set, key) { try { var r = set(KEY_NAME, cleanKey(key)); return r !== false; } catch (e) { return false; } }
   function forgetKey(del) { try { del(KEY_NAME); } catch (e) {} }
+  // 복사할 때 딸려 오는 보이지 않는 문자·따옴표·전각 문자를 걷어 낸다 (2026-11-19). 키 값은 어디에도 보여 주지 않는다.
+  function cleanKey(key) {
+    var s = String(key || '').replace(/[\u200B-\u200F\u2028-\u202F\u2060-\u206F\uFEFF\u00AD]/g, '');
+    s = s.replace(/[\uFF01-\uFF5E]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/\u00A0/g, ' ').trim().replace(/^["'`\u201C\u201D\u2018\u2019<]+|["'`\u201C\u201D\u2018\u2019>,;]+$/g, '').trim();
+    s = s.replace(/^(?:api[_ -]?key|key|GEMINI_API_KEY|GOOGLE_API_KEY)\s*[:=]\s*/i, '').trim();
+    return s;
+  }
   function keyProblem(key) {
-    var s = String(key || '');
+    var s = cleanKey(key);
     if (/\s/.test(s)) return '키에 공백이나 줄바꿈이 있습니다. 키만 한 줄로 붙여 넣으세요.';
     if (s.length < 20) return '키가 너무 짧습니다. Google AI Studio에서 복사한 키 전체를 붙여 넣으세요.';
     if (s.length > 200) return '키가 너무 깁니다. API 키만 붙여 넣으세요.';
-    if (!/^[A-Za-z0-9_\-]+$/.test(s)) return '키에 쓸 수 없는 문자가 있습니다. Google AI Studio 키만 붙여 넣으세요.';
+    if (!/^[A-Za-z0-9._\-]+$/.test(s)) return '키에 쓸 수 없는 문자(한글·기호 등)가 섞여 있습니다. Google AI Studio의 키 복사 버튼으로 다시 복사해 붙여 넣으세요.';
     return '';
   }
 
@@ -412,6 +420,7 @@
     saveKey: saveKey,
     forgetKey: forgetKey,
     keyProblem: keyProblem,
+    cleanKey: cleanKey,
     normName: normName,
     brnOk: brnOk,
     matchPartner: matchPartner,
