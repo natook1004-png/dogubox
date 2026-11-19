@@ -62,14 +62,12 @@ for (const vp of [{width: 1280, height: 900}, {width: 390, height: 844}]) {
   await p.goto(BASE + '/ledger/#site'); await wait(1200);
   await p.locator('[data-act="site-open"]').first().click(); await wait(600);
   ok((await p.locator('.lg-modal').first().innerText()).includes('12장'), tag + '현장 화면에 사진대지 12장');
-  const [lc] = await Promise.all([ctx.waitForEvent('page'), p.locator('[data-act="site-lc"]').click()]);
-  await lc.waitForLoadState(); await wait(1500);
-  ok(await lc.locator('input[name=place]').inputValue() === 'OO빌딩 3층 인테리어 공사', tag + '근로계약서 근무장소 채움');
-  await lc.close();
-  const [at] = await Promise.all([ctx.waitForEvent('page'), p.locator('[data-act="site-att"]').click()]);
-  await at.waitForLoadState(); await wait(1500);
-  ok(await at.locator('input[name=site]').inputValue() === 'OO빌딩 3층 인테리어 공사', tag + '출퇴근 현장명 채움');
-  await at.close();
+  await p.locator('[data-act="site-lc"]').click(); await wait(2500);
+  ok(await p.frameLocator('.lg-dlg.embed iframe').locator('input[name=place]').inputValue() === 'OO빌딩 3층 인테리어 공사', tag + '근로계약서(장부 안) 근무장소 채움');
+  await p.locator('.lg-dlg.embed [data-act="close"]').last().click(); await wait(1000);
+  await p.locator('[data-act="site-att"]').click(); await wait(2500);
+  ok(await p.frameLocator('.lg-dlg.embed iframe').locator('input[name=site]').inputValue() === 'OO빌딩 3층 인테리어 공사', tag + '출퇴근(장부 안) 현장명 채움');
+  await p.locator('.lg-dlg.embed [data-act="close"]').last().click(); await wait(1000);
   await p.screenshot({path: `/tmp/site-${vp.width}.png`});
   const sw = await p.evaluate(() => document.documentElement.scrollWidth); ok(sw <= vp.width, tag + '가로 넘침 없음 ' + sw);
   // 완료로

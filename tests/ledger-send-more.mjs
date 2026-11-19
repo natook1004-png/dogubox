@@ -149,8 +149,8 @@ await a.page.keyboard.press('Escape'); await wait(300);
 // ---------- 사진대지 ----------
 await a.page.evaluate(() => { location.hash = '#partners'; }); await wait(600);
 await a.page.locator('text=비자재').first().click(); await wait(800);
-const [psPage] = await Promise.all([a.ctx.waitForEvent('page'), (async () => { await clickText(a.page, 'button', '사진대지'); await wait(400); await a.page.locator('#lg-psf input[name=site]').fill('OO빌딩 3층'); await a.page.locator('#lg-psf button[type=submit]').click(); })()]);
-await psPage.waitForLoadState(); await wait(1200);
+await clickText(a.page, 'button', '사진대지'); await wait(400); await a.page.locator('#lg-psf input[name=site]').fill('OO빌딩 3층'); await a.page.locator('#lg-psf button[type=submit]').click(); await wait(2500);
+const psPage = a.page.frameLocator('.lg-dlg.embed iframe');
 ok(await psPage.getByText('장부 거래처').count() > 0, '사진대지: 장부 거래처 연결 표시');
 ok(await psPage.locator('#ps-site').inputValue() === 'OO빌딩 3층', '사진대지: 현장명 채움');
 // 사진 1장 추가 후 JPG 저장
@@ -158,7 +158,7 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAEklEQVR
 await psPage.locator('#ps-pick').setInputFiles({name: 'a.png', mimeType: 'image/png', buffer: png}); await wait(2500);
 await psPage.locator('button[data-a="jpg"]').click(); await wait(4000);
 ok((await psPage.locator('.ps-msg').innerText()).includes('기록에도'), '사진대지: 저장 뒤 장부 기록 안내');
-await a.page.bringToFront(); await a.page.evaluate(() => window.dispatchEvent(new Event('focus'))); await wait(800);
+await a.page.locator('.lg-dlg.embed [data-act="close"]').last().click(); await wait(1200);
 sa = await S(a.page);
 const g = (sa.psheets || []).find(x => x.pid === 'CB');
 ok(g && g.site === 'OO빌딩 3층' && g.pcnt === 1 && g.kind === 'JPG', '장부: 사진대지 기록(현장·1장·JPG)');
