@@ -36,9 +36,10 @@
 
   // ---------- 계약서 본문 ----------
   function defaults() {
-    var co = lsGet(CO, {});
+    var co = lsGet(CO, {}), pre = lsGet('dgb-lc-pre', null);
+    if (pre && Date.now() - (pre.at || 0) < 864e5) { try { localStorage.removeItem('dgb-lc-pre'); } catch (e) {} } else pre = null; // 장부 현장에서 열면 근무장소를 채운다
     return {type: 'reg', coName: co.coName || '', coCeo: co.coCeo || '', coBrn: co.coBrn || '', coAddr: co.coAddr || '', coTel: co.coTel || '', wName: '', wTel: '', wBirth: '', wAddr: '',
-      start: today(), end: '', place: co.place || '', job: '', tStart: '09:00', tEnd: '18:00', brk: '12:00~13:00 (60분)', days: '월~금 (주 5일)', hol: '일요일', partHours: '',
+      start: today(), end: '', place: (pre && pre.place) || co.place || '', job: '', tStart: '09:00', tEnd: '18:00', brk: '12:00~13:00 (60분)', days: '월~금 (주 5일)', hol: '일요일', partHours: '',
       payType: '월급', pay: '', bonus: '없음', allow: '', payDay: '매월 10일', payWay: '근로자 명의 예금통장에 입금', ins: {emp: 1, acc: 1, pen: 1, hea: 1}, etc: '', cdate: today()};
   }
   function docHtml(d, s) {

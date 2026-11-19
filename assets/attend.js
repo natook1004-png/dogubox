@@ -36,10 +36,11 @@
   }
 
   // ---------- 관리자: 현장 만들기 ----------
+  var attPre = (function () { var p = lsGet('dgb-att-pre', null); if (p && Date.now() - (p.at || 0) < 864e5) { try { localStorage.removeItem('dgb-att-pre'); } catch (e) {} return p; } return {}; })(); // 장부 현장에서 열면 현장명을 채운다
   function vHome() {
     var list = lsGet(SITES, []);
     root.innerHTML = '<div class="at-two"><form id="at-new" class="at-card" novalidate><h2>현장 만들기</h2>'
-      + '<label><span>현장명 *</span><input name="site" maxlength="60" placeholder="예: OO아파트 101동 내장"></label>'
+      + '<label><span>현장명 *</span><input name="site" maxlength="60" placeholder="예: OO아파트 101동 내장" value="' + esc(attPre.site || '') + '"></label>'
       + '<label><span>업체명 *</span><input name="co" maxlength="60" value="' + esc((lsGet(ME + '-co', {})).co || '') + '"></label>'
       + '<div class="at-c2"><label><span>출근 기준</span><input name="tin" type="time" value="07:00"></label><label><span>퇴근 기준</span><input name="tout" type="time" value="17:00"></label>'
       + '<label><span>휴게 (분)</span><input name="brk" inputmode="numeric" value="60" maxlength="3"></label><label><span>1공수 시간</span><input name="unit" inputmode="decimal" value="8" maxlength="4"></label></div>'
