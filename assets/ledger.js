@@ -32,7 +32,7 @@
     hist: {t: '단가이력', h: ['ID', '품목ID', '품명', '규격', '단위', '구분', '단가', '이전단가', '결정일', '출처', '메모'], f: ['id', 'prod', 'name', 'spec', 'unit', 'side', 'price', 'prev', 'date', 'src', 'memo']},
     staff: {t: '직원', h: ['ID', '성명', '연락처', '직종', '계약종류', '시작일', '종료일', '임금형태', '임금', '근무장소', '서명일', '계약링크ID', '메모', '상태', '현장ID'], f: ['id', 'name', 'tel', 'job', 'ctype', 'start', 'end', 'paytype', 'pay', 'place', 'signed', 'cid', 'memo', 'st', 'sid']},
     sites: {t: '현장', h: ['ID', '현장명', '발주처ID', '발주처', '주소', '착공일', '준공일', '현장담당', '진행', '메모', '등록일', '상태'], f: ['id', 'name', 'pid', 'pname', 'addr', 'start', 'end', 'mgr', 'state', 'memo', 'at', 'st']},
-    appr: {t: '품의서', h: ['ID', '번호', '날짜', '현장ID', '현장', '제목', '내용', '금액', '결재', '작성자', '메모', '상태'], f: ['id', 'no', 'date', 'sid', 'sname', 'title', 'body', 'amt', 'state', 'by', 'memo', 'st']},
+    appr: {t: '품의서', h: ['ID', '번호', '날짜', '현장ID', '현장', '제목', '내용', '금액', '결재', '작성자', '메모', '상태', '사진'], f: ['id', 'no', 'date', 'sid', 'sname', 'title', 'body', 'amt', 'state', 'by', 'memo', 'st', 'pics']},
     classes: {t: '강좌', h: ['ID', '강좌명', '요일', '시간', '강사', '월수강료', '정원', '메모', '상태'], f: ['id', 'name', 'days', 'time', 'teacher', 'fee', 'cap', 'memo', 'st']},
     students: {t: '수강생', h: ['ID', '이름', '연락처', '보호자', '보호자연락처', '학교·소속', '강좌ID', '등록일', '수강상태', '메모', '상태'], f: ['id', 'name', 'tel', 'gname', 'gtel', 'org', 'cids', 'start', 'state', 'memo', 'st']},
     attn: {t: '출석', h: ['ID', '날짜', '강좌ID', '수강생ID', '이름', '출결', '메모', '상태'], f: ['id', 'date', 'cid', 'sid', 'sname', 'mark', 'memo', 'st']},
@@ -1684,7 +1684,7 @@
       var a = get();
       $('#lg-picl', form).innerHTML = a.map(function (x, i) {
         return '<div class="lg-pici" data-i="' + i + '"><img src="' + esc(PIC[x.r] || '') + '" alt="첨부 사진 ' + (i + 1) + '"><div class="lg-pico">'
-          + '<select data-pk="pos" aria-label="사진 위치">' + PIC_POS.map(function (p) { return '<option value="' + p[0] + '"' + (x.pos === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>'
+          + '<select data-pk="pos" aria-label="사진 위치">' + (form._pos || PIC_POS).map(function (p) { return '<option value="' + p[0] + '"' + (x.pos === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>'
           + '<select data-pk="w" aria-label="사진 크기">' + PIC_W.map(function (p) { return '<option value="' + p[0] + '"' + (x.w === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>'
           + '<input data-pk="c" maxlength="60" placeholder="설명 (선택)" value="' + esc(x.c) + '" aria-label="사진 설명">'
           + '<span><button type="button" class="lg-btn sm" data-pm="-1" aria-label="앞으로"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="lg-btn sm" data-pm="1" aria-label="뒤로"' + (i < a.length - 1 ? '' : ' disabled') + '>↓</button><button type="button" class="lg-btn sm danger" data-pm="x" aria-label="사진 빼기">×</button></span></div></div>';
@@ -5220,40 +5220,56 @@
   var APPR_ST = {draft: ['작성', 'gray'], ok: ['승인', 'green'], no: ['반려', 'red']};
   function apprBadge(a) { var b = APPR_ST[a.state] || APPR_ST.draft; return '<span class="lg-b ' + b[1] + '">' + b[0] + '</span>'; }
   function apprNo(date) { var p = 'A-' + String(date || today()).slice(2).replace(/-/g, '') + '-', n = 0; S.appr.forEach(function (a) { if (a.no && a.no.indexOf(p) === 0) { var k = parseInt(a.no.slice(p.length), 10); if (k > n) n = k; } }); return p + String(n + 1).padStart(2, '0'); }
+  // 품의서 양식 HTML (작성 창 미리보기·인쇄 공통). 사진은 내용 위(top)·내용 아래(after)·의견 아래(bottom)
+  var APPR_CSS = '.lg-apdoc{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#111;background:#fff}.lg-apdoc h1{font-size:26px;text-align:center;letter-spacing:.5em;margin:6px 0 18px}.lg-apdoc table{width:100%;border-collapse:collapse}.lg-apdoc td,.lg-apdoc th{border:1px solid #333;padding:8px 10px;font-size:14px;vertical-align:top;text-align:left}.lg-apdoc th{background:#f2f4f7;width:96px;text-align:center;font-weight:600}.lg-apdoc .sg{width:auto;margin:0 0 16px auto}.lg-apdoc .sg td,.lg-apdoc .sg th{width:74px;text-align:center}.lg-apdoc .sg td{height:54px}.lg-apdoc .body{white-space:pre-wrap;min-height:200px}.lg-apdoc .pics{display:flex;flex-wrap:wrap;gap:2%;margin:6px 0}.lg-apdoc figure{margin:0 0 8px}.lg-apdoc figure img{width:100%;display:block;border:1px solid #ccc}.lg-apdoc figcaption{font-size:12px;color:#444;text-align:center;margin-top:3px}.lg-apdoc .ft{margin-top:14px;font-size:12px;color:#555;text-align:right}.lg-apdoc .ph{color:#9aa3af}';
+  function apprHtml(a) {
+    var me = S.meta || {}, t = a.sid ? byId('sites', a.sid) : null, ph = function (v, p) { return v ? esc(v) : '<span class="ph">' + p + '</span>'; };
+    return '<div class="lg-apdoc"><table class="sg"><tr><th rowspan="2" style="width:26px">결<br>재</th><th>담당</th><th>검토</th><th>승인</th></tr><tr><td></td><td></td><td>' + (a.state === 'ok' ? '<b style="color:#b91c1c">승인</b>' : a.state === 'no' ? '<b style="color:#b91c1c">반려</b>' : '') + '</td></tr></table>'
+      + '<h1>품의서</h1><table><tr><th>문서번호</th><td>' + ph(a.no, '저장 때 번호') + '</td><th>품의일</th><td>' + dot(a.date) + '</td></tr>'
+      + '<tr><th>현장</th><td>' + esc(t ? t.name : a.sname || '본사') + '</td><th>기안자</th><td>' + ph(a.by, '기안자') + '</td></tr>'
+      + '<tr><th>제목</th><td colspan="3"><b>' + ph(a.title, '제목') + '</b></td></tr>'
+      + '<tr><th>금액</th><td colspan="3">' + (num(a.amt) ? '일금 ' + hangul(a.amt) + '원정 (₩' + won(a.amt) + ')' : '<span class="ph">금액</span>') + '</td></tr>'
+      + '<tr><th>내용</th><td colspan="3">' + picHtml(a, 'top') + '<div class="body">' + ph(a.body, '목적·품목·수량·업체·지급 방법') + '</div>' + picHtml(a, 'after') + '</td></tr>'
+      + '<tr><th>결재 의견</th><td colspan="3">' + esc(a.memo || '') + picHtml(a, 'bottom') + '</td></tr></table>'
+      + '<p class="ft">' + esc(me.name || '') + ' · 도구박스 장부</p></div>';
+  }
   function apprForm(a, sid) {
-    siteInit(); var isNew = !a; a = a || {date: today(), sid: sid || '', title: '', body: '', amt: '', state: 'draft', by: S.meta.ceo || '', memo: ''};
+    siteInit(); var isNew = !a; a = a || {date: today(), sid: sid || '', title: '', body: '', amt: '', state: 'draft', by: S.meta.ceo || '', memo: '', pics: '[]'};
     var opts = '<option value="">현장 없음 (본사)</option>' + S.sites.filter(live).map(function (t) { return '<option value="' + esc(t.id) + '"' + (a.sid === t.id ? ' selected' : '') + '>' + esc(t.name) + (t.state === 'done' ? ' (완료)' : '') + '</option>'; }).join('');
-    openModal(dlgHead(isNew ? '품의서 작성' : '품의서 <span class="lg-no">' + esc(a.no) + '</span> ' + apprBadge(a)) + '<form id="lg-apf" class="lg-form">'
+    openModal(dlgHead(isNew ? '품의서 작성' : '품의서 <span class="lg-no">' + esc(a.no) + '</span> ' + apprBadge(a), '왼쪽(휴대폰은 위) 문서 모양을 보며 씁니다 · 사진은 이 창 아무 곳에서 Ctrl+V') + '<style>' + APPR_CSS + '</style><div class="lg-apsplit"><div class="lg-appv" id="lg-appv" tabindex="0" aria-label="품의서 미리보기"></div><form id="lg-apf" class="lg-form">'
       + fld('date', '품의일 *', a.date, 'type="date" required') + '<label><span>현장</span><select name="sid">' + opts + '</select></label>'
       + fld('title', '제목 *', a.title, 'required maxlength="80" placeholder="예: 3층 경량천장 자재 추가 구입"', 'wide')
       + '<label class="wide"><span>내용 (목적·품목·수량·업체·지급 방법 등)</span><textarea name="body" rows="6" maxlength="2000" placeholder="1. 목적:&#10;2. 품목·수량:&#10;3. 업체·금액:&#10;4. 지급 방법·일정:">' + esc(a.body) + '</textarea></label>'
       + fld('amt', '금액 (원)', a.amt ? won(a.amt) : '', 'inputmode="numeric" class="lg-num" maxlength="15"') + fld('by', '기안자', a.by, 'maxlength="30"')
       + '<label><span>결재</span><select name="state">' + Object.keys(APPR_ST).map(function (k) { return '<option value="' + k + '"' + ((a.state || 'draft') === k ? ' selected' : '') + '>' + APPR_ST[k][0] + '</option>'; }).join('') + '</select></label>'
       + fld('memo', '메모 (결재 의견 등)', a.memo, 'maxlength="300"', 'wide')
-      + '<p class="lg-err" hidden></p><div class="lg-fa">' + (!isNew ? '<button type="button" class="lg-btn danger" data-act="appr-del" data-id="' + esc(a.id) + '">지우기</button><button type="button" class="lg-btn" data-act="appr-print" data-id="' + esc(a.id) + '">' + ico('print') + '인쇄·PDF</button>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
-    var f = $('#lg-apf');
-    f.addEventListener('input', function (e) { var x = e.target; if (x.classList.contains('lg-num')) { var n = String(x.value).replace(/[^\d]/g, ''); x.value = n ? (+n).toLocaleString('ko-KR') : ''; } });
+      + picsBox(a)
+      + '<p class="lg-err" hidden></p><div class="lg-fa">' + (!isNew ? '<button type="button" class="lg-btn danger" data-act="appr-del" data-id="' + esc(a.id) + '">지우기</button><button type="button" class="lg-btn" data-act="appr-print" data-id="' + esc(a.id) + '">' + ico('print') + '인쇄·PDF</button>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form></div>', true);
+    var f = $('#lg-apf'), pv = $('#lg-appv'), tm = 0;
+    function cur() { var v = formVals(f), t = v.sid ? byId('sites', v.sid) : null; return {no: a.no || '', date: v.date, sid: v.sid, sname: t ? t.name : '', title: v.title, body: v.body, amt: Math.round(num(v.amt)), state: v.state, by: v.by, memo: v.memo, pics: f.elements.pics.value}; }
+    function draw() { if (!pv) return; var c = cur(); pv.innerHTML = apprHtml(c); }
+    function later() { clearTimeout(tm); tm = setTimeout(draw, 120); }
+    f._pos = [['after', '내용 아래'], ['top', '내용 위'], ['bottom', '결재 의견 아래']]; picsWire(f);
+    f.addEventListener('input', function (e) { var x = e.target; if (x.classList && x.classList.contains('lg-num')) { var n = String(x.value).replace(/[^\d]/g, ''); x.value = n ? (+n).toLocaleString('ko-KR') : ''; } later(); });
+    f.addEventListener('change', later);
+    if (pv) pv.addEventListener('paste', function (e) { var fs = clipImgs(e); if (fs.length && f._picAdd) { e.preventDefault(); f._picAdd(fs); } });
+    picsReady(a).then(draw, draw); draw();
     f.onsubmit = function (e) {
       e.preventDefault(); var v = formVals(this); if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return err(this, '품의일을 고르세요.'); if (!String(v.title || '').trim()) return err(this, '제목을 적어 주세요.');
       var rec = isNew ? {id: uid('A'), no: apprNo(v.date), st: ''} : byId('appr', a.id), t = v.sid ? byId('sites', v.sid) : null;
-      rec.date = v.date; rec.sid = t ? t.id : ''; rec.sname = t ? t.name : ''; rec.title = String(v.title).trim(); rec.body = v.body || ''; rec.amt = Math.round(num(v.amt)); rec.by = v.by; rec.state = v.state || 'draft'; rec.memo = v.memo;
+      rec.date = v.date; rec.sid = t ? t.id : ''; rec.sname = t ? t.name : ''; rec.title = String(v.title).trim(); rec.body = v.body || ''; rec.amt = Math.round(num(v.amt)); rec.by = v.by; rec.state = v.state || 'draft'; rec.memo = v.memo; rec.pics = JSON.stringify(picParse(f.elements.pics.value));
       if (isNew) S.appr.push(rec); touch('appr', rec); closeModal(); commit(); toast('품의서 ' + rec.no + '을(를) 저장했습니다.');
       if (rec.sid) siteView(rec.sid); else apprForm(rec);
     };
   }
   function apprPrint(a) {
     var w = window.open('', '_blank'); if (!w) { toast('팝업이 막혀 인쇄 창을 열지 못했습니다. 팝업을 허용해 주세요.', true); return; }
-    var me = S.meta || {}, t = a.sid ? byId('sites', a.sid) : null;
-    w.document.write('<!doctype html><meta charset="utf-8"><title>품의서 ' + esc(a.no) + '</title><style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:28px;color:#111}h1{font-size:26px;text-align:center;letter-spacing:.5em;margin:6px 0 18px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #333;padding:8px 10px;font-size:14px;vertical-align:top}th{background:#f2f4f7;width:110px;text-align:center;font-weight:600}.sg{width:auto;margin:0 0 16px auto}.sg td,.sg th{width:84px;text-align:center}.sg td{height:58px}.body{white-space:pre-wrap;min-height:260px}.ft{margin-top:14px;font-size:12px;color:#555;text-align:right}@media print{body{padding:0}}</style>'
-      + '<table class="sg"><tr><th rowspan="2" style="width:28px">결<br>재</th><th>담당</th><th>검토</th><th>승인</th></tr><tr><td></td><td></td><td></td></tr></table>'
-      + '<h1>품의서</h1><table><tr><th>문서번호</th><td>' + esc(a.no) + '</td><th>품의일</th><td>' + dot(a.date) + '</td></tr>'
-      + '<tr><th>현장</th><td>' + esc(t ? t.name : a.sname || '본사') + '</td><th>기안자</th><td>' + esc(a.by || '') + '</td></tr>'
-      + '<tr><th>제목</th><td colspan="3"><b>' + esc(a.title) + '</b></td></tr>'
-      + '<tr><th>금액</th><td colspan="3">' + (num(a.amt) ? '일금 ' + hangul(a.amt) + '원정 (₩' + won(a.amt) + ')' : '') + '</td></tr>'
-      + '<tr><th>내용</th><td colspan="3" class="body">' + esc(a.body || '') + '</td></tr>'
-      + (a.memo ? '<tr><th>결재 의견</th><td colspan="3">' + esc(a.memo) + '</td></tr>' : '') + '</table>'
-      + '<p class="ft">' + esc(me.name || '') + ' · 도구박스 장부</p><script>setTimeout(function(){print()},300)<\/script>');
-    w.document.close();
+    w.document.write('<!doctype html><meta charset="utf-8"><title>품의서 ' + esc(a.no) + '</title><body style="margin:0;padding:28px"><p>품의서를 준비하는 중…</p></body>');
+    picsReady(a).then(function () {}, function () {}).then(function () {
+      w.document.open();
+      w.document.write('<!doctype html><meta charset="utf-8"><title>품의서 ' + esc(a.no) + '</title><style>body{margin:0;padding:28px}@media print{body{padding:0}}' + APPR_CSS + '</style><body>' + apprHtml(a) + '<script>setTimeout(function(){print()},400)<\/script></body>');
+      w.document.close();
+    });
   }
   function vHr() {
     if (!S.staff) S.staff = [];
