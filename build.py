@@ -12,6 +12,10 @@ import json, html, os, re, pathlib
 ROOT = pathlib.Path(__file__).parent
 cfg = json.loads((ROOT / 'tools.json').read_text(encoding='utf-8'))
 site, tools = cfg['site'], cfg['tools']
+# 2026-11-19 장부 ERP 안에서만 쓰는 화면: 페이지는 만들되(근로자 링크·장부 안 창) 도구 목록·업무 서식·검색·사이트맵에는 넣지 않는다
+ERP_ONLY = {'attend'}
+TOOLS_ALL = tools
+tools = [t for t in tools if t['slug'] not in ERP_ONLY]
 C = site['color']
 
 # 2026-11-03 파비콘(6안 반짝 강조): 흰 타일·남색 테두리·남색 '도'·빨간 반짝 (블랙한산스 OFL 윤곽선)
@@ -105,7 +109,7 @@ footer .in{max-width:1200px}
 DRAFT_SKIP = {'ledger', 'attend'}
 PASTE_SKIP = {'ledger'}  # 2026-11-19 복사한 사진·파일 Ctrl+V 붙여넣기(assets/paste.js). 장부는 자체 붙여넣기  # 2026-11-18 무료 도구 임시저장(assets/draft.js). 장부는 자체 임시저장, 출퇴근은 현장 공용 휴대폰이라 뺀다
 TOOL_FOOT = {'attend': '현장 설정과 출퇴근 기록(이름·사진·특이사항)은 브라우저에서 암호화된 뒤 암호문만 180일간 보관되고, 열쇠는 링크에만 있어 운영자도 읽을 수 없습니다. 위치(GPS)와 주민등록번호는 받지 않습니다.', 'labor-contract': '작성 내용은 브라우저 안에서 처리됩니다. 서명 링크를 만든 경우에만 계약서와 서명이 브라우저에서 암호화된 뒤 암호문만 30일간 보관되고, 열쇠는 링크에만 있어 운영자도 읽을 수 없습니다. 주민등록번호는 받지 않습니다.'}
-FORM_CORE = ['ledger', 'quotation', 'transaction-statement', 'purchase-order', 'photo-sheet', 'business-nameplate', 'labor-contract', 'attend', 'resignation-letter', 'leave-request', 'incident-report', 'employment-certificate', 'career-certificate', 'loan-agreement', 'power-of-attorney', 'written-apology', 'certified-letter']
+FORM_CORE = ['ledger', 'quotation', 'transaction-statement', 'purchase-order', 'photo-sheet', 'business-nameplate', 'labor-contract', 'resignation-letter', 'leave-request', 'incident-report', 'employment-certificate', 'career-certificate', 'loan-agreement', 'power-of-attorney', 'written-apology', 'certified-letter']
 NAV4 = [('e', '/ledger/', '장부 ERP'), ('f', '/forms/', '업무 서식'), ('t', '/tools/', '문서 도구'), ('k', '/realtime/', '키워드 분석'), ('g', '/blog/', '가이드')]
 def main_nav(path):
     seg = (path or '/').strip('/').split('/')[0]
@@ -576,7 +580,7 @@ HOME_KX_JS = ('<script src="__KXJS__"></script><script>(function(){'
 HOME_KX_JS = kxsub(HOME_KX_JS)
 pages['/'] = page(H['title'], H['desc'], home_body, '/', kind='home', tail=HOME_JS + HOME_KX_JS)
 
-for t in tools:
+for t in TOOLS_ALL:
     frag = (ROOT / 'tools' / f'{t["slug"]}.html').read_text(encoding='utf-8')
     frag = re.sub(r'\{\{asset:([\w.-]+)\}\}', lambda m: '/assets/' + m.group(1) + '?v=' + ASSET_VER[m.group(1)], frag)
     after_p = ROOT / 'tools' / f'{t["slug"]}.after.html'
@@ -655,7 +659,7 @@ il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": 
 pages['/tools/'] = page(f'무료 문서 도구 모음 — PDF·사진·한글 변환·글자수 | {site["name"]}', f'PDF 합치기, PDF 용량 줄이기, 사진 용량 줄이기, HEIC 변환, 한글(HWP)·워드·엑셀 PDF 변환, 글자수 세기 등 무료 문서 도구 {len(_doc)}개. 설치·가입 없이 브라우저에서 바로 씁니다.', body, '/tools/', kind='doc', extra_ld=[bc_ld, il])
 
 FORM_GROUPS = [('fm-trade', '견적·거래', '사업자등록증 PDF·사진을 올리면 공급자·공급받는자 칸이 자동으로 채워집니다', ['ledger', 'quotation', 'transaction-statement', 'purchase-order', 'photo-sheet', 'business-nameplate']),
-               ('fm-hr', '인사·근태', '근로계약서를 링크로 보내 서명받고, 현장 출퇴근을 링크로 기록해 출력일보를 만들고, 사직서·휴가신청서·경위서·시말서, 재직·경력증명서를 바로 작성해 PDF·한글·워드·엑셀로 저장합니다', ['labor-contract', 'attend', 'resignation-letter', 'leave-request', 'incident-report', 'written-apology', 'employment-certificate', 'career-certificate']),
+               ('fm-hr', '인사·근태', '근로계약서를 링크로 보내 서명받고, 사직서·휴가신청서·경위서·시말서, 재직·경력증명서를 바로 작성해 PDF·한글·워드·엑셀로 저장합니다', ['labor-contract', 'resignation-letter', 'leave-request', 'incident-report', 'written-apology', 'employment-certificate', 'career-certificate']),
                ('fm-life', '개인·계약', '차용증·위임장, 상대에게 공식적으로 알릴 때 쓰는 내용증명', ['loan-agreement', 'power-of-attorney', 'certified-letter']),
                ('fm-seal', '도장·서명', '서식에 넣을 도장·서명 이미지를 만들고 PDF에 바로 넣습니다', ['dojang', 'sign', 'pdf-sign', 'stamp-transparent'])]
 FORM_OFFICIAL = [('고용노동부', '표준 근로계약서·표준 취업규칙', '2025년 3월 7일 게시된 개정본(한글 파일)을 받을 수 있습니다', 'https://www.moel.go.kr/info/etc/dataroom/view.do?bbs_seq=20250300356'),
@@ -896,6 +900,8 @@ pages['/keyword/compare/'] = page(f'선택 키워드 비교·랭킹 — 최대 2
 pages['/keyword/saved/'] = page(f'관심 키워드 목록 | {site["name"]}', '저장한 관심 키워드와 메모를 이 기기 브라우저에서 확인하고 비교·분석으로 이어갑니다.',
     kxsub((ROOT / 'src/keyword/saved.body.html').read_text(encoding='utf-8')), '/keyword/saved/', kind='doc', foot=RT_FOOT, wide=True)
 # 관심 키워드는 기기마다 다른 개인 목록이라 검색 결과로 쓸 내용이 없다 → 검색 제외(사이트맵에서도 자동 제외, 점검13 얇은 페이지)
+for _s in ERP_ONLY:
+    pages[f'/{_s}/'] = pages[f'/{_s}/'].replace('<meta name="description"', '<meta name="robots" content="noindex,nofollow"><meta name="description"', 1)
 pages['/keyword/saved/'] = pages['/keyword/saved/'].replace('<meta name="description"', '<meta name="robots" content="noindex,follow"><meta name="description"', 1)
 _y_faq, _y_ld = kw_page_ld('/realtime/youtube/', '유튜브 키워드', 'yt')
 pages['/realtime/youtube/'] = page(f'유튜브 키워드 분석·랭킹 — 급상승 키워드·쇼츠·구독자 대비 성과 무료 | {site["name"]}', '한국 유튜브 인기 급상승 영상에서 뽑은 키워드 순위(분야별·일간·주간·쇼츠/롱폼)와, 키워드별 상위 영상 조회수·하루 조회수·구독자 대비 성과·경쟁도·기회 점수, 네이버 월 검색수를 무료로 확인합니다.',
@@ -915,7 +921,7 @@ def _scat(p):
 _LANGP = tuple('/' + l + '/' for l in ('en', 'ja', 'zh-cn', 'zh-tw', 'es', 'pt', 'id', 'hi'))
 SIDX = []
 for _p, _h in pages.items():
-    if _p.startswith(_LANGP) or _p.startswith('/admin') or _p == '/': continue
+    if _p.startswith(_LANGP) or _p.startswith('/admin') or _p == '/' or _p.strip('/') in ERP_ONLY: continue
     _mt = re.search(r'<title>([^<]+)</title>', _h); _md = re.search(r'<meta name="description" content="([^"]*)"', _h)
     if not _mt: continue
     _title = html.unescape(re.sub(r'\s*\|\s*' + re.escape(site['name']) + r'\s*$', '', _mt.group(1)))
