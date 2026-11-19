@@ -421,7 +421,7 @@
     var a = (order || []).slice();
     if (to === 'sup' || to === 'tax') { var pi = a.indexOf('price'); to = pi >= 0 && pi + 1 < a.length ? a[pi + 1] : null; if (!to) { a.splice(a.indexOf(from), 1); a.splice(a.indexOf('price') + 1, 0, from); return a; } if (to === from) return a; var fi0 = a.indexOf(from); a.splice(fi0, 1); a.splice(a.indexOf(to), 0, from); return a; }
     var i = a.indexOf(from), j = a.indexOf(to); if (i < 0 || j < 0 || i === j) return a;
-    a.splice(i, 1); j = a.indexOf(to); a.splice(i < j + 1 && i <= j ? j + 1 : j, 0, from); return a;
+    var right = i < j; a.splice(i, 1); j = a.indexOf(to); a.splice(right ? j + 1 : j, 0, from); return a; // 오른쪽으로 끌면 뒤, 왼쪽이면 앞 (Grok 3차: 조건식 단순화)
   }
   function moveColKeyBy(order, key, dir) {
     var a = (order || []).slice(), i = a.indexOf(key), j = i + dir;
@@ -816,9 +816,9 @@
     });
   }
   function shipPick() { // 운송장: 어느 문서에 붙일지 고른다
-    var list = S.docs.filter(function (d) { return live(d) && (d.type === 'stmt' || d.type === 'po' || d.type === 'rcpt'); }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 30);
+    var list = S.docs.filter(function (d) { return live(d) && (d.type === 'stmt' || d.type === 'po' || d.type === 'rcpt'); }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }); // 찾기는 전체에서, 보여 주기는 30건 (Grok 3차)
     openModal(dlgHead('운송장 · 문서 고르기', '택배로 보낸(받은) 거래명세서·발주서·입고를 고르세요') + '<div class="lg-form"><input type="search" class="wide" id="lg-shq" placeholder="거래처·문서번호 찾기" aria-label="문서 찾기"><ul class="wide lg-shl" id="lg-shl"></ul><div class="lg-fa"><button type="button" class="lg-btn" data-act="close">닫기</button></div></div>');
-    function paint() { var q = $('#lg-shq').value.trim(); var a = list.filter(function (d) { return !q || hit(d.pname + ' ' + d.no, q.toLowerCase()); }); $('#lg-shl').innerHTML = a.length ? a.map(function (d) { return '<li><button type="button" class="lg-row" data-sh="' + esc(d.id) + '"><span>' + dot(d.date) + '</span> <b>' + esc(d.pname || '') + '</b> <small>' + esc(DOCT[d.type].nm) + ' ' + esc(d.no) + (d.track ? ' · 송장 ' + esc(d.track) : '') + '</small></button></li>'; }).join('') : '<li class="lg-mute">문서가 없습니다. 먼저 거래명세서나 발주서를 만드세요.</li>'; }
+    function paint() { var q = $('#lg-shq').value.trim(); var a = list.filter(function (d) { return !q || hit(d.pname + ' ' + d.no, q.toLowerCase()); }).slice(0, 30); $('#lg-shl').innerHTML = a.length ? a.map(function (d) { return '<li><button type="button" class="lg-row" data-sh="' + esc(d.id) + '"><span>' + dot(d.date) + '</span> <b>' + esc(d.pname || '') + '</b> <small>' + esc(DOCT[d.type].nm) + ' ' + esc(d.no) + (d.track ? ' · 송장 ' + esc(d.track) : '') + '</small></button></li>'; }).join('') : '<li class="lg-mute">문서가 없습니다. 먼저 거래명세서나 발주서를 만드세요.</li>'; }
     paint(); $('#lg-shq').oninput = paint;
     $('#lg-shl').onclick = function (e) { var b = e.target.closest('[data-sh]'); if (b) shipForm(byId('docs', b.getAttribute('data-sh'))); };
   }
@@ -1037,7 +1037,7 @@
       + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="seal-change">바꾸기</button>' + (sealHave() ? '<button type="button" class="lg-btn danger" data-act="seal-del">지우기</button>' : '') + '</div></section>'
       + '<section class="lg-card"><div class="lg-ch"><h3>저장 위치와 내보내기</h3></div>' + (mode === 'sheet'
         ? '<div class="lg-where">' + ico('sheet', 'big') + '<div><b>' + esc(sheetName) + '</b><p>내 구글 드라이브 "' + FOLDER + '" 폴더의 구글 시트. 도구박스 서버에는 장부 내용이 저장되지 않습니다.</p></div></div><div class="lg-acts col"><a class="lg-btn" href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">구글 시트 열기 ↗</a><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn" data-act="switch">다른 장부 열기</button><button type="button" class="lg-btn" data-act="wipe">이 브라우저에서 지우고 나가기</button></div><p class="lg-mute">시트에서 직접 고쳐도 됩니다. 단, 1행 제목 줄과 ID 열은 바꾸지 마세요.</p><p class="lg-mute">빠른 화면 표시를 위해 장부 사본과 구글 연결 정보가 이 브라우저에 남습니다. 공용 PC라면 다 쓴 뒤 "이 브라우저에서 지우고 나가기"를 누르세요(구글 시트 장부는 그대로 남습니다).</p>'
-        : '<div class="lg-where warn">' + ico('alert', 'big') + '<div><b>체험 모드</b><p>이 브라우저에만 저장됩니다. 다른 기기에서는 보이지 않고, 브라우저 기록을 지우면 사라집니다.</p></div></div><div class="lg-acts col"><button type="button" class="lg-btn pri" data-act="migrate">구글 시트로 옮기기 (추천)</button><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn danger" data-act="demo-reset">체험 데이터 지우기</button></div>') + '</section>' + aiSettingsHtml() + '</div>';
+        : '<div class="lg-where warn">' + ico('alert', 'big') + '<div><b>체험 모드</b><p>이 브라우저에만 저장됩니다. 다른 기기에서는 보이지 않고, 브라우저 기록을 지우면 사라집니다.</p></div></div><div class="lg-acts col"><button type="button" class="lg-btn pri" data-act="migrate">구글 시트로 옮기기 (추천)</button><button type="button" class="lg-btn" data-act="xlsx">엑셀 파일로 받기</button><button type="button" class="lg-btn danger" data-act="demo-reset">체험 데이터 지우기</button></div>') + '<p class="lg-mute" style="margin-top:10px">공용 PC라면 다 쓴 뒤 아래를 누르세요. 출퇴근·근로계약 링크 열쇠, 사진대지 링크, 쓰던 임시저장이 이 브라우저에서 지워집니다(장부 데이터·구글 시트는 그대로).</p><div class="lg-acts"><button type="button" class="lg-btn" data-act="local-wipe">이 기기에 남은 링크·임시저장 지우기</button></div></section>' + aiSettingsHtml() + '</div>';
   }
   function aiSettingsHtml() {
     var AI = window.DgbLedgerAi, has = AI && AI.hasKey(lsGet);
@@ -1150,12 +1150,12 @@
   // ---------- 임시저장 (2026-11-18) ----------
   // 작성 창에서 쓰던 내용은 이 브라우저에만 자동으로 임시저장한다. 저장(등록)에 성공하면 지운다. 14일 지나면 버린다.
   // 주민번호·계좌·비밀번호·키 같은 칸은 담지 않는다.
-  var DRAFT_PFX = 'dgb-ledger-draft:', DRAFT_DAYS = 14, DRAFT_NO = /주민|rrn|ssn|resident|계좌|acct|account|bank|card|카드|비밀|passw|pin\b|apikey|api.?key|token|열쇠|secret/i;
+  var DRAFT_PFX = 'dgb-ledger-draft:', DRAFT_DAYS = 14, DRAFT_NO = /주민|외국인등록|rrn|ssn|resident|계좌|acct|account|bank|card|카드|비밀|passw|pwd|\bpw\b|pin\b|otp|cvc|cvv|csc|apikey|api.?key|token|열쇠|secret|인증번호|생년월일|birth|passport|여권|면허|cc-(number|csc|exp)|one-time-code/i, DRAFT_VAL_NO = /\d{6}\s*-?\s*[1-8]\d{6}|\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b/;
   function draftKey(f) { if (!f || !f.id) return ''; return DRAFT_PFX + (mode || 'x') + ':' + (sheetId || '') + ':' + (f.getAttribute('data-draft') || (f.id + ':' + (f.getAttribute('data-id') || 'new'))); }
   function draftSafe(el) { return !DRAFT_NO.test([el.name, el.id, el.placeholder, el.getAttribute('aria-label'), el.getAttribute('autocomplete')].join(' ')); }
   function draftSnap(f) {
     if (f.id === 'lg-df') { var k = captureDoc() || {}; k.pid = f.pid ? f.pid.value : ''; k.pics = f.elements.pics ? f.elements.pics.value : ''; k.sealon = f.sealon ? f.sealon.checked : null; return {doc: k}; }
-    var v = {}; $$('input,select,textarea', f).forEach(function (e) { if (!e.name || e.type === 'file' || e.type === 'password' || e.type === 'hidden' || !draftSafe(e)) return; v[e.name] = (e.type === 'checkbox' || e.type === 'radio') ? (e.type === 'radio' ? (e.checked ? e.value : (v[e.name] || '')) : e.checked) : e.value; });
+    var v = {}; $$('input,select,textarea', f).forEach(function (e) { if (!e.name || e.type === 'file' || e.type === 'password' || e.type === 'hidden' || !draftSafe(e) || DRAFT_VAL_NO.test(e.value || '')) return; v[e.name] = (e.type === 'checkbox' || e.type === 'radio') ? (e.type === 'radio' ? (e.checked ? e.value : (v[e.name] || '')) : e.checked) : e.value; });
     return {v: v};
   }
   function draftLoad(f) { try { var o = JSON.parse(lsGet(draftKey(f)) || 'null'); if (!o || !o.t || Date.now() - o.t > DRAFT_DAYS * 864e5) return null; return o; } catch (e) { return null; } }
@@ -1340,8 +1340,9 @@
       else if (e.key === 'Escape') { e.stopPropagation(); close(); }
     }, true);
     box.addEventListener('focusout', function (e) { if (e.target === target) setTimeout(function () { if (document.activeElement !== target) close(); }, 120); });
-    document.addEventListener('scroll', function (e) { if (pop && e.target !== pop) place(); }, true);
-    window.addEventListener('resize', function () { if (pop) place(); });
+    var onSc = function (e) { if (!box.isConnected) { off(); return; } if (pop && e.target !== pop) place(); }, onRz = function () { if (!box.isConnected) { off(); return; } if (pop) place(); };
+    function off() { document.removeEventListener('scroll', onSc, true); window.removeEventListener('resize', onRz); } // 창이 닫히면 스스로 뗀다 (Grok 3차)
+    document.addEventListener('scroll', onSc, true); window.addEventListener('resize', onRz);
   }
   function partnerSearch(q) {
     var toks = String(q || '').trim().split(/\s+/).filter(Boolean); if (!toks.length) return [];
@@ -1462,7 +1463,8 @@
   function pbFind(name, spec) {
     var k = pbKey(name, spec), k0 = pbKey(name, '');
     var live1 = S.products.filter(live);
-    return live1.filter(function (x) { return pbKey(x.name, x.spec) === k; })[0] || (spec ? null : live1.filter(function (x) { return pbKey(x.name, '') === k0; })[0]) || null;
+    var ex = live1.filter(function (x) { return pbKey(x.name, x.spec) === k; })[0]; if (ex || spec) return ex || null;
+    var byName = live1.filter(function (x) { return pbKey(x.name, '') === k0; }); return byName.length === 1 ? byName[0] : null; // 같은 품명이 규격만 다르게 여럿이면 고르지 않는다 (Grok 2차)
   }
   function pbLog(prod, side, price, prev, date, src) {
     var h = {id: uid('H'), prod: prod.id, name: prod.name, spec: prod.spec || '', unit: prod.unit || '', side: side, price: Math.round(num(price)), prev: Math.round(num(prev)), date: date || today(), src: String(src || '').slice(0, 60), memo: ''};
@@ -1721,6 +1723,12 @@
       var k = 'i:' + uid('P'); return picIdb('put', k, p.url).then(function () { PIC[k] = p.url; return k; });
     });
   }
+  // 이 브라우저(IndexedDB)에만 있는 사진 중 장부·임시저장 어디에도 안 쓰이는 것을 지운다(장부를 열 때 하루 한 번). 구글 드라이브 사진은 되돌리기를 위해 두고 문서 폴더에서 직접 정리 (Grok 3차)
+  function picGc() {
+    if (!window.indexedDB || mode === 'sheet' || !S) return; var last = +lsGet('dgb-ledger-picgc') || 0; if (Date.now() - last < 864e5) return; lsSet('dgb-ledger-picgc', String(Date.now()));
+    var used = JSON.stringify(S); try { for (var i = 0; i < localStorage.length; i++) used += localStorage.getItem(localStorage.key(i)) || ''; for (var j = 0; j < sessionStorage.length; j++) used += sessionStorage.getItem(sessionStorage.key(j)) || ''; } catch (e) {}
+    picDb().then(function (db) { var t = db.transaction('p', 'readwrite'), st = t.objectStore('p'), q = st.getAllKeys(); q.onsuccess = function () { (q.result || []).forEach(function (k) { if (typeof k === 'string' && k.indexOf('i:') === 0 && used.indexOf(k) < 0) st.delete(k); }); }; }).catch(function () {});
+  }
   function picLoad(r) {
     if (PIC[r]) return Promise.resolve(PIC[r]);
     if (r.indexOf('i:') === 0) return picIdb('get', r).then(function (u) { if (u) PIC[r] = u; return u || ''; }).catch(function () { return ''; });
@@ -1844,7 +1852,7 @@
       fd.addEventListener('touchend', function (e) { if (e.touches.length < 2) p0 = null; });
       fd.addEventListener('wheel', function (e) { if (!e.ctrlKey) return; e.preventDefault(); set(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY, e.clientX * k + off - box.scrollLeft, e.clientY * k - box.scrollTop); }, {passive: false});
     });
-    window.addEventListener('resize', apply);
+    var onRz2 = function () { if (!box.isConnected) { window.removeEventListener('resize', onRz2); return; } apply(); }; window.addEventListener('resize', onRz2);
     return {fit: apply};
   }
   function zoomBar() { return '<span class="lg-zoom" role="group" aria-label="문서 확대·축소"><button type="button" class="lg-btn sm" data-z="-" aria-label="축소">−</button><button type="button" class="lg-btn sm" data-z="0" title="화면 폭에 맞추기">맞춤</button><span data-zl aria-live="polite">100%</span><button type="button" class="lg-btn sm" data-z="+" aria-label="확대">+</button></span>'; }
@@ -2048,7 +2056,7 @@
           inp = k.charAt(0) === 'x' ? tr.querySelector('.l-xv[data-x="' + (+k.slice(1)) + '"]') : $('.l-' + k, tr);
           if (inp && (k === 'qty' || k === 'price')) v = String(v).replace(/[^\d.\-]/g, '');
         }
-        if (!inp) return;
+        if (!inp || inp.readOnly || inp.disabled) return; // 입력칸에서 막아 둔 칸(입고 완료·반품 수량 등)은 문서에서도 못 고친다 (Grok 3차)
         inp.value = v; inp.dispatchEvent(new Event('input', {bubbles: true}));
       },
       pick: function (f, p) { var tr = rowFor(f), nm = tr && $('.l-name', tr); if (nm) nm.setAttribute('data-prod', p.id); },
@@ -2072,7 +2080,7 @@
       var on = !dlg.classList.contains('lg-pvon');
       dlg.classList.toggle('lg-pvon', on); btn.setAttribute('aria-pressed', on); btn.innerHTML = on ? '문서 모양 닫기' : '문서 모양으로 보며 쓰기';
       var pane = $('#lg-pvpane', dlg);
-      if (on && !pane) { pane = document.createElement('div'); pane.id = 'lg-pvpane'; pane.className = 'lg-pvpane'; pane.innerHTML = '<div class="lg-pvh"><b>문서에서 바로 쓰기</b><span class="lg-mute" title="점선 칸은 눌러 쓰기 · 주황 칸(거래처·날짜·부가세)은 눌러 고르기 · ⋮⋮ 끌어 순서 · 그림 Ctrl+V">칸을 눌러 바로 고치기</span><button type="button" class="lg-btn sm" data-pvswap title="문서와 입력칸 자리 바꾸기">좌우 바꾸기</button><button type="button" class="lg-btn sm" data-pvmode>입력칸도 보기</button><button type="button" class="lg-btn sm pri" data-pvsave>저장</button><button type="button" class="lg-btn sm lg-pvx">닫기</button></div><div class="lg-pvzb">' + zoomBar() + '<span class="lg-mute">두 손가락으로 벌려 확대</span></div><div class="lg-pvbox"><div class="lg-pvsz"><iframe title="문서 모양 (눌러서 고치기)"></iframe></div></div>'; dlg.appendChild(pane); frame = $('iframe', pane); ed = pvEditable(frame, H); zm = pvZoom($('.lg-pvbox', pane), $('.lg-pvsz', pane), frame, $('.lg-zoom', pane)); $('.lg-pvx', pane).onclick = function () { btn.click(); };
+      if (on && !pane) { pane = document.createElement('div'); pane.id = 'lg-pvpane'; pane.className = 'lg-pvpane'; pane.innerHTML = '<div class="lg-pvh"><b>문서에서 바로 쓰기</b><span class="lg-mute" title="점선 칸은 눌러 쓰기 · 주황 칸(거래처·날짜·부가세)은 눌러 고르기 · ⋮⋮ 끌어 순서 · 그림 Ctrl+V">칸을 눌러 바로 고치기</span><button type="button" class="lg-btn sm" data-pvswap title="문서와 입력칸 자리 바꾸기">좌우 바꾸기</button><button type="button" class="lg-btn sm" data-pvmode>입력칸도 보기</button><button type="button" class="lg-btn sm pri" data-pvsave>저장</button><button type="button" class="lg-btn sm lg-pvx">닫기</button></div><div class="lg-pvzb">' + zoomBar() + '<span class="lg-mute">두 손가락으로 벌려 확대</span></div><div class="lg-pvbox"><div class="lg-pvsz"><iframe title="문서 모양 (눌러서 고치기)" sandbox="allow-same-origin allow-modals"></iframe></div></div>'; dlg.appendChild(pane); frame = $('iframe', pane); ed = pvEditable(frame, H); zm = pvZoom($('.lg-pvbox', pane), $('.lg-pvsz', pane), frame, $('.lg-zoom', pane)); $('.lg-pvx', pane).onclick = function () { btn.click(); };
         $('[data-pvsave]', pane).onclick = function () { var sb = form.querySelector('.lg-fa button.pri[type=submit]'); if (form.requestSubmit) form.requestSubmit(sb); else sb.click(); };
         $('[data-pvmode]', pane).onclick = function () { docFirst(!dlg.classList.contains('lg-docfirst'), true); };
         $('[data-pvswap]', pane).onclick = function () { var sw = !dlg.classList.contains('lg-pvswap'); dlg.classList.toggle('lg-pvswap', sw); lsSet('dgb-ledger-pvswap', sw ? '1' : '0'); setTimeout(fit, 0); };
@@ -2090,7 +2098,7 @@
     };
     form.addEventListener('input', function () { later(350); });
     form.addEventListener('change', function () { later(200); });
-    window.addEventListener('resize', fit);
+    var onRz3 = function () { if (!form.isConnected) { window.removeEventListener('resize', onRz3); return; } fit(); }; window.addEventListener('resize', onRz3);
     var pvInit = false; setTimeout(function () { pvInit = true; }, 0);
     function docFirst(on, remember) { // 문서 모양만 크게 보며 쓰기(기본). 입력칸은 [입력칸도 보기]로 펼친다
       dlg.classList.toggle('lg-docfirst', on); var mb = $('#lg-pvpane [data-pvmode]', dlg); if (mb) mb.textContent = on ? '입력칸도 보기' : '문서만 크게';
@@ -2103,7 +2111,7 @@
     var T = DOCT[type], isNew = !d, isBizDoc = type === 'quote' || type === 'stmt' || type === 'po' || type === 'rfq';
     if (!d) {
       d = {type: type, date: today(), vat: from && from.vat || 'ex', pid: from && from.pid || '', memo: from && from.memo || '', title: '', sub: '', wname: S.meta.ceo || '', wtel: S.meta.tel || '', rname: '', rtel: '', xcols: '', xrows: '', xorder: ''};
-      if (from && copy) { d.pics = from.pics || ''; d.title = from.title || ''; d.sub = from.sub || ''; d.wname = from.wname || d.wname; d.wtel = from.wtel || d.wtel; d.rname = from.rname || ''; d.rtel = from.rtel || ''; d.vat = from.vat; d.pid = from.pid; d.memo = from.memo || ''; d.xcols = from.xcols || ''; d.xrows = from.xrows || ''; d.xorder = from.xorder || ''; d.req = from.req || ''; d._src = from._src || ''; }
+      if (from && copy) { d.pics = from.pics || ''; d.title = from.title || ''; d.sub = from.sub || ''; d.wname = from.wname || d.wname; d.wtel = from.wtel || d.wtel; d.rname = from.rname || ''; d.rtel = from.rtel || ''; d.vat = from.vat; d.pid = from.pid; d.memo = from.memo || ''; d.xcols = from.xcols || ''; d.xrows = from.xrows || ''; d.xorder = from.xorder || ''; d.req = from.req || ''; d._src = from._src || ''; if (from.id === '_in') d._in = 1; if (!from.pid || from.id === '_in' || isBizDoc) ['pname', 'pbrn', 'pceo', 'paddr', 'pbiz', 'pitem'].forEach(function (k) { if (from[k]) d[k] = from[k]; }); }
     }
     var lines = d.id ? linesOf(d.id) : (from ? (from._lines || linesOf(from.id)) : []);
     if (!lines.length) lines = [{}, {}];
@@ -2210,9 +2218,9 @@
       var pid = form.pid.value, partner = byId('partners', pid), vat = form.vat.value, date = form.date.value;
       var pnm = form.pnm ? form.pnm.value.trim() : '';
       if (!partner && !(isBizDoc && pnm)) return err(form, isBizDoc ? '거래처를 고르거나, "받는 곳 직접 쓰기"에 상호를 쓰세요.' : '거래처를 고르세요. 없으면 목록 맨 아래 "+ 새 거래처 추가"를 누르세요.');
-      if (!partner && type === 'stmt') { // 거래명세서는 받을 돈을 따져야 하므로 직접 쓴 곳을 거래처로 자동 등록한다
+      if (!partner && (type === 'stmt' || d._in)) { // 거래명세서(받을 돈)와 받은 링크에서 가져온 문서는 저장할 때 거래처로 등록한다
         partner = S.partners.filter(function (x) { return live(x) && x.name === pnm; })[0];
-        if (!partner) { partner = {id: uid('C'), kind: 'sale', name: pnm, brn: form.pbrn.value.trim(), ceo: form.pceo.value.trim(), addr: form.paddr.value.trim(), biz: form.pbiz.value.trim(), item: form.pitem.value.trim(), term: '', st: '', at: today()}; S.partners.push(partner); touch('partners', partner); toast('"' + pnm + '"을(를) 거래처에 함께 등록했습니다(받을 돈 관리).'); }
+        if (!partner) { partner = {id: uid('C'), kind: T.side === 'buy' ? 'buy' : 'sale', name: pnm, brn: form.pbrn.value.trim(), ceo: form.pceo.value.trim(), addr: form.paddr.value.trim(), biz: form.pbiz.value.trim(), item: form.pitem.value.trim(), term: '', st: '', at: today()}; S.partners.push(partner); touch('partners', partner); toast('"' + pnm + '"을(를) 거래처에 함께 등록했습니다.'); }
         pid = partner.id;
       }
       if (!date) return err(form, '날짜를 입력하세요.');
@@ -2237,13 +2245,14 @@
       var s1 = 0, s2 = 0;
       var newLines = L.map(function (l, i) { var c = calcLine(l.qty, l.price, vat); s1 += c.sup; s2 += c.tax; return {did: rec.id, n: i + 1, prod: l.prod, name: l.name, spec: l.spec, note: l.note || '', xvals: l.xvals || '[]', pic: /^[gi]:[\w-]{4,80}$/.test(l.pic || '') ? l.pic : '', pich: l.pic ? clampH(l.pich) : '', qty: l.qty, price: Math.round(l.price), sup: c.sup, tax: c.tax}; });
       if (d.id) { var mmsg = moneyCheckMsg(rec, s1 + s2, pid); if (mmsg && !window.confirm(mmsg)) return; }
+      var prevDP = isNew ? '' : rec.date + '|' + rec.pid;
       rec.date = date; rec.pid = partner ? partner.id : ''; rec.pname = pnm || (partner ? partner.name : ''); if (form.pnm) Object.keys(PMAN).forEach(function (k2) { rec[k2] = form[k2] ? form[k2].value.trim() : ''; }); rec.vat = vat; rec.sup = s1; rec.tax = s2; rec.total = s1 + s2; rec.memo = form.memo.value.trim(); if (form.elements.pics) rec.pics = JSON.stringify(picParse(form.elements.pics.value));
       if (isBizDoc) {
         rec.title = (form.title && form.title.value.trim()) || ''; rec.sub = (form.sub && form.sub.value.trim()) || ''; rec.wname = (form.wname && form.wname.value.trim()) || ''; rec.wtel = (form.wtel && form.wtel.value.trim()) || ''; rec.rname = (form.rname && form.rname.value.trim()) || ''; rec.rtel = (form.rtel && form.rtel.value.trim()) || '';
         rec.xcols = JSON.stringify(xc); rec.xrows = JSON.stringify(readXrows()); rec.xorder = JSON.stringify(normalizeColOrder(formOrder(), xc)); S.meta.xcols = rec.xcols; S.meta.xorder = rec.xorder; touch('info');
         if (form.sealon) { S.meta.sealoff = form.sealon.checked ? '' : '1'; touch('info'); }
       } else if (type === 'rcpt') rec.xorder = JSON.stringify(normalizeColOrder(formOrder(), xc));
-      rec.due = type === 'stmt' ? addDays(date, num(partner && partner.term) || 0) : (rec.due || '');
+      if (type === 'stmt') { var autoDue = addDays(date, num(partner && partner.term) || 0); if (isNew || !rec.due || prevDP !== rec.date + '|' + rec.pid) rec.due = autoDue; } else rec.due = rec.due || ''; // 직접 고친 결제 예정일은 다시 저장해도 지키고, 날짜·거래처가 바뀌면 다시 계산 (Grok 3차)
       if (!d.id) S.docs.push(rec);
       S.lines = S.lines.filter(function (l) { return l.did !== rec.id; }).concat(newLines);
       touch('docs', rec); touch('lines', rec.id);
@@ -2907,9 +2916,10 @@
     inCur = {m: m, p: p};
   }
   // 보낸 업체를 내 거래처에서 찾고(사업자번호, 없으면 상호), 없으면 새로 추가
-  function inPartner(me, side) {
+  function inPartner(me, side, dry) { // dry: 찾기만 하고 만들거나 바꾸지 않는다(받은 링크를 열기만 해도 거래처가 생기던 것, Grok 1차)
     var digits = String(me.brn || '').replace(/\D/g, '');
     var pt = S.partners.filter(function (x) { return live(x) && ((digits && String(x.brn || '').replace(/\D/g, '') === digits) || (!digits && x.name === me.name)); })[0];
+    if (dry) return pt || null;
     if (!pt) {
       pt = {id: uid('C'), kind: side === 'buy' ? 'buy' : 'sale', name: me.name || '이름 없는 업체', brn: me.brn || '', ceo: me.ceo || '', contact: '', tel: me.tel || '', email: me.email || '', addr: me.addr || '', term: 30, memo: '받은 링크에서 추가', st: '', at: today(), biz: me.biz || '', item: me.item || ''};
       S.partners.push(pt); touch('partners', pt); commit(); toast('거래처 "' + pt.name + '"을(를) 새로 추가했습니다.');
@@ -2927,9 +2937,9 @@
   function inImport() {
     if (!inCur || !mode) return; var p = inCur.p, me = p.me || {};
     if (p.k === 'cal' || p.k === 'pay') { inImportItem(p); return; }
-    var to = SHARE_MAP[p.d.type], pt = inPartner(me, DOCT[to].side);
+    var to = SHARE_MAP[p.d.type], biz = to === 'quote' || to === 'stmt' || to === 'po' || to === 'rfq', pt = inPartner(me, DOCT[to].side, biz) || {id: ''}; // 견적서·발주서 등은 '받는 곳 직접 쓰기'로 채우고 저장할 때만 반영
     var rq = p.re ? S.docs.filter(function (x) { var sp = shareParts(x.share); return live(x) && x.type === 'rfq' && sp && sp.id === p.re; })[0] : null;
-    var src = {id: '_in', vat: p.d.vat, pid: pt.id, req: p.d.type === 'rfq' ? inCur.m[1] : '', _src: rq ? rq.id : '', memo: '받은 ' + DOCT[p.d.type].nm + ' ' + p.d.no + (rq ? ' (내 견적요청 ' + rq.no + '의 회신)' : '') + (p.d.memo ? ' · ' + p.d.memo : ''), title: p.d.title || '', sub: p.d.sub || '', wname: S.meta.ceo || '', wtel: S.meta.tel || '', rname: '', rtel: '', xcols: '', xrows: '', xorder: '',
+    var src = {id: '_in', vat: p.d.vat, pid: pt.id, pname: pt.id ? '' : (me.name || ''), pbrn: pt.id ? '' : (me.brn || ''), pceo: pt.id ? '' : (me.ceo || ''), paddr: pt.id ? '' : (me.addr || ''), pbiz: pt.id ? '' : (me.biz || ''), pitem: pt.id ? '' : (me.item || ''), req: p.d.type === 'rfq' ? inCur.m[1] : '', _src: rq ? rq.id : '', memo: '받은 ' + DOCT[p.d.type].nm + ' ' + p.d.no + (rq ? ' (내 견적요청 ' + rq.no + '의 회신)' : '') + (p.d.memo ? ' · ' + p.d.memo : ''), title: p.d.title || '', sub: p.d.sub || '', wname: S.meta.ceo || '', wtel: S.meta.tel || '', rname: '', rtel: '', xcols: '', xrows: '', xorder: '',
       _lines: (p.L || []).map(function (l) { var pr = S.products.filter(function (x) { return live(x) && x.name === l.name && String(x.spec || '').trim() === String(l.spec || '').trim(); })[0]; return {name: l.name, spec: l.spec, qty: l.qty, price: l.price, note: l.note, prod: pr ? pr.id : ''}; })};
     try { sessionStorage.removeItem(INBOX); } catch (e) {}
     inCur = null; closeModal(); docForm(to, null, src, true);
@@ -2940,7 +2950,7 @@
     try { sessionStorage.removeItem(INBOX); } catch (e) {}
     inCur = null; closeModal();
     if (p.k === 'cal') {
-      var side = it.kind === 'sale' ? 'buy' : it.kind === 'buy' ? 'sale' : '', pt = inPartner(me, side);
+      var side = it.kind === 'sale' ? 'buy' : it.kind === 'buy' ? 'sale' : '', pt = inPartner(me, side, true) || {id: '', name: ''}; // 일정은 거래처를 만들지 않는다
       calForm({date: it.date || today(), kind: side || 'etc', title: it.title || '', amt: num(it.amt), memo: '받은 일정 · ' + (me.name || '') + (it.memo ? ' · ' + it.memo : ''), pid: pt.id, pname: pt.name});
       toast('받은 일정을 채웠습니다. 확인하고 저장하세요.'); return;
     }
@@ -3632,7 +3642,7 @@
           else if (c.key === 'name') {
             putSpan(r, spans[i], l.name || '', 5);
             var lim = I.line[li];
-            if (lim) { var mw = spanPx(spans[i][0], spans[i][1]) - 8, ih = 64, iw = Math.round(ih * lim.w / lim.h); if (iw > mw * 0.5) { iw = Math.round(mw * 0.5); ih = Math.round(iw * lim.h / lim.w); } anchors.push({im: lim, col: spans[i][0], off: (mw - iw + 4) * 9525, row: r, rowOff: 3 * 9525, cx: iw * 9525, cy: ih * 9525}); heights[r] = Math.max(heights[r] || 0, Math.ceil(ih * 0.75) + 6); }
+            if (lim) { var mw = spanPx(spans[i][0], spans[i][1]) - 8, ih = Math.min(120, clampH(l.pich) || 64), iw = Math.round(ih * lim.w / lim.h); if (iw > mw * 0.5) { iw = Math.round(mw * 0.5); ih = Math.round(iw * lim.h / lim.w); } var ac = spans[i][0], ao = mw - iw + 4; while (ac < spans[i][1] && ao >= colPx(ac)) { ao -= colPx(ac); ac++; } /* 오프셋이 칸 폭을 넘지 않게 칸을 옮긴다 (Grok 3차) */ anchors.push({im: lim, col: ac, off: ao * 9525, row: r, rowOff: 3 * 9525, cx: iw * 9525, cy: ih * 9525}); heights[r] = Math.max(heights[r] || 0, Math.ceil(ih * 0.75) + 6); }
           }
           else if (c.key === 'spec') putSpan(r, spans[i], l.spec || '', 5);
           else if (c.key === 'note') putSpan(r, spans[i], l.note || '', 5);
@@ -3755,7 +3765,7 @@
       + fld('su', '제목', msg.subject, 'maxlength="120"', 'wide')
       + '<label class="wide"><span>본문 (고칠 수 있음)</span><textarea name="body" rows="6" maxlength="3000">' + esc(msg.body) + '</textarea></label>'
       + '<div class="wide lg-sendpv-h"><span>문서 미리보기 · 파일 <b id="lg-pdfname">' + esc(docFileName(d)) + '</b></span>' + zoomBar() + '<span class="lg-sendfiles">파일 받기: <button type="button" class="lg-link sm" data-send="jpg">사진</button><button type="button" class="lg-link sm" data-send="pdf">PDF</button><button type="button" class="lg-link sm" data-send="xlsx">엑셀</button><button type="button" class="lg-link sm" data-send="docx">워드</button></span></div>'
-      + (d.st !== 'void' ? '<p class="wide lg-mute lg-sendpv-tip">점선 칸을 눌러 바로 고치면 장부에도 저장됩니다 · 번호 칸(⋮⋮)을 끌어 순서 · 그림은 Ctrl+V</p>' : '') + '<div class="lg-sendpv" id="lg-sendpv"><div class="lg-sendpv-in" id="lg-sendpv-in"><iframe title="문서 미리보기 (눌러서 고치기)"' + (d.st === 'void' ? ' sandbox="" tabindex="-1"' : ' class="ed"') + '></iframe></div></div>'
+      + (d.st !== 'void' ? '<p class="wide lg-mute lg-sendpv-tip">점선 칸을 눌러 바로 고치면 장부에도 저장됩니다 · 번호 칸(⋮⋮)을 끌어 순서 · 그림은 Ctrl+V</p>' : '') + '<div class="lg-sendpv" id="lg-sendpv"><div class="lg-sendpv-in" id="lg-sendpv-in"><iframe title="문서 미리보기 (눌러서 고치기)"' + (d.st === 'void' ? ' sandbox="" tabindex="-1"' : ' sandbox="allow-same-origin allow-modals" class="ed"') + '></iframe></div></div>'
       + '<p class="lg-err wide" hidden></p>'
       + '<p class="lg-mute wide" id="lg-send-how">' + (MOBILE ? '"PDF 첨부해서 보내기"를 누르고 Gmail(또는 메일·카카오톡)을 고르면 PDF가 붙은 채로 열립니다.' : '"Gmail로 보내기"를 누르면 PDF 파일을 내려받고 Gmail 작성 창이 열립니다. 화면 아래·오른쪽 위에 뜬 PDF 파일을 Gmail 창에 끌어다 놓거나 클립(첨부) 단추로 붙인 뒤 보내기를 누르세요.') + ' 도구박스는 문서를 대신 보내거나 보관하지 않습니다.</p>'
       + '<div class="lg-fa lg-sendbtns"><button type="button" class="lg-btn" data-act="close">닫기</button>'
@@ -3799,7 +3809,7 @@
         var w = W, rec = byId('docs', d.id) || d, s1 = 0, s2 = 0; W = null;
         var nl = w._L.filter(function (l) { return String(l.name || '').trim() || num(l.qty) || num(l.price) || l.pic; }).map(function (l, i) {
           var q = num(l.qty), pr = Math.round(num(l.price)), c = calcLine(Math.abs(q), pr, w.vat || rec.vat), neg = rec.ret === 'y' || q < 0;
-          var o = strip(l); o.did = rec.id; o.n = i + 1; o.qty = neg ? -Math.abs(q) : q; o.price = pr; o.sup = neg ? -c.sup : c.sup; o.tax = neg ? -c.tax : c.tax; s1 += o.sup; s2 += o.tax; return o;
+          var o = strip(l); var pp = o.prod && byId('products', o.prod); if (pp && pp.name !== String(o.name || '').trim()) { var mp = S.products.filter(function (x) { return live(x) && x.name === String(o.name || '').trim() && String(x.spec || '') === String(o.spec || ''); })[0] || S.products.filter(function (x) { return live(x) && x.name === String(o.name || '').trim(); })[0]; o.prod = mp ? mp.id : ''; } /* 품명을 고치면 품목 연결도 다시 (Grok 3차) */ o.did = rec.id; o.n = i + 1; o.qty = neg ? -Math.abs(q) : q; o.price = pr; o.sup = neg ? -c.sup : c.sup; o.tax = neg ? -c.tax : c.tax; s1 += o.sup; s2 += o.tax; return o;
         });
         if (!nl.length) { toast('품목이 한 줄은 있어야 합니다. 고친 내용을 되돌렸습니다.', true); return redraw(); }
         var mmsg = moneyCheckMsg(rec, s1 + s2, w.pid || rec.pid);
@@ -3831,7 +3841,7 @@
           var k = (/:(\w+)$/.exec(f || '') || [])[1], l = lineOf(f); if (!l || !k) return;
           if (k.charAt(0) === 'x') { var xs = []; try { xs = JSON.parse(l.xvals || '[]'); } catch (e) {} if (!Array.isArray(xs)) xs = []; xs[+k.slice(1)] = v.slice(0, 60); l.xvals = JSON.stringify(xs.map(function (z) { return z || ''; })); }
           else if (k === 'qty' || k === 'price') l[k] = String(v).replace(/[^\d.\-]/g, '');
-          else l[k] = v;
+          else if (/^(name|spec|unit|note)$/.test(k)) l[k] = v; // 그 밖의 칸(완료·반품 등)은 보내기 창에서 바꾸지 않는다
         },
         pick: function (f, p) { var l = lineOf(f); if (!l) return; l.prod = p.id; if (!l.spec) l.spec = p.spec || ''; var pr = T0.side === 'sale' ? p.price : p.cost; if (pr && !num(l.price)) l.price = pr; if (!num(l.qty)) l.qty = 1; },
         img: function (f, files, el) {
@@ -4055,7 +4065,7 @@
   function openDemo() {
     mode = 'demo'; stale = false; lsSet(MODE_KEY, 'demo'); S = empty();
     try { var d = JSON.parse(lsGet(DEMO_KEY) || 'null'); if (d) { S.meta = Object.assign(S.meta, d.meta || {}); DATA.forEach(function (t) { S[t] = d[t] || []; }); } } catch (e) {}
-    var did = lsGet('dgb-ledger-demo-id'); if (!did) { did = uid('demo'); lsSet('dgb-ledger-demo-id', did); } evOnce('demo', did);
+    var did = lsGet('dgb-ledger-demo-id'); if (!did) { did = uid('demo'); lsSet('dgb-ledger-demo-id', did); } evOnce('demo', did); setTimeout(picGc, 5000);
     shell(); view = NAV.some(function (x) { return '#' + x[0] === location.hash; }) ? location.hash.slice(1) : 'home'; demoSave(); render(); loadSealData().then(function () { if (view === 'settings') render(); });
   }
   function migrate() {
@@ -4908,7 +4918,7 @@
     var p = byId('partners', ledP.id); if (!p) return; var a = tlTable(p);
     if (a.length < 2) { toast('내보낼 기록이 없습니다.', true); return; }
     if (kind === 'csv') {
-      var csv = '﻿' + a.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (/^[=+\-@\t\r]/.test(c)) c = "'" + c; return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
+      var csv = '﻿' + a.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (!/^-?\d[\d,]*(\.\d+)?$/.test(c) && /^[=+\-@\t\r]/.test(c)) c = "'" + c; return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
       var u = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'})), l = document.createElement('a'); l.href = u; l.download = tlName(p, 'csv'); document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
       toast((a.length - 1) + '건을 CSV로 저장했습니다.'); return;
     }
@@ -5342,23 +5352,27 @@
     try { var co = hrLs('dgb-lc-co', {}); ['coName:name', 'coCeo:ceo', 'coBrn:brn', 'coAddr:addr', 'coTel:tel'].forEach(function (x) { var a = x.split(':'); if (me[a[1]]) co[a[0]] = me[a[1]]; }); localStorage.setItem('dgb-lc-co', JSON.stringify(co)); } catch (e) {}
     try { if (me.name) localStorage.setItem('dgb-att-me-co', JSON.stringify({co: me.name})); } catch (e) {}
   }
+  var hrRetry = {};
   function hrSync() {
     if (!S.staff) S.staff = [];
     // 보낸 근로계약서마다 서명 상태를 확인하고, 서명된 계약은 직원 명부에 한 번만 넣는다
     var sent = hrLs('dgb-lc-sent', []); if (!sent.length || !(window.crypto && crypto.subtle)) return;
     sent.forEach(function (x) {
-      if (hrState[x.id] && hrState[x.id] !== 'err') return; hrState[x.id] = 'load';
+      var st0 = hrState[x.id]; if (st0 && !(st0 === 'err' && Date.now() - (hrRetry[x.id] || 0) > 60000)) return; hrState[x.id] = 'load'; hrRetry[x.id] = Date.now(); // 실패하면 1분 뒤에만 다시 (무한 요청 방지, Grok 2차)
       xapi('/api/esign/doc?id=' + x.id).then(function (r) {
         if (r.state === 'NOT_FOUND') { hrState[x.id] = 'gone'; return hrPaint(); }
         if (r.state !== 'OK') { hrState[x.id] = 'err'; return hrPaint(); }
         if (!r.signed) { hrState[x.id] = 'wait'; return hrPaint(); }
-        hrState[x.id] = 'signed';
-        if (S.staff.some(function (s) { return s.cid === x.id; })) return hrPaint();
-        return xopen(x.k, r.ct, r.iv).then(function (doc) {
+        return xopen(x.k, r.sct, r.siv).then(function (sg) { // 서명 본문을 풀어 형식을 확인한 뒤에만 '서명됨' (Grok 2차)
+          if (!sg || !String(sg.wn || '').trim() || !/^data:image\/png;base64,/.test(String(sg.ws || ''))) { hrState[x.id] = 'bad'; return hrPaint(); }
+          hrState[x.id] = 'signed';
+          if (S.staff.some(function (s) { return s.cid === x.id; })) return hrPaint();
+          return xopen(x.k, r.ct, r.iv).then(function (doc) {
           var d = doc.d || {}, rec = {id: uid('W'), name: d.wName || x.n, tel: d.wTel || '', job: d.job || '', ctype: d.type || x.t || '', start: d.start || '', end: d.end || '', paytype: d.payType || '', pay: num(d.pay), place: d.place || '', signed: r.sat > 0 ? new Date(r.sat * 1000 + 9 * 3600e3).toISOString().slice(0, 10) : today(), cid: x.id, memo: '', st: ''};
           if (S.staff.some(function (s) { return s.cid === x.id; })) return;
           S.staff.push(rec); touch('staff', rec); commit(); toast(rec.name + ' 님 근로계약 서명 확인 → 직원 명부에 넣었습니다.');
         }).then(hrPaint);
+        });
       }).catch(function () { hrState[x.id] = 'err'; hrPaint(); });
     });
   }
@@ -5451,7 +5465,9 @@
     return fetch('/api/att/site?id=' + encodeURIComponent(L.id), {cache: 'no-store', credentials: 'same-origin'}).then(attJson).then(function (r) {
       if (r.state !== 'OK') return {cfg: null, rows: [], gone: true};
       return attOpen(L.k, r.ct, r.iv).then(function (cfg) {
-        return fetch('/api/att/list', {method: 'POST', headers: {'content-type': 'application/json'}, credentials: 'same-origin', body: JSON.stringify({id: L.id, admin: L.a, from: d0, to: d1})}).then(attJson).then(function (q) {
+        var acc = [];
+        function page(after, k) { return fetch('/api/att/list', {method: 'POST', headers: {'content-type': 'application/json'}, credentials: 'same-origin', body: JSON.stringify({id: L.id, admin: L.a, from: d0, to: d1, after: after})}).then(attJson).then(function (q) { if (q.state === 'OK') { acc = acc.concat(q.rows || []); if (q.more && k < 30 && q.next > after) return page(q.next, k + 1); q.rows = acc; } return q; }); }
+        return page(0, 0).then(function (q) {
           if (q.state !== 'OK') return {cfg: cfg, rows: []};
           return Promise.all((q.rows || []).map(function (x) { return attOpen(L.k, x.ct, x.iv).then(function (o) { o.ts = x.ts; o.src = L.id; return o; }, function () { return null; }); })).then(function (rows) { return {cfg: cfg, rows: rows.filter(Boolean)}; });
         });
@@ -5623,7 +5639,7 @@
     var staff = S.staff.filter(live).filter(function (s) { return hf === 'all' || (hf === 'site' ? onSite(s) : !onSite(s)); }).filter(function (s) { return !qq || hit(s.name + ' ' + s.job + ' ' + s.place + ' ' + s.tel, qq); }).sort(function (a, b) { return String(b.start).localeCompare(String(a.start)); });
     var nHq = S.staff.filter(function (s) { return live(s) && !onSite(s); }).length, nSite = S.staff.filter(function (s) { return live(s) && onSite(s); }).length;
     var t = today(), active = S.staff.filter(function (s) { return live(s) && (!s.end || s.end >= t); }).length, wait = sent.filter(function (x) { return hrState[x.id] === 'wait'; }).length;
-    var stLabel = function (k) { return {load: '<span class="lg-b gray">확인 중</span>', wait: '<span class="lg-b blue">서명 대기</span>', signed: '<span class="lg-b green">서명 완료</span>', gone: '<span class="lg-b gray">만료(30일)</span>', err: '<span class="lg-b gray">확인 실패</span>'}[k] || '<span class="lg-b gray">확인 중</span>'; };
+    var stLabel = function (k) { return {load: '<span class="lg-b gray">확인 중</span>', wait: '<span class="lg-b blue">서명 대기</span>', signed: '<span class="lg-b green">서명 완료</span>', gone: '<span class="lg-b gray">만료(30일)</span>', err: '<span class="lg-b gray">확인 실패</span>', bad: '<span class="lg-b red">서명 내용 이상</span>'}[k] || '<span class="lg-b gray">확인 중</span>'; };
     return '<div class="lg-stats">' + stat('본사 직원', nHq + '명', '근무 중 ' + active + '명(전체)') + stat('서명 대기', wait + '건', '보낸 계약서 ' + sent.length + '건', wait ? 'b' : '') + stat('현장 근로자', nSite + '명', '현장 메뉴에서 관리') + '</div>'
       + '<div class="lg-toolbar"><div class="lg-chips" role="group" aria-label="보기">' + [['hq', '본사 ' + nHq], ['site', '현장 근로자 ' + nSite], ['all', '전체']].map(function (c) { return '<button type="button" data-act="hr-f" data-v="' + c[0] + '" aria-pressed="' + (hf === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' + search('이름·직종·현장·전화 검색') + '<div class="lg-acts"><a class="lg-btn" href="#site">' + ico('site') + '현장으로</a><a class="lg-btn pri" href="/labor-contract/" target="_blank" rel="noopener">' + ico('plus') + '근로계약서 보내기</a></div></div>'
       + '<section class="lg-card flush"><h3 class="lg-ch">' + (hf === 'site' ? '현장 근로자' : hf === 'all' ? '직원 명부 (전체)' : '본사 직원 명부') + ' <small>서명이 끝난 근로계약은 자동으로 들어옵니다 · 근무장소가 현장 이름과 같으면 현장 근로자</small></h3>' + (staff.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>성명</th><th>계약</th><th>직종·현장</th><th>기간</th><th class="n">임금</th><th>서명일</th></tr></thead><tbody>' + staff.map(function (s) {
@@ -5682,7 +5698,7 @@
     $('#lg-wf').onsubmit = function (e) {
       e.preventDefault(); var v = formVals(this);
       if (!v.name) return err(this, '성명을 적어 주세요.');
-      if (/\d{6}\s*-?\s*[1-4]\d{6}/.test(JSON.stringify(v))) return err(this, '주민등록번호처럼 보이는 숫자가 있습니다. 지워 주세요.');
+      if (/\d{6}\s*-?\s*[1-8]\d{6}/.test(JSON.stringify(v))) return err(this, '주민등록번호처럼 보이는 숫자가 있습니다. 지워 주세요.');
       if (v.end && v.start && v.end < v.start) return err(this, '종료일이 시작일보다 빠릅니다.');
       var rec = s.id ? s : {id: uid('W'), signed: '', cid: '', st: ''};
       ['name', 'tel', 'job', 'ctype', 'place', 'start', 'end', 'paytype', 'memo'].forEach(function (k) { rec[k] = v[k] || ''; }); rec.pay = num(v.pay);
@@ -5692,7 +5708,7 @@
   }
   function staffCsv() {
     var a = [['성명', '연락처', '계약', '직종', '근무장소', '시작일', '종료일', '임금형태', '임금', '서명일', '메모']].concat(S.staff.filter(live).map(function (s) { return [s.name, s.tel, LC_TYPES[s.ctype] || s.ctype, s.job, s.place, s.start, s.end, s.paytype, num(s.pay), s.signed, s.memo]; }));
-    var csv = '﻿' + a.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (/^[=+\-@\t\r]/.test(c)) c = "'" + c; return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
+    var csv = '﻿' + a.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (!/^-?\d[\d,]*(\.\d+)?$/.test(c) && /^[=+\-@\t\r]/.test(c)) c = "'" + c; return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
     var u = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'})), l = document.createElement('a'); l.href = u; l.download = '직원명부_' + today().replace(/-/g, '') + '.csv'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
   }
   // ---------- 출석부 (학원·문화센터·교습소, 2026-11-19) ----------
@@ -5710,6 +5726,7 @@
   function attOf(cid, sid, d) { for (var i = S.attn.length - 1; i >= 0; i--) { var a = S.attn[i]; if (a.cid === cid && a.sid === sid && a.date === d && live(a)) return a; } return null; }
   function attCount(sid, from, to, cid) { var o = {o: 0, l: 0, e: 0, x: 0}; S.attn.forEach(function (a) { if (live(a) && a.sid === sid && (!cid || a.cid === cid) && a.date >= from && a.date <= to && o[a.mark] != null) o[a.mark]++; }); return o; }
   function feePaid(sid, mon) { return S.fees.filter(function (f) { return live(f) && f.sid === sid && f.mon === mon; }); }
+  function feeDone(s, mon) { var due = stuFee(s), got = feePaid(s.id, mon).reduce(function (a, f) { return a + num(f.amt); }, 0); return {got: got, due: due, full: due > 0 ? got >= due : got > 0, left: Math.max(0, due - got)}; } // 일부만 낸 것은 완납으로 보지 않는다 (Grok 2차)
   function stuFee(s) { var t = 0; stuCls(s).forEach(function (cid) { var c = byId('classes', cid); if (c && live(c)) t += num(c.fee); }); return t; }
   function vClass() {
     acadInit();
@@ -5719,7 +5736,7 @@
     var c = byId('classes', clsSel), t = today(), mon = clsM;
     var studs = S.students.filter(function (s) { return live(s) && s.state !== 'out'; });
     var inCls = c ? studs.filter(function (s) { return stuCls(s).indexOf(c.id) >= 0; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); }) : [];
-    var unpaid = studs.filter(function (s) { return s.state !== 'pause' && stuFee(s) > 0 && !feePaid(s.id, t.slice(0, 7)).length; });
+    var unpaid = studs.filter(function (s) { return s.state !== 'pause' && stuFee(s) > 0 && !feeDone(s, t.slice(0, 7)).full; });
     var todayN = 0, todayO = 0; S.attn.forEach(function (a) { if (live(a) && a.date === t && ATT_MARK[a.mark]) { todayN++; if (a.mark !== 'x') todayO++; } });
     var dates = c ? monDates(mon, c) : [];
     var grid = !c ? '' : (inCls.length ? '<div class="lg-tw"><table class="lg-att"><thead><tr><th class="nm">이름</th>' + dates.map(function (x) { return '<th class="' + (x.d === t ? 'td' : '') + (x.w === '일' ? ' sun' : x.w === '토' ? ' sat' : '') + '"><b>' + x.n + '</b><small>' + x.w + '</small></th>'; }).join('') + '<th class="sm">출석</th><th class="sm">결석</th></tr></thead><tbody>'
@@ -5741,7 +5758,7 @@
       + '</div>' + (cls.length ? grid : '<div class="lg-empty"><b>먼저 강좌(반)를 만드세요</b><p>예: 초등 영어 A반 · 월수금 · 16:00 · 수강료 150,000원</p><button type="button" class="lg-btn pri" data-act="cls-new">' + ico('plus') + '강좌 만들기</button></div>') + '</section>'
       + '<section class="lg-card flush"><h3 class="lg-ch">수강생 명부 <small>이름을 누르면 이력카드(출결·수강료·상담 기록)</small></h3>' + (rows.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>이름</th><th>강좌</th><th>보호자·연락처</th><th>등록일</th><th class="n">이번 달 출석</th><th>이번 달 수강료</th><th>상태</th></tr></thead><tbody>' + rows.map(function (s) {
         var cc = attCount(s.id, mon + '-01', mon + '-31'), fee = stuFee(s), paid = feePaid(s.id, t.slice(0, 7)), cn = stuCls(s).map(function (id) { var x = byId('classes', id); return x && live(x) ? x.name : ''; }).filter(Boolean).join(', ');
-        return '<tr class="lg-row' + (s.state === 'out' ? ' void' : '') + '" data-act="stu-card" data-id="' + esc(s.id) + '" tabindex="0"><td class="c-main"><b>' + esc(s.name) + '</b><small class="c-meta">' + esc(cn || '강좌 없음') + (s.gtel || s.tel ? ' · ' + esc(s.gtel || s.tel) : '') + (fee ? ' · 이번 달 수강료 ' + (paid.length ? '납부' : '미납') : '') + '</small></td><td class="c-no">' + esc(cn || '—') + '</td><td class="c-no">' + esc([s.gname, s.gtel || s.tel].filter(Boolean).join(' · ') || '—') + '</td><td class="c-date">' + dot(s.start) + '</td><td class="n c-amt"><b>' + (cc.o + cc.l + cc.e) + '</b><small> / 결석 ' + cc.x + '</small></td><td class="c-no">' + (fee ? (paid.length ? '<span class="lg-b green">납부</span>' : '<button type="button" class="lg-btn sm" data-act="fee-quick" data-id="' + esc(s.id) + '">' + won(fee) + '원 받음</button>') : '—') + '</td><td class="c-st"><span class="lg-b ' + (s.state === 'out' ? 'gray">퇴원' : s.state === 'pause' ? 'amber">휴원' : 'green">수강') + '</span></td></tr>';
+        return '<tr class="lg-row' + (s.state === 'out' ? ' void' : '') + '" data-act="stu-card" data-id="' + esc(s.id) + '" tabindex="0"><td class="c-main"><b>' + esc(s.name) + '</b><small class="c-meta">' + esc(cn || '강좌 없음') + (s.gtel || s.tel ? ' · ' + esc(s.gtel || s.tel) : '') + (fee ? ' · 이번 달 수강료 ' + ((function (fd) { return fd.full ? '납부' : fd.got > 0 ? '일부(' + won(fd.left) + '원 남음)' : '미납'; })(feeDone(s, t.slice(0, 7)))) : '') + '</small></td><td class="c-no">' + esc(cn || '—') + '</td><td class="c-no">' + esc([s.gname, s.gtel || s.tel].filter(Boolean).join(' · ') || '—') + '</td><td class="c-date">' + dot(s.start) + '</td><td class="n c-amt"><b>' + (cc.o + cc.l + cc.e) + '</b><small> / 결석 ' + cc.x + '</small></td><td class="c-no">' + (fee ? (feeDone(s, t.slice(0, 7)).full ? '<span class="lg-b green">납부</span>' : '<button type="button" class="lg-btn sm" data-act="fee-quick" data-id="' + esc(s.id) + '">' + won(fee) + '원 받음</button>') : '—') + '</td><td class="c-st"><span class="lg-b ' + (s.state === 'out' ? 'gray">퇴원' : s.state === 'pause' ? 'amber">휴원' : 'green">수강') + '</span></td></tr>';
       }).join('') + '</tbody></table></div>' : '<div class="lg-empty">' + (qq ? '조건에 맞는 수강생이 없습니다.' : '아직 수강생이 없습니다.') + '</div>') + '</section>';
   }
   function clsForm(c) {
@@ -5773,7 +5790,7 @@
       + '<div class="lg-fa">' + (s.id ? '<button type="button" class="lg-btn danger" data-act="stu-del" data-id="' + esc(s.id) + '">삭제</button>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
     $('#lg-suf').onsubmit = function (e) {
       e.preventDefault(); var v = formVals(this); if (!v.name) return err(this, '이름을 적어 주세요.');
-      if (/\d{6}\s*-?\s*[1-4]\d{6}/.test(JSON.stringify(v))) return err(this, '주민등록번호처럼 보이는 숫자가 있습니다. 지워 주세요.');
+      if (/\d{6}\s*-?\s*[1-8]\d{6}/.test(JSON.stringify(v))) return err(this, '주민등록번호처럼 보이는 숫자가 있습니다. 지워 주세요.');
       var rec = s.id ? s : {id: uid('U'), st: ''};
       ['name', 'tel', 'gname', 'gtel', 'org', 'start', 'state', 'memo'].forEach(function (k) { rec[k] = v[k] || ''; });
       rec.cids = cls.filter(function (c) { return v['c_' + c.id]; }).map(function (c) { return c.id; }).join(',');
@@ -5823,7 +5840,7 @@
     return {dates: dates, rows: studs.map(function (s) { var o = 0, x = 0; var cells = dates.map(function (d) { var a = attOf(c.id, s.id, d.d), mk = a ? a.mark : ''; if (mk === 'x') x++; else if (mk) o++; return mk ? ATT_MARK[mk][1] : ''; }); return {s: s, cells: cells, o: o, x: x}; })};
   }
   function dlCsv(rows, name) {
-    var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (/^[=+\-@\t\r]/.test(c)) c = "'" + c; return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
+    var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (!/^-?\d[\d,]*(\.\d+)?$/.test(c) && /^[=+\-@\t\r]/.test(c)) c = "'" + c; return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
     var u = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'})), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
   }
   function acadAct(act, b, id) {
@@ -6030,6 +6047,7 @@
       case 'migrate': migrate(); break;
       case 'wipe': if (saving || pendingCount()) { toast('아직 시트에 저장하지 않은 내용이 있습니다. "저장됨" 표시가 뜬 뒤 다시 눌러 주세요.', true); break; }
         if (confirm('이 브라우저에 남은 장부 사본, 구글 연결 정보, AI 키를 지울까요? 구글 시트의 장부는 그대로 남습니다.')) { wipeLocal(); exitApp(); toast('이 브라우저에서 장부 사본을 지웠습니다.'); } break;
+      case 'local-wipe': if (confirm('이 브라우저에 남은 출퇴근·근로계약·사진대지 링크와 임시저장을 지울까요?\n지운 링크의 출퇴근 기록은 이 브라우저에서 더 볼 수 없습니다(근로자 링크는 계속 작동).')) { var wk = [], wre = /^dgb-(att-|lc-|ps-|photo-sheet|draft|ledger-draft|ledger-in$|ledger-pics)/; try { for (var wi = 0; wi < localStorage.length; wi++) { var kk = localStorage.key(wi); if (kk && wre.test(kk)) wk.push(kk); } wk.forEach(function (kk) { localStorage.removeItem(kk); }); sessionStorage.clear(); } catch (e) {} toast(wk.length + '개 항목을 지웠습니다.'); render(); } break; // 공용 PC 흔적 지우기 (Grok 1차)
       case 'demo-reset': if (confirm('체험 데이터를 모두 지울까요? 되돌릴 수 없습니다.')) { lsDel(DEMO_KEY); openDemo(); toast('체험 데이터를 지웠습니다.'); } break;
       case 'reauth': tok = null; tokSave(); getToken().then(function () { if (stale) openSheet(sheetId, sheetName); else flush(); }).catch(function (x) { toast(gErr(x), true); }); break;
       case 'retry': fails = 0; flush(); break;
