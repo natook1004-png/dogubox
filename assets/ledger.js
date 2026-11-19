@@ -781,7 +781,40 @@
   function ico(k, cls) { return '<svg class="lg-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON[k] || '') + '</svg>'; }
   var NAV = [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처'], ['items', '품목·재고'], ['pays', '수금·지급'], ['ex', '비용·영수증'], ['reports', '보고서'], ['cal', '일정'], ['hr', '인사·현장'], ['class', '출석부'], ['settings', '설정']];
   var TITLE = {home: '오늘의 장부', sales: '판매', buy: '구매', partners: '거래처', items: '품목·재고', pays: '수금·지급', ex: '비용·영수증', reports: '보고서', cal: '일정·메모', hr: '인사·현장', class: '출석부·수강생', settings: '설정'};
-  var NEWS = [['file', '파일로 등록 (엑셀·사진·PDF)', 'up'], ['quote', '견적서', 'sales'], ['stmt', '거래명세서', 'sales'], ['po', '발주서', 'buy'], ['rcpt', '입고', 'buy'], ['pin', '수금 (받은 돈)', 'pays'], ['pout', '지급 (준 돈)', 'pays'], ['partner', '거래처', 'partners'], ['item', '품목', 'items'], ['exb', '비용 (영수증)', 'ex'], ['exs', '카드·현금 매출', 'ex'], ['cal', '일정 메모', 'cal']];
+  // 홈 바로가기: 자주 쓰는 양식을 고르고 순서를 바꾼다(이 브라우저에 기억)
+  var QUICK_ALL = [['stmt', '거래명세서'], ['quote', '견적서'], ['pin', '수금'], ['pout', '지급'], ['po', '발주서'], ['rcpt', '입고'], ['exb', '비용'], ['exs', '카드·현금 매출'], ['partner', '거래처'], ['item', '품목'], ['ship', '운송장(택배)'], ['cal', '일정 메모'], ['file', '파일로 등록'], ['stu', '수강생'], ['class', '출석부'], ['hr', '인사·현장']];
+  var QUICK_DEF = ['stmt', 'quote', 'pin', 'po', 'exb', 'partner'];
+  function quickList() { var a = []; try { a = JSON.parse(lsGet('dgb-ledger-quick') || 'null'); } catch (e) {} if (!Array.isArray(a)) a = QUICK_DEF; var ok = QUICK_ALL.map(function (q) { return q[0]; }); return a.filter(function (k) { return ok.indexOf(k) >= 0; }); }
+  function quickLabel(k) { var q = QUICK_ALL.filter(function (x) { return x[0] === k; })[0]; return q ? q[1] : k; }
+  function quickBar() {
+    return '<div class="lg-quick">' + quickList().map(function (k, i) { return '<button type="button" class="lg-btn' + (i ? '' : ' pri') + '" data-act="new" data-what="' + k + '">' + ico(k === 'class' || k === 'hr' ? k : 'plus') + esc(quickLabel(k)) + '</button>'; }).join('')
+      + '<button type="button" class="lg-btn lg-qedit" data-act="quick-edit" title="자주 쓰는 양식 고르기·순서 바꾸기" aria-label="바로가기 편집">' + ico('settings') + '편집</button></div>';
+  }
+  function quickEdit() {
+    var cur = quickList();
+    function body() {
+      var rest = QUICK_ALL.filter(function (q) { return cur.indexOf(q[0]) < 0; });
+      return '<p class="lg-mute wide">홈 위쪽에 놓을 버튼을 고르세요. 맨 위 버튼이 진하게 보입니다. 이 브라우저에 기억합니다.</p>'
+        + '<ol class="wide lg-qlist">' + cur.map(function (k, i) { return '<li><b>' + esc(quickLabel(k)) + '</b><span><button type="button" class="lg-btn sm" data-q="up" data-k="' + k + '"' + (i ? '' : ' disabled') + ' aria-label="위로">↑</button><button type="button" class="lg-btn sm" data-q="down" data-k="' + k + '"' + (i < cur.length - 1 ? '' : ' disabled') + ' aria-label="아래로">↓</button><button type="button" class="lg-btn sm danger" data-q="del" data-k="' + k + '">빼기</button></span></li>'; }).join('') + '</ol>'
+        + (rest.length ? '<div class="wide"><b>더 넣기</b><div class="lg-qadd">' + rest.map(function (q) { return '<button type="button" class="lg-btn sm" data-q="add" data-k="' + q[0] + '">+ ' + esc(q[1]) + '</button>'; }).join('') + '</div></div>' : '')
+        + '<div class="lg-fa"><button type="button" class="lg-btn" data-q="reset">처음대로</button><button type="button" class="lg-btn pri" data-act="close">다 됐어요</button></div>';
+    }
+    openModal(dlgHead('바로가기 편집', '자주 쓰는 양식 추가·빼기·순서') + '<div class="lg-form" id="lg-qe">' + body() + '</div>');
+    $('#lg-qe').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-q]'); if (!b) return; var q = b.getAttribute('data-q'), k = b.getAttribute('data-k'), i = cur.indexOf(k);
+      if (q === 'add' && cur.length < 10) cur.push(k); else if (q === 'add') { toast('바로가기는 10개까지입니다.', true); return; }
+      else if (q === 'del') cur.splice(i, 1); else if (q === 'up' && i > 0) { cur.splice(i, 1); cur.splice(i - 1, 0, k); } else if (q === 'down' && i >= 0 && i < cur.length - 1) { cur.splice(i, 1); cur.splice(i + 1, 0, k); } else if (q === 'reset') cur = QUICK_DEF.slice();
+      lsSet('dgb-ledger-quick', JSON.stringify(cur)); $('#lg-qe').innerHTML = body(); if (view === 'home') render();
+    });
+  }
+  function shipPick() { // 운송장: 어느 문서에 붙일지 고른다
+    var list = S.docs.filter(function (d) { return live(d) && (d.type === 'stmt' || d.type === 'po' || d.type === 'rcpt'); }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 30);
+    openModal(dlgHead('운송장 · 문서 고르기', '택배로 보낸(받은) 거래명세서·발주서·입고를 고르세요') + '<div class="lg-form"><input type="search" class="wide" id="lg-shq" placeholder="거래처·문서번호 찾기" aria-label="문서 찾기"><ul class="wide lg-shl" id="lg-shl"></ul><div class="lg-fa"><button type="button" class="lg-btn" data-act="close">닫기</button></div></div>');
+    function paint() { var q = $('#lg-shq').value.trim(); var a = list.filter(function (d) { return !q || hit(d.pname + ' ' + d.no, q.toLowerCase()); }); $('#lg-shl').innerHTML = a.length ? a.map(function (d) { return '<li><button type="button" class="lg-row" data-sh="' + esc(d.id) + '"><span>' + dot(d.date) + '</span> <b>' + esc(d.pname || '') + '</b> <small>' + esc(DOCT[d.type].nm) + ' ' + esc(d.no) + (d.track ? ' · 송장 ' + esc(d.track) : '') + '</small></button></li>'; }).join('') : '<li class="lg-mute">문서가 없습니다. 먼저 거래명세서나 발주서를 만드세요.</li>'; }
+    paint(); $('#lg-shq').oninput = paint;
+    $('#lg-shl').onclick = function (e) { var b = e.target.closest('[data-sh]'); if (b) shipForm(byId('docs', b.getAttribute('data-sh'))); };
+  }
+  var NEWS = [['file', '파일로 등록 (엑셀·사진·PDF)', 'up'], ['quote', '견적서', 'sales'], ['stmt', '거래명세서', 'sales'], ['po', '발주서', 'buy'], ['rcpt', '입고', 'buy'], ['pin', '수금 (받은 돈)', 'pays'], ['pout', '지급 (준 돈)', 'pays'], ['partner', '거래처', 'partners'], ['item', '품목', 'items'], ['exb', '비용 (영수증)', 'ex'], ['exs', '카드·현금 매출', 'ex'], ['cal', '일정 메모', 'cal'], ['ship', '운송장 (택배)', 'buy'], ['stu', '수강생', 'class']];
   function setSave(s, extra) {
     saveState = s;
     var T = {saved: ['저장됨', 'ok'], pending: ['저장 대기', ''], saving: ['저장 중…', ''], retry: ['다시 시도 중…', 'warn'], auth: ['구글 연결 필요', 'bad'], error: ['저장 실패', 'bad'], demo: ['체험 모드', 'demo']};
@@ -893,7 +926,7 @@
     var first = !S.partners.length && !S.docs.length;
     var diff = saleP ? Math.round((sale - saleP) / saleP * 100) : null;
     return '<div class="lg-hello"><div><h3>' + esc(S.meta.name || '내 회사') + ' 장부</h3><p>받을 돈 <b>' + won(ar) + '원</b>' + (over.length ? ' · <span class="red">연체 ' + over.length + '곳</span>' : '') + ' · 챙길 일 ' + todo.length + '건</p></div>'
-      + '<div class="lg-quick"><button type="button" class="lg-btn pri" data-act="doc-new" data-type="stmt">' + ico('plus') + '거래명세서</button><button type="button" class="lg-btn" data-act="doc-new" data-type="quote">' + ico('plus') + '견적서</button><button type="button" class="lg-btn" data-act="pay-new" data-kind="in">' + ico('plus') + '수금</button><button type="button" class="lg-btn" data-act="doc-new" data-type="po">' + ico('plus') + '발주서</button><button type="button" class="lg-btn" data-act="ex-new" data-side="buy">' + ico('plus') + '비용</button><button type="button" class="lg-btn" data-act="partner-new">' + ico('plus') + '거래처</button></div></div>'
+      + quickBar() + '</div>'
       + (first ? '<div class="lg-guide"><div><b>처음이세요? 3단계면 됩니다</b><ol><li><button type="button" class="lg-link" data-act="settings-co">회사 정보</button> 넣기 — 인쇄되는 문서에 들어갑니다</li><li><button type="button" class="lg-link" data-act="partner-new">거래처</button> 추가 — 엑셀에서 붙여넣어도 됩니다</li><li><button type="button" class="lg-link" data-act="doc-new" data-type="stmt">거래명세서</button> 쓰기 — 받을 돈이 자동 계산됩니다</li></ol></div>' + (mode === 'demo' ? '<button type="button" class="lg-btn" data-act="sample">예시 데이터로 둘러보기</button>' : '') + '</div>' : '')
       + '<div class="lg-kpi">'
       + kpi('sales', 'g', '이번 달 매출', man(sale) + '원', diff == null ? '공급가액 · 거래명세서 기준' : (diff >= 0 ? '<em class="up">' + ico('up') + '지난달 대비 +' + diff + '%</em>' : '<em class="dn">' + ico('down') + '지난달 대비 −' + Math.abs(diff) + '%</em>'))
@@ -5255,7 +5288,8 @@
       case 'g-start': sheetPicker(); break;
       case 'exit': closeModal(); exitApp(); break;
       case 'new-menu': var mn = $('#lg-newmenu'); mn.hidden = !mn.hidden; b.setAttribute('aria-expanded', String(!mn.hidden)); if (!mn.hidden) { var f0 = mn.querySelector('button'); if (f0) f0.focus(); } break;
-      case 'new': closeMenu(); var w = b.getAttribute('data-what'); if (w === 'file') smartForm(); else if (DOCT[w]) docForm(w); else if (w === 'pin' || w === 'pout') payForm({kind: w === 'pin' ? 'in' : 'out'}); else if (w === 'partner') partnerForm(); else if (w === 'item') itemForm(); else if (w === 'cal') calForm({date: today()}); else if (w === 'exb' || w === 'exs') exForm({side: w === 'exs' ? 'sale' : 'buy'}); break;
+      case 'new': closeMenu(); var w = b.getAttribute('data-what'); if (w === 'file') smartForm(); else if (DOCT[w]) docForm(w); else if (w === 'pin' || w === 'pout') payForm({kind: w === 'pin' ? 'in' : 'out'}); else if (w === 'partner') partnerForm(); else if (w === 'item') itemForm(); else if (w === 'cal') calForm({date: today()}); else if (w === 'exb' || w === 'exs') exForm({side: w === 'exs' ? 'sale' : 'buy'}); else if (w === 'ship') shipPick(); else if (w === 'stu') acadAct('stu-new'); else if (w === 'class' || w === 'hr') go(w); break;
+      case 'quick-edit': quickEdit(); break;
       case 'more': openModal(dlgHead('더보기') + '<div class="lg-morelist">' + [['items', '품목·재고'], ['pays', '수금·지급'], ['ex', '비용·영수증'], ['reports', '보고서'], ['cal', '일정·메모'], ['settings', '설정']].map(function (n) { return '<a href="#' + n[0] + '">' + ico(n[0] === 'reports' ? 'chart' : n[0]) + n[1] + '</a>'; }).join('') + (mode === 'sheet' ? '<a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">' + ico('sheet') + '구글 시트 열기 ↗</a>' : '') + '<button type="button" data-act="exit">' + ico('out') + '도구박스로 나가기</button></div>'); break;
       case 'g-open': openSheet(id, b.getAttribute('data-name')); break;
       case 'demo': openDemo(); break;
