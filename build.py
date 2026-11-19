@@ -205,6 +205,7 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
     ld_html = ''.join(f'<script type="application/ld+json">{ld_dump(x)}</script>' for x in lds_obj)
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.className+=" embed"</script><style>html.embed .yh-top,html.embed footer,html.embed .yh-bc,html.embed .yh-after,html.embed .g-toc{{display:none!important}}html.embed body{{background:#fff}}</style>
 <title>{t}</title>
 <meta name="description" content="{d}">
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#111827">
