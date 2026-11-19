@@ -20,8 +20,8 @@
       f: ['id', 'kind', 'name', 'brn', 'ceo', 'contact', 'tel', 'email', 'addr', 'term', 'memo', 'st', 'at', 'biz', 'item']},
     products: {t: '품목', h: ['ID', '품목코드', '품명', '규격', '단위', '매입단가', '판매단가', '기초재고', '안전재고', '메모', '상태', '등록일'],
       f: ['id', 'code', 'name', 'spec', 'unit', 'cost', 'price', 'open', 'safe', 'memo', 'st', 'at']},
-    docs: {t: '전표', h: ['ID', '종류', '번호', '날짜', '거래처ID', '거래처', '부가세', '공급가액', '세액', '합계', '원전표ID', '상태', '결제기한', '메모', '제목', '부제목', '작성자', '작성자번호', '받는분', '받는분번호', '추가칸', '추가항목', '칸순서', '반품', '반품원전표ID', '반품사유', '택배사', '송장번호', '보낸링크', '사진', '요청링크'],
-      f: ['id', 'type', 'no', 'date', 'pid', 'pname', 'vat', 'sup', 'tax', 'total', 'src', 'st', 'due', 'memo', 'title', 'sub', 'wname', 'wtel', 'rname', 'rtel', 'xcols', 'xrows', 'xorder', 'ret', 'rsrc', 'rwhy', 'ship', 'track', 'share', 'pics', 'req']},
+    docs: {t: '전표', h: ['ID', '종류', '번호', '날짜', '거래처ID', '거래처', '부가세', '공급가액', '세액', '합계', '원전표ID', '상태', '결제기한', '메모', '제목', '부제목', '작성자', '작성자번호', '받는분', '받는분번호', '추가칸', '추가항목', '칸순서', '반품', '반품원전표ID', '반품사유', '택배사', '송장번호', '보낸링크', '사진', '요청링크', '받는곳등록번호', '받는곳대표', '받는곳주소', '받는곳업태', '받는곳종목'],
+      f: ['id', 'type', 'no', 'date', 'pid', 'pname', 'vat', 'sup', 'tax', 'total', 'src', 'st', 'due', 'memo', 'title', 'sub', 'wname', 'wtel', 'rname', 'rtel', 'xcols', 'xrows', 'xorder', 'ret', 'rsrc', 'rwhy', 'ship', 'track', 'share', 'pics', 'req', 'pbrn', 'pceo', 'paddr', 'pbiz', 'pitem']},
     lines: {t: '전표품목', h: ['전표ID', '순번', '품목ID', '품명', '규격', '수량', '단가', '공급가액', '세액', '비고', '추가값', '사진', '사진높이'],
       f: ['did', 'n', 'prod', 'name', 'spec', 'qty', 'price', 'sup', 'tax', 'note', 'xvals', 'pic', 'pich']},
     pays: {t: '수금지급', h: ['ID', '날짜', '구분', '거래처ID', '거래처', '금액', '방법', '전표ID', '메모', '상태', '보낸링크'],
@@ -61,7 +61,7 @@
   };
   var DEC = {};
   Object.keys(ENC).forEach(function (t) { DEC[t] = {}; Object.keys(ENC[t]).forEach(function (k) { var m = {}; Object.keys(ENC[t][k]).forEach(function (c) { m[ENC[t][k][c]] = c; }); DEC[t][k] = m; }); });
-  var INFO = [['name', '회사명'], ['brn', '사업자번호'], ['ceo', '대표자'], ['addr', '주소'], ['biz', '업태'], ['item', '종목'], ['tel', '전화'], ['email', '이메일'], ['bank', '입금계좌'], ['schema', '형식버전'], ['seal', '날인파일ID'], ['xcols', '기본추가칸'], ['sealoff', '날인끄기'], ['xorder', '기본칸순서']];
+  var INFO = [['name', '회사명'], ['brn', '사업자번호'], ['ceo', '대표자'], ['addr', '주소'], ['biz', '업태'], ['item', '종목'], ['tel', '전화'], ['email', '이메일'], ['bank', '입금계좌'], ['schema', '형식버전'], ['seal', '날인파일ID'], ['xcols', '기본추가칸'], ['sealoff', '날인끄기'], ['xorder', '기본칸순서'], ['blankmark', '빈칸노랑표시']];
   var DOCT = {
     quote: {nm: '견적서', short: '견적', side: 'sale', pre: 'Q', title: '견   적   서', say: '아래와 같이 견적합니다.'},
     stmt: {nm: '거래명세서', short: '명세서', side: 'sale', pre: 'S', title: '거 래 명 세 서', say: '아래와 같이 공급(거래)합니다.'},
@@ -1030,6 +1030,7 @@
       + fld('tel', '전화', m.tel, 'maxlength="30"') + fld('addr', '사업장 주소', m.addr, 'maxlength="120"', 'wide') + fld('biz', '업태', m.biz, 'maxlength="40"') + fld('item', '종목', m.item, 'maxlength="40"')
       + fld('email', '이메일', m.email, 'type="email" maxlength="80"') + fld('bank', '입금 계좌 (문서에 표시)', m.bank, 'maxlength="60" placeholder="예: OO은행 123-456-7890 (예금주)"', 'wide')
       + '<label class="wide lg-chk sm"><input type="checkbox" id="lg-co-seal"' + (sealWant() ? ' checked' : '') + '><span>문서에 날인 찍기</span></label>'
+      + '<label class="wide lg-chk sm"><input type="checkbox" id="lg-co-blank"' + ((S.meta || {}).blankmark !== 'off' ? ' checked' : '') + '><span>인쇄·PDF에서 빈 칸을 연한 노랑으로 표시 (손으로 쓸 칸)</span></label>'
       + '<div class="lg-fa"><button class="lg-btn pri" type="submit">회사 정보 저장</button></div></form></section>'
       + '<section class="lg-card"><div class="lg-ch"><h3>날인</h3><span class="lg-mute">구글 드라이브 장부 폴더(체험은 이 브라우저)에만 저장</span></div>'
       + '<p id="lg-seal-setpv" class="lg-sealpv">' + (sealSafeDataUrl(sealDataUrl) ? '<img src="' + sealSafeDataUrl(sealDataUrl) + '" alt="날인 미리보기" width="96" height="96">' : '<span class="lg-mute">등록된 날인 없음</span>') + '</p>'
@@ -1205,6 +1206,14 @@
     e.preventDefault(); embedTool(h);
   }, true);
   window.addEventListener('storage', function (e) { if (e.key === 'dgb-ps-log' && mode) { try { psSync(); } catch (x) {} } });
+  // 금액 칸은 어디서든 쓰는 동안 1,000,000처럼 쉼표 (2026-11-19). 이미 lg-num으로 처리하는 칸은 그대로 둔다.
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || t.tagName !== 'INPUT' || t.classList.contains('lg-num') || !t.closest || !t.closest('#lg')) return;
+    if (t.getAttribute('inputmode') !== 'numeric' || !/^(amt|pay|fee|sup|tax|total|price|cost|wage|w)$/.test(t.name || '') && !/^(w|a|g)$/.test(Object.keys(t.dataset || {})[0] || '')) return;
+    if (/^(g)$/.test(Object.keys(t.dataset || {})[0] || '')) return; // 공수(0.5 같은 소수)는 그대로
+    var n = String(t.value).replace(/[^\d]/g, ''), f = n ? (+n).toLocaleString('ko-KR') : '';
+    if (f !== t.value) t.value = f;
+  }, true);
   function dlgHead(t, sub) { return '<div class="lg-dh"><div><h3>' + t + '</h3>' + (sub ? '<small>' + sub + '</small>' : '') + '</div><button type="button" class="lg-x" data-act="close" aria-label="닫기">×</button></div>'; }
   function formVals(form) { var o = {}; $$('input,select,textarea', form).forEach(function (e) { if (e.name) o[e.name] = e.type === 'checkbox' ? e.checked : e.value.trim(); }); return o; }
   function err(form, t) { var e = $('.lg-err', form); if (e) { e.textContent = t; e.hidden = !t; } }
@@ -1221,9 +1230,9 @@
       + '<p class="lg-err" hidden></p><div class="lg-fa">' + (p.id ? '<button type="button" class="lg-btn danger" data-act="partner-del" data-id="' + esc(p.id) + '">거래처 숨기기</button>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
     var bf = $('#lg-pf-brc'); bf.onchange = function () {
       var file = bf.files[0], st = $('#lg-pf-st'), form = $('#lg-pf'); if (!file) return; st.className = 'lg-mute'; st.textContent = '읽는 중…';
-      readBRC(file, function (s2, p2) { st.textContent = (OCRST[s2] || '처리 중') + ' ' + Math.round(p2 * 100) + '%'; }).then(function (o) {
+      readBizSmart(file, function (s2, p2) { st.textContent = (s2 === 'ai' ? 'AI로 읽는 중…' : (OCRST[s2] || '처리 중') + ' ' + Math.round(p2 * 100) + '%'); }).then(function (o) {
         var n = 0; ['name', 'brn', 'ceo', 'addr', 'biz', 'item'].forEach(function (k) { var fe = form.elements.namedItem(k); if (o[k] && fe) { fe.value = o[k]; fe.classList.add('ocr'); n++; } });
-        st.className = n ? 'green' : 'red'; st.textContent = n ? (o._how === 'pdf' ? 'PDF' : '사진') + '에서 ' + n + '칸을 채웠습니다' + (o.brn && !brnOk(o.brn) ? ' · 사업자번호 검증이 안 맞으니 확인하세요' : '') + '. 노란 칸을 확인하세요.' : '글자를 읽지 못했습니다. 더 밝고 반듯한 사진으로 다시 해 보세요.';
+        st.className = n ? 'green' : 'red'; st.textContent = n ? (o._how === 'ai' ? 'AI가 ' : o._how === 'pdf' ? 'PDF에서 ' : '사진에서 ') + n + '칸을 채웠습니다' + (o.brn && !brnOk(o.brn) ? ' · 사업자번호 검증이 안 맞으니 확인하세요' : '') + '. 노란 칸을 확인하세요.' + (o._how !== 'ai' && n < 5 ? (window.DgbLedgerAi && window.DgbLedgerAi.readKey && window.DgbLedgerAi.readKey(lsGet) ? (o._aiErr ? ' (AI 읽기 실패: ' + o._aiErr + ')' : '') : ' 설정에 Gemini 키를 넣으면 AI가 대표·주소·업태·종목까지 읽습니다.') : '') : '글자를 읽지 못했습니다. 더 밝고 반듯한 사진으로 다시 해 보세요.';
       }).catch(function (e2) { st.className = 'red'; st.textContent = e2 && e2.message === 'TYPE' ? 'PDF나 사진 파일만 읽을 수 있습니다.' : e2 && e2.message === 'SIZE' ? '25MB 이하 파일만 읽을 수 있습니다.' : '읽지 못했습니다. 인터넷 연결을 확인하고 다시 해 보세요.'; });
     };
     wireDupPartner($('#lg-pf'), p.id || '');
@@ -1801,7 +1810,7 @@
   function formDoc(form, d, type) {
     var k = captureDoc() || {}, pid = form.pid.value, pt = byId('partners', pid) || {}, vat = form.vat.value, s1 = 0, s2 = 0, xn = JSON.parse(k.xcols || '[]').length;
     var L = $$('#lg-lb tr', form).map(function (tr, ti) { var r = readLine(tr, xn); r._ti = ti; return r; }).filter(function (l) { return String(l.name || '').trim() || num(l.qty) || num(l.price) || l.pic; }).map(function (l) { var c = calcLine(num(l.qty), num(l.price), vat); s1 += c.sup; s2 += c.tax; return {_ti: l._ti, pic: l.pic || '', pich: l.pich || 0, name: l.name, spec: l.spec, note: l.note, xvals: l.xvals || '[]', qty: num(l.qty), price: num(l.price), sup: c.sup, tax: c.tax}; });
-    return {id: '_pv', type: type, no: d.no || '(저장 때 번호)', date: k.date, pid: pid, pname: pt.name || '', vat: vat, sup: s1, tax: s2, total: s1 + s2, memo: k.memo || '', title: k.title || '', sub: k.sub || '', wname: k.wname || '', wtel: k.wtel || '', rname: k.rname || '', rtel: k.rtel || '', xcols: k.xcols, xrows: k.xrows, xorder: k.xorder, pics: form.elements.pics ? form.elements.pics.value : '', ret: d.ret || '', _L: L};
+    var pm = form.elements.pnm ? form.elements.pnm.value.trim() : ''; return {id: '_pv', type: type, no: d.no || '(저장 때 번호)', date: k.date, pid: pid, pname: pm || pt.name || '', pbrn: k.pbrn || '', pceo: k.pceo || '', paddr: k.paddr || '', pbiz: k.pbiz || '', pitem: k.pitem || '', vat: vat, sup: s1, tax: s2, total: s1 + s2, memo: k.memo || '', title: k.title || '', sub: k.sub || '', wname: k.wname || '', wtel: k.wtel || '', rname: k.rname || '', rtel: k.rtel || '', xcols: k.xcols, xrows: k.xrows, xorder: k.xorder, pics: form.elements.pics ? form.elements.pics.value : '', ret: d.ret || '', _L: L};
   }
   // H = {side, edit(f, v, el), img(f, files, el), move(fromTi, toTi), pick(f, p, el), done()}
   // 문서 모양 확대·축소: [−][맞춤][+] 버튼, 두 손가락 벌리기·오므리기, Ctrl+휠. 1배 = 화면 폭에 맞춤
@@ -1936,9 +1945,9 @@
       if (k === 'pid') {
         box.innerHTML = '<input type="search" placeholder="거래처 이름·대표자·전화" aria-label="거래처 찾기"><div class="pl"></div>';
         var q = box.firstChild, pl = box.lastChild, side = H.side;
-        function paint() { var a = q.value.trim() ? partnerSearch(q.value) : S.partners.filter(function (p) { return live(p) && (!side || !p.kind || p.kind === side || p.kind === 'both'); }).slice(0, 12); pl.innerHTML = a.length ? a.map(function (p) { return '<div data-v="' + esc(p.id) + '">' + esc(p.name) + (p.ceo ? ' <small>' + esc(p.ceo) + '</small>' : '') + '</div>'; }).join('') : '<p style="margin:4px;color:#666">찾는 거래처가 없습니다. 거래처 메뉴에서 먼저 추가하세요.</p>'; }
-        q.oninput = paint; q.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var f1 = pl.querySelector('[data-v]'); if (f1) set(f1.getAttribute('data-v')); } else if (e.key === 'Escape') popHide(); };
-        pl.onclick = function (e) { var it = e.target.closest('[data-v]'); if (it) set(it.getAttribute('data-v')); };
+        function paint() { var qv = q.value.trim(), a = qv ? partnerSearch(q.value) : S.partners.filter(function (p) { return live(p) && (!side || !p.kind || p.kind === side || p.kind === 'both'); }).slice(0, 12); pl.innerHTML = (a.length ? a.map(function (p) { return '<div data-v="' + esc(p.id) + '">' + esc(p.name) + (p.ceo ? ' <small>' + esc(p.ceo) + '</small>' : '') + '</div>'; }).join('') : '') + (qv && H.raw ? '<div data-raw="1" class="raw">"' + esc(qv) + '" 그대로 쓰기 <small>거래처 등록 안 함 · 등록번호·대표·주소는 문서 칸에 바로 쓰기</small></div>' : (!a.length ? '<p style="margin:4px;color:#666">상호를 쓰면 등록 안 된 곳도 그대로 쓸 수 있습니다.</p>' : '')); }
+        q.oninput = paint; q.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var f1 = pl.querySelector('[data-v],[data-raw]'); if (f1 && f1.hasAttribute('data-raw')) { popHide(); H.raw(q.value.trim()); } else if (f1) set(f1.getAttribute('data-v')); } else if (e.key === 'Escape') popHide(); };
+        pl.onclick = function (e) { var it = e.target.closest('[data-v],[data-raw]'); if (!it) return; if (it.hasAttribute('data-raw')) { popHide(); H.raw(q.value.trim()); } else set(it.getAttribute('data-v')); };
         paint(); q.focus();
       }
     }
@@ -1946,7 +1955,14 @@
       var fd = fdoc(); if (!fd || !fd.body) return; ac = null; dg = null; pop = null;
       fd.addEventListener('click', function (e) { var el = e.target.closest && e.target.closest('[data-pick]'); if (el) { e.preventDefault(); choose(fd, el); } else if (pop && !pop.contains(e.target)) popHide(); });
       try { if (frame._y) fd.scrollingElement.scrollTop = frame._y; } catch (e) {}
-      fd.addEventListener('input', function (e) { var el = e.target.closest && e.target.closest('[data-f]'); if (!el) return; H.edit(el.getAttribute('data-f'), val(el), el); acShow(fd, el); });
+      fd.addEventListener('input', function (e) {
+        var el = e.target.closest && e.target.closest('[data-f]'); if (!el) return;
+        if (/:(price|qty)$|^amt$/.test(el.getAttribute('data-f') || '')) { // 금액·수량은 쓰는 동안 1,000,000처럼 쉼표 (2026-11-19)
+          var raw = String(el.innerText || '').replace(/[^\d.]/g, ''), ip = raw.split('.'), f2 = ip[0] ? (+ip[0]).toLocaleString('ko-KR') + (ip.length > 1 ? '.' + ip.slice(1).join('').slice(0, 2) : '') : '';
+          if (f2 !== el.innerText) { el.textContent = f2; try { var sel = fd.getSelection(), rg = fd.createRange(); rg.selectNodeContents(el); rg.collapse(false); sel.removeAllRanges(); sel.addRange(rg); } catch (x) {} }
+        }
+        H.edit(el.getAttribute('data-f'), val(el), el); acShow(fd, el);
+      });
       fd.addEventListener('keydown', function (e) {
         var el = e.target.closest && e.target.closest('[data-f]'); if (!el) return;
         if (ac && ac.el === el && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); ac.i = (ac.i + (e.key === 'ArrowDown' ? 1 : -1) + ac.list.length) % ac.list.length; acPaint(); return; }
@@ -2019,7 +2035,8 @@
       edit: function (f, v) {
         var inp;
         if (f === 'date' || f === 'vat' || f === 'pid') { var fe = form.elements[f]; if (!fe) return; if (f === 'pid' && !fe.querySelector('option[value="' + String(v).replace(/"/g, '') + '"]')) { var pp = byId('partners', v); if (!pp) return; var op = document.createElement('option'); op.value = pp.id; op.textContent = pp.name; fe.appendChild(op); } fe.value = v; fe.dispatchEvent(new Event('change', {bubbles: true})); return; }
-        if (/^(title|sub|memo|rname|rtel|wname|wtel)$/.test(f)) { inp = form.elements[f]; if (inp && (f === 'rname' || f === 'rtel')) inp.setAttribute('data-auto', '0'); }
+        if (/^(pnm|pbrn|pceo|paddr|pbiz|pitem)$/.test(f)) { inp = form.elements[f]; var dt = form.querySelector('.lg-pman'); if (dt) dt.open = true; }
+        else if (/^(title|sub|memo|rname|rtel|wname|wtel)$/.test(f)) { inp = form.elements[f]; if (inp && (f === 'rname' || f === 'rtel')) inp.setAttribute('data-auto', '0'); }
         else {
           var k = (/:(\w+)$/.exec(f || '') || [])[1], tr = rowFor(f); if (!tr || !k) return;
           inp = k.charAt(0) === 'x' ? tr.querySelector('.l-xv[data-x="' + (+k.slice(1)) + '"]') : $('.l-' + k, tr);
@@ -2029,6 +2046,7 @@
         inp.value = v; inp.dispatchEvent(new Event('input', {bubbles: true}));
       },
       pick: function (f, p) { var tr = rowFor(f), nm = tr && $('.l-name', tr); if (nm) nm.setAttribute('data-prod', p.id); },
+      raw: form.elements.pnm ? function (name) { var fe = form.elements.pid; if (fe) { fe.value = ''; fe.dispatchEvent(new Event('change', {bubbles: true})); } form.elements.pnm.value = name; var dt = form.querySelector('.lg-pman'); if (dt) dt.open = true; form.elements.pnm.dispatchEvent(new Event('input', {bubbles: true})); later(20); toast('"' + name + '"을(를) 거래처 등록 없이 썼습니다. 등록번호·대표·주소는 문서 칸을 눌러 쓰세요.'); } : null,
       img: function (f, files, el) { var tr = f && rowFor(f); if (tr) linePicPut(tr, files[0]).then(function () { if (el) el.blur(); later(30); }); else if (form._picAdd) form._picAdd(files); },
       pic: function (i, act, val) { var hid = form.elements.pics; if (!hid) return; hid.value = picOp(hid.value, i, act, val); if (form._picPaint) form._picPaint(); form.dispatchEvent(new Event('input', {bubbles: true})); later(20); if (act === 'w') toast('사진 크기를 ' + val + '%로 바꿨습니다.'); },
       lpic: function (ti, act, val) { var tr = $$('#lg-lb tr', form)[ti]; if (!tr) return; if (act === 'del') linePicSet(tr, ''); else { var h = $('.l-pic', tr); if (h) h.setAttribute('data-h', val); form.dispatchEvent(new Event('input', {bubbles: true})); toast('줄 사진 높이를 ' + val + 'px로 바꿨습니다.'); } later(20); },
@@ -2100,7 +2118,9 @@
       + (showCols ? '<div class="wide lg-pvbar"><button type="button" class="lg-btn" data-act="pv-toggle" aria-pressed="false">문서 모양으로 보며 쓰기</button></div>' : '')
       + aiBar
       + '<datalist id="lg-pl">' + S.products.filter(live).map(function (p) { return '<option value="' + esc(p.name) + '">' + esc((p.spec ? p.spec + ' · ' : '') + won(T.side === 'sale' ? p.price : p.cost) + '원') + '</option>'; }).join('') + '</datalist>'
-      + '<label class="wide2"><span>거래처 *</span><select name="pid" required autofocus>' + partnerOptions(T.side, d.pid) + '</select></label>'
+      + '<label class="wide2"><span>거래처' + (isBizDoc ? ' <small class="lg-mute">(등록 안 된 곳은 아래 "직접 쓰기")</small>' : ' *') + '</span><select name="pid"' + (isBizDoc ? '' : ' required') + ' autofocus>' + partnerOptions(T.side, d.pid) + '</select></label>'
+      + (isBizDoc ? '<details class="wide lg-pman"' + ((!d.pid && d.pname) || d.pbrn || d.pceo || d.paddr || d.pbiz || d.pitem ? ' open' : '') + '><summary>받는 곳 직접 쓰기 <small class="lg-mute">거래처로 등록하지 않아도 문서에 들어갑니다. 고른 거래처와 다르게 쓴 칸은 이 문서에만 적용</small></summary><div class="lg-form"><div class="wide lg-brcbar">' + fileBtn('lg-df-brc', 'image/*,application/pdf,.pdf', false, '사업자등록증으로 채우기') + '<span id="lg-df-brcst" class="lg-mute">사진·PDF · 키가 있으면 AI가 읽음</span></div>'
+        + fld('pnm', '상호', (!d.pid ? d.pname : '') || '', 'maxlength="60" placeholder="예: 아키원"') + fld('pbrn', '사업자등록번호', d.pbrn || '', 'maxlength="20" inputmode="numeric" placeholder="000-00-00000"') + fld('pceo', '대표', d.pceo || '', 'maxlength="30"') + fld('paddr', '주소', d.paddr || '', 'maxlength="120" class="wide"') + fld('pbiz', '업태', d.pbiz || '', 'maxlength="40"') + fld('pitem', '종목', d.pitem || '', 'maxlength="60"') + '</div></details>' : '')
       + docWho
       + fld('date', docDateLabel(type), d.date, 'type="date" required')
       + '<label><span>부가세</span><select name="vat"><option value="ex"' + (d.vat === 'ex' ? ' selected' : '') + '>별도 (단가 + 10%)</option><option value="in"' + (d.vat === 'in' ? ' selected' : '') + '>포함 (단가에 포함)</option><option value="none"' + (d.vat === 'none' ? ' selected' : '') + '>면세</option></select></label>'
@@ -2162,6 +2182,18 @@
         }
       }
     });
+    var dbf = $('#lg-df-brc');
+    if (dbf) dbf.onchange = function () {
+      var file = dbf.files[0], st = $('#lg-df-brcst'); if (!file) return; st.className = 'lg-mute'; st.textContent = '읽는 중…';
+      readBizSmart(file, function (s2, p2) { st.textContent = s2 === 'ai' ? 'AI로 읽는 중…' : (OCRST[s2] || '처리 중') + ' ' + Math.round(p2 * 100) + '%'; }).then(function (o) {
+        var map = {name: 'pnm', brn: 'pbrn', ceo: 'pceo', addr: 'paddr', biz: 'pbiz', item: 'pitem'}, n = 0;
+        if (o.name) { form.pid.value = ''; }
+        Object.keys(map).forEach(function (k) { var fe = form.elements[map[k]]; if (o[k] && fe) { fe.value = o[k]; fe.classList.add('ocr'); n++; } });
+        if (form.elements.pnm) form.elements.pnm.dispatchEvent(new Event('input', {bubbles: true}));
+        st.className = n ? 'green' : 'red'; st.textContent = n ? (o._how === 'ai' ? 'AI가 ' : '') + n + '칸을 채웠습니다. 확인하세요.' : '글자를 읽지 못했습니다. 더 밝은 사진으로 다시 해 보세요.';
+      }).catch(function () { st.className = 'red'; st.textContent = '읽지 못했습니다. 사진·PDF인지 확인하세요.'; });
+    };
+    if (form.pnm) form.pid.addEventListener('change', function () { if (!form.pid.value) return; form.pnm.value = ''; Object.keys(PMAN).forEach(function (k2) { if (form[k2]) form[k2].value = ''; }); }); // 등록된 거래처를 고르면 직접 쓴 값은 비운다
     if (isBizDoc) {
       if (form.rname) form.rname.addEventListener('input', function () { form.rname.setAttribute('data-auto', '0'); });
       if (form.rtel) form.rtel.addEventListener('input', function () { form.rtel.setAttribute('data-auto', '0'); });
@@ -2170,7 +2202,13 @@
     form.onsubmit = function (e) {
       e.preventDefault(); var then = e.submitter && e.submitter.getAttribute('data-then');
       var pid = form.pid.value, partner = byId('partners', pid), vat = form.vat.value, date = form.date.value;
-      if (!partner) return err(form, '거래처를 고르세요. 없으면 목록 맨 아래 "+ 새 거래처 추가"를 누르세요.');
+      var pnm = form.pnm ? form.pnm.value.trim() : '';
+      if (!partner && !(isBizDoc && pnm)) return err(form, isBizDoc ? '거래처를 고르거나, "받는 곳 직접 쓰기"에 상호를 쓰세요.' : '거래처를 고르세요. 없으면 목록 맨 아래 "+ 새 거래처 추가"를 누르세요.');
+      if (!partner && type === 'stmt') { // 거래명세서는 받을 돈을 따져야 하므로 직접 쓴 곳을 거래처로 자동 등록한다
+        partner = S.partners.filter(function (x) { return live(x) && x.name === pnm; })[0];
+        if (!partner) { partner = {id: uid('C'), kind: 'sale', name: pnm, brn: form.pbrn.value.trim(), ceo: form.pceo.value.trim(), addr: form.paddr.value.trim(), biz: form.pbiz.value.trim(), item: form.pitem.value.trim(), term: '', st: '', at: today()}; S.partners.push(partner); touch('partners', partner); toast('"' + pnm + '"을(를) 거래처에 함께 등록했습니다(받을 돈 관리).'); }
+        pid = partner.id;
+      }
       if (!date) return err(form, '날짜를 입력하세요.');
       var L = [];
       var xc = formXcols();
@@ -2193,13 +2231,13 @@
       var s1 = 0, s2 = 0;
       var newLines = L.map(function (l, i) { var c = calcLine(l.qty, l.price, vat); s1 += c.sup; s2 += c.tax; return {did: rec.id, n: i + 1, prod: l.prod, name: l.name, spec: l.spec, note: l.note || '', xvals: l.xvals || '[]', pic: /^[gi]:[\w-]{4,80}$/.test(l.pic || '') ? l.pic : '', pich: l.pic && num(l.pich) ? Math.round(num(l.pich)) : '', qty: l.qty, price: Math.round(l.price), sup: c.sup, tax: c.tax}; });
       if (d.id) { var mmsg = moneyCheckMsg(rec, s1 + s2, pid); if (mmsg && !window.confirm(mmsg)) return; }
-      rec.date = date; rec.pid = pid; rec.pname = partner.name; rec.vat = vat; rec.sup = s1; rec.tax = s2; rec.total = s1 + s2; rec.memo = form.memo.value.trim(); if (form.elements.pics) rec.pics = JSON.stringify(picParse(form.elements.pics.value));
+      rec.date = date; rec.pid = partner ? partner.id : ''; rec.pname = pnm || (partner ? partner.name : ''); if (form.pnm) Object.keys(PMAN).forEach(function (k2) { rec[k2] = form[k2] ? form[k2].value.trim() : ''; }); rec.vat = vat; rec.sup = s1; rec.tax = s2; rec.total = s1 + s2; rec.memo = form.memo.value.trim(); if (form.elements.pics) rec.pics = JSON.stringify(picParse(form.elements.pics.value));
       if (isBizDoc) {
         rec.title = (form.title && form.title.value.trim()) || ''; rec.sub = (form.sub && form.sub.value.trim()) || ''; rec.wname = (form.wname && form.wname.value.trim()) || ''; rec.wtel = (form.wtel && form.wtel.value.trim()) || ''; rec.rname = (form.rname && form.rname.value.trim()) || ''; rec.rtel = (form.rtel && form.rtel.value.trim()) || '';
         rec.xcols = JSON.stringify(xc); rec.xrows = JSON.stringify(readXrows()); rec.xorder = JSON.stringify(normalizeColOrder(formOrder(), xc)); S.meta.xcols = rec.xcols; S.meta.xorder = rec.xorder; touch('info');
         if (form.sealon) { S.meta.sealoff = form.sealon.checked ? '' : '1'; touch('info'); }
       } else if (type === 'rcpt') rec.xorder = JSON.stringify(normalizeColOrder(formOrder(), xc));
-      rec.due = type === 'stmt' ? addDays(date, num(partner.term) || 0) : (rec.due || '');
+      rec.due = type === 'stmt' ? addDays(date, num(partner && partner.term) || 0) : (rec.due || '');
       if (!d.id) S.docs.push(rec);
       S.lines = S.lines.filter(function (l) { return l.did !== rec.id; }).concat(newLines);
       touch('docs', rec); touch('lines', rec.id);
@@ -2303,11 +2341,13 @@
     var f = $('#lg-df'); if (!f) return null;
     var xc = formXcols();
     var o = {date: f.date.value, vat: f.vat.value, memo: f.memo.value, xcols: JSON.stringify(xc), xorder: JSON.stringify(formOrder()), xrows: JSON.stringify(readXrows()), rows: $$('#lg-lb tr').map(function (tr) { return readLine(tr, xc.length); })};
+    if (f.pnm) { o.pnm = f.pnm.value; Object.keys(PMAN).forEach(function (k2) { o[k2] = f[k2] ? f[k2].value : ''; }); }
     if (f.title) { o.title = f.title.value; o.sub = f.sub.value; o.wname = f.wname.value; o.wtel = f.wtel.value; o.rname = f.rname.value; o.rtel = f.rtel.value; o.rauto = f.rname.getAttribute('data-auto'); o.tauto = f.rtel.getAttribute('data-auto'); }
     return o;
   }
   function restoreDoc(k, pid) {
     var f = $('#lg-df'); if (!f || !k) return; f.pid.value = pid; f.date.value = k.date; f.vat.value = k.vat; f.memo.value = k.memo;
+    if (f.pnm && k.pnm != null) { f.pnm.value = k.pnm; Object.keys(PMAN).forEach(function (k2) { if (f[k2]) f[k2].value = k[k2] || ''; }); }
     if (f.title) { f.title.value = k.title || ''; f.sub.value = k.sub || ''; f.wname.value = k.wname || ''; f.wtel.value = k.wtel || ''; f.rname.value = k.rname || ''; f.rtel.value = k.rtel || ''; if (k.rauto != null) f.rname.setAttribute('data-auto', k.rauto); if (k.tauto != null) f.rtel.setAttribute('data-auto', k.tauto); }
     var xc = []; try { xc = JSON.parse(k.xcols || '[]'); } catch (e) {} if (!Array.isArray(xc)) xc = [];
     var ord = normalizeColOrder(k.xorder || '', xc);
@@ -3097,8 +3137,16 @@
   }
   function docFileName(d) { return (DOCT[d.type].nm + '_' + (d.pname || '') + '_' + d.no).replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 80); }
   function docPdfName(d) { return docFileName(d) + '.pdf'; }
+  // 받는 곳: 등록한 거래처 값 위에, 문서에 직접 쓴 값(등록 안 된 곳이거나 이 문서만 다르게 쓸 때)을 덮어쓴다 (2026-11-19)
+  var PMAN = {pbrn: 'brn', pceo: 'ceo', paddr: 'addr', pbiz: 'biz', pitem: 'item'};
+  function docParty(d) {
+    var base = byId('partners', d.pid), o = {}; if (base) Object.keys(base).forEach(function (k) { o[k] = base[k]; });
+    if (!base || d.pname) o.name = d.pname || o.name || '';
+    Object.keys(PMAN).forEach(function (k) { if (String(d[k] || '').trim()) o[PMAN[k]] = d[k]; });
+    return o;
+  }
   function docBundle(d) {
-    var T = DOCT[d.type] || {nm: '문서', title: '문 서', say: ''}, me = S.meta || {}, pt = byId('partners', d.pid) || {name: d.pname};
+    var T = DOCT[d.type] || {nm: '문서', title: '문 서', say: ''}, me = S.meta || {}, pt = docParty(d);
     var xc = docXcols(d), order = docXorder(d, xc, false), plan = docColPlan(order, xc);
     var left = d.type === 'po' || d.type === 'rfq' ? {t: '수신', o: pt, seal: false} : {t: '공급받는자', o: pt, seal: false};
     var right = d.type === 'po' ? {t: '발주자', o: me, seal: true} : d.type === 'rfq' ? {t: '요청자', o: me, seal: true} : {t: '공급자', o: me, seal: true};
@@ -3113,13 +3161,15 @@
   function docHtml(d) { // 인쇄·미리보기·JPG·PDF의 원본. 엑셀·워드도 이 구성(제목·당사자 표·합계·품목)을 따른다.
     var B = docBundle(d), T = B.T, me = B.me, plan = B.plan, L = B.L, xc = B.xc, widths = B.widths, E = !!d._edit;
     function ed(f, ph) { return E ? ' contenteditable="true" spellcheck="false" data-f="' + f + '"' + (ph ? ' data-ph="' + esc(ph) + '"' : '') : ''; } // 문서 모양 위에서 바로 고치기(작성 창 미리보기에서만)
+    var BM = !E && (S.meta || {}).blankmark !== 'off'; // 인쇄·PDF에서 비어 있는 칸을 연한 노랑으로(손으로 쓸 칸 표시) — 설정에서 끌 수 있음
+    function bk(v, cls) { var b = BM && !String(v == null ? '' : v).trim(); return (cls || b) ? ' class="' + [cls || '', b ? 'blk' : ''].join(' ').trim() + '"' : ''; }
     function partyBox(p) {
       var o = p.o || {}, ceo = p.seal ? docCeoHtml(o.ceo) : '<span class="ceo-nm">' + esc(o.ceo || '') + '</span>';
       return '<table class="pt"><colgroup><col style="width:24px"><col style="width:58px"><col><col style="width:40px"><col class="ceo-col" style="width:136px"></colgroup>'
-        + '<tr><th rowspan="4" class="v">' + esc(p.t) + '</th><th>등록번호</th><td colspan="3">' + esc(o.brn || '') + '</td></tr>'
-        + '<tr><th>상호</th><td' + (E && p === B.left ? ' data-pick="pid" data-ph="거래처 고르기" title="눌러서 거래처 고르기"' : '') + '>' + esc(o.name || '') + '</td><th>대표</th><td class="ceo-td">' + ceo + '</td></tr>'
-        + '<tr><th>주소</th><td colspan="3">' + esc(o.addr || '') + '</td></tr>'
-        + '<tr><th>업태</th><td>' + esc(o.biz || '') + '</td><th>종목</th><td>' + esc(o.item || '') + '</td></tr></table>';
+        + '<tr><th rowspan="4" class="v">' + esc(p.t) + '</th><th>등록번호</th><td colspan="3"' + bk(o.brn) + (E && p === B.left ? ed('pbrn', '누르고 쓰기') : '') + '>' + esc(o.brn || '') + '</td></tr>'
+        + '<tr><th>상호</th><td' + bk(o.name) + (E && p === B.left ? ' data-pick="pid" data-ph="거래처 고르기" title="눌러서 거래처 고르기"' : '') + '>' + esc(o.name || '') + '</td><th>대표</th><td' + bk(o.ceo, 'ceo-td') + (E && p === B.left ? ed('pceo', '대표') : '') + '>' + ceo + '</td></tr>'
+        + '<tr><th>주소</th><td colspan="3"' + bk(o.addr) + (E && p === B.left ? ed('paddr', '누르고 쓰기') : '') + '>' + esc(o.addr || '') + '</td></tr>'
+        + '<tr><th>업태</th><td' + bk(o.biz) + (E && p === B.left ? ed('pbiz', '업태') : '') + '>' + esc(o.biz || '') + '</td><th>종목</th><td' + bk(o.item) + (E && p === B.left ? ed('pitem', '종목') : '') + '>' + esc(o.item || '') + '</td></tr></table>';
     }
     var cgrp = '<colgroup>' + widths.map(function (w) { return '<col style="width:' + (w / DOC_W * 100).toFixed(3) + '%">'; }).join('') + '</colgroup>';
     var iHead = '<tr>' + plan.map(function (c) { var mv = E && c.key !== 'no' && c.key !== 'sup' && c.key !== 'tax'; return '<th' + (E ? ' data-col="' + c.key + '"' + (mv ? ' class="mv" title="끌어서 칸 순서 바꾸기"' : '') : '') + '>' + (mv ? '<span class="grip">⋮⋮</span>' : '') + esc(c.label) + '</th>'; }).join('') + '</tr>';
@@ -3152,9 +3202,9 @@
       else tot += '<td></td>';
     }
     tot += '</tr>';
-    var who = E ? '<div class="who"><span>받는분: <span' + ed('rname', '성함') + '>' + esc(d.rname || '') + '</span> · <span' + ed('rtel', '번호') + '>' + esc(d.rtel || '') + '</span></span><span>작성: <span' + ed('wname', '성함') + '>' + esc(d.wname || '') + '</span> · <span' + ed('wtel', '번호') + '>' + esc(d.wtel || '') + '</span></span></div>' : (d.wname || d.wtel || d.rname || d.rtel) ? '<div class="who"><span>' + ((d.rname || d.rtel) ? '받는분: ' + esc([d.rname, d.rtel].filter(Boolean).join(' · ')) : '') + '</span><span>' + ((d.wname || d.wtel) ? '작성: ' + esc([d.wname, d.wtel].filter(Boolean).join(' · ')) : '') + '</span></div>' : '';
+    var who = E ? '<div class="who"><span>받는분: <span' + ed('rname', '성함') + '>' + esc(d.rname || '') + '</span> · <span' + ed('rtel', '번호') + '>' + esc(d.rtel || '') + '</span></span><span>작성: <span' + ed('wname', '성함') + '>' + esc(d.wname || '') + '</span> · <span' + ed('wtel', '번호') + '>' + esc(d.wtel || '') + '</span></span></div>' : BM ? '<div class="who"><span>받는분: ' + (d.rname ? esc(d.rname) : '<span class="blk bw">&nbsp;</span>') + ' · ' + (d.rtel ? esc(d.rtel) : '<span class="blk bw">&nbsp;</span>') + '</span><span>작성: ' + (d.wname ? esc(d.wname) : '<span class="blk bw">&nbsp;</span>') + ' · ' + (d.wtel ? esc(d.wtel) : '<span class="blk bw">&nbsp;</span>') + '</span></div>' : (d.wname || d.wtel || d.rname || d.rtel) ? '<div class="who"><span>' + ((d.rname || d.rtel) ? '받는분: ' + esc([d.rname, d.rtel].filter(Boolean).join(' · ')) : '') + '</span><span>' + ((d.wname || d.wtel) ? '작성: ' + esc([d.wname, d.wtel].filter(Boolean).join(' · ')) : '') + '</span></div>' : '';
     var xrowHtml = B.xrows.length ? '<div class="xrows">' + B.xrows.map(function (p) { return '<p><b>' + esc(p[0]) + '</b>: ' + esc(p[1]) + '</p>'; }).join('') + '</div>' : '';
-    var css = '@page{size:A4;margin:12mm}html,body{overflow:visible}body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;font-size:12px;line-height:1.45;margin:0;padding:8px 28px 8px 12px}'
+    var css = '.blk{background:#fff8d6!important}.bw{display:inline-block;min-width:70px}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:12mm}html,body{overflow:visible}body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;font-size:12px;line-height:1.45;margin:0;padding:8px 28px 8px 12px}'
       + 'h1{text-align:center;font-size:26px;letter-spacing:8px;font-weight:800;margin:0 0 4px}.docsu{margin:0 0 10px;text-align:center;font-size:13px;font-weight:700}'
       + '.dt{margin:0 0 6px;font-size:13px;font-weight:700}.meta,.who{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;font-size:12px}'
       + '.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;overflow:visible}table{border-collapse:collapse;width:100%;overflow:visible}.pt{overflow:visible}'
@@ -4102,6 +4152,17 @@
       }); }); });
   }
   var OCRST = {'loading tesseract core': '인식 엔진 내려받는 중', 'initializing tesseract': '인식 엔진 준비', 'loading language traineddata': '한국어 인식 자료 내려받는 중', 'initializing api': '인식 준비', 'recognizing text': '글자 읽는 중'};
+  // 사업자등록증: Gemini 키가 있으면 AI로 모든 칸을 읽고(실패하면 브라우저 글자 인식으로), 없으면 브라우저 글자 인식만 쓴다
+  function readBizSmart(file, prog) {
+    var AI = window.DgbLedgerAi, key = AI && AI.readKey ? AI.readKey(lsGet) : '', mime = AI && AI.mimeOf ? AI.mimeOf(file) : '';
+    if (!key || !mime || file.size > (AI.MAX_BYTES || 15e6)) return readBRC(file, prog);
+    if (prog) prog('ai', 0.3);
+    return file.arrayBuffer().then(function (buf) { return AI.runBiz({key: key, mime: mime, dataB64: AI.bufToB64(buf), fetchFn: fetch}); }).then(function (r) {
+      if (r && r.ok) { var o = r.data; o._how = 'ai'; var n = ['name', 'brn', 'ceo', 'addr', 'biz', 'item'].filter(function (k) { return o[k]; }).length; if (n >= 4) return o;
+        return readBRC(file, prog).then(function (b) { ['name', 'brn', 'ceo', 'addr', 'biz', 'item'].forEach(function (k) { if (!o[k] && b[k]) o[k] = b[k]; }); return o; }, function () { return o; }); }
+      return readBRC(file, prog).then(function (b) { b._aiErr = r && r.error ? r.error.message : ''; return b; });
+    }, function () { return readBRC(file, prog); });
+  }
   function readBRC(file, prog) {
     if (!/^image\//.test(file.type) && file.type !== 'application/pdf' && !/\.(pdf|jpe?g|png|webp|heic|bmp)$/i.test(file.name)) return Promise.reject(new Error('TYPE'));
     if (file.size > 25 * 1024 * 1024) return Promise.reject(new Error('SIZE'));
@@ -5967,7 +6028,7 @@
     var v = formVals(e.target); if (!v.name) return toast('상호를 입력하세요.', true);
     if (v.brn && !brnOk(v.brn)) return toast('사업자등록번호가 맞지 않습니다. 숫자 10자리를 확인하세요.', true);
     INFO.forEach(function (p) { if (p[0] !== 'schema' && v[p[0]] != null) S.meta[p[0]] = v[p[0]]; });
-    var cseal = $('#lg-co-seal'); if (cseal) S.meta.sealoff = cseal.checked ? '' : '1';
+    var cseal = $('#lg-co-seal'); if (cseal) S.meta.sealoff = cseal.checked ? '' : '1'; var cblk = $('#lg-co-blank'); if (cblk) S.meta.blankmark = cblk.checked ? '' : 'off';
     touch('info'); commit(); toast('회사 정보를 저장했습니다.');
   });
   document.addEventListener('keydown', function (e) {
