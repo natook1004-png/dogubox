@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var root = document.getElementById('ps'); if (!root) return;
-  var DB = 'dgb-photo-sheet', STORE = 'photos', META_KEY = 'dgb-photo-sheet-meta', MAXPX = 1600, MAXN = 300;
+  var LINK = null, DB = 'dgb-photo-sheet', STORE = 'photos', META_KEY = 'dgb-photo-sheet-meta', MAXPX = 1600, MAXN = 300;
   var CDN = {
     jspdf: ['https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js', 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3'],
     heic: ['https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js', 'sha384-OTofQ0MEeiSgh62havBcemCIK0gqj809wX6UA0uPISNMRnR6NZyCdGzX3SbLrgwL']
@@ -129,7 +129,7 @@
         + '<label class="wide">내용<input data-k="note" placeholder="예: 앵커 설치 전 / 시공 후" value="' + esc(it.note) + '"></label></div>'
         + '<div class="ps-b"><button type="button" data-a="up" aria-label="' + (i + 1) + '번 위로"' + (i ? '' : ' disabled') + '>↑</button><button type="button" data-a="down" aria-label="' + (i + 1) + '번 아래로"' + (i < items.length - 1 ? '' : ' disabled') + '>↓</button><button type="button" data-a="del" aria-label="' + (i + 1) + '번 빼기">×</button></div></li>';
     }).join('');
-    root.innerHTML = '<div class="ps-top"><label>공사명·현장명<input id="ps-site" value="' + esc(meta.site) + '" placeholder="예: ○○빌딩 3층 인테리어 공사"></label>'
+    root.innerHTML = (LINK ? '<p class="ps-link">장부 거래처 <b>' + esc(LINK.pname || '') + '</b> 기록에 남깁니다 (PDF·JPG로 저장할 때 날짜·현장·사진 수만, 사진은 이 브라우저에만). <button type="button" class="ps-btn" data-a="unlink">연결 끊기</button></p>' : '') + '<div class="ps-top"><label>공사명·현장명<input id="ps-site" value="' + esc(meta.site) + '" placeholder="예: ○○빌딩 3층 인테리어 공사"></label>'
       + '<label>업체명<input id="ps-co" value="' + esc(meta.company) + '" placeholder="예: (주)○○"></label>'
       + '<label>배치<select id="ps-lay">' + lay.map(function (l) { return '<option value="' + l[0] + '"' + (meta.layout === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select></label></div>'
       + '<div class="ps-add"><label class="ps-btn pri">사진 찍기<input type="file" accept="image/*" capture="environment" multiple hidden id="ps-cam"></label>'
@@ -165,6 +165,7 @@
     else if (a === 'clear') { if (!confirm('목록의 사진 ' + items.length + '장을 이 브라우저에서 지울까요? 원본 사진은 휴대폰·PC에 그대로 남습니다.')) return; items.forEach(function (x) { del(x.id); if (thumbs[x.id]) URL.revokeObjectURL(thumbs[x.id]); }); items = []; thumbs = {}; render(); }
     else if (a === 'pdf' || a === 'jpg') out(a);
     else if (a === 'csv') csv();
+    else if (a === 'unlink') { LINK = null; try { localStorage.removeItem('dgb-ps-link'); } catch (e) {} render(); }
   });
   root.addEventListener('dragover', function (e) { e.preventDefault(); });
   root.addEventListener('drop', function (e) { e.preventDefault(); addFiles(e.dataTransfer && e.dataTransfer.files); });
@@ -292,7 +293,7 @@
       return chain;
     }).then(function () {
       if (kind === 'pdf') pdf.save(fileBase() + '.pdf');
-      busy = false; msg((kind === 'pdf' ? 'PDF' : 'JPG') + ' ' + ps.length + '쪽을 저장했습니다.');
+      busy = false; var logged = LINK ? psLog(kind, ps.length) : false; msg((kind === 'pdf' ? 'PDF' : 'JPG') + ' ' + ps.length + '쪽을 저장했습니다.' + (logged ? ' 장부의 ' + LINK.pname + ' 기록에도 남겼습니다(장부 화면을 열면 반영).' : ''));
     }).catch(function (e) { busy = false; msg(e.message || '만들지 못했습니다.', true); });
   }
   function csv() {
@@ -301,8 +302,22 @@
     save(new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'}), fileBase() + '_목록.csv');
   }
 
+  // ---------- 장부 거래처 연결 (2026-11-19): 장부에서 [사진대지]로 열면 저장할 때 기록을 남긴다 ----------
+  function psLog(kind, pages) {
+    try {
+      var log = JSON.parse(localStorage.getItem('dgb-ps-log') || '[]'); if (!Array.isArray(log)) log = [];
+      var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      log.push({id: 'G' + Date.now().toString(36), at: d.toISOString().slice(0, 10), pid: LINK.pid, pname: LINK.pname, site: meta.site || '', n: items.length, pages: pages, kind: kind});
+      localStorage.setItem('dgb-ps-log', JSON.stringify(log.slice(-50))); return true;
+    } catch (e) { return false; }
+  }
+
   // ---------- 시작 ----------
   var m0 = lsGet(); if (m0) meta = Object.assign(meta, m0);
+  if (location.hash === '#ledger') {
+    try { var lk = JSON.parse(localStorage.getItem('dgb-ps-link') || 'null'); if (lk && lk.pid && Date.now() - (lk.at || 0) < 864e5) { LINK = lk; if (lk.site) { meta.site = lk.site; lsSet(); } } } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
   render();
   openDb().then(all).then(function (list) { items = list.sort(function (a, b) { return (a.ord || 0) - (b.ord || 0); }); render(); });
   window.__dgbPhotoSheet = {exifDate: exifDate, pagesOf: pagesOf, items: function () { return items; }, meta: function () { return meta; }};
