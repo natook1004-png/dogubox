@@ -9,7 +9,7 @@
   var root = document.getElementById('lc'); if (!root) return;
   var SENT = 'dgb-lc-sent', CO = 'dgb-lc-co';
   var TYPES = {reg: ['정규직', '기간의 정함이 없는 경우'], fix: ['계약직(기간제)', '기간의 정함이 있는 경우'], day: ['일용직', '일용근로자'], part: ['단시간(아르바이트)', '단시간근로자']};
-  var RRN = /\d{6}\s*-?\s*[1-4]\d{6}/;
+  var RRN = /\d{6}\s*-?\s*[1-8]\d{6}/;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
   function $(s, el) { return (el || root).querySelector(s); }
   function $$(s, el) { return Array.prototype.slice.call((el || root).querySelectorAll(s)); }
@@ -142,7 +142,7 @@
     var txt = (name ? name + '님, ' : '') + '근로계약서를 확인하고 서명해 주세요.\n' + wl;
     return '<div class="lc-share"><b>근로자에게 보낼 링크</b><input readonly value="' + esc(wl) + '" aria-label="서명 링크" onclick="this.select()">'
       + '<div class="lc-acts"><button type="button" class="lc-btn pri" data-a="copy" data-v="' + esc(txt) + '">링크 복사</button><a class="lc-btn" href="sms:?&body=' + encodeURIComponent(txt) + '">문자로 보내기</a>' + (navigator.share ? '<button type="button" class="lc-btn" data-a="share" data-v="' + esc(txt) + '">카톡 등 공유</button>' : '') + '</div>'
-      + '<p class="lc-note">링크를 가진 사람만 계약서를 열 수 있습니다. 계약서 내용은 암호화되어 저장되고 열쇠는 링크에만 있어 도구박스도 읽을 수 없습니다. <b>30일 뒤 자동 삭제</b>되니, 서명이 끝나면 PDF로 저장해 3년간 보관하세요.</p></div>';
+      + '<p class="lc-note">링크를 가진 사람만 계약서를 열 수 있습니다. 계약서 내용은 암호화되어 저장되고 열쇠는 링크에만 있어 도구박스도 읽을 수 없습니다. <b>30일 뒤 자동 삭제</b>되니, 서명이 끝나면 PDF로 저장해 3년간 보관하세요.</p><p class="lc-note">이 서명은 링크로 남기는 <b>간이 동의 기록</b>이며 공인인증서·본인확인을 거친 전자서명이 아닙니다. 링크를 가진 사람은 누구나 서명할 수 있으니 근로자 본인에게만 보내고, 서명본은 서로 따로 보관하세요.</p></div>';
   }
 
   // ---------- 링크로 연 화면 (근로자 서명 / 사업주 상태) ----------
@@ -164,7 +164,7 @@
   function vSign(L, doc, h) {
     root.innerHTML = '<div class="lc-one"><p class="lc-lead"><b>' + esc(doc.d.coName) + '</b>에서 보낸 근로계약서입니다. 내용을 끝까지 확인한 뒤 맨 아래에서 서명하세요.</p>'
       + '<div id="lc-print">' + docHtml(doc.d, {es: doc.es}) + '</div>'
-      + '<form id="lc-sf" class="lc-f lc-sign" novalidate><fieldset><legend>근로자 서명</legend>'
+      + '<p class="lc-note">이 서명은 간이 동의 기록입니다(공인인증서·본인확인 전자서명 아님). 서명한 뒤 계약서를 PDF로 저장해 두세요.</p><form id="lc-sf" class="lc-f lc-sign" novalidate><fieldset><legend>근로자 서명</legend>'
       + '<label><span>성명 *</span><input name="wn" maxlength="30" autocomplete="name" value=""></label>'
       + '<label class="lc-agree"><input type="checkbox" name="ok"> 위 근로조건을 확인했고 이 계약에 동의합니다.</label>'
       + '<div id="lc-p2"></div><button type="button" class="lc-btn sm" data-a="p2-clear">다시 쓰기</button></fieldset>'

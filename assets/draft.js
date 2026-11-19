@@ -5,7 +5,8 @@
   'use strict';
   var root = document.querySelector('main'); if (!root) return;
   var KEY = 'dgb-draft:' + location.pathname, DAYS = 14, tmr = null, base = null, bar = null;
-  var NO = /주민|외국인등록|rrn|ssn|resident|계좌|acct|account|bank|card|카드|비밀|passw|\bpin\b|api.?key|token|열쇠|secret|인증번호/i;
+  var NO = /주민|외국인등록|rrn|ssn|resident|계좌|acct|account|bank|card|카드|비밀|passw|pwd|\bpw\b|\bpin\b|otp|cvc|cvv|csc|api.?key|token|열쇠|secret|인증번호|생년월일|birth|passport|여권|면허|cc-(number|csc|exp)|one-time-code/i;
+  var VAL_NO = /\d{6}\s*-?\s*[1-8]\d{6}|\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b/; // 주민·외국인등록번호, 카드번호 모양의 값은 칸 이름과 상관없이 담지 않는다 (Grok 1차)
   var SKIP = /^(file|password|hidden|submit|button|reset|image|range|color)$/;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function label(e) { var l = e.id && document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(e.id) : e.id) + '"]'); if (l) return l.textContent; var p = e.closest('label'); return p ? p.textContent : ''; }
@@ -29,10 +30,11 @@
   function fields() { return [].filter.call(root.querySelectorAll('input,textarea,select'), ok); }
   function snap() {
     var f = {}, rows = {};
-    fields().forEach(function (e, i) { f[key(e, i)] = (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value; });
+    fields().forEach(function (e, i) { if (e.type !== 'checkbox' && e.type !== 'radio' && VAL_NO.test(e.value || '')) return; f[key(e, i)] = (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value; });
     [].forEach.call(root.querySelectorAll('tbody[id],[data-rows][id]'), function (tb) { rows[tb.id] = tb.children.length; });
     return {f: f, rows: rows};
   }
+  try { for (var si = localStorage.length - 1; si >= 0; si--) { var sk = localStorage.key(si); if (sk && sk.indexOf('dgb-draft:') === 0 && sk !== KEY) { var so = null; try { so = JSON.parse(localStorage.getItem(sk) || 'null'); } catch (e2) {} if (!so || !so.t || Date.now() - so.t > DAYS * 864e5) localStorage.removeItem(sk); } } } catch (e) {} // 다른 도구의 지난 임시저장도 정리
   function load() { try { var o = JSON.parse(ls(KEY) || 'null'); if (!o || !o.t || Date.now() - o.t > DAYS * 864e5) { if (o) ls(KEY, null); return null; } return o; } catch (e) { return null; } }
   function same(a, b) { return JSON.stringify(a.f) === JSON.stringify(b.f); }
   function save() {

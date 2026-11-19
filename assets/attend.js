@@ -85,8 +85,11 @@
   }
   function loadRows() {
     var d = CUR.day, y = +d.slice(0, 4), mo = +d.slice(5, 7), nx = (mo === 12 ? (y + 1) + '-01' : y + '-' + ('0' + (mo + 1)).slice(-2)) + '-01';
-    api('/api/att/list', {id: CUR.L.id, admin: CUR.L.admin, from: dayStart(d.slice(0, 7) + '-01'), to: dayStart(nx)}).then(function (r) {
+    var all = [];
+    function page(after, k) { return api('/api/att/list', {id: CUR.L.id, admin: CUR.L.admin, from: dayStart(d.slice(0, 7) + '-01'), to: dayStart(nx), after: after}).then(function (r) { if (r.state === 'OK') { all = all.concat(r.rows || []); if (r.more && k < 30 && r.next > after) return page(r.next, k + 1); } return r; }); } // 크면 나눠 받기
+    page(0, 0).then(function (r) {
       if (r.state !== 'OK') { $('#at-print').innerHTML = '<p class="at-msg bad">기록을 불러오지 못했습니다(' + esc(r.state || r._status) + ').</p>'; return; }
+      r.rows = all;
       return Promise.all(r.rows.map(function (x) { return open(CUR.L.key, x.ct, x.iv).then(function (o) { o.ts = x.ts; return o; }, function () { return null; }); })).then(function (rows) { CUR.rows = rows.filter(Boolean); drawDay(); });
     }).catch(function () { $('#at-print').innerHTML = '<p class="at-msg bad">인터넷 연결을 확인하세요.</p>'; });
   }
@@ -118,15 +121,15 @@
       + '<p class="at-ft">기록 시각은 도구박스 서버 시계(한국시간)입니다. 근무 = 퇴근 − 출근 − 휴게 ' + c.brk + '분(5시간 넘게 일한 날만), 1공수 = ' + c.unit + '시간, 0.05공수 단위. 출력 ' + esc(todayK().replace(/-/g, '.')) + '</p></article>';
   }
   function csvOut(name, a) {
-    var s = '﻿' + a.map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
+    var s = '﻿' + a.map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); if (!/^-?\d[\d,]*(\.\d+)?$/.test(v) && /^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
     var u = URL.createObjectURL(new Blob([s], {type: 'text/csv;charset=utf-8'})), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
   }
   function fname(s) { return String(s).replace(/[\\/:*?"<>|\s]/g, ''); }
   function monthRows() {
     var m = CUR.day.slice(0, 7), days = {}, P = {};
     CUR.rows.forEach(function (o) { var d = kdate(o.ts); if (d.slice(0, 7) === m) days[d] = 1; });
-    Object.keys(days).sort().forEach(function (d) { dayRows(d).forEach(function (p) { var x = P[p.name] || (P[p.name] = {name: p.name, job: '', days: 0, gong: 0, open: 0}); if (p.job) x.job = p.job; if (p.gong != null) { x.gong += p.gong; if (p.gong > 0) x.days++; } else x.open++; }); });
-    return {month: m, rows: Object.keys(P).sort().map(function (k) { var x = P[k]; x.gong = Math.round(x.gong * 10) / 10; return x; })};
+    Object.keys(days).sort().forEach(function (d) { dayRows(d).forEach(function (p) { var pk = p.name.replace(/\s+/g, '') + '|' + (p.job || ''), x = P[pk] || (P[pk] = {name: p.name, job: '', days: 0, gong: 0, open: 0}); if (p.job) x.job = p.job; if (p.gong != null) { x.gong += p.gong; if (p.gong > 0) x.days++; } else x.open++; }); });
+    return {month: m, rows: Object.keys(P).sort().map(function (k) { var x = P[k]; x.gong = Math.round(x.gong * 100) / 100; return x; })};
   }
   function toLedger() {
     var M = monthRows(); if (!M.rows.length) { window.alert('이 달 출퇴근 기록이 없습니다.'); return; }

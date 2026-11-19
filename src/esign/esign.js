@@ -49,8 +49,9 @@ async function handleEsign(request, env, url) {
     if (!b || !esId(b.id) || !esIsB64(b.sct, ES_SIG_MAX) || !esIsB64(b.siv, 24)) return esJson({state: 'BAD_INPUT'}, 400);
     const r = await esGet(env, b.id); if (!r) return esJson({state: 'NOT_FOUND'}, 404);
     if (r.sct) return esJson({state: 'ALREADY_SIGNED', sat: r.sat}, 409);
+    if (r.exp && r.exp - Math.floor(Date.now() / 1000) < 90) return esJson({state: 'EXPIRED'}, 410); // 만료 직전이면 KV expiration 오류 대신 만료로 (Grok 1차)
     r.sct = b.sct; r.siv = b.siv; r.sat = Math.floor(Date.now() / 1000);
-    await esPut(env, b.id, r);
+    try { await esPut(env, b.id, r); } catch (e) { return esJson({state: 'RETRY'}, 503); }
     return esJson({state: 'OK', sat: r.sat});
   }
   if (p === '/api/esign/del' && M === 'POST') {

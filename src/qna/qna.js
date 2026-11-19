@@ -192,23 +192,26 @@ async function qImgPost(request, env) {
   if (!qSame(request)) return J({msg: '허용되지 않은 요청입니다.'}, 403);
   const t = await request.text(); if (t.length > QNA_IMG_MAX + 200) return J({msg: '사진이 너무 큽니다.'}, 413);
   let d = ''; try { d = String(JSON.parse(t).data || ''); } catch (e) {}
-  if (!/^[A-Za-z0-9+/]+=*$/.test(d) || d.length < 200 || d.length > QNA_IMG_MAX || !d.startsWith('/9j/')) return J({msg: 'JPG 사진만 올릴 수 있습니다.'}, 400);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(d) || d.length % 4 || d.length < 200 || d.length > QNA_IMG_MAX || !d.startsWith('/9j/')) return J({msg: 'JPG 사진만 올릴 수 있습니다.'}, 400);
+  try { const tail = atob(d.slice(-8)); if (tail.charCodeAt(tail.length - 2) !== 0xff || tail.charCodeAt(tail.length - 1) !== 0xd9) return J({msg: 'JPG 사진만 올릴 수 있습니다.'}, 400); } catch (e) { return J({msg: 'JPG 사진만 올릴 수 있습니다.'}, 400); } // 끝 표시(FFD9)까지 확인
   const db = await qDb(env), now = Date.now(), iph = await qIph(request);
   if ((await db.prepare('SELECT COUNT(*) AS n FROM img WHERE iph = ? AND created > ?').bind(iph, now - 600000).first()).n >= QNA_IMG_10M) return J({msg: '사진은 10분에 ' + QNA_IMG_10M + '장까지 올릴 수 있습니다.'}, 429);
+  if ((await db.prepare('SELECT COUNT(*) AS n FROM img WHERE iph = ? AND created > ?').bind(iph, now - 86400000).first()).n >= 60) return J({msg: '사진은 하루 60장까지 올릴 수 있습니다.'}, 429); // 하루 상한 (Grok 2차)
+  if ((await db.prepare('SELECT COALESCE(SUM(LENGTH(data)), 0) AS b FROM img WHERE created > ?').bind(now - 86400000).first()).b > 200e6) return J({msg: '오늘은 사진을 더 올릴 수 없습니다. 내일 다시 해 주세요.'}, 429); // 전체 하루 200MB
   const r = await db.prepare('INSERT INTO img (data, created, iph, ref) VALUES (?, ?, ?, NULL)').bind(d, now, iph).run();
   return J({id: r.meta && r.meta.last_row_id});
 }
-async function qImgGet(env, id) {
-  const db = await qDb(env), r = await db.prepare('SELECT data, created, ref FROM img WHERE id = ?').bind(id).first();
+async function qImgGet(env, id, request) {
+  const db = await qDb(env), r = await db.prepare('SELECT data, created, ref, iph FROM img WHERE id = ?').bind(id).first();
   let ok = false;
   if (r) {
-    if (!r.ref) ok = Date.now() - r.created < 86400e3;   // 올리고 아직 글에 붙지 않은 사진(작성 중 미리보기)
+    if (!r.ref) ok = Date.now() - r.created < 86400e3 && !!request && (await qIph(request)) === r.iph; // 글에 붙기 전 사진은 올린 사람(같은 IP 해시)만 볼 수 있다 (Grok 1차)
     else if (r.ref.startsWith('q:')) ok = !!(await db.prepare('SELECT 1 FROM q WHERE id = ? AND hidden = 0').bind(+r.ref.slice(2)).first());
     else if (r.ref.startsWith('c:')) ok = !!(await db.prepare('SELECT 1 FROM c JOIN q ON q.id = c.qid WHERE c.id = ? AND c.hidden = 0 AND q.hidden = 0').bind(+r.ref.slice(2)).first());
   }
   if (!ok) return new Response('Not found', {status: 404, headers: {'cache-control': 'no-store'}});
   const b = atob(r.data), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
-  return new Response(a, {headers: QNA_IMG_H});
+  return new Response(a, {headers: r.ref ? QNA_IMG_H : Object.assign({}, QNA_IMG_H, {'cache-control': 'private, no-store'})}); // 붙기 전 사진은 공용 캐시 금지
 }
 async function qImgLink(db, body, ref, iph) {
   const ids = [...new Set([...String(body || '').matchAll(QNA_IMG_RE)].map(m => +m[1]))].slice(0, QNA_IMG_POST);
@@ -219,7 +222,7 @@ async function handleQna(request, env, url, ctx) {
   const p = url.pathname, M = request.method;
   if (p === '/qna') return Response.redirect('https://dogubox.kr/qna/' + url.search, 301);
   let mi = p.match(/^\/qna\/img\/(\d{1,9})\.jpg$/);
-  if (M === 'GET' && mi) return qImgGet(env, +mi[1]);
+  if (M === 'GET' && mi) return qImgGet(env, +mi[1], request);
   if (M === 'POST' && p === '/qna/img') return qImgPost(request, env);
   if (M === 'GET' && p === '/qna/') return qList(env, url);
   let m = p.match(/^\/qna\/(\d{1,9})\/?$/);
@@ -332,4 +335,5 @@ async function qnaCron(env) {
   const db = await qDb(env), cut = Date.now() - 7 * 86400e3;
   await db.batch([db.prepare('UPDATE q SET iph = NULL WHERE created < ? AND iph IS NOT NULL').bind(cut), db.prepare('UPDATE c SET iph = NULL WHERE created < ? AND iph IS NOT NULL').bind(cut),
     db.prepare('DELETE FROM img WHERE ref IS NULL AND created < ?').bind(Date.now() - 86400e3), db.prepare('UPDATE img SET iph = NULL WHERE created < ? AND iph IS NOT NULL').bind(cut)]);
+  try { if (typeof atCron === 'function') await atCron(env); } catch (e) {}
 }
