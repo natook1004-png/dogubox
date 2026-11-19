@@ -32,6 +32,7 @@
     hist: {t: '단가이력', h: ['ID', '품목ID', '품명', '규격', '단위', '구분', '단가', '이전단가', '결정일', '출처', '메모'], f: ['id', 'prod', 'name', 'spec', 'unit', 'side', 'price', 'prev', 'date', 'src', 'memo']},
     staff: {t: '직원', h: ['ID', '성명', '연락처', '직종', '계약종류', '시작일', '종료일', '임금형태', '임금', '근무장소', '서명일', '계약링크ID', '메모', '상태', '현장ID'], f: ['id', 'name', 'tel', 'job', 'ctype', 'start', 'end', 'paytype', 'pay', 'place', 'signed', 'cid', 'memo', 'st', 'sid']},
     sites: {t: '현장', h: ['ID', '현장명', '발주처ID', '발주처', '주소', '착공일', '준공일', '현장담당', '진행', '메모', '등록일', '상태'], f: ['id', 'name', 'pid', 'pname', 'addr', 'start', 'end', 'mgr', 'state', 'memo', 'at', 'st']},
+    daily: {t: '출력일보', h: ['ID', '날짜', '현장ID', '현장', '성명', '직종', '출근', '퇴근', '공수', '특이사항', '링크ID', '승인일', '상태'], f: ['id', 'date', 'sid', 'sname', 'name', 'job', 'tin', 'tout', 'gong', 'note', 'src', 'okat', 'st']},
     appr: {t: '품의서', h: ['ID', '번호', '날짜', '현장ID', '현장', '제목', '내용', '금액', '결재', '작성자', '메모', '상태', '사진'], f: ['id', 'no', 'date', 'sid', 'sname', 'title', 'body', 'amt', 'state', 'by', 'memo', 'st', 'pics']},
     classes: {t: '강좌', h: ['ID', '강좌명', '요일', '시간', '강사', '월수강료', '정원', '메모', '상태'], f: ['id', 'name', 'days', 'time', 'teacher', 'fee', 'cap', 'memo', 'st']},
     students: {t: '수강생', h: ['ID', '이름', '연락처', '보호자', '보호자연락처', '학교·소속', '강좌ID', '등록일', '수강상태', '메모', '상태'], f: ['id', 'name', 'tel', 'gname', 'gtel', 'org', 'cids', 'start', 'state', 'memo', 'st']},
@@ -40,9 +41,9 @@
     slog: {t: '상담기록', h: ['ID', '날짜', '수강생ID', '이름', '구분', '내용', '상태'], f: ['id', 'date', 'sid', 'sname', 'kind', 'text', 'st']},
     ex: {t: '비용·영수증', h: ['ID', '날짜', '구분', '증빙', '항목', '거래처', '공급가액', '세액', '매입세액공제', '메모', '상태'], f: ['id', 'date', 'side', 'kind', 'cat', 'pname', 'sup', 'tax', 'ded', 'memo', 'st']}
   };
-  var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog', 'psheets', 'sites', 'appr'];
-  var RECS = ['partners', 'products', 'docs', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog', 'psheets', 'sites', 'appr'];
-  var DATA = ['partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog', 'psheets', 'sites', 'appr'];
+  var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog', 'psheets', 'sites', 'appr', 'daily'];
+  var RECS = ['partners', 'products', 'docs', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog', 'psheets', 'sites', 'appr', 'daily'];
+  var DATA = ['partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog', 'psheets', 'sites', 'appr', 'daily'];
   var NUMF = {term: 1, cost: 1, price: 1, open: 1, safe: 1, sup: 1, tax: 1, total: 1, n: 1, qty: 1, amt: 1, prev: 1, pay: 1, fee: 1, cap: 1, pcnt: 1, pages: 1, pich: 1};
   var ST = {'': '정상', void: '취소', done: '전환완료'};
   var ENC = {
@@ -107,11 +108,11 @@
   }
 
   // ---------- 상태 ----------
-  function empty() { return {meta: {name: '', brn: '', ceo: '', addr: '', biz: '', item: '', tel: '', email: '', bank: '', schema: SCHEMA}, partners: [], products: [], docs: [], lines: [], pays: [], adj: [], cal: [], ex: [], hist: [], staff: [], classes: [], students: [], attn: [], fees: [], slog: [], psheets: [], sites: [], appr: []}; }
+  function empty() { return {meta: {name: '', brn: '', ceo: '', addr: '', biz: '', item: '', tel: '', email: '', bank: '', schema: SCHEMA}, partners: [], products: [], docs: [], lines: [], pays: [], adj: [], cal: [], ex: [], hist: [], staff: [], classes: [], students: [], attn: [], fees: [], slog: [], psheets: [], sites: [], appr: [], daily: []}; }
   var S = empty();
   var mode = null;          // 'sheet' | 'demo' | null
   var sheetId = '', sheetName = '';
-  var dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, sites: {}, appr: {}, lines: {}, info: false};
+  var dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, sites: {}, appr: {}, daily: {}, lines: {}, info: false};
 
   function byId(tab, id) { for (var i = 0; i < S[tab].length; i++) if (S[tab][i].id === id) return S[tab][i]; return null; }
   function live(r) { return r && r.st !== 'void'; }
@@ -711,7 +712,7 @@
     saving = true; setSave('saving');
     var job = {info: dirty.info, lines: Object.keys(dirty.lines)}, tabs = {};
     RECS.forEach(function (t) { tabs[t] = Object.keys(dirty[t]); });
-    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, sites: {}, appr: {}, lines: {}, info: false};
+    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, sites: {}, appr: {}, daily: {}, lines: {}, info: false};
     var need = RECS.filter(function (t) { return tabs[t].length; });
     if (job.lines.length) need.push('lines');
     return getToken().then(function () {
@@ -3976,7 +3977,7 @@
     var cached = null; try { cached = JSON.parse(lsGet(CACHE_PRE + id) || 'null'); } catch (e) {}
     (fresh ? Promise.resolve({data: S, title: name}) : loadSheet(id)).then(function (r) {
       S = r.data; sheetId = id; sheetName = r.title || name; mode = 'sheet';
-      dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, sites: {}, appr: {}, lines: {}, info: false};
+      dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, sites: {}, appr: {}, daily: {}, lines: {}, info: false};
       // 저장 못 하고 닫았던 변경이 있으면 다시 적용
       if (cached && cached.dirty) {
         var cd = cached.data || {}, n = 0;
@@ -5294,7 +5295,7 @@
 
   // ---------- 현장 (2026-11-19): 인사(본사)와 분리. 현장 개설 → 그 현장의 근로자·근로계약서·출퇴근·출력일보·사진대지·품의서·관련 문서·비용 ----------
   var SITE_ST = {plan: ['예정', 'gray'], run: ['진행', 'blue'], done: ['완료', 'green']};
-  function siteInit() { ['sites', 'appr', 'psheets', 'staff'].forEach(function (t) { if (!S[t]) S[t] = []; }); }
+  function siteInit() { ['sites', 'appr', 'psheets', 'staff', 'daily'].forEach(function (t) { if (!S[t]) S[t] = []; }); }
   function siteNorm(v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); }
   function staffSite(w) { siteInit(); if (w.sid) { var a = byId('sites', w.sid); if (a && live(a)) return a; } var n = siteNorm(w.place); if (!n) return null; return S.sites.filter(function (x) { return live(x) && siteNorm(x.name) === n; })[0] || null; }
   function siteStaff(t) { return S.staff.filter(function (w) { return live(w) && staffSite(w) === t; }); }
@@ -5349,7 +5350,8 @@
     var sec = function (title, sub, body, btns) { return '<div class="lg-sub lg-sitesec"><div class="lg-sitesh"><b>' + title + '</b>' + (sub ? ' <small class="lg-mute">' + sub + '</small>' : '') + '<span class="lg-acts">' + btns + '</span></div>' + body + '</div>'; };
     var none = function (t2) { return '<p class="lg-mute">' + t2 + '</p>'; };
     var wBody = W.length ? '<ul class="lg-hrl">' + W.map(function (w) { return '<li><button type="button" class="lg-link" data-act="staff-edit" data-id="' + esc(w.id) + '"><b>' + esc(w.name) + '</b></button> <span class="lg-mute">' + esc([w.job, LC_TYPES[w.ctype] || '', w.paytype && num(w.pay) ? w.paytype + ' ' + won(w.pay) + '원' : ''].filter(Boolean).join(' · ')) + '</span>' + (w.signed ? '<span class="lg-b green">계약 서명 ' + dot(w.signed) + '</span>' : '<span class="lg-b gray">계약서 없음</span>') + '</li>'; }).join('') + '</ul>' : none('근로계약서의 근무장소를 "' + esc(t.name) + '"(으)로 쓰면 서명된 근로자가 여기에 들어옵니다.');
-    var aBody = A.length ? '<ul class="lg-hrl">' + A.map(function (x) { return '<li><a href="/attend/#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '" target="_blank" rel="noopener"><b>' + esc(x.n) + '</b> <span class="lg-mute">' + esc(x.d) + ' 만듦</span></a><span class="lg-b blue">출력일보·월 공수표 열기</span></li>'; }).join('') + '</ul>' : none('출퇴근 링크를 만들면 근로자가 휴대폰으로 출근·퇴근(사진)을 찍고, 날짜별 출력일보와 월 공수표가 자동으로 만들어집니다.');
+    var aBody = A.length ? '<div class="lg-attd" id="lg-attd" data-sid="' + esc(t.id) + '"><div class="lg-attbar"><input type="date" data-attday value="' + today() + '" aria-label="출력일보 날짜"><button type="button" class="lg-btn sm" data-att="reload">새로고침</button><button type="button" class="lg-btn sm pri" data-att="okall">모두 승인</button><button type="button" class="lg-btn sm" data-att="print">출력일보 인쇄</button><button type="button" class="lg-btn sm" data-att="labor">이 달 노무비로 넣기</button></div><div class="lg-attbody"><p class="lg-mute">근로자가 보낸 출퇴근을 불러오는 중…</p></div>'
+      + '<details class="lg-attlinks"><summary>근로자에게 보낼 링크 ' + A.length + '개</summary><ul class="lg-hrl">' + A.map(function (x) { var wl = location.origin + '/attend/#w=' + x.id + '.' + x.k; return '<li><b>' + esc(x.n) + '</b> <span class="lg-mute">' + esc(x.d) + ' 만듦</span><button type="button" class="lg-btn sm" data-att="copy" data-v="' + esc(wl) + '">근로자 링크 복사</button><a class="lg-link" href="/attend/#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '" target="_blank" rel="noopener">설정·공지</a></li>'; }).join('') + '</ul></details></div>' : none('출퇴근 링크를 만들면 근로자가 휴대폰으로 출근·퇴근(사진)을 찍고, 날짜별 출력일보와 월 공수표가 자동으로 만들어집니다.');
     var gBody = G.length ? '<ul class="lg-hrl">' + G.map(function (g) { return '<li><button type="button" class="lg-link" data-act="ps-edit" data-id="' + esc(g.id) + '"><b>' + dot(g.date) + '</b> ' + esc(g.site || '') + '</button><span class="lg-mute">' + (g.pcnt ? num(g.pcnt) + '장' : '') + (g.pages ? ' · ' + num(g.pages) + '쪽' : '') + (g.kind ? ' · ' + esc(g.kind) : '') + '</span></li>'; }).join('') + '</ul>' : none('사진대지를 만들어 PDF·JPG로 저장하면 날짜·사진 수가 여기에 기록됩니다(사진은 그 브라우저에만).');
     var rBody = R.length ? '<ul class="lg-hrl">' + R.map(function (a) { return '<li><button type="button" class="lg-link" data-act="appr-edit" data-id="' + esc(a.id) + '"><b>' + esc(a.title) + '</b></button><span class="lg-mute">' + dot(a.date) + ' · ' + won(a.amt) + '원</span>' + apprBadge(a) + '</li>'; }).join('') + '</ul>' : none('자재 구입·장비 임차·외주 등 결재가 필요한 일을 품의서로 남기고 인쇄·PDF로 결재받으세요.');
     var dBody = D.length || X.length ? '<ul class="lg-hrl">' + D.map(function (d) { return '<li><button type="button" class="lg-link" data-act="doc-open" data-id="' + esc(d.id) + '"><b>' + esc(DOCT[d.type].nm) + '</b> ' + esc(d.no) + '</button><span class="lg-mute">' + dot(d.date) + ' · ' + esc(d.pname) + ' · ' + won(d.total) + '원</span></li>'; }).join('') + X.map(function (x) { return '<li><button type="button" class="lg-link" data-act="ex-edit" data-id="' + esc(x.id) + '"><b>비용</b> ' + esc(x.cat || '') + '</button><span class="lg-mute">' + dot(x.date) + ' · ' + won(num(x.sup) + num(x.tax)) + '원</span></li>'; }).join('') + '</ul>' : none('견적서·명세서·발주서의 제목(또는 메모)에 현장명을 쓰면 여기에 모입니다. 출퇴근 공수표로 넣은 노무비도 여기에 모입니다.');
@@ -5362,6 +5364,113 @@
       + sec('품의서', R.length + '건', rBody, '<button type="button" class="lg-btn sm" data-act="appr-new" data-sid="' + esc(t.id) + '">품의서 작성</button>')
       + sec('관련 문서·비용', (D.length + X.length) + '건', dBody, '')
       + '</div><div class="lg-fa sticky"><button type="button" class="lg-btn" data-act="site-edit" data-id="' + esc(t.id) + '">정보 수정</button><button type="button" class="lg-btn" data-act="site-state" data-id="' + esc(t.id) + '">' + (t.state === 'done' ? '진행으로 되돌리기' : '공사 완료로') + '</button><button type="button" class="lg-btn" data-act="close">닫기</button></div>', false, true);
+    if (A.length) attWire(t);
+  }
+  // ---------- 출퇴근 → 출력일보 (2026-11-19) ----------
+  // 근로자가 링크에서 출근·퇴근을 누르면 서버에 암호문으로 쌓인다. 현장 화면을 열면 이 브라우저에 있는 열쇠로 풀어 날짜별로 보여 주고,
+  // 업체가 '승인'하면 장부의 출력일보(daily)에 들어간다. 승인한 출력일보로 인쇄·월 노무비를 만든다. 1분마다 다시 불러온다.
+  function attU8(sv) { sv = String(sv).replace(/-/g, '+').replace(/_/g, '/'); while (sv.length % 4) sv += '='; var b = atob(sv), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function attOpen(raw, ct, iv) { return crypto.subtle.importKey('raw', attU8(raw), {name: 'AES-GCM'}, false, ['decrypt']).then(function (k) { return crypto.subtle.decrypt({name: 'AES-GCM', iv: attU8(iv)}, k, attU8(ct)); }).then(function (pl) { return JSON.parse(new TextDecoder().decode(pl)); }); }
+  function attKd(sec) { return new Date((sec + 9 * 3600) * 1000).toISOString().slice(0, 10); }
+  function attKt(sec) { return new Date((sec + 9 * 3600) * 1000).toISOString().slice(11, 16); }
+  function attD0(d) { return Math.floor(Date.parse(d + 'T00:00:00+09:00') / 1000); }
+  function attHm(tx) { var m = String(tx || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; }
+  function attJson(r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }
+  function attFetch(L, d0, d1) {
+    return fetch('/api/att/site?id=' + encodeURIComponent(L.id), {cache: 'no-store', credentials: 'same-origin'}).then(attJson).then(function (r) {
+      if (r.state !== 'OK') return {cfg: null, rows: [], gone: true};
+      return attOpen(L.k, r.ct, r.iv).then(function (cfg) {
+        return fetch('/api/att/list', {method: 'POST', headers: {'content-type': 'application/json'}, credentials: 'same-origin', body: JSON.stringify({id: L.id, admin: L.a, from: d0, to: d1})}).then(attJson).then(function (q) {
+          if (q.state !== 'OK') return {cfg: cfg, rows: []};
+          return Promise.all((q.rows || []).map(function (x) { return attOpen(L.k, x.ct, x.iv).then(function (o) { o.ts = x.ts; o.src = L.id; return o; }, function () { return null; }); })).then(function (rows) { return {cfg: cfg, rows: rows.filter(Boolean)}; });
+        });
+      });
+    });
+  }
+  function attPeople(cfg, rows, day) { // 사람별로 하루 묶기: 가장 이른 출근·가장 늦은 퇴근, 공수 = (퇴근-출근-휴게)/1공수시간
+    var by = {}; cfg = cfg || {};
+    rows.filter(function (o) { return attKd(o.ts) === day; }).forEach(function (o) {
+      var k = String(o.name || '').trim(); if (!k) return; var p = by[k] || (by[k] = {name: k, job: '', inT: null, outT: null, notes: [], photos: [], src: o.src, cfg: cfg});
+      if (o.job) p.job = o.job;
+      if (o.t === 'in' && (p.inT == null || o.ts < p.inT)) p.inT = o.ts;
+      if (o.t === 'out' && (p.outT == null || o.ts > p.outT)) p.outT = o.ts;
+      if (o.note) p.notes.push(attKt(o.ts) + ' ' + o.note);
+      if (o.photo) p.photos.push({src: o.photo, t: (o.t === 'in' ? '출근 ' : o.t === 'out' ? '퇴근 ' : '') + attKt(o.ts)});
+    });
+    return Object.keys(by).map(function (k) {
+      var p = by[k], c = p.cfg; p.tin = p.inT != null ? attKt(p.inT) : ''; p.tout = p.outT != null ? attKt(p.outT) : ''; p.gong = '';
+      if (p.inT != null && p.outT != null && p.outT > p.inT) { var mins = Math.max(0, Math.round((p.outT - p.inT) / 60) - (num(c.brk) || 0)); p.gong = Math.round(mins / 60 / (num(c.unit) || 8) * 10) / 10; }
+      var ti = attHm(c.tin); p.late = p.inT != null && ti != null && attHm(p.tin) > ti + 10;
+      return p;
+    }).sort(function (a, b) { return (a.inT || 9e9) - (b.inT || 9e9); });
+  }
+  function attRec(t, day, name) { return (S.daily || []).filter(function (x) { return live(x) && x.sid === t.id && x.date === day && x.name === name; })[0] || null; }
+  function attSame(r, p) { return r && r.tin === p.tin && r.tout === p.tout && String(r.gong) === String(p.gong) && (r.note || '') === p.notes.join(' / '); }
+  function attApprove(t, day, p) {
+    var r = attRec(t, day, p.name), isNew = !r; if (isNew) r = {id: uid('D'), st: ''};
+    r.date = day; r.sid = t.id; r.sname = t.name; r.name = p.name; r.job = p.job; r.tin = p.tin; r.tout = p.tout; r.gong = p.gong; r.note = p.notes.join(' / '); r.src = p.src || ''; r.okat = today();
+    if (isNew) S.daily.push(r); touch('daily', r);
+    var w = S.staff.filter(function (x) { return live(x) && x.name === p.name; })[0];
+    if (!w) { w = {id: uid('W'), name: p.name, job: p.job, ctype: 'day', place: t.name, sid: t.id, start: day, memo: '출퇴근 승인으로 자동 등록', st: ''}; S.staff.push(w); touch('staff', w); }
+  }
+  function attWire(t) {
+    var box = $('#lg-attd'); if (!box) return; var cur = {day: today(), P: []}, timer = null;
+    function paint() {
+      var b = $('.lg-attbody', box); if (!b) return; var P = cur.P, day = cur.day;
+      var ok = P.filter(function (p) { return attSame(attRec(t, day, p.name), p); }).length;
+      var only = (S.daily || []).filter(function (x) { return live(x) && x.sid === t.id && x.date === day && !P.some(function (p) { return p.name === x.name; }); });
+      if (!P.length && !only.length) { b.innerHTML = '<p class="lg-mute">' + dot(day) + '에 근로자가 보낸 출퇴근이 없습니다. 아래 "근로자 링크 복사"로 링크를 보내면 근로자가 휴대폰에서 출근·퇴근을 누르고, 여기에 바로 나타납니다.</p>'; return; }
+      b.innerHTML = '<p class="lg-mute">' + dot(day) + ' · 보낸 사람 ' + P.length + '명 · 승인 ' + ok + '명 · 공수 ' + Math.round((S.daily || []).filter(function (x) { return live(x) && x.sid === t.id && x.date === day; }).reduce(function (s2, x) { return s2 + num(x.gong); }, 0) * 10) / 10 + '</p>'
+        + '<div class="lg-tw"><table class="lg-tbl lg-atttbl"><thead><tr><th>성명</th><th>직종</th><th>출근</th><th>퇴근</th><th class="n">공수</th><th>특이사항·사진</th><th>출력일보</th></tr></thead><tbody>'
+        + P.map(function (p, i) {
+          var r = attRec(t, day, p.name), same = attSame(r, p);
+          var stc = same ? '<span class="lg-b green">승인됨</span> <button type="button" class="lg-link" data-att="undo" data-i="' + i + '">취소</button>' : r ? '<span class="lg-b amber">바뀜</span> <button type="button" class="lg-btn sm pri" data-att="ok" data-i="' + i + '">다시 승인</button>' : '<button type="button" class="lg-btn sm pri" data-att="ok" data-i="' + i + '">승인</button>';
+          return '<tr><td><b>' + esc(p.name) + '</b></td><td>' + esc(p.job) + '</td><td>' + (p.tin ? esc(p.tin) + (p.late ? ' <small class="lg-warn">지각</small>' : '') : '<small class="lg-mute">없음</small>') + '</td><td>' + (p.tout ? esc(p.tout) : '<small class="lg-mute">' + (day === today() ? '근무 중' : '퇴근 누락') + '</small>') + '</td><td class="n">' + (p.gong !== '' ? p.gong : '') + '</td><td>' + p.notes.map(esc).join('<br>') + (p.photos.length ? '<div class="lg-attph">' + p.photos.map(function (x) { return '<figure><img src="' + esc(x.src) + '" alt="' + esc(p.name + ' ' + x.t) + '"><figcaption>' + esc(x.t) + '</figcaption></figure>'; }).join('') + '</div>' : '') + '</td><td>' + stc + '</td></tr>';
+        }).join('')
+        + only.map(function (x) { return '<tr><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.job) + '</td><td>' + esc(x.tin) + '</td><td>' + esc(x.tout) + '</td><td class="n">' + esc(x.gong) + '</td><td>' + esc(x.note) + '</td><td><span class="lg-b green">승인됨</span> <small class="lg-mute">링크 기록 없음</small></td></tr>'; }).join('')
+        + '</tbody></table></div>';
+    }
+    function load() {
+      if (!box.isConnected) { clearInterval(timer); return; }
+      var A = siteAtt(t), d0 = attD0(cur.day), b = $('.lg-attbody', box);
+      if (!window.crypto || !crypto.subtle) { b.innerHTML = '<p class="lg-err">이 브라우저는 암호를 풀 수 없어 출퇴근을 불러오지 못합니다. 최신 크롬·엣지·사파리를 쓰세요.</p>'; return; }
+      Promise.all(A.map(function (L) { return attFetch(L, d0, d0 + 86400).catch(function () { return {cfg: null, rows: [], fail: true}; }); })).then(function (res) {
+        var P = []; res.forEach(function (r2) { if (r2.cfg) { if (!cur.unit) cur.unit = num(r2.cfg.unit) || 8; P = P.concat(attPeople(r2.cfg, r2.rows, cur.day)); } });
+        var by = {}; P.forEach(function (p) { if (!by[p.name] || (p.inT || 9e9) < (by[p.name].inT || 9e9)) by[p.name] = p; }); cur.P = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b2) { return (a.inT || 9e9) - (b2.inT || 9e9); });
+        paint(); if (res.some(function (r2) { return r2.fail; })) toast('일부 출퇴근 링크를 불러오지 못했습니다. 인터넷 연결을 확인하세요.', true);
+      });
+    }
+    function printDaily() {
+      var day = cur.day, rs = (S.daily || []).filter(function (x) { return live(x) && x.sid === t.id && x.date === day; }).sort(function (a, b2) { return String(a.tin).localeCompare(String(b2.tin)); });
+      if (!rs.length) { toast('이 날 승인한 출력일보가 없습니다. 먼저 승인하세요.', true); return; }
+      var tot = Math.round(rs.reduce(function (s2, x) { return s2 + num(x.gong); }, 0) * 10) / 10;
+      var html = '<!doctype html><meta charset="utf-8"><title>출력일보 ' + esc(t.name) + ' ' + esc(day) + '</title><style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;margin:24px;color:#111}h1{text-align:center;letter-spacing:.5em;font-size:24px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid #333;padding:6px 8px}th{background:#f3f4f6}.n{text-align:right}.m td,.m th{text-align:left}@media print{body{margin:0}}</style>'
+        + '<h1>출 력 일 보</h1><table class="m"><tr><th>현장명</th><td>' + esc(t.name) + '</td><th>일자</th><td>' + dot(day) + '</td></tr><tr><th>업체명</th><td>' + esc(S.meta.name || '') + '</td><th>인원 · 공수</th><td>' + rs.length + '명 · ' + tot + '공수</td></tr></table><br>'
+        + '<table><thead><tr><th>번호</th><th>성명</th><th>직종</th><th>출근</th><th>퇴근</th><th>공수</th><th>특이사항</th></tr></thead><tbody>' + rs.map(function (x, i) { return '<tr><td class="n">' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td>' + esc(x.job) + '</td><td>' + esc(x.tin) + '</td><td>' + esc(x.tout) + '</td><td class="n">' + esc(x.gong) + '</td><td>' + esc(x.note) + '</td></tr>'; }).join('') + '</tbody></table><p style="font-size:11px;color:#555">근로자 출퇴근 기록(서버 시각)을 업체가 승인한 내용입니다. 도구박스 장부(dogubox.kr/ledger/)로 작성</p>';
+      var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f);
+      var dd = f.contentWindow.document; dd.open(); dd.write(html); dd.close();
+      setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(function () { f.remove(); }, 3000); }, 250);
+    }
+    function toLabor() {
+      var m = cur.day.slice(0, 7), P = {}, rs = (S.daily || []).filter(function (x) { return live(x) && x.sid === t.id && String(x.date).slice(0, 7) === m; });
+      if (!rs.length) { toast(m + '에 승인한 출력일보가 없습니다.', true); return; }
+      rs.forEach(function (x) { var q = P[x.name] || (P[x.name] = {name: x.name, job: x.job, days: 0, gong: 0, open: 0}); q.days++; q.gong += num(x.gong); if (!x.tout) q.open++; });
+      var unit = cur.unit || 8;
+      lsSet('dgb-att-labor', JSON.stringify({site: t.name, co: S.meta.name || '', unit: unit, month: m, at: Date.now(), rows: Object.keys(P).sort().map(function (k) { var q = P[k]; q.gong = Math.round(q.gong * 10) / 10; return q; })}));
+      laborModal();
+    }
+    box.addEventListener('change', function (e) { if (e.target.hasAttribute('data-attday')) { cur.day = e.target.value || today(); $('.lg-attbody', box).innerHTML = '<p class="lg-mute">불러오는 중…</p>'; load(); } });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-att]'); if (!b) return; var a = b.getAttribute('data-att'), i = +b.getAttribute('data-i');
+      if (a === 'reload') load();
+      else if (a === 'ok') { attApprove(t, cur.day, cur.P[i]); commit(); paint(); toast(cur.P[i].name + ' 님을 ' + dot(cur.day) + ' 출력일보에 넣었습니다.'); }
+      else if (a === 'okall') { var n = 0; cur.P.forEach(function (p) { if (!attSame(attRec(t, cur.day, p.name), p)) { attApprove(t, cur.day, p); n++; } }); if (!n) { toast('새로 승인할 사람이 없습니다.'); return; } commit(); paint(); toast(n + '명을 출력일보에 넣었습니다.'); }
+      else if (a === 'undo') { var r = attRec(t, cur.day, cur.P[i].name); if (r) { r.st = 'void'; touch('daily', r); commit(); paint(); toast('승인을 취소했습니다.'); } }
+      else if (a === 'print') printDaily();
+      else if (a === 'copy') { var v = b.getAttribute('data-v'); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast('근로자 링크를 복사했습니다. 문자·카톡으로 보내세요.'); }, function () { window.prompt('이 링크를 복사해 근로자에게 보내세요.', v); }); }
+      else if (a === 'labor') toLabor();
+    });
+    load(); timer = setInterval(function () { if (!box.isConnected) { clearInterval(timer); return; } if (document.visibilityState === 'visible') load(); }, 60000);
   }
   function siteOpenOut(kind, t) {
     var url = kind === 'lc' ? '/labor-contract/' : kind === 'att' ? '/attend/' : '/photo-sheet/#ledger';
@@ -5880,7 +5989,7 @@
     load('gis').catch(function () {}); // "다시 연결"을 누르면 바로 구글 창이 뜨도록 미리 불러 둠
     S = empty(); S.meta = Object.assign(S.meta, c.data.meta || {}); DATA.forEach(function (t) { S[t] = c.data[t] || []; });
     mode = 'sheet'; sheetId = id; sheetName = c.name || ''; stale = true;
-    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, sites: {}, appr: {}, lines: {}, info: false};
+    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, sites: {}, appr: {}, daily: {}, lines: {}, info: false};
     if (c.dirty) Object.keys(dirty).forEach(function (t) { if (c.dirty[t]) dirty[t] = c.dirty[t]; });
     shell(); view = NAV.some(function (x) { return '#' + x[0] === location.hash; }) ? location.hash.slice(1) : 'home';
     render(); setSave('auth');
