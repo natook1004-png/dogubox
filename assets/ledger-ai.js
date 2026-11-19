@@ -388,6 +388,34 @@
       return pack;
     });
   }
+  // 사업자등록증 읽기 (2026-11-19): 상호·등록번호·대표·주소·업태·종목·개업일. 사용자 키로 Google Gemini에 직접 보낸다.
+  var BIZ_SCHEMA = {type: 'OBJECT', properties: {readable: {type: 'BOOLEAN'}, name: {type: 'STRING'}, brn: {type: 'STRING'}, ceo: {type: 'STRING'}, addr: {type: 'STRING'}, biz: {type: 'STRING'}, item: {type: 'STRING'}, open: {type: 'STRING'}}, required: ['readable']};
+  function bizRequest(opts) {
+    var prompt = '한국 사업자등록증(또는 사업자등록증명원) 사진·PDF에서 칸만 읽어 JSON으로 돌려라.\n'
+      + 'name=상호(법인명/단체명), brn=등록번호(000-00-00000), ceo=대표자(성명), addr=사업장 소재지, biz=업태(여러 개면 쉼표), item=종목(여러 개면 쉼표), open=개업연월일(YYYY-MM-DD).\n'
+      + '규칙: 문서에 없는 값은 빈 문자열. 지어내지 마라. 본점 소재지보다 사업장 소재지를 쓴다. 사업자등록증이 아니거나 읽을 수 없으면 readable=false.';
+    return {
+      url: GEMINI_ORIGIN + '/v1beta/models/' + GEMINI_MODEL + ':generateContent',
+      headers: {'content-type': 'application/json', 'x-goog-api-key': String(opts.key || '')},
+      body: {contents: [{parts: [{text: prompt}, {inlineData: {mimeType: opts.mime || 'image/jpeg', data: opts.dataB64 || ''}}]}],
+        generationConfig: {temperature: 0, maxOutputTokens: 1024, responseMimeType: 'application/json', responseSchema: BIZ_SCHEMA}}
+    };
+  }
+  function runBiz(opts) {
+    opts = opts || {};
+    var req = bizRequest(opts);
+    return postJson(req, opts.fetchFn, opts.timeoutMs || 45000).then(function (res) {
+      if (res.abort) return {ok: false, error: {code: 'abort', message: MSG.abort}};
+      if (!res.ok) { var err = res.network ? {code: 'net', message: MSG.net} : classify(res.status, res.text, opts.key); return {ok: false, error: err}; }
+      var tr;
+      try { tr = textFromResponse(JSON.parse(res.text)); } catch (e) { return {ok: false, error: {code: 'badjson', message: MSG.badjson}}; }
+      var data = tr && tr.ok ? tr.data : null;
+      if (!data || data.readable === false) return {ok: false, error: {code: 'unread', message: MSG.unread}};
+      var o = {name: clip(data.name, 60), ceo: clip(data.ceo, 30), addr: clip(data.addr, 120), biz: clip(data.biz, 40), item: clip(data.item, 60), open: validDate(data.open) ? data.open : ''};
+      var d = brnDigits(data.brn); o.brn = d.length === 10 ? brnFmt(d) : '';
+      return {ok: true, data: o};
+    });
+  }
   function publicReq(req) {
     return {url: req.url, headerNames: Object.keys(req.headers || {}), body: req.body};
   }
@@ -436,6 +464,8 @@
     geminiRequest: geminiRequest,
     classify: classify,
     runFill: runFill,
+    runBiz: runBiz,
+    bizRequest: bizRequest,
     ping: ping
   };
 });
