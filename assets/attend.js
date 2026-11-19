@@ -99,11 +99,11 @@
       if (o.t === 'in' && (p.inT == null || o.ts < p.inT)) p.inT = o.ts;
       if (o.t === 'out' && (p.outT == null || o.ts > p.outT)) p.outT = o.ts;
       if (o.note) p.notes.push(ktime(o.ts) + ' ' + o.note);
-      if (o.photo) p.photos.push({src: o.photo, t: (o.t === 'in' ? '출근 ' : o.t === 'out' ? '퇴근 ' : '') + ktime(o.ts)});
+      if (o.photo && o.photo.length < 700000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(o.photo)) p.photos.push({src: o.photo, t: (o.t === 'in' ? '출근 ' : o.t === 'out' ? '퇴근 ' : '') + ktime(o.ts)});
     });
     return Object.keys(by).sort(function (a, b) { return (by[a].inT || 9e9) - (by[b].inT || 9e9); }).map(function (k) {
       var p = by[k];
-      if (p.inT != null && p.outT != null && p.outT > p.inT) { var mins = Math.max(0, Math.round((p.outT - p.inT) / 60) - (c.brk || 0)); p.mins = mins; p.gong = Math.round(mins / 60 / (c.unit || 8) * 10) / 10; }
+      if (p.inT != null && p.outT != null && p.outT > p.inT) { var span = Math.round((p.outT - p.inT) / 60), mins = Math.max(0, span - (span > 300 ? (c.brk || 0) : 0)); p.mins = mins; p.gong = Math.round(mins / 60 / (c.unit || 8) * 20) / 20; } // 장부와 같은 규칙: 5시간 이하는 휴게 안 뺌, 0.05공수
       var ti = hm(c.tin); p.late = p.inT != null && ti != null && hm(ktime(p.inT)) > ti + 10;
       return p;
     });
@@ -115,7 +115,7 @@
       + (rows.length ? '<table class="at-tbl"><thead><tr><th>번호</th><th>성명</th><th>직종</th><th>출근</th><th>퇴근</th><th>근무</th><th>공수</th><th>특이사항</th></tr></thead><tbody>' + rows.map(function (p, i) {
         return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.name) + (p.ack ? '<small class="at-ack">공지 확인</small>' : '') + '</td><td>' + esc(p.job) + '</td><td>' + (p.inT != null ? ktime(p.inT) + (p.late ? ' <em>지각</em>' : '') : '<em>없음</em>') + '</td><td>' + (p.outT != null ? ktime(p.outT) : '<em>없음</em>') + '</td><td>' + hhmm(p.mins) + '</td><td class="n">' + (p.gong != null ? p.gong : '') + '</td><td>' + p.notes.map(esc).join('<br>') + (p.photos.length ? '<div class="at-ph">' + p.photos.map(function (x) { return '<figure><img src="' + esc(x.src) + '" alt="' + esc(p.name + ' ' + x.t) + '"><figcaption>' + esc(x.t) + '</figcaption></figure>'; }).join('') + '</div>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>' : '<p class="at-empty">이 날 출퇴근 기록이 없습니다. 근로자에게 링크를 보내 출근을 누르게 하세요.</p>')
-      + '<p class="at-ft">기록 시각은 도구박스 서버 시계(한국시간)입니다. 근무 = 퇴근 − 출근 − 휴게 ' + c.brk + '분, 1공수 = ' + c.unit + '시간. 출력 ' + esc(todayK().replace(/-/g, '.')) + '</p></article>';
+      + '<p class="at-ft">기록 시각은 도구박스 서버 시계(한국시간)입니다. 근무 = 퇴근 − 출근 − 휴게 ' + c.brk + '분(5시간 넘게 일한 날만), 1공수 = ' + c.unit + '시간, 0.05공수 단위. 출력 ' + esc(todayK().replace(/-/g, '.')) + '</p></article>';
   }
   function csvOut(name, a) {
     var s = '﻿' + a.map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
