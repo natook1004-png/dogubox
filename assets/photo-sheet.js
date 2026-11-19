@@ -307,7 +307,7 @@
     try {
       var log = JSON.parse(localStorage.getItem('dgb-ps-log') || '[]'); if (!Array.isArray(log)) log = [];
       var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-      log.push({id: 'G' + Date.now().toString(36), at: d.toISOString().slice(0, 10), pid: LINK.pid, pname: LINK.pname, site: meta.site || '', n: items.length, pages: pages, kind: kind});
+      log.push({id: 'G' + Date.now().toString(36), at: d.toISOString().slice(0, 10), pid: LINK.pid || '', sid: LINK.sid || '', pname: LINK.pname, site: meta.site || '', n: items.length, pages: pages, kind: kind});
       localStorage.setItem('dgb-ps-log', JSON.stringify(log.slice(-50))); return true;
     } catch (e) { return false; }
   }
@@ -315,7 +315,7 @@
   // ---------- 시작 ----------
   var m0 = lsGet(); if (m0) meta = Object.assign(meta, m0);
   if (location.hash === '#ledger') {
-    try { var lk = JSON.parse(localStorage.getItem('dgb-ps-link') || 'null'); if (lk && lk.pid && Date.now() - (lk.at || 0) < 864e5) { LINK = lk; if (lk.site) { meta.site = lk.site; lsSet(); } } } catch (e) {}
+    try { var lk = JSON.parse(localStorage.getItem('dgb-ps-link') || 'null'); if (lk && (lk.pid || lk.sid) && Date.now() - (lk.at || 0) < 864e5) { LINK = lk; if (lk.site) { meta.site = lk.site; lsSet(); } } } catch (e) {}
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   }
   render();

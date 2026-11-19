@@ -28,9 +28,11 @@
       f: ['id', 'date', 'kind', 'pid', 'pname', 'amt', 'method', 'did', 'memo', 'st', 'share']},
     adj: {t: '재고조정', h: ['ID', '날짜', '품목ID', '품명', '수량', '사유', '상태'], f: ['id', 'date', 'prod', 'pname', 'qty', 'reason', 'st']},
     cal: {t: '일정', h: ['ID', '날짜', '구분', '내용', '금액', '완료', '메모', '상태', '거래처ID', '거래처', '보낸링크'], f: ['id', 'date', 'kind', 'title', 'amt', 'done', 'memo', 'st', 'pid', 'pname', 'share']},
-    psheets: {t: '사진대지', h: ['ID', '날짜', '거래처ID', '거래처', '현장', '사진수', '쪽수', '파일', '메모', '상태'], f: ['id', 'date', 'pid', 'pname', 'site', 'pcnt', 'pages', 'kind', 'memo', 'st']},
+    psheets: {t: '사진대지', h: ['ID', '날짜', '거래처ID', '거래처', '현장', '사진수', '쪽수', '파일', '메모', '상태', '현장ID'], f: ['id', 'date', 'pid', 'pname', 'site', 'pcnt', 'pages', 'kind', 'memo', 'st', 'sid']},
     hist: {t: '단가이력', h: ['ID', '품목ID', '품명', '규격', '단위', '구분', '단가', '이전단가', '결정일', '출처', '메모'], f: ['id', 'prod', 'name', 'spec', 'unit', 'side', 'price', 'prev', 'date', 'src', 'memo']},
-    staff: {t: '직원', h: ['ID', '성명', '연락처', '직종', '계약종류', '시작일', '종료일', '임금형태', '임금', '근무장소', '서명일', '계약링크ID', '메모', '상태'], f: ['id', 'name', 'tel', 'job', 'ctype', 'start', 'end', 'paytype', 'pay', 'place', 'signed', 'cid', 'memo', 'st']},
+    staff: {t: '직원', h: ['ID', '성명', '연락처', '직종', '계약종류', '시작일', '종료일', '임금형태', '임금', '근무장소', '서명일', '계약링크ID', '메모', '상태', '현장ID'], f: ['id', 'name', 'tel', 'job', 'ctype', 'start', 'end', 'paytype', 'pay', 'place', 'signed', 'cid', 'memo', 'st', 'sid']},
+    sites: {t: '현장', h: ['ID', '현장명', '발주처ID', '발주처', '주소', '착공일', '준공일', '현장담당', '진행', '메모', '등록일', '상태'], f: ['id', 'name', 'pid', 'pname', 'addr', 'start', 'end', 'mgr', 'state', 'memo', 'at', 'st']},
+    appr: {t: '품의서', h: ['ID', '번호', '날짜', '현장ID', '현장', '제목', '내용', '금액', '결재', '작성자', '메모', '상태'], f: ['id', 'no', 'date', 'sid', 'sname', 'title', 'body', 'amt', 'state', 'by', 'memo', 'st']},
     classes: {t: '강좌', h: ['ID', '강좌명', '요일', '시간', '강사', '월수강료', '정원', '메모', '상태'], f: ['id', 'name', 'days', 'time', 'teacher', 'fee', 'cap', 'memo', 'st']},
     students: {t: '수강생', h: ['ID', '이름', '연락처', '보호자', '보호자연락처', '학교·소속', '강좌ID', '등록일', '수강상태', '메모', '상태'], f: ['id', 'name', 'tel', 'gname', 'gtel', 'org', 'cids', 'start', 'state', 'memo', 'st']},
     attn: {t: '출석', h: ['ID', '날짜', '강좌ID', '수강생ID', '이름', '출결', '메모', '상태'], f: ['id', 'date', 'cid', 'sid', 'sname', 'mark', 'memo', 'st']},
@@ -38,9 +40,9 @@
     slog: {t: '상담기록', h: ['ID', '날짜', '수강생ID', '이름', '구분', '내용', '상태'], f: ['id', 'date', 'sid', 'sname', 'kind', 'text', 'st']},
     ex: {t: '비용·영수증', h: ['ID', '날짜', '구분', '증빙', '항목', '거래처', '공급가액', '세액', '매입세액공제', '메모', '상태'], f: ['id', 'date', 'side', 'kind', 'cat', 'pname', 'sup', 'tax', 'ded', 'memo', 'st']}
   };
-  var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog', 'psheets'];
-  var RECS = ['partners', 'products', 'docs', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog', 'psheets'];
-  var DATA = ['partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog', 'psheets'];
+  var ORDER = ['info', 'partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog', 'psheets', 'sites', 'appr'];
+  var RECS = ['partners', 'products', 'docs', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog', 'psheets', 'sites', 'appr'];
+  var DATA = ['partners', 'products', 'docs', 'lines', 'pays', 'adj', 'cal', 'ex', 'hist', 'staff', 'classes', 'students', 'attn', 'fees', 'slog', 'psheets', 'sites', 'appr'];
   var NUMF = {term: 1, cost: 1, price: 1, open: 1, safe: 1, sup: 1, tax: 1, total: 1, n: 1, qty: 1, amt: 1, prev: 1, pay: 1, fee: 1, cap: 1, pcnt: 1, pages: 1};
   var ST = {'': '정상', void: '취소', done: '전환완료'};
   var ENC = {
@@ -52,6 +54,8 @@
     cal: {kind: {sale: '매출', buy: '매입', etc: '기타'}, done: {y: '완료'}, st: ST},
     hist: {side: {buy: '매입', sale: '판매'}},
     staff: {ctype: {reg: '정규직', fix: '계약직', day: '일용직', part: '단시간'}},
+    sites: {state: {plan: '예정', run: '진행', done: '완료'}, st: ST},
+    appr: {state: {draft: '작성', ok: '승인', no: '반려'}, st: ST},
     ex: {side: {sale: '매출', buy: '비용'}, kind: {tax: '세금계산서', card: '카드', cash: '현금영수증', none: '증빙없음'}, ded: {y: '공제', n: '불공제'}, st: ST}
   };
   var DEC = {};
@@ -103,11 +107,11 @@
   }
 
   // ---------- 상태 ----------
-  function empty() { return {meta: {name: '', brn: '', ceo: '', addr: '', biz: '', item: '', tel: '', email: '', bank: '', schema: SCHEMA}, partners: [], products: [], docs: [], lines: [], pays: [], adj: [], cal: [], ex: [], hist: [], staff: [], classes: [], students: [], attn: [], fees: [], slog: [], psheets: []}; }
+  function empty() { return {meta: {name: '', brn: '', ceo: '', addr: '', biz: '', item: '', tel: '', email: '', bank: '', schema: SCHEMA}, partners: [], products: [], docs: [], lines: [], pays: [], adj: [], cal: [], ex: [], hist: [], staff: [], classes: [], students: [], attn: [], fees: [], slog: [], psheets: [], sites: [], appr: []}; }
   var S = empty();
   var mode = null;          // 'sheet' | 'demo' | null
   var sheetId = '', sheetName = '';
-  var dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, lines: {}, info: false};
+  var dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, sites: {}, appr: {}, lines: {}, info: false};
 
   function byId(tab, id) { for (var i = 0; i < S[tab].length; i++) if (S[tab][i].id === id) return S[tab][i]; return null; }
   function live(r) { return r && r.st !== 'void'; }
@@ -707,7 +711,7 @@
     saving = true; setSave('saving');
     var job = {info: dirty.info, lines: Object.keys(dirty.lines)}, tabs = {};
     RECS.forEach(function (t) { tabs[t] = Object.keys(dirty[t]); });
-    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, lines: {}, info: false};
+    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, sites: {}, appr: {}, lines: {}, info: false};
     var need = RECS.filter(function (t) { return tabs[t].length; });
     if (job.lines.length) need.push('lines');
     return getToken().then(function () {
@@ -778,18 +782,19 @@
     gcal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>', dl: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
     ex: '<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8h5M9.5 11.5h5M12 14.5v3M10.5 16h3"/>',
     chart: '<path d="M3.5 20.5h17"/><path d="M6.5 17v-4M11 17V8.5M15.5 17v-6M20 17V5"/>',
+    site: '<path d="M4 15.5a8 8 0 0 1 16 0M2.5 15.5h19V18h-19zM12 7.5V4.5M8.5 9 7.3 6.4M15.5 9l1.2-2.6"/>',
     left: '<path d="m14.5 6-6 6 6 6"/>', right: '<path d="m9.5 6 6 6-6 6"/>'
   };
   function ico(k, cls) { return '<svg class="lg-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON[k] || '') + '</svg>'; }
-  var NAV = [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처'], ['items', '품목·재고'], ['pays', '수금·지급'], ['ex', '비용·영수증'], ['reports', '보고서'], ['cal', '일정'], ['hr', '인사·현장'], ['class', '출석부'], ['settings', '설정']];
+  var NAV = [['home', '홈'], ['sales', '판매'], ['buy', '구매'], ['partners', '거래처'], ['items', '품목·재고'], ['pays', '수금·지급'], ['ex', '비용·영수증'], ['reports', '보고서'], ['cal', '일정'], ['hr', '인사'], ['site', '현장'], ['class', '출석부'], ['settings', '설정']];
   var TITLE = {home: '오늘의 장부', sales: '판매', buy: '구매', partners: '거래처', items: '품목·재고', pays: '수금·지급', ex: '비용·영수증', reports: '보고서', cal: '일정·메모', hr: '인사·현장', class: '출석부·수강생', settings: '설정'};
   // 홈 바로가기: 자주 쓰는 양식을 고르고 순서를 바꾼다(이 브라우저에 기억)
-  var QUICK_ALL = [['stmt', '거래명세서'], ['quote', '견적서'], ['pin', '수금'], ['pout', '지급'], ['po', '발주서'], ['rcpt', '입고'], ['rfq', '견적요청서'], ['exb', '비용'], ['exs', '카드·현금 매출'], ['partner', '거래처'], ['item', '품목'], ['ship', '운송장(택배)'], ['cal', '일정 메모'], ['file', '파일로 등록'], ['stu', '수강생'], ['class', '출석부'], ['hr', '인사·현장']];
+  var QUICK_ALL = [['stmt', '거래명세서'], ['quote', '견적서'], ['pin', '수금'], ['pout', '지급'], ['po', '발주서'], ['rcpt', '입고'], ['rfq', '견적요청서'], ['exb', '비용'], ['exs', '카드·현금 매출'], ['partner', '거래처'], ['item', '품목'], ['ship', '운송장(택배)'], ['cal', '일정 메모'], ['file', '파일로 등록'], ['stu', '수강생'], ['class', '출석부'], ['hr', '인사'], ['site', '현장'], ['appr', '품의서']];
   var QUICK_DEF = ['stmt', 'quote', 'pin', 'po', 'exb', 'partner'];
   function quickList() { var a = []; try { a = JSON.parse(lsGet('dgb-ledger-quick') || 'null'); } catch (e) {} if (!Array.isArray(a)) a = QUICK_DEF; var ok = QUICK_ALL.map(function (q) { return q[0]; }); return a.filter(function (k) { return ok.indexOf(k) >= 0; }); }
   function quickLabel(k) { var q = QUICK_ALL.filter(function (x) { return x[0] === k; })[0]; return q ? q[1] : k; }
   function quickBar() {
-    return '<div class="lg-quick">' + quickList().map(function (k, i) { return '<button type="button" class="lg-btn' + (i ? '' : ' pri') + '" data-act="new" data-what="' + k + '">' + ico(k === 'class' || k === 'hr' ? k : 'plus') + esc(quickLabel(k)) + '</button>'; }).join('')
+    return '<div class="lg-quick">' + quickList().map(function (k, i) { return '<button type="button" class="lg-btn' + (i ? '' : ' pri') + '" data-act="new" data-what="' + k + '">' + ico(k === 'class' || k === 'hr' || k === 'site' ? k : 'plus') + esc(quickLabel(k)) + '</button>'; }).join('')
       + '<button type="button" class="lg-btn lg-qedit" data-act="quick-edit" title="자주 쓰는 양식 고르기·순서 바꾸기" aria-label="바로가기 편집">' + ico('settings') + '편집</button></div>';
   }
   function quickEdit() {
@@ -860,7 +865,7 @@
     var cnt = {sales: S.docs.filter(function (x) { return x.type === 'stmt' && live(x) && x._rem > 0; }).length, buy: S.docs.filter(function (x) { return x.type === 'po' && live(x) && x.st !== 'done'; }).length,
       items: S.products.filter(function (p) { return live(p) && num(p.safe) > 0 && stockOf(p.id) < num(p.safe); }).length};
     $$('[data-cnt]').forEach(function (e) { var n = cnt[e.getAttribute('data-cnt')] || 0; e.textContent = n ? n : ''; e.hidden = !n; });
-    var f = {home: vHome, sales: function () { return vDocs('sales'); }, buy: function () { return vDocs('buy'); }, partners: vPartners, items: vItems, pays: vPays, ex: vEx, reports: vReports, cal: vCal, hr: vHr, class: vClass, settings: vSettings}[view] || vHome;
+    var f = {home: vHome, sales: function () { return vDocs('sales'); }, buy: function () { return vDocs('buy'); }, partners: vPartners, items: vItems, pays: vPays, ex: vEx, reports: vReports, cal: vCal, hr: vHr, site: vSite, class: vClass, settings: vSettings}[view] || vHome;
     $('#lg-main').innerHTML = f();
     var mc = $('#lg-mcal'); if (mc) mc.innerHTML = miniCal();
     setSave(mode === 'demo' ? 'demo' : saveState);
@@ -3812,7 +3817,7 @@
     var cached = null; try { cached = JSON.parse(lsGet(CACHE_PRE + id) || 'null'); } catch (e) {}
     (fresh ? Promise.resolve({data: S, title: name}) : loadSheet(id)).then(function (r) {
       S = r.data; sheetId = id; sheetName = r.title || name; mode = 'sheet';
-      dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, lines: {}, info: false};
+      dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, sites: {}, appr: {}, lines: {}, info: false};
       // 저장 못 하고 닫았던 변경이 있으면 다시 적용
       if (cached && cached.dirty) {
         var cd = cached.data || {}, n = 0;
@@ -4557,12 +4562,12 @@
     log.forEach(function (e) {
       if (!e || !e.id) return;
       if (S.psheets.some(function (g) { return g.id === e.id; })) return;
-      var pt = byId('partners', e.pid); if (!pt) { keep.push(e); return; }
-      var g = {id: String(e.id).slice(0, 20), date: /^\d{4}-\d{2}-\d{2}$/.test(e.at || '') ? e.at : today(), pid: pt.id, pname: pt.name, site: String(e.site || '').slice(0, 80), pcnt: num(e.n), pages: num(e.pages), kind: e.kind === 'pdf' ? 'PDF' : e.kind === 'jpg' ? 'JPG' : '', memo: '', st: ''};
+      var pt = e.pid ? byId('partners', e.pid) : null, ts = e.sid && S.sites ? byId('sites', e.sid) : null; if (!pt && !ts) { keep.push(e); return; }
+      var g = {id: String(e.id).slice(0, 20), date: /^\d{4}-\d{2}-\d{2}$/.test(e.at || '') ? e.at : today(), pid: pt ? pt.id : '', pname: pt ? pt.name : '', site: String(e.site || '').slice(0, 80), pcnt: num(e.n), pages: num(e.pages), kind: e.kind === 'pdf' ? 'PDF' : e.kind === 'jpg' ? 'JPG' : '', memo: '', st: '', sid: ts ? ts.id : ''};
       S.psheets.push(g); touch('psheets', g); n++;
     });
     try { if (keep.length) localStorage.setItem(PS_LOG, JSON.stringify(keep.slice(-50))); else localStorage.removeItem(PS_LOG); } catch (e) {}
-    if (n) { commit(); toast('사진대지 ' + n + '건을 거래처 기록에 넣었습니다.'); }
+    if (n) { commit(); toast('사진대지 ' + n + '건을 거래처·현장 기록에 넣었습니다.'); }
     return n;
   }
   function psNew(pid) {
@@ -4578,17 +4583,17 @@
       toast('사진대지 도구를 새 창에서 열었습니다. 저장한 뒤 이 장부로 돌아오면 기록됩니다.');
     };
   }
-  function psForm(g, pid) {
-    var isNew = !g; g = g || {date: today(), pid: pid, site: '', pcnt: '', pages: '', kind: '', memo: ''};
-    var p = byId('partners', g.pid) || {name: g.pname};
-    openModal(dlgHead((isNew ? '사진대지 기록 · ' : '사진대지 · ') + esc(p.name || ''), '사진은 사진대지 도구를 쓴 브라우저에 있습니다') + '<form id="lg-pgf" class="lg-form">'
+  function psForm(g, pid, sid) {
+    var isNew = !g, s0 = sid && S.sites ? byId('sites', sid) : null; g = g || {date: today(), pid: s0 ? s0.pid : pid, sid: s0 ? s0.id : '', site: s0 ? s0.name : '', pcnt: '', pages: '', kind: '', memo: ''};
+    var gs = g.sid && S.sites ? byId('sites', g.sid) : null, p = byId('partners', g.pid) || {name: g.pname || (gs ? gs.name : '')};
+    openModal(dlgHead((isNew ? '사진대지 기록 · ' : '사진대지 · ') + esc(gs ? gs.name : p.name || ''), '사진은 사진대지 도구를 쓴 브라우저에 있습니다') + '<form id="lg-pgf" class="lg-form">'
       + fld('date', '날짜', g.date, 'type="date" required') + fld('site', '공사명·현장명', g.site, 'maxlength="80"', 'wide') + fld('pcnt', '사진 수', g.pcnt ? won(g.pcnt) : '', 'inputmode="numeric" maxlength="5"') + fld('pages', '쪽수', g.pages ? won(g.pages) : '', 'inputmode="numeric" maxlength="4"') + fld('memo', '메모', g.memo, 'maxlength="200"', 'wide')
       + '<p class="lg-err" hidden></p><div class="lg-fa">' + (!isNew ? '<button type="button" class="lg-btn danger" data-act="ps-del" data-id="' + esc(g.id) + '">지우기</button>' : '') + '<a class="lg-btn" href="/photo-sheet/" target="_blank" rel="noopener">사진대지 도구 ↗</a><button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
     $('#lg-pgf').onsubmit = function (e) {
       e.preventDefault(); var v = formVals(this); if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return err(this, '날짜를 고르세요.');
-      var rec = isNew ? {id: uid('G'), pid: p.id || g.pid, pname: p.name || '', kind: '', st: ''} : byId('psheets', g.id);
+      var rec = isNew ? {id: uid('G'), pid: g.pid || '', pname: g.pid ? (p.name || '') : '', sid: g.sid || '', kind: '', st: ''} : byId('psheets', g.id);
       rec.date = v.date; rec.site = v.site; rec.pcnt = Math.round(num(v.pcnt)); rec.pages = Math.round(num(v.pages)); rec.memo = v.memo;
-      if (isNew) S.psheets.push(rec); touch('psheets', rec); closeModal(); commit(); toast('사진대지를 기록했습니다.'); ledgerView(rec.pid);
+      if (isNew) S.psheets.push(rec); touch('psheets', rec); closeModal(); commit(); toast('사진대지를 기록했습니다.'); if (rec.sid) siteView(rec.sid); else if (rec.pid) ledgerView(rec.pid);
     };
   }
   function ledgerView(pid, side) {
@@ -5128,22 +5133,146 @@
     });
   }
   function hrPaint() { if (view === 'hr') render(); }
+
+  // ---------- 현장 (2026-11-19): 인사(본사)와 분리. 현장 개설 → 그 현장의 근로자·근로계약서·출퇴근·출력일보·사진대지·품의서·관련 문서·비용 ----------
+  var SITE_ST = {plan: ['예정', 'gray'], run: ['진행', 'blue'], done: ['완료', 'green']};
+  function siteInit() { ['sites', 'appr', 'psheets', 'staff'].forEach(function (t) { if (!S[t]) S[t] = []; }); }
+  function siteNorm(v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); }
+  function staffSite(w) { siteInit(); if (w.sid) { var a = byId('sites', w.sid); if (a && live(a)) return a; } var n = siteNorm(w.place); if (!n) return null; return S.sites.filter(function (x) { return live(x) && siteNorm(x.name) === n; })[0] || null; }
+  function siteStaff(t) { return S.staff.filter(function (w) { return live(w) && staffSite(w) === t; }); }
+  function siteAtt(t) { var n = siteNorm(t.name); return hrLs('dgb-att-sites', []).filter(function (x) { return x && siteNorm(x.n) === n; }); }
+  function sitePs(t) { return S.psheets.filter(function (g) { return live(g) && (g.sid === t.id || (!g.sid && g.site && siteNorm(g.site) === siteNorm(t.name))); }); }
+  function siteAppr(t) { return S.appr.filter(function (a) { return live(a) && a.sid === t.id; }); }
+  function siteDocs(t) { var n = siteNorm(t.name); if (!n) return []; return S.docs.filter(function (d) { return live(d) && DOCT[d.type] && (siteNorm(d.title).indexOf(n) >= 0 || siteNorm(d.sub).indexOf(n) >= 0 || siteNorm(d.memo).indexOf(n) >= 0); }); }
+  function siteEx(t) { var n = siteNorm(t.name); if (!n) return []; return S.ex.filter(function (x) { return live(x) && (siteNorm(x.pname) === n || siteNorm(x.memo).indexOf(n) >= 0); }); }
+  function siteBadge(t) { var b = SITE_ST[t.state] || SITE_ST.run; return '<span class="lg-b ' + b[1] + '">' + b[0] + '</span>'; }
+  function vSite() {
+    siteInit(); setTimeout(hrSync, 0);
+    var sf = filter.site || 'open', qq = filter.q.trim(), att = hrLs('dgb-att-sites', []);
+    var all = S.sites.filter(live), list = all.filter(function (t) { return sf === 'all' || (sf === 'open' ? t.state !== 'done' : t.state === sf); }).filter(function (t) { return !qq || hit(t.name + ' ' + t.pname + ' ' + t.addr + ' ' + t.mgr, qq); })
+      .sort(function (a, b) { return (a.state === 'done') - (b.state === 'done') || String(b.start || b.at).localeCompare(String(a.start || a.at)); });
+    var run = all.filter(function (t) { return t.state !== 'done'; }).length, workers = 0, apm = 0, mon = today().slice(0, 7);
+    all.forEach(function (t) { if (t.state !== 'done') workers += siteStaff(t).length; });
+    S.appr.forEach(function (a) { if (live(a) && String(a.date).slice(0, 7) === mon) apm += num(a.amt); });
+    var named = {}; all.forEach(function (t) { named[siteNorm(t.name)] = 1; });
+    var loose = att.filter(function (x) { return x && !named[siteNorm(x.n)]; });
+    var cnt = {open: run, plan: all.filter(function (t) { return t.state === 'plan'; }).length, done: all.filter(function (t) { return t.state === 'done'; }).length, all: all.length};
+    return laborBanner() + '<div class="lg-stats">' + stat('진행 현장', run + '곳', '전체 ' + all.length + '곳') + stat('현장 근로자', workers + '명', '진행 현장 기준') + stat('이번 달 품의', won(apm) + '원', S.appr.filter(function (a) { return live(a) && String(a.date).slice(0, 7) === mon; }).length + '건') + '</div>'
+      + '<div class="lg-toolbar"><div class="lg-chips" role="group" aria-label="보기">' + [['open', '진행·예정'], ['done', '완료'], ['all', '전체']].map(function (c) { return '<button type="button" data-act="site-f" data-v="' + c[0] + '" aria-pressed="' + (sf === c[0]) + '">' + c[1] + ' ' + cnt[c[0]] + '</button>'; }).join('') + '</div>' + search('현장명·발주처·주소·담당 검색')
+      + '<div class="lg-acts"><button type="button" class="lg-btn" data-act="appr-new">' + ico('sheet') + '품의서</button><button type="button" class="lg-btn pri" data-act="site-new">' + ico('plus') + '현장 개설</button></div></div>'
+      + '<section class="lg-card flush">' + (list.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>현장</th><th>발주처</th><th>공사 기간</th><th class="n">근로자</th><th class="n">사진대지</th><th class="n">품의</th><th>진행</th></tr></thead><tbody>'
+        + list.map(function (t) { return '<tr class="lg-row" data-act="site-open" data-id="' + esc(t.id) + '"><td class="c-main"><b>' + esc(t.name) + '</b>' + (t.addr || t.mgr ? '<small class="c-meta">' + esc([t.addr, t.mgr ? '담당 ' + t.mgr : ''].filter(Boolean).join(' · ')) + '</small>' : '') + '</td><td>' + esc(t.pname || '–') + '</td><td>' + (t.start ? dot(t.start) : '') + (t.start || t.end ? ' ~ ' : '') + (t.end ? dot(t.end) : '') + '</td><td class="n">' + siteStaff(t).length + '</td><td class="n">' + sitePs(t).length + '</td><td class="n">' + siteAppr(t).length + '</td><td>' + siteBadge(t) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+        : '<div class="lg-empty">' + ico('site', 'big') + '<b>' + (all.length ? '조건에 맞는 현장이 없습니다' : '아직 개설한 현장이 없습니다') + '</b><p>현장을 개설하면 근로계약서·출퇴근·출력일보·사진대지·품의서를 현장별로 모아 봅니다.</p><button type="button" class="lg-btn pri" data-act="site-new">' + ico('plus') + '현장 개설</button></div>') + '</section>'
+      + (loose.length ? '<section class="lg-card"><h3 class="lg-ch">현장에 연결되지 않은 출퇴근 링크 <small>이 브라우저에서 만든 것</small></h3><ul class="lg-hrl">' + loose.map(function (x) { return '<li><a href="/attend/#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '" target="_blank" rel="noopener"><b>' + esc(x.n) + '</b> <span class="lg-mute">' + esc(x.d) + ' 만듦</span></a><button type="button" class="lg-btn sm" data-act="site-new" data-name="' + esc(x.n) + '">이 이름으로 현장 개설</button></li>'; }).join('') + '</ul></section>' : '');
+  }
+  function siteForm(t, name) {
+    siteInit(); var isNew = !t; t = t || {name: name || '', pid: '', addr: '', start: today(), end: '', mgr: S.meta.ceo || '', state: 'run', memo: ''};
+    openModal(dlgHead(isNew ? '현장 개설' : '현장 정보 고치기', '현장 이름은 근로계약서 근무장소·출퇴근 현장명·사진대지 현장명과 같게 쓰면 자동으로 묶입니다') + '<form id="lg-stf" class="lg-form">'
+      + fld('name', '현장명 *', t.name, 'required maxlength="60" autofocus placeholder="예: OO빌딩 3층 인테리어 공사"', 'wide')
+      + '<label class="wide2"><span>발주처 (선택)</span><select name="pid">' + partnerOptions('sale', t.pid || '').replace('거래처 선택', '없음') + '</select></label>'
+      + fld('addr', '현장 주소', t.addr, 'maxlength="120"', 'wide') + fld('start', '착공일', t.start, 'type="date"') + fld('end', '준공(예정)일', t.end, 'type="date"') + fld('mgr', '현장 담당', t.mgr, 'maxlength="30"')
+      + '<label><span>진행</span><select name="state">' + Object.keys(SITE_ST).map(function (k) { return '<option value="' + k + '"' + ((t.state || 'run') === k ? ' selected' : '') + '>' + SITE_ST[k][0] + '</option>'; }).join('') + '</select></label>'
+      + fld('memo', '메모', t.memo, 'maxlength="300"', 'wide')
+      + '<p class="lg-err" hidden></p><div class="lg-fa">' + (!isNew ? '<button type="button" class="lg-btn danger" data-act="site-del" data-id="' + esc(t.id) + '">현장 지우기</button>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">' + (isNew ? '개설' : '저장') + '</button></div></form>');
+    $('#lg-stf').onsubmit = function (e) {
+      e.preventDefault(); var v = formVals(this), nm = String(v.name || '').trim();
+      if (!nm) return err(this, '현장명을 적어 주세요.');
+      if (v.end && v.start && v.end < v.start) return err(this, '준공일이 착공일보다 빠릅니다.');
+      if (S.sites.some(function (x) { return live(x) && x.id !== t.id && siteNorm(x.name) === siteNorm(nm); })) return err(this, '같은 이름의 현장이 이미 있습니다.');
+      var rec = isNew ? {id: uid('T'), at: today(), st: ''} : byId('sites', t.id), pt = v.pid ? byId('partners', v.pid) : null;
+      rec.name = nm; rec.pid = pt ? pt.id : ''; rec.pname = pt ? pt.name : ''; rec.addr = v.addr; rec.start = v.start; rec.end = v.end; rec.mgr = v.mgr; rec.state = v.state || 'run'; rec.memo = v.memo;
+      if (isNew) S.sites.push(rec); touch('sites', rec); closeModal(); commit(); toast(isNew ? '현장 "' + nm + '"을(를) 개설했습니다.' : '현장 정보를 고쳤습니다.'); siteView(rec.id);
+    };
+  }
+  function siteView(id) {
+    siteInit(); var t = byId('sites', id); if (!t) return;
+    var W = siteStaff(t), A = siteAtt(t), G = sitePs(t).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }), R = siteAppr(t).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }), D = siteDocs(t), X = siteEx(t);
+    var exSum = X.reduce(function (s2, x) { return s2 + num(x.sup) + num(x.tax); }, 0), apSum = R.filter(function (a) { return a.state === 'ok'; }).reduce(function (s2, a) { return s2 + num(a.amt); }, 0);
+    var sec = function (title, sub, body, btns) { return '<div class="lg-sub lg-sitesec"><div class="lg-sitesh"><b>' + title + '</b>' + (sub ? ' <small class="lg-mute">' + sub + '</small>' : '') + '<span class="lg-acts">' + btns + '</span></div>' + body + '</div>'; };
+    var none = function (t2) { return '<p class="lg-mute">' + t2 + '</p>'; };
+    var wBody = W.length ? '<ul class="lg-hrl">' + W.map(function (w) { return '<li><button type="button" class="lg-link" data-act="staff-edit" data-id="' + esc(w.id) + '"><b>' + esc(w.name) + '</b></button> <span class="lg-mute">' + esc([w.job, LC_TYPES[w.ctype] || '', w.paytype && num(w.pay) ? w.paytype + ' ' + won(w.pay) + '원' : ''].filter(Boolean).join(' · ')) + '</span>' + (w.signed ? '<span class="lg-b green">계약 서명 ' + dot(w.signed) + '</span>' : '<span class="lg-b gray">계약서 없음</span>') + '</li>'; }).join('') + '</ul>' : none('근로계약서의 근무장소를 "' + esc(t.name) + '"(으)로 쓰면 서명된 근로자가 여기에 들어옵니다.');
+    var aBody = A.length ? '<ul class="lg-hrl">' + A.map(function (x) { return '<li><a href="/attend/#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '" target="_blank" rel="noopener"><b>' + esc(x.n) + '</b> <span class="lg-mute">' + esc(x.d) + ' 만듦</span></a><span class="lg-b blue">출력일보·월 공수표 열기</span></li>'; }).join('') + '</ul>' : none('출퇴근 링크를 만들면 근로자가 휴대폰으로 출근·퇴근(사진)을 찍고, 날짜별 출력일보와 월 공수표가 자동으로 만들어집니다.');
+    var gBody = G.length ? '<ul class="lg-hrl">' + G.map(function (g) { return '<li><button type="button" class="lg-link" data-act="ps-edit" data-id="' + esc(g.id) + '"><b>' + dot(g.date) + '</b> ' + esc(g.site || '') + '</button><span class="lg-mute">' + (g.pcnt ? num(g.pcnt) + '장' : '') + (g.pages ? ' · ' + num(g.pages) + '쪽' : '') + (g.kind ? ' · ' + esc(g.kind) : '') + '</span></li>'; }).join('') + '</ul>' : none('사진대지를 만들어 PDF·JPG로 저장하면 날짜·사진 수가 여기에 기록됩니다(사진은 그 브라우저에만).');
+    var rBody = R.length ? '<ul class="lg-hrl">' + R.map(function (a) { return '<li><button type="button" class="lg-link" data-act="appr-edit" data-id="' + esc(a.id) + '"><b>' + esc(a.title) + '</b></button><span class="lg-mute">' + dot(a.date) + ' · ' + won(a.amt) + '원</span>' + apprBadge(a) + '</li>'; }).join('') + '</ul>' : none('자재 구입·장비 임차·외주 등 결재가 필요한 일을 품의서로 남기고 인쇄·PDF로 결재받으세요.');
+    var dBody = D.length || X.length ? '<ul class="lg-hrl">' + D.map(function (d) { return '<li><button type="button" class="lg-link" data-act="doc-open" data-id="' + esc(d.id) + '"><b>' + esc(DOCT[d.type].nm) + '</b> ' + esc(d.no) + '</button><span class="lg-mute">' + dot(d.date) + ' · ' + esc(d.pname) + ' · ' + won(d.total) + '원</span></li>'; }).join('') + X.map(function (x) { return '<li><button type="button" class="lg-link" data-act="ex-edit" data-id="' + esc(x.id) + '"><b>비용</b> ' + esc(x.cat || '') + '</button><span class="lg-mute">' + dot(x.date) + ' · ' + won(num(x.sup) + num(x.tax)) + '원</span></li>'; }).join('') + '</ul>' : none('견적서·명세서·발주서의 제목(또는 메모)에 현장명을 쓰면 여기에 모입니다. 출퇴근 공수표로 넣은 노무비도 여기에 모입니다.');
+    openModal(dlgHead(esc(t.name) + ' ' + siteBadge(t), '현장') + '<div class="lg-dv lg-site">'
+      + '<dl class="lg-dl"><div><dt>발주처</dt><dd>' + (t.pid ? '<button type="button" class="lg-link" data-act="partner-view" data-id="' + esc(t.pid) + '">' + esc(t.pname) + '</button>' : '–') + '</dd></div><div><dt>공사 기간</dt><dd>' + (t.start ? dot(t.start) : '–') + ' ~ ' + (t.end ? dot(t.end) : '') + '</dd></div><div><dt>현장 담당</dt><dd>' + esc(t.mgr || '–') + '</dd></div>' + (t.addr ? '<div class="w"><dt>주소</dt><dd>' + esc(t.addr) + '</dd></div>' : '') + (t.memo ? '<div class="w"><dt>메모</dt><dd>' + esc(t.memo) + '</dd></div>' : '') + '</dl>'
+      + '<div class="lg-led-k"><div><span>근로자</span><b>' + W.length + '명</b></div><div><span>승인된 품의</span><b>' + won(apSum) + '원</b></div><div><span>현장 비용(노무비 등)</span><b>' + won(exSum) + '원</b></div></div>'
+      + sec('근로자·근로계약서', W.length + '명', wBody, '<button type="button" class="lg-btn sm pri" data-act="site-lc" data-id="' + esc(t.id) + '">근로계약서 보내기 ↗</button><button type="button" class="lg-btn sm" data-act="site-staff" data-id="' + esc(t.id) + '">직접 추가</button>')
+      + sec('출퇴근·출력일보', A.length ? A.length + '개 링크' : '', aBody, '<button type="button" class="lg-btn sm" data-act="site-att" data-id="' + esc(t.id) + '">출퇴근 링크 만들기 ↗</button>')
+      + sec('사진대지', G.length + '건', gBody, '<button type="button" class="lg-btn sm" data-act="site-ps" data-id="' + esc(t.id) + '">사진대지 만들기 ↗</button><button type="button" class="lg-btn sm" data-act="site-psrec" data-id="' + esc(t.id) + '">기록만</button>')
+      + sec('품의서', R.length + '건', rBody, '<button type="button" class="lg-btn sm" data-act="appr-new" data-sid="' + esc(t.id) + '">품의서 작성</button>')
+      + sec('관련 문서·비용', (D.length + X.length) + '건', dBody, '')
+      + '</div><div class="lg-fa sticky"><button type="button" class="lg-btn" data-act="site-edit" data-id="' + esc(t.id) + '">정보 수정</button><button type="button" class="lg-btn" data-act="site-state" data-id="' + esc(t.id) + '">' + (t.state === 'done' ? '진행으로 되돌리기' : '공사 완료로') + '</button><button type="button" class="lg-btn" data-act="close">닫기</button></div>', false, true);
+  }
+  function siteOpenOut(kind, t) {
+    var url = kind === 'lc' ? '/labor-contract/' : kind === 'att' ? '/attend/' : '/photo-sheet/#ledger';
+    try {
+      if (kind === 'lc') localStorage.setItem('dgb-lc-pre', JSON.stringify({place: t.name, at: Date.now()}));
+      else if (kind === 'att') localStorage.setItem('dgb-att-pre', JSON.stringify({site: t.name, co: S.meta.name || '', at: Date.now()}));
+      else localStorage.setItem(PS_LINK, JSON.stringify({pid: t.pid || '', pname: t.pname || t.name, site: t.name, sid: t.id, sname: t.name, at: Date.now()}));
+    } catch (e) {}
+    hrPrefill();
+    var w = window.open(url, '_blank'); if (!w) { location.href = url; return; }
+    toast(kind === 'lc' ? '근로계약서를 새 창에서 열었습니다. 근무장소에 "' + t.name + '"을(를) 채웠습니다.' : kind === 'att' ? '출퇴근 화면을 새 창에서 열었습니다. 현장명을 채웠습니다.' : '사진대지를 새 창에서 열었습니다. 저장하면 이 현장에 기록됩니다.');
+  }
+  // 품의서: 현장에서 결재받을 일(자재 구입·장비 임차·외주 등). 장부에 남기고 결재란 있는 양식으로 인쇄·PDF
+  var APPR_ST = {draft: ['작성', 'gray'], ok: ['승인', 'green'], no: ['반려', 'red']};
+  function apprBadge(a) { var b = APPR_ST[a.state] || APPR_ST.draft; return '<span class="lg-b ' + b[1] + '">' + b[0] + '</span>'; }
+  function apprNo(date) { var p = 'A-' + String(date || today()).slice(2).replace(/-/g, '') + '-', n = 0; S.appr.forEach(function (a) { if (a.no && a.no.indexOf(p) === 0) { var k = parseInt(a.no.slice(p.length), 10); if (k > n) n = k; } }); return p + String(n + 1).padStart(2, '0'); }
+  function apprForm(a, sid) {
+    siteInit(); var isNew = !a; a = a || {date: today(), sid: sid || '', title: '', body: '', amt: '', state: 'draft', by: S.meta.ceo || '', memo: ''};
+    var opts = '<option value="">현장 없음 (본사)</option>' + S.sites.filter(live).map(function (t) { return '<option value="' + esc(t.id) + '"' + (a.sid === t.id ? ' selected' : '') + '>' + esc(t.name) + (t.state === 'done' ? ' (완료)' : '') + '</option>'; }).join('');
+    openModal(dlgHead(isNew ? '품의서 작성' : '품의서 <span class="lg-no">' + esc(a.no) + '</span> ' + apprBadge(a)) + '<form id="lg-apf" class="lg-form">'
+      + fld('date', '품의일 *', a.date, 'type="date" required') + '<label><span>현장</span><select name="sid">' + opts + '</select></label>'
+      + fld('title', '제목 *', a.title, 'required maxlength="80" placeholder="예: 3층 경량천장 자재 추가 구입"', 'wide')
+      + '<label class="wide"><span>내용 (목적·품목·수량·업체·지급 방법 등)</span><textarea name="body" rows="6" maxlength="2000" placeholder="1. 목적:&#10;2. 품목·수량:&#10;3. 업체·금액:&#10;4. 지급 방법·일정:">' + esc(a.body) + '</textarea></label>'
+      + fld('amt', '금액 (원)', a.amt ? won(a.amt) : '', 'inputmode="numeric" class="lg-num" maxlength="15"') + fld('by', '기안자', a.by, 'maxlength="30"')
+      + '<label><span>결재</span><select name="state">' + Object.keys(APPR_ST).map(function (k) { return '<option value="' + k + '"' + ((a.state || 'draft') === k ? ' selected' : '') + '>' + APPR_ST[k][0] + '</option>'; }).join('') + '</select></label>'
+      + fld('memo', '메모 (결재 의견 등)', a.memo, 'maxlength="300"', 'wide')
+      + '<p class="lg-err" hidden></p><div class="lg-fa">' + (!isNew ? '<button type="button" class="lg-btn danger" data-act="appr-del" data-id="' + esc(a.id) + '">지우기</button><button type="button" class="lg-btn" data-act="appr-print" data-id="' + esc(a.id) + '">' + ico('print') + '인쇄·PDF</button>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
+    var f = $('#lg-apf');
+    f.addEventListener('input', function (e) { var x = e.target; if (x.classList.contains('lg-num')) { var n = String(x.value).replace(/[^\d]/g, ''); x.value = n ? (+n).toLocaleString('ko-KR') : ''; } });
+    f.onsubmit = function (e) {
+      e.preventDefault(); var v = formVals(this); if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return err(this, '품의일을 고르세요.'); if (!String(v.title || '').trim()) return err(this, '제목을 적어 주세요.');
+      var rec = isNew ? {id: uid('A'), no: apprNo(v.date), st: ''} : byId('appr', a.id), t = v.sid ? byId('sites', v.sid) : null;
+      rec.date = v.date; rec.sid = t ? t.id : ''; rec.sname = t ? t.name : ''; rec.title = String(v.title).trim(); rec.body = v.body || ''; rec.amt = Math.round(num(v.amt)); rec.by = v.by; rec.state = v.state || 'draft'; rec.memo = v.memo;
+      if (isNew) S.appr.push(rec); touch('appr', rec); closeModal(); commit(); toast('품의서 ' + rec.no + '을(를) 저장했습니다.');
+      if (rec.sid) siteView(rec.sid); else apprForm(rec);
+    };
+  }
+  function apprPrint(a) {
+    var w = window.open('', '_blank'); if (!w) { toast('팝업이 막혀 인쇄 창을 열지 못했습니다. 팝업을 허용해 주세요.', true); return; }
+    var me = S.meta || {}, t = a.sid ? byId('sites', a.sid) : null;
+    w.document.write('<!doctype html><meta charset="utf-8"><title>품의서 ' + esc(a.no) + '</title><style>body{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:28px;color:#111}h1{font-size:26px;text-align:center;letter-spacing:.5em;margin:6px 0 18px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #333;padding:8px 10px;font-size:14px;vertical-align:top}th{background:#f2f4f7;width:110px;text-align:center;font-weight:600}.sg{width:auto;margin:0 0 16px auto}.sg td,.sg th{width:84px;text-align:center}.sg td{height:58px}.body{white-space:pre-wrap;min-height:260px}.ft{margin-top:14px;font-size:12px;color:#555;text-align:right}@media print{body{padding:0}}</style>'
+      + '<table class="sg"><tr><th rowspan="2" style="width:28px">결<br>재</th><th>담당</th><th>검토</th><th>승인</th></tr><tr><td></td><td></td><td></td></tr></table>'
+      + '<h1>품의서</h1><table><tr><th>문서번호</th><td>' + esc(a.no) + '</td><th>품의일</th><td>' + dot(a.date) + '</td></tr>'
+      + '<tr><th>현장</th><td>' + esc(t ? t.name : a.sname || '본사') + '</td><th>기안자</th><td>' + esc(a.by || '') + '</td></tr>'
+      + '<tr><th>제목</th><td colspan="3"><b>' + esc(a.title) + '</b></td></tr>'
+      + '<tr><th>금액</th><td colspan="3">' + (num(a.amt) ? '일금 ' + hangul(a.amt) + '원정 (₩' + won(a.amt) + ')' : '') + '</td></tr>'
+      + '<tr><th>내용</th><td colspan="3" class="body">' + esc(a.body || '') + '</td></tr>'
+      + (a.memo ? '<tr><th>결재 의견</th><td colspan="3">' + esc(a.memo) + '</td></tr>' : '') + '</table>'
+      + '<p class="ft">' + esc(me.name || '') + ' · 도구박스 장부</p><script>setTimeout(function(){print()},300)<\/script>');
+    w.document.close();
+  }
   function vHr() {
     if (!S.staff) S.staff = [];
     hrPrefill(); setTimeout(hrSync, 0);
-    var sent = hrLs('dgb-lc-sent', []), sites = hrLs('dgb-att-sites', []), qq = filter.q.trim();
-    var staff = S.staff.filter(live).filter(function (s) { return !qq || hit(s.name + ' ' + s.job + ' ' + s.place + ' ' + s.tel, qq); }).sort(function (a, b) { return String(b.start).localeCompare(String(a.start)); });
+    var sent = hrLs('dgb-lc-sent', []), qq = filter.q.trim(), hf = filter.hr || 'hq';
+    var onSite = function (s) { return !!staffSite(s); };
+    var staff = S.staff.filter(live).filter(function (s) { return hf === 'all' || (hf === 'site' ? onSite(s) : !onSite(s)); }).filter(function (s) { return !qq || hit(s.name + ' ' + s.job + ' ' + s.place + ' ' + s.tel, qq); }).sort(function (a, b) { return String(b.start).localeCompare(String(a.start)); });
+    var nHq = S.staff.filter(function (s) { return live(s) && !onSite(s); }).length, nSite = S.staff.filter(function (s) { return live(s) && onSite(s); }).length;
     var t = today(), active = S.staff.filter(function (s) { return live(s) && (!s.end || s.end >= t); }).length, wait = sent.filter(function (x) { return hrState[x.id] === 'wait'; }).length;
     var stLabel = function (k) { return {load: '<span class="lg-b gray">확인 중</span>', wait: '<span class="lg-b blue">서명 대기</span>', signed: '<span class="lg-b green">서명 완료</span>', gone: '<span class="lg-b gray">만료(30일)</span>', err: '<span class="lg-b gray">확인 실패</span>'}[k] || '<span class="lg-b gray">확인 중</span>'; };
-    return laborBanner() + '<div class="lg-stats">' + stat('직원', S.staff.filter(live).length + '명', '근무 중 ' + active + '명') + stat('서명 대기', wait + '건', '보낸 계약서 ' + sent.length + '건', wait ? 'b' : '') + stat('현장', sites.length + '곳', '출퇴근 링크') + '</div>'
-      + '<div class="lg-toolbar">' + search('이름·직종·현장·전화 검색') + '<div class="lg-acts"><a class="lg-btn" href="/attend/" target="_blank" rel="noopener">' + ico('cal') + '새 현장 출퇴근</a><a class="lg-btn pri" href="/labor-contract/" target="_blank" rel="noopener">' + ico('plus') + '근로계약서 보내기</a></div></div>'
-      + '<section class="lg-card flush"><h3 class="lg-ch">직원 명부 <small>서명이 끝난 근로계약은 자동으로 들어옵니다</small></h3>' + (staff.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>성명</th><th>계약</th><th>직종·현장</th><th>기간</th><th class="n">임금</th><th>서명일</th></tr></thead><tbody>' + staff.map(function (s) {
+    return '<div class="lg-stats">' + stat('본사 직원', nHq + '명', '근무 중 ' + active + '명(전체)') + stat('서명 대기', wait + '건', '보낸 계약서 ' + sent.length + '건', wait ? 'b' : '') + stat('현장 근로자', nSite + '명', '현장 메뉴에서 관리') + '</div>'
+      + '<div class="lg-toolbar"><div class="lg-chips" role="group" aria-label="보기">' + [['hq', '본사 ' + nHq], ['site', '현장 근로자 ' + nSite], ['all', '전체']].map(function (c) { return '<button type="button" data-act="hr-f" data-v="' + c[0] + '" aria-pressed="' + (hf === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' + search('이름·직종·현장·전화 검색') + '<div class="lg-acts"><a class="lg-btn" href="#site">' + ico('site') + '현장으로</a><a class="lg-btn pri" href="/labor-contract/" target="_blank" rel="noopener">' + ico('plus') + '근로계약서 보내기</a></div></div>'
+      + '<section class="lg-card flush"><h3 class="lg-ch">' + (hf === 'site' ? '현장 근로자' : hf === 'all' ? '직원 명부 (전체)' : '본사 직원 명부') + ' <small>서명이 끝난 근로계약은 자동으로 들어옵니다 · 근무장소가 현장 이름과 같으면 현장 근로자</small></h3>' + (staff.length ? '<div class="lg-tw"><table class="lg-table"><thead><tr><th>성명</th><th>계약</th><th>직종·현장</th><th>기간</th><th class="n">임금</th><th>서명일</th></tr></thead><tbody>' + staff.map(function (s) {
         var on = !s.end || s.end >= t;
-        return '<tr class="lg-row" data-act="staff-edit" data-id="' + esc(s.id) + '"><td class="c-main"><b>' + esc(s.name) + '</b>' + (s.tel ? '<small class="c-meta">' + esc(s.tel) + '</small>' : '') + '</td><td>' + esc(LC_TYPES[s.ctype] || s.ctype || '') + (on ? '' : ' <span class="lg-b gray">종료</span>') + '</td><td>' + esc(s.job) + (s.place ? '<small class="c-meta">' + esc(s.place) + '</small>' : '') + '</td><td>' + dot(s.start) + (s.end ? ' ~ ' + dot(s.end) : ' ~') + '</td><td class="n">' + esc(s.paytype || '') + ' ' + won(s.pay) + '</td><td>' + (s.signed ? dot(s.signed) : '<span class="lg-mute">직접 입력</span>') + '</td></tr>';
+        return '<tr class="lg-row" data-act="staff-edit" data-id="' + esc(s.id) + '"><td class="c-main"><b>' + esc(s.name) + '</b>' + (s.tel ? '<small class="c-meta">' + esc(s.tel) + '</small>' : '') + '</td><td>' + esc(LC_TYPES[s.ctype] || s.ctype || '') + (on ? '' : ' <span class="lg-b gray">종료</span>') + '</td><td>' + esc(s.job) + (staffSite(s) ? '<small class="c-meta">현장 · ' + esc(staffSite(s).name) + '</small>' : s.place ? '<small class="c-meta">' + esc(s.place) + '</small>' : '') + '</td><td>' + dot(s.start) + (s.end ? ' ~ ' + dot(s.end) : ' ~') + '</td><td class="n">' + esc(s.paytype || '') + ' ' + won(s.pay) + '</td><td>' + (s.signed ? dot(s.signed) : '<span class="lg-mute">직접 입력</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<div class="lg-empty">' + (qq ? '조건에 맞는 직원이 없습니다.' : '아직 직원이 없습니다. <b>근로계약서 보내기</b>로 서명을 받으면 여기에 자동으로 들어옵니다. <button type="button" class="lg-link" data-act="staff-new">직접 추가</button>') + '</div>')
       + (staff.length ? '<p class="lg-mute pad"><button type="button" class="lg-link" data-act="staff-new">직원 직접 추가</button> · <button type="button" class="lg-link" data-act="staff-csv">명부 CSV</button></p>' : '') + '</section>'
       + '<div class="lg-grid2"><section class="lg-card"><h3 class="lg-ch">보낸 근로계약서 <small>이 브라우저에서 보낸 것</small></h3>' + (sent.length ? '<ul class="lg-hrl">' + sent.map(function (x) { return '<li><a href="/labor-contract/#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '" target="_blank" rel="noopener"><b>' + esc(x.n) + '</b> <span class="lg-mute">' + esc(LC_TYPES[x.t] || '') + ' · ' + esc(x.d) + '</span></a>' + stLabel(hrState[x.id]) + '</li>'; }).join('') + '</ul>' : '<p class="lg-mute">아직 없습니다. 사업주 정보는 장부 설정의 회사 정보로 자동 채워집니다.</p>') + '</section>'
-      + '<section class="lg-card"><h3 class="lg-ch">현장 출퇴근 <small>출력일보·월 공수표</small></h3>' + (sites.length ? '<ul class="lg-hrl">' + sites.map(function (x) { return '<li><a href="/attend/#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '" target="_blank" rel="noopener"><b>' + esc(x.n) + '</b> <span class="lg-mute">' + esc(x.d) + ' 만듦</span></a><span class="lg-b gray">출력일보 열기</span></li>'; }).join('') + '</ul>' : '<p class="lg-mute">아직 없습니다. <b>새 현장 출퇴근</b>으로 링크를 만들어 근로자에게 보내세요. 업체명은 장부 회사 정보로 채워집니다.</p>') + '</section></div>';
+      + '<section class="lg-card"><h3 class="lg-ch">현장 서류는 현장 메뉴에서 <small>근로계약서·출퇴근·출력일보·사진대지·품의서</small></h3><p class="lg-mute">현장을 개설하면 그 현장의 근로자·출퇴근 링크·출력일보·사진대지·품의서를 한 화면에서 봅니다. 이 화면은 본사 직원 명부와 근로계약서 위주입니다.</p><p><a class="lg-btn" href="#site">' + ico('site') + '현장 메뉴 열기</a></p></section></div>';
   }
 // 현장 출퇴근 월 공수표 → 비용(노무비) (2026-11-18). /attend/ 관리자 화면이 같은 브라우저에 남긴 'dgb-att-labor'를 읽는다.
   function laborPending() { var o = hrLs('dgb-att-labor', null); return o && o.rows && o.rows.length && Date.now() - (o.at || 0) < 14 * 86400e3 ? o : null; }
@@ -5177,13 +5306,14 @@
       closeModal(); commit(); toast('노무비 ' + recs.length + '건(' + won(recs.reduce(function (s, r) { return s + r.sup; }, 0)) + '원)을 비용·영수증에 기록했습니다.');
     };
   }
-  function staffForm(s) {
-    var sc = s && s.cid ? hrLs('dgb-lc-sent', []).filter(function (x) { return x.id === s.cid; })[0] : null;
-    s = s || {id: '', name: '', tel: '', job: '', ctype: 'day', start: today(), end: '', paytype: '일급', pay: '', place: '', memo: ''};
+  function staffForm(s, site) {
+    siteInit(); var sc = s && s.cid ? hrLs('dgb-lc-sent', []).filter(function (x) { return x.id === s.cid; })[0] : null;
+    s = s || {id: '', name: '', tel: '', job: '', ctype: site ? 'day' : 'reg', start: today(), end: '', paytype: site ? '일급' : '월급', pay: '', place: site ? site.name : '', sid: site ? site.id : '', memo: ''};
+    var cur = staffSite(s), sopts = '<option value=>본사 (현장 아님)</option>' + S.sites.filter(live).map(function (t) { return '<option value="' + esc(t.id) + '"' + (cur && cur.id === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('');
     openModal(dlgHead(s.id ? '직원 정보' : '직원 추가', s.cid ? '서명된 근로계약에서 들어온 직원입니다' : '') + '<form id="lg-wf" class="lg-form">'
       + fld('name', '성명 *', s.name, 'required maxlength="30"') + fld('tel', '연락처', s.tel, 'maxlength="20" inputmode="tel"')
       + '<label><span>계약 종류</span><select name="ctype">' + Object.keys(LC_TYPES).map(function (k) { return '<option value="' + k + '"' + (s.ctype === k ? ' selected' : '') + '>' + LC_TYPES[k] + '</option>'; }).join('') + '</select></label>'
-      + fld('job', '직종', s.job, 'maxlength="30"') + fld('place', '근무장소', s.place, 'maxlength="60"') + fld('start', '시작일', s.start, 'type="date"') + fld('end', '종료일', s.end, 'type="date"')
+      + fld('job', '직종', s.job, 'maxlength="30"') + '<label><span>소속</span><select name="sid">' + sopts + '</select></label>' + fld('place', '근무장소', s.place, 'maxlength="60"') + fld('start', '시작일', s.start, 'type="date"') + fld('end', '종료일', s.end, 'type="date"')
       + '<label><span>임금 형태</span><select name="paytype">' + ['일급', '시급', '월급'].map(function (k) { return '<option' + (s.paytype === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></label>' + fld('pay', '임금 (원)', s.pay ? won(s.pay) : '', 'inputmode="numeric"') + fld('memo', '메모', s.memo, 'maxlength="200"', 'wide')
       + '<p class="lg-mute wide">주민등록번호는 장부에 적지 마세요. 4대보험 신고 등은 공단 사이트에서 직접 하세요.</p><p class="lg-err" hidden></p>'
       + '<div class="lg-fa">' + (s.id ? '<button type="button" class="lg-btn danger" data-act="staff-del" data-id="' + esc(s.id) + '">삭제</button>' : '') + (sc ? '<a class="lg-btn" href="/labor-contract/#m=' + esc(sc.id + '.' + sc.k + '.' + sc.a) + '" target="_blank" rel="noopener">계약서 보기</a>' : '') + '<button type="button" class="lg-btn" data-act="close">닫기</button><button class="lg-btn pri" type="submit">저장</button></div></form>');
@@ -5194,7 +5324,8 @@
       if (v.end && v.start && v.end < v.start) return err(this, '종료일이 시작일보다 빠릅니다.');
       var rec = s.id ? s : {id: uid('W'), signed: '', cid: '', st: ''};
       ['name', 'tel', 'job', 'ctype', 'place', 'start', 'end', 'paytype', 'memo'].forEach(function (k) { rec[k] = v[k] || ''; }); rec.pay = num(v.pay);
-      if (!s.id) S.staff.push(rec); touch('staff', rec); closeModal(); commit(); toast(s.id ? '직원 정보를 고쳤습니다.' : '직원을 추가했습니다.');
+      var ns = v.sid ? byId('sites', v.sid) : null; rec.sid = ns ? ns.id : ''; if (ns && !rec.place) rec.place = ns.name;
+      if (!s.id) S.staff.push(rec); touch('staff', rec); closeModal(); commit(); toast(s.id ? '직원 정보를 고쳤습니다.' : '직원을 추가했습니다.'); if (ns && site) siteView(ns.id);
     };
   }
   function staffCsv() {
@@ -5415,7 +5546,7 @@
       case 'g-start': sheetPicker(); break;
       case 'exit': closeModal(); exitApp(); break;
       case 'new-menu': var mn = $('#lg-newmenu'); mn.hidden = !mn.hidden; b.setAttribute('aria-expanded', String(!mn.hidden)); if (!mn.hidden) { var f0 = mn.querySelector('button'); if (f0) f0.focus(); } break;
-      case 'new': closeMenu(); var w = b.getAttribute('data-what'); if (w === 'file') smartForm(); else if (DOCT[w]) docForm(w); else if (w === 'pin' || w === 'pout') payForm({kind: w === 'pin' ? 'in' : 'out'}); else if (w === 'partner') partnerForm(); else if (w === 'item') itemForm(); else if (w === 'cal') calForm({date: today()}); else if (w === 'exb' || w === 'exs') exForm({side: w === 'exs' ? 'sale' : 'buy'}); else if (w === 'ship') shipPick(); else if (w === 'stu') acadAct('stu-new'); else if (w === 'class' || w === 'hr') go(w); break;
+      case 'new': closeMenu(); var w = b.getAttribute('data-what'); if (w === 'file') smartForm(); else if (DOCT[w]) docForm(w); else if (w === 'pin' || w === 'pout') payForm({kind: w === 'pin' ? 'in' : 'out'}); else if (w === 'partner') partnerForm(); else if (w === 'item') itemForm(); else if (w === 'cal') calForm({date: today()}); else if (w === 'exb' || w === 'exs') exForm({side: w === 'exs' ? 'sale' : 'buy'}); else if (w === 'ship') shipPick(); else if (w === 'stu') acadAct('stu-new'); else if (w === 'class' || w === 'hr' || w === 'site') go(w); else if (w === 'appr') apprForm(); break;
       case 'quick-edit': quickEdit(); break;
       case 'more': openModal(dlgHead('더보기') + '<div class="lg-morelist">' + [['items', '품목·재고'], ['pays', '수금·지급'], ['ex', '비용·영수증'], ['reports', '보고서'], ['cal', '일정·메모'], ['settings', '설정']].map(function (n) { return '<a href="#' + n[0] + '">' + ico(n[0] === 'reports' ? 'chart' : n[0]) + n[1] + '</a>'; }).join('') + (mode === 'sheet' ? '<a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/edit" target="_blank" rel="noopener">' + ico('sheet') + '구글 시트 열기 ↗</a>' : '') + '<button type="button" data-act="exit">' + ico('out') + '도구박스로 나가기</button></div>'); break;
       case 'g-open': openSheet(id, b.getAttribute('data-name')); break;
@@ -5503,7 +5634,23 @@
       case 'ps-new': psNew(b.getAttribute('data-pid')); break;
       case 'ps-rec': psForm(null, b.getAttribute('data-pid')); break;
       case 'ps-edit': psForm(byId('psheets', id)); break;
-      case 'ps-del': var pg = byId('psheets', id); if (pg && window.confirm('이 사진대지 기록을 지울까요? (사진 파일은 지워지지 않습니다)')) { pg.st = 'void'; touch('psheets', pg); closeModal(); commit(); ledgerView(pg.pid); } break;
+      case 'ps-del': var pg = byId('psheets', id); if (pg && window.confirm('이 사진대지 기록을 지울까요? (사진 파일은 지워지지 않습니다)')) { pg.st = 'void'; touch('psheets', pg); closeModal(); commit(); if (pg.sid) siteView(pg.sid); else if (pg.pid) ledgerView(pg.pid); } break;
+      case 'hr-f': filter.hr = b.getAttribute('data-v'); render(); break;
+      case 'site-f': filter.site = b.getAttribute('data-v'); render(); break;
+      case 'site-new': siteForm(null, b.getAttribute('data-name') || ''); break;
+      case 'site-open': siteView(id); break;
+      case 'site-edit': siteForm(byId('sites', id)); break;
+      case 'site-state': var tst = byId('sites', id); if (tst) { tst.state = tst.state === 'done' ? 'run' : 'done'; if (tst.state === 'done' && !tst.end) tst.end = today(); touch('sites', tst); commit(); toast(tst.state === 'done' ? '공사 완료로 바꿨습니다.' : '진행 중으로 되돌렸습니다.'); siteView(id); } break;
+      case 'site-del': var tdl = byId('sites', id); if (tdl && window.confirm('현장 "' + tdl.name + '"을(를) 지울까요? 근로자·품의서·사진대지 기록은 그대로 남습니다.')) { tdl.st = 'void'; touch('sites', tdl); closeModal(); commit(); toast('현장을 지웠습니다.'); } break;
+      case 'site-lc': siteOpenOut('lc', byId('sites', id)); break;
+      case 'site-att': siteOpenOut('att', byId('sites', id)); break;
+      case 'site-ps': siteOpenOut('ps', byId('sites', id)); break;
+      case 'site-psrec': psForm(null, '', id); break;
+      case 'site-staff': var tsf = byId('sites', id); staffForm(null, tsf); break;
+      case 'appr-new': apprForm(null, b.getAttribute('data-sid') || ''); break;
+      case 'appr-edit': apprForm(byId('appr', id)); break;
+      case 'appr-print': apprPrint(byId('appr', id)); break;
+      case 'appr-del': var adl = byId('appr', id); if (adl && window.confirm('품의서 ' + adl.no + '을(를) 지울까요?')) { adl.st = 'void'; touch('appr', adl); closeModal(); commit(); if (adl.sid) siteView(adl.sid); } break;
       case 'cal-done': var cd0 = byId('cal', id); cd0.done = cd0.done === 'y' ? '' : 'y'; touch('cal', cd0); commit(); if (!$('#lg-modal').hidden) dayView(cd0.date); break;
       case 'cal-del': var cv = byId('cal', id); cv.st = 'void'; touch('cal', cv); closeModal(); commit(); toast('일정을 지웠습니다.', false, function () { cv.st = ''; touch('cal', cv); commit(); }); break;
       case 'ics': icsDownload(); break;
@@ -5560,7 +5707,7 @@
     load('gis').catch(function () {}); // "다시 연결"을 누르면 바로 구글 창이 뜨도록 미리 불러 둠
     S = empty(); S.meta = Object.assign(S.meta, c.data.meta || {}); DATA.forEach(function (t) { S[t] = c.data[t] || []; });
     mode = 'sheet'; sheetId = id; sheetName = c.name || ''; stale = true;
-    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, lines: {}, info: false};
+    dirty = {partners: {}, products: {}, docs: {}, pays: {}, adj: {}, cal: {}, ex: {}, hist: {}, staff: {}, classes: {}, students: {}, attn: {}, fees: {}, slog: {}, psheets: {}, sites: {}, appr: {}, lines: {}, info: false};
     if (c.dirty) Object.keys(dirty).forEach(function (t) { if (c.dirty[t]) dirty[t] = c.dirty[t]; });
     shell(); view = NAV.some(function (x) { return '#' + x[0] === location.hash; }) ? location.hash.slice(1) : 'home';
     render(); setSave('auth');
