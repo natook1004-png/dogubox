@@ -35,7 +35,7 @@ for (const vp of [{width: 1366, height: 900}, {width: 390, height: 844}]) {
   await p.locator('#lg-attd [data-att="okall"]').click(); await p.waitForTimeout(400);
   S = await p.evaluate(() => JSON.parse(localStorage.getItem('dgb-ledger-demo-v1')));
   const h = S.daily.find(x => x.name === '홍길동' && x.st !== 'void');
-  ok(S.daily.filter(x => x.st !== 'void').length === 2 && h.tout === '17:05' && +h.gong === 1, tag + '모두 승인: 2명, 공수 1 (9시간15분−휴게1시간=8시간15분)/8 → ' + (h && h.gong));
+  ok(S.daily.filter(x => x.st !== 'void').length === 2 && h.tout === '17:05' && +h.gong === 1.05, tag + '모두 승인: 2명, 공수 1.05 (9시간15분−휴게1시간=8시간15분)/8, 0.05 단위 → ' + (h && h.gong));
   // 다시 열어도 승인 유지
   await p.keyboard.press('Escape'); await p.waitForTimeout(300); await p.locator('#lg [data-id="T1"]').first().click(); await p.waitForTimeout(1500);
   ok((await p.locator('#lg-attd .lg-attbody').innerText()).match(/승인됨/g).length === 2, tag + '다시 열어도 승인됨 2명');

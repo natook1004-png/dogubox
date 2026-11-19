@@ -45,6 +45,7 @@
   window.addEventListener('paste', function (e) {
     if (e.defaultPrevented) return;
     var cd = e.clipboardData; if (!cd) return;
+    var tg = e.target; if (tg && (tg.isContentEditable || tg.tagName === 'TEXTAREA' || (tg.tagName === 'INPUT' && !/^(file|checkbox|radio|button|submit)$/i.test(tg.type))) && cd.getData('text/plain')) return; // 글자 붙여넣기는 그대로 (Grok 5차)
     var files = Array.prototype.slice.call(cd.files || []);
     if (!files.length && cd.items) Array.prototype.forEach.call(cd.items, function (it) { if (it.kind === 'file') { var f = it.getAsFile(); if (f) files.push(f); } });
     if (!files.length) return;
