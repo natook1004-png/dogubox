@@ -135,8 +135,8 @@
       + '<div class="ps-add"><label class="ps-btn pri">사진 찍기<input type="file" accept="image/*" capture="environment" multiple hidden id="ps-cam"></label>'
       + '<label class="ps-btn">사진 고르기<input type="file" accept="image/*,.heic,.heif" multiple hidden id="ps-pick"></label>'
       + (items.length ? '<button type="button" class="ps-btn" data-a="sort">촬영 순서로 정렬</button><button type="button" class="ps-btn" data-a="sortwork">공종별로 묶기</button>' : '') + '</div>'
-      + '<p class="ps-msg" role="status" aria-live="polite">' + (busy ? '사진을 정리하는 중입니다…' : items.length ? '사진 ' + items.length + '장 · 이 브라우저에만 저장됩니다.' : '현장에서 사진을 찍거나, 찍어 둔 사진을 여러 장 한 번에 고르세요. 사진은 서버로 보내지 않습니다.') + '</p>'
-      + dl + (items.length ? '<ol class="ps-list">' + rows + '</ol>' : '<div class="ps-empty">아직 사진이 없습니다.<br>위의 <b>사진 찍기</b>(휴대폰 카메라) 또는 <b>사진 고르기</b>를 누르세요.</div>')
+      + '<p class="ps-msg" role="status" aria-live="polite">' + (busy ? '사진을 정리하는 중입니다…' : items.length ? '사진 ' + items.length + '장 · 이 브라우저에만 저장됩니다.' : '현장에서 사진을 찍거나, 찍어 둔 사진을 여러 장 한 번에 고르세요. 복사한 사진은 Ctrl+V로 붙여넣어도 됩니다. 사진은 서버로 보내지 않습니다.') + '</p>'
+      + dl + (items.length ? '<ol class="ps-list">' + rows + '</ol>' : '<div class="ps-empty">아직 사진이 없습니다.<br>위의 <b>사진 찍기</b>(휴대폰 카메라) 또는 <b>사진 고르기</b>를 누르거나, 복사한 사진을 <b>Ctrl+V</b>로 붙여넣으세요.</div>')
       + (items.length ? '<section class="ps-pv" aria-live="polite"></section>' : '')
       + (items.length ? '<div class="ps-out"><button type="button" class="ps-btn pri" data-a="pdf">사진대지 PDF 받기</button><button type="button" class="ps-btn" data-a="jpg">쪽마다 JPG 받기</button><button type="button" class="ps-btn" data-a="csv">목록 엑셀(CSV) 받기</button><button type="button" class="ps-btn danger" data-a="clear">목록 비우기</button></div>' : '');
     if (items.length && !busy) preview();
