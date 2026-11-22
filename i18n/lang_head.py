@@ -57,5 +57,5 @@ def hreflang_links(ko_path):
     if ko_path not in L10N_PATHS: return ''
     o = [f'<link rel="alternate" hreflang="ko" href="{ORIGIN}{ko_path}">']
     o += [f'<link rel="alternate" hreflang="{hl}" href="{ORIGIN}{lpath(code, ko_path)}">' for code, _, hl, _, _ in LANGS]
-    o.append(f'<link rel="alternate" hreflang="x-default" href="{ORIGIN}{lpath("en", ko_path)}">')
+    o.append(f'<link rel="alternate" hreflang="x-default" href="{ORIGIN}{ko_path}">')
     return ''.join(o)
