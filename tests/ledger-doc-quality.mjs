@@ -227,7 +227,8 @@ wTables.filter((t) => !t.nested).forEach((tb, ti) => {
 const itemTbl = wTables.find((t) => !t.nested && t.body.includes('공급가액'));
 assert(itemTbl, '품목 표');
 const itemRows = itemTbl.body.match(/<w:tr\b[\s\S]*?<\/w:tr>/g) || [];
-assert(itemRows.length === 1 + 12 + 1, '머리·12줄·합계 (빈 줄 포함)');
+assert(itemRows.length === 1 + 12 + 2, '머리·12줄·합계·부가세 포함 합계 (빈 줄 포함)');
+assert(itemRows[itemRows.length - 1].includes('합계금액 (공급가액 + 세액)'), '부가세 포함 합계 줄 (Grok QA #162-4)');
 
 // --- 엑셀 ---
 const xFiles = unzip(await blobBuf(await api.docXlsx(S.docs[0])));

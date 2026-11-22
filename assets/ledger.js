@@ -1209,6 +1209,13 @@
   }, true);
   window.addEventListener('storage', function (e) { if (e.key === 'dgb-ps-log' && mode) { try { psSync(); } catch (x) {} } });
   // 금액 칸은 어디서든 쓰는 동안 1,000,000처럼 쉼표 (2026-11-19). 이미 lg-num으로 처리하는 칸은 그대로 둔다.
+  // 사업자번호·전화번호는 자릿수가 다 차면 하이픈을 넣는다 (Grok QA #162-5)
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || t.tagName !== 'INPUT' || !t.closest || !t.closest('#lg')) return;
+    var nm = t.name || (t.dataset && t.dataset.k) || '';
+    var f = /^(brn|pbrn)$/.test(nm) ? fBrn(t.value) : /^(tel|ptel|rtel|wtel|phone|mobile)$/.test(nm) ? fTel(t.value) : null;
+    if (f != null && f !== t.value) t.value = f;
+  }, true);
   document.addEventListener('input', function (e) {
     var t = e.target; if (!t || t.tagName !== 'INPUT' || t.classList.contains('lg-num') || !t.closest || !t.closest('#lg')) return;
     if (t.getAttribute('inputmode') !== 'numeric' || !/^(amt|pay|fee|sup|tax|total|price|cost|wage|w)$/.test(t.name || '') && !/^(w|a|g)$/.test(Object.keys(t.dataset || {})[0] || '')) return;
@@ -1218,7 +1225,12 @@
   }, true);
   function dlgHead(t, sub) { return '<div class="lg-dh"><div><h3>' + t + '</h3>' + (sub ? '<small>' + sub + '</small>' : '') + '</div><button type="button" class="lg-x" data-act="close" aria-label="닫기">×</button></div>'; }
   function formVals(form) { var o = {}; $$('input,select,textarea', form).forEach(function (e) { if (e.name) o[e.name] = e.type === 'checkbox' ? e.checked : e.value.trim(); }); return o; }
-  function err(form, t) { var e = $('.lg-err', form); if (e) { e.textContent = t; e.hidden = !t; } }
+  function err(form, t) { var e = $('.lg-err', form); if (e) { e.textContent = t; e.hidden = !t; } if (t) { busyOff(form); toast(t, true); try { (e || form).scrollIntoView({block: 'center', behavior: 'smooth'}); } catch (x) {} } } // 오류가 폼 맨 아래에만 떠서 못 보는 일 막기 (Grok QA #162-7)
+  function busyOff(form) { var b = form && form.querySelector && form.querySelector('button[type=submit][data-busy]'); if (b) { b.disabled = false; b.innerHTML = b.getAttribute('data-busy'); b.removeAttribute('data-busy'); } }
+  document.addEventListener('submit', function (e) { // 저장을 누르면 바로 '저장 중…' 표시 (Grok QA #162-7)
+    var f = e.target; if (!f || !f.closest || !f.closest('#lg, #lg-modal')) return; var b = f.querySelector('button[type=submit]'); if (!b || b.hasAttribute('data-busy')) return;
+    b.setAttribute('data-busy', b.innerHTML); b.textContent = '저장 중…'; b.disabled = true; setTimeout(function () { if (b.isConnected) busyOff(f); }, 1500);
+  }, true);
 
   // ---------- 거래처 편집 ----------
   function partnerForm(p, after) {
@@ -3110,11 +3122,11 @@
     var pref = (plan || []).map(function (c) {
       if (c.key === 'no') return 500;
       if (c.key === 'qty') return 780;
-      if (c.key === 'price') return 1760;
-      if (c.key === 'sup') return 1840;
+      if (c.key === 'price') return 1700;
+      if (c.key === 'sup') return 1740;
       if (c.key === 'tax') return 1680;
-      if (c.key === 'note') return 920;
-      if (c.kind === 'x') return 740;
+      if (c.key === 'note') return 1000;
+      if (c.kind === 'x') return 900;
       if (c.key === 'name') return 1680;
       if (c.key === 'spec') return 1180;
       return 800;
@@ -3128,11 +3140,11 @@
     if (sum > DOC_W) {
       var over = sum - DOC_W, guard = 0;
       while (over > 0 && guard++ < 30) {
-        var can = flexAt().filter(function (i) { return widths[i] > 560; });
+        var can = flexAt().filter(function (i) { return widths[i] > 640; });
         if (!can.length) break;
         var share = Math.ceil(over / can.length), moved = 0;
         can.forEach(function (i) {
-          var cut = Math.min(share, widths[i] - 560, over);
+          var cut = Math.min(share, widths[i] - 640, over);
           if (cut > 0) { widths[i] -= cut; over -= cut; moved += cut; }
         });
         if (!moved) break;
@@ -3155,6 +3167,15 @@
   }
   function docFileName(d) { return (DOCT[d.type].nm + '_' + (d.pname || '') + '_' + d.no).replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 80); }
   function docPdfName(d) { return docFileName(d) + '.pdf'; }
+  // 사업자번호·전화번호 하이픈 (Grok QA #162-5). 숫자만 정확한 자릿수일 때만 바꾸고, 그 밖의 글은 그대로 둔다.
+  function fBrn(v) { var s0 = String(v == null ? '' : v).trim(), dg = s0.replace(/[\s-]/g, ''); return /^\d{10}$/.test(dg) ? dg.slice(0, 3) + '-' + dg.slice(3, 5) + '-' + dg.slice(5) : s0; }
+  function fTel(v) {
+    var s0 = String(v == null ? '' : v).trim(), dg = s0.replace(/[\s-]/g, ''), m;
+    if (!/^\d+$/.test(dg)) return s0;
+    if ((m = /^(02)(\d{3,4})(\d{4})$/.exec(dg)) || (m = /^(0\d{2})(\d{3,4})(\d{4})$/.exec(dg)) || (m = /^(1\d{3})(\d{4})$/.exec(dg))) return m.slice(1).join('-');
+    return s0;
+  }
+  function fmtParty(o) { var c = {}; Object.keys(o || {}).forEach(function (k) { c[k] = o[k]; }); if (c.brn) c.brn = fBrn(c.brn); if (c.tel) c.tel = fTel(c.tel); return c; }
   // 받는 곳: 등록한 거래처 값 위에, 문서에 직접 쓴 값(등록 안 된 곳이거나 이 문서만 다르게 쓸 때)을 덮어쓴다 (2026-11-19)
   var PMAN = {pbrn: 'brn', pceo: 'ceo', paddr: 'addr', pbiz: 'biz', pitem: 'item'};
   function docParty(d) {
@@ -3164,7 +3185,7 @@
     return o;
   }
   function docBundle(d) {
-    var T = DOCT[d.type] || {nm: '문서', title: '문 서', say: ''}, me = S.meta || {}, pt = docParty(d);
+    var T = DOCT[d.type] || {nm: '문서', title: '문 서', say: ''}, me = fmtParty(S.meta || {}), pt = fmtParty(docParty(d));
     var xc = docXcols(d), order = docXorder(d, xc, false), plan = docColPlan(order, xc);
     var left = d.type === 'po' || d.type === 'rfq' ? {t: '수신', o: pt, seal: false} : {t: '공급받는자', o: pt, seal: false};
     var right = d.type === 'po' ? {t: '발주자', o: me, seal: true} : d.type === 'rfq' ? {t: '요청자', o: me, seal: true} : {t: '공급자', o: me, seal: true};
@@ -3174,7 +3195,7 @@
     me = me || {};
     return (d.memo || '') + (me.bank && d.type !== 'po' && d.type !== 'rfq' ? ((d.memo ? '\n' : '') + '입금 계좌: ' + me.bank) : '');
   }
-  function docSumAmt(d) { return d.type === 'rfq' && !num(d.total) ? '합계금액: 견적서로 회신 바랍니다' : '합계금액: 일금 ' + hangul(d.total) + '원정 (\u20A9' + won(d.total) + ')'; }
+  function docSumAmt(d) { return d.type === 'rfq' && !num(d.total) ? '합계금액: 견적서로 회신 바랍니다' : '합계금액: 일금 ' + hangul(d.total) + '원정 (' + won(d.total) + '원)'; }
   function docSumText(d, T) { return (T.say || '') + '    ' + docSumAmt(d); }
   // 인쇄 창(A4 폭)에서는 글줄 바꿈이 달라 합계·메모가 내려갈 수 있다. 인쇄 직전에 끌어 놓은 사진이 중요한 칸과 겹치면 아래로 민다 (Grok 6차)
   var FREE_GUARD = '<script>(function(){function g(){var q=[].map.call(document.querySelectorAll(".sum,.memo,.two,.who,.meta,.foot,.xrows,h1,table.items thead,table.items tr.tot"),function(e){return e.getBoundingClientRect();});[].forEach.call(document.querySelectorAll("table.items tbody tr"),function(tr){if(!tr.classList.contains("tot")&&[].slice.call(tr.querySelectorAll("td"),1).some(function(td){return td.textContent.trim();}))q.push(tr.getBoundingClientRect());});[].forEach.call(document.querySelectorAll(".pfree figure"),function(f){for(var n=0;n<600;n++){var r=f.getBoundingClientRect();if(!q.some(function(b){return r.left<b.right-2&&r.right>b.left+2&&r.top<b.bottom-2&&r.bottom>b.top+2;}))break;f.style.top=(parseFloat(f.style.top)||0)+8+"px";}});}if(document.readyState==="complete")g();else window.addEventListener("load",g);})();<\/script>';
@@ -3222,7 +3243,7 @@
       else tot += '<td></td>';
     }
     tot += '</tr>';
-    var who = E ? '<div class="who"><span>받는분: <span' + ed('rname', '성함') + '>' + esc(d.rname || '') + '</span> · <span' + ed('rtel', '번호') + '>' + esc(d.rtel || '') + '</span></span><span>작성: <span' + ed('wname', '성함') + '>' + esc(d.wname || '') + '</span> · <span' + ed('wtel', '번호') + '>' + esc(d.wtel || '') + '</span></span></div>' : BM ? '<div class="who"><span>받는분: ' + (d.rname ? esc(d.rname) : '<span class="blk bw">&nbsp;</span>') + ' · ' + (d.rtel ? esc(d.rtel) : '<span class="blk bw">&nbsp;</span>') + '</span><span>작성: ' + (d.wname ? esc(d.wname) : '<span class="blk bw">&nbsp;</span>') + ' · ' + (d.wtel ? esc(d.wtel) : '<span class="blk bw">&nbsp;</span>') + '</span></div>' : (d.wname || d.wtel || d.rname || d.rtel) ? '<div class="who"><span>' + ((d.rname || d.rtel) ? '받는분: ' + esc([d.rname, d.rtel].filter(Boolean).join(' · ')) : '') + '</span><span>' + ((d.wname || d.wtel) ? '작성: ' + esc([d.wname, d.wtel].filter(Boolean).join(' · ')) : '') + '</span></div>' : '';
+    var who = E ? '<div class="who"><span>받는분: <span' + ed('rname', '성함') + '>' + esc(d.rname || '') + '</span> · <span' + ed('rtel', '번호') + '>' + esc(d.rtel || '') + '</span></span><span>작성: <span' + ed('wname', '성함') + '>' + esc(d.wname || '') + '</span> · <span' + ed('wtel', '번호') + '>' + esc(d.wtel || '') + '</span></span></div>' : BM ? '<div class="who"><span>받는분: ' + (d.rname ? esc(d.rname) : '<span class="blk bw">&nbsp;</span>') + ' · ' + (d.rtel ? esc(fTel(d.rtel)) : '<span class="blk bw">&nbsp;</span>') + '</span><span>작성: ' + (d.wname ? esc(d.wname) : '<span class="blk bw">&nbsp;</span>') + ' · ' + (d.wtel ? esc(fTel(d.wtel)) : '<span class="blk bw">&nbsp;</span>') + '</span></div>' : (d.wname || d.wtel || d.rname || d.rtel) ? '<div class="who"><span>' + ((d.rname || d.rtel) ? '받는분: ' + esc([d.rname, fTel(d.rtel)].filter(Boolean).join(' · ')) : '') + '</span><span>' + ((d.wname || d.wtel) ? '작성: ' + esc([d.wname, fTel(d.wtel)].filter(Boolean).join(' · ')) : '') + '</span></div>' : '';
     var xrowHtml = B.xrows.length ? '<div class="xrows">' + B.xrows.map(function (p) { return '<p><b>' + esc(p[0]) + '</b>: ' + esc(p[1]) + '</p>'; }).join('') + '</div>' : '';
     var css = '.blk{background:#fff8d6!important}.bw{display:inline-block;min-width:70px}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:12mm}html,body{overflow:visible}body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;font-size:12px;line-height:1.45;margin:0;padding:8px 28px 8px 12px}'
       + 'h1{text-align:center;font-size:26px;letter-spacing:8px;font-weight:800;margin:0 0 4px}.docsu{margin:0 0 10px;text-align:center;font-size:13px;font-weight:700}'
@@ -3233,7 +3254,7 @@
       + '.pt{table-layout:fixed}.pt th{font-size:11px;white-space:nowrap;padding:4px}.pt td{font-size:12px;word-break:keep-all;overflow-wrap:anywhere}'
       + '.ceo-td{padding:4px 6px;vertical-align:middle;overflow:visible}.ceo-col{width:136px}'
       + '.ceo-seal{display:inline;line-height:1.35;overflow:visible}.ceo-nm{display:inline;word-break:keep-all;overflow-wrap:anywhere;vertical-align:baseline}'
-      + '.inseal{position:relative;display:inline-block;line-height:inherit;vertical-align:baseline;overflow:visible;z-index:3}'
+      + '.inseal{position:relative;display:inline-block;line-height:inherit;vertical-align:baseline;overflow:visible;z-index:3;margin-left:10px}'
       + '.inmark{position:relative;z-index:1;color:#555}'
       + '.sealimg{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;z-index:2;opacity:.85;mix-blend-mode:multiply;pointer-events:none}'
       + '.sum{margin:8px 0;border:2px solid #111;background:#f7f5f0;padding:8px 12px;font-size:14px;display:flex;justify-content:space-between;gap:8px 16px;align-items:center;flex-wrap:wrap}'
@@ -3274,6 +3295,8 @@
       img.style.height = r.height + 'px';
       img.style.margin = '0';
       img.style.zIndex = '30';
+      img.style.opacity = '1';
+      var mk = img.parentNode && img.parentNode.querySelector && img.parentNode.querySelector('.inmark'); if (mk) mk.style.visibility = 'hidden'; // 그림 파일은 곱하기 섞기가 안 돼 (인) 글자가 도장 글자와 겹친다 (Grok QA #162-2)
       body.appendChild(img);
     });
   }
@@ -3497,9 +3520,10 @@
       var key = plan[ti].key, money = key === 'sup' || key === 'tax';
       sumCells.push(wCell({t: key === 'sup' ? won(d.sup) : key === 'tax' ? won(d.tax) : '', w: widths[ti], bold: true, align: money ? 'right' : 'center', fill: 'FAFAFA', sz: 18, nowrap: money}));
     }
+    var totRow = d.type === 'rfq' && !num(d.total) ? '' : wRow([wCell({t: '합계금액 (공급가액 + 세액)', w: sumW, span: supAt, bold: true, align: 'center', fill: 'F7F5F0', sz: 18}), wCell({t: won(d.total), w: DOC_W - sumW, span: plan.length - supAt, bold: true, align: 'right', fill: 'F7F5F0', sz: 20, nowrap: true})]);
     var who = '';
-    if (d.rname || d.rtel) who += '받는분: ' + [d.rname, d.rtel].filter(Boolean).join(' · ');
-    if (d.wname || d.wtel) who += (who ? '    ' : '') + '작성: ' + [d.wname, d.wtel].filter(Boolean).join(' · ');
+    if (d.rname || d.rtel) who += '받는분: ' + [d.rname, fTel(d.rtel)].filter(Boolean).join(' · ');
+    if (d.wname || d.wtel) who += (who ? '    ' : '') + '작성: ' + [d.wname, fTel(d.wtel)].filter(Boolean).join(' · ');
     var meta = docNoLabel(d.type) + ' ' + (d.no || '') + '    ' + docDateLabel(d.type) + ' ' + String(d.date || '').replace(/-/g, '.');
     var sect = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567" w:header="340" w:footer="340" w:gutter="0"/></w:sectPr>';
     var body = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -3513,7 +3537,7 @@
       + '<w:p><w:pPr><w:spacing w:before="120" w:after="80"/></w:pPr></w:p>'
       + tblOpen([DOC_W], {thick: true}) + wRow([wCell({t: docSumText(d, T), w: DOC_W, bold: true, fill: 'F7F5F0', sz: 21})]) + '</w:tbl>'
       + '<w:p><w:pPr><w:spacing w:before="80" w:after="40"/></w:pPr></w:p>'
-      + tblOpen(widths) + wRow(hdr, {h: true}) + itemRows + wRow(sumCells) + '</w:tbl>'
+      + tblOpen(widths) + wRow(hdr, {h: true}) + itemRows + wRow(sumCells) + totRow + '</w:tbl>'
       + (B.xrows.length ? '<w:p>' + runsOf(B.xrows.map(function (p) { return p[0] + ': ' + p[1]; }).join('\n'), {sz: 20}) + '</w:p>' : '')
       + docPicParas('after')
       + (docMemoText(d, me) ? tblOpen([DOC_W]) + wRow([wCell({t: docMemoText(d, me), w: DOC_W, sz: 20})]) + '</w:tbl>' : '')
@@ -3661,6 +3685,11 @@
     putSpan(r, spans[supAt + 1], Math.round(num(d.tax)), 7, true);
     for (var ti = supAt + 2; ti < nItem; ti++) putSpan(r, spans[ti], '', 5);
     heights[r] = 22; r++;
+    if (!(d.type === 'rfq' && !num(d.total))) { // 부가세 포함 합계 줄 (Grok QA #162-4)
+      put(r, 0, '합계금액 (공급가액 + 세액)', 4); if (labelEnd > 0) merge(r, 0, r, labelEnd); fill(r, 0, r, Math.max(0, labelEnd), 4);
+      putSpan(r, [spans[supAt][0], spans[nItem - 1][1]], Math.round(num(d.total)), 7, true);
+      heights[r] = 22; r++;
+    }
     B.xrows.forEach(function (p) { put(r, 0, p[0] + ': ' + p[1], 3); merge(r, 0, r, n - 1); heights[r] = 18; r++; });
     docPicRows('after');
     var memo = docMemoText(d, me);
@@ -3744,8 +3773,10 @@
   function docFilesModal(d) {
     if (!d || !docExportable(d.type)) { ensureSealThen(function () { printDoc(d); }); return; }
     ensureSealThen(function () {
-    openModal(dlgHead('파일 받기 · ' + esc(DOCT[d.type].nm) + ' <span class="lg-no">' + esc(d.no) + '</span>') + '<div class="lg-fa lg-filebtns">'
-      + '<button type="button" class="lg-btn" data-dl="print">' + ico('print') + '인쇄</button><button type="button" class="lg-btn" data-dl="jpg">사진(JPG)</button><button type="button" class="lg-btn" data-dl="pdf">PDF</button><button type="button" class="lg-btn" data-dl="xlsx">엑셀</button><button type="button" class="lg-btn" data-dl="docx">워드</button><button type="button" class="lg-btn" data-act="close">닫기</button></div>', false);
+    function fb(k, t, sub) { return '<button type="button" class="lg-btn lg-fbig" data-dl="' + k + '">' + (k === 'print' ? ico('print') : '') + '<b>' + t + '</b><small>' + sub + '</small></button>'; }
+    openModal(dlgHead('파일 받기 · ' + esc(DOCT[d.type].nm) + ' <span class="lg-no">' + esc(d.no) + '</span>') + '<div class="lg-filegrid">'
+      + fb('print', '인쇄', '종이로 바로 출력') + fb('pdf', 'PDF', '보내기 좋은 파일 · 그림으로 저장돼 글자 검색은 안 됨') + fb('jpg', '사진(JPG)', '문자·카톡으로 보내기') + fb('xlsx', '엑셀', '숫자를 고치거나 다시 계산') + fb('docx', '워드', '글을 고쳐 쓰기')
+      + '</div><div class="lg-fa"><button type="button" class="lg-btn" data-act="close">닫기</button></div>', false);
     $$('[data-dl]', $('#lg-dlg')).forEach(function (btn) { btn.onclick = function () { var k = btn.getAttribute('data-dl'); if (k === 'print') { docView(d.id); printDoc(d); return; } docDownload(k, d); }; });
     });
   }
