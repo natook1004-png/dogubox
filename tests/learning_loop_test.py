@@ -21,7 +21,7 @@ cf, gsc = {}, {}
 for i in range(40):
     d = (base + dt.timedelta(days=i)).isoformat()
     after = i > 15
-    cf[d] = {'/a/': [30 if after else 10, 5], '/b/': [100, 50], '/c/': [2, 1]}
+    cf[d] = {'/a/': [30 if after else 10, 5], '/b/': [100, 50], '/c/': [2, 1], '/z/': [500, 100]}
     gsc[d] = {'/a/': [20, 0, 8.0], '/b/': [5, 1, 3.0]}
 changes = {'1': {'n': 1, 'title': '계산기 새로', 'merged': (base + dt.timedelta(days=15)).isoformat(), 'types': ['계산기'], 'pages': ['/a/'], 'new': []},
            '2': {'n': 2, 'title': '화면 수정', 'merged': (base + dt.timedelta(days=15)).isoformat(), 'types': ['화면'], 'pages': ['/b/'], 'new': []},
@@ -32,6 +32,9 @@ ok(eff[1]['verdict'] == '효과 있음' and eff[1]['views7']['lift'] > 1, '3배 
 ok(eff[2]['verdict'] == '나빠짐' or eff[2]['verdict'] == '변화 없음', '그대로인 페이지는 사이트 보정 뒤 효과 없음 → ' + eff[2]['verdict'])
 ok(eff[3]['verdict'] == '변화 없음' or eff[3]['verdict'].startswith('미측정'), '표본 적은 페이지 → ' + eff[3]['verdict'])
 ok(eff[4]['verdict'] == '측정 대기' and eff[4]['views28'] is None, '자료가 아직 없는 기간은 측정 대기(0 아님)')
+same = {'5': {'n': 5, 'title': 'x', 'merged': (base + dt.timedelta(days=15)).isoformat(), 'types': ['장부'], 'pages': ['/a/', '*'], 'new': []}, '6': {'n': 6, 'title': 'y', 'merged': (base + dt.timedelta(days=15)).isoformat(), 'types': ['화면'], 'pages': ['/a/'], 'new': []}}
+ev = ll.measure(same, gsc, cf)
+ok(len(ev) == 1 and ev[0]['prs'] == [5, 6] and ev[0]['types'] == ['장부', '화면'], '같은 날 같은 페이지 PR 2건 → 사건 1개, 사이트 전체(*)는 뺌')
 rules = ll.learn(list(eff.values()))
 ok(rules[0]['type'] == '계산기' and rules[0]['good'] == 1, '작업 종류 순위 1위 = 계산기')
 cands = ll.ctr_candidates(gsc, base + dt.timedelta(days=39))
