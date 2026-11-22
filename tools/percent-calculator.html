@@ -15,7 +15,7 @@
 (function(){var C=window.DGC,$=C.$;var f=function(x){return (Math.round(x*10000)/10000).toLocaleString('ko-KR',{maximumFractionDigits:4});};
 function run(){var a1=C.n($('pc-a1').value),b1=C.n($('pc-b1').value);$('pc-r1').textContent=f(a1)+'의 '+f(b1)+'% = '+f(a1*b1/100);
 var a2=C.n($('pc-a2').value),b2=C.n($('pc-b2').value);$('pc-r2').textContent=b2?f(a2)+'은(는) '+f(b2)+'의 '+f(a2/b2*100)+'%':'B에 0이 아닌 수를 넣어 주세요.';
-var a3=C.n($('pc-a3').value),b3=C.n($('pc-b3').value);$('pc-r3').textContent=a3?f(a3)+' → '+f(b3)+' : '+(b3>=a3?'+':'')+f((b3-a3)/a3*100)+'% ('+(b3>=a3?'증가 ':'감소 ')+f(Math.abs(b3-a3))+')':'처음 값에 0이 아닌 수를 넣어 주세요.';
+var a3=C.n($('pc-a3').value),b3=C.n($('pc-b3').value);$('pc-r3').textContent=a3?f(a3)+' → '+f(b3)+' : '+(function(r){return (r>0?'+':'')+f(r);})((b3-a3)/Math.abs(a3)*100)+'% ('+(b3>=a3?'증가 ':'감소 ')+f(Math.abs(b3-a3))+')':'처음 값에 0이 아닌 수를 넣어 주세요.';
 var a4=C.n($('pc-a4').value),b4=C.n($('pc-b4').value);$('pc-r4').textContent=f(a4)+'에서 '+(b4>=0?f(b4)+'% 올리면 ':f(-b4)+'% 내리면 ')+f(a4*(1+b4/100));}
 C.bindHash(['pc-a1','pc-b1','pc-a2','pc-b2','pc-a3','pc-b3','pc-a4','pc-b4'],run);})();
 </script>

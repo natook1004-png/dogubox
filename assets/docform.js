@@ -28,7 +28,7 @@
 
   // ---------- 숫자·금액 ----------
   function num(v){v=String(v==null?'':v).replace(/[^\d.\-]/g,''); var n=parseFloat(v); return isFinite(n)?n:0;}
-  function won(n){return Math.round(n).toLocaleString('ko-KR');}
+  function won(n){return (Math.round(n)||0).toLocaleString('ko-KR');}
   function hangul(n){
     n=Math.floor(Math.abs(n)); if(!n) return '영';
     var d='영일이삼사오육칠팔구', u=['','십','백','천'], b=['','만','억','조','경'], s='', g=0;

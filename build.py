@@ -162,7 +162,7 @@ SEARCH_CSS = ('.yh-sf{position:relative;display:flex;align-items:center;flex:0 1
     '@media(pointer:coarse){.yh-top nav a{display:inline-flex;align-items:center;min-height:40px}.yh-sbtn{width:40px;height:40px}html .hm-seg button{min-height:38px}footer nav a{display:inline-flex;align-items:center;min-height:40px}.kx-tbl input[type=checkbox]{width:22px;height:22px}}')
 SEARCH_FORM = ('<form class="yh-sf" id="yh-sf" action="/search/" method="get" role="search" autocomplete="off" data-idx="/assets/sindex.json?v=__SIDX__">'
     '<select name="c" aria-label="검색 범위"><option value="">전체</option><option value="erp">장부</option><option value="form">업무 서식</option><option value="tool">문서 도구</option><option value="kw">키워드 분석</option><option value="guide">가이드</option></select>'
-    '<input name="q" type="search" maxlength="40" placeholder="도구·서식·메뉴 검색 (예: 견적서, PDF 합치기)" aria-label="사이트 전체 검색" role="combobox" aria-expanded="false" aria-controls="yh-sl" aria-autocomplete="list">'
+    '<input name="q" type="search" maxlength="40" placeholder="도구·서식 검색 (예: 견적서)" aria-label="사이트 전체 검색" role="combobox" aria-expanded="false" aria-controls="yh-sl" aria-autocomplete="list">'
     '<button type="submit" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>'
     '<div class="yh-sl" id="yh-sl" role="listbox" aria-label="검색 결과" hidden></div></form>')
 FOOT_DEFAULT = '무료 도구(PDF·이미지·도장 등)는 브라우저 안에서 처리되어 파일과 입력한 글이 서버로 전송·저장되지 않습니다. 키워드 분석은 입력한 키워드만 네이버 API 조회에 사용합니다.'

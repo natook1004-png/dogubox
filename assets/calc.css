@@ -12,7 +12,7 @@
 .cx-f small{font-size:12.5px;color:#5d6570}
 .cx-f input[type=text],.cx-f input[type=number],.cx-f input[type=date],.cx-f input[type=month],.cx-f select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #cfd4da;border-radius:10px;background:#fff;color:#1f2328;outline:none;min-height:44px}
 .cx-f input:focus,.cx-f select:focus{border-color:#d0281c;box-shadow:0 0 0 3px rgba(208,40,28,.12)}
-.cx-u{position:relative}.cx-u input{padding-right:40px}.cx-u em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:#5d6570;font-size:14px;pointer-events:none}
+.cx-u{position:relative}.cx-u input{padding-right:40px}.cx-u input[type=number]{-moz-appearance:textfield;appearance:textfield}.cx-u input[type=number]::-webkit-inner-spin-button,.cx-u input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.cx-u em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:#5d6570;font-size:14px;pointer-events:none}
 .cx-chk{display:flex;align-items:flex-start;gap:8px;font-size:14.5px;padding:6px 0;cursor:pointer}
 .cx-chk input{width:20px;height:20px;margin:2px 0 0;accent-color:#d0281c;flex:none}
 .cx-seg{display:flex;flex-wrap:wrap;gap:6px}
