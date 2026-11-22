@@ -586,7 +586,9 @@ for t in TOOLS_ALL:
     frag = re.sub(r'\{\{asset:([\w.-]+)\}\}', lambda m: '/assets/' + m.group(1) + '?v=' + ASSET_VER[m.group(1)], frag)
     after_p = ROOT / 'tools' / f'{t["slug"]}.after.html'
     after = after_p.read_text(encoding='utf-8') if after_p.exists() else ''
-    _rel = [BYSLUG0[x] for x in SEO['tools'].get(t['slug'], {}).get('rel', []) if x in BYSLUG0]
+    _relids = list(SEO['tools'].get(t['slug'], {}).get('rel', []))
+    _relids += [k for k, v in SEO['tools'].items() if t['slug'] in v.get('rel', []) and k not in _relids and k != t['slug']]  # 양방향: 나를 rel로 둔 도구도 함께
+    _rel = [BYSLUG0[x] for x in _relids if x in BYSLUG0]
     _seen = {t['slug']} | {o['slug'] for o in _rel}
     others = (_rel + [o for o in tools if o['slug'] not in _seen and o['category'] == t['category']] +
               [o for o in tools if o['slug'] not in _seen and o['category'] != t['category']])[:8]
