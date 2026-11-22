@@ -347,6 +347,18 @@
         });
       });
     };
+    // 숫자 칸: 최소값이 0 이상인 칸에 음수를 넣으면 부호를 떼고, 칸을 벗어날 때 최소·최대 범위로 맞춘다
+    document.addEventListener('input', function (ev) {
+      var el = ev.target;
+      if (!el || el.type !== 'number' || el.min === '' || Number(el.min) < 0) return;
+      if (el.valueAsNumber < 0) el.value = String(-el.valueAsNumber);
+    }, true);
+    document.addEventListener('change', function (ev) {
+      var el = ev.target;
+      if (!el || el.type !== 'number' || el.value === '' || isNaN(el.valueAsNumber)) return;
+      var v = el.valueAsNumber, lo = el.min === '' ? -Infinity : Number(el.min), hi = el.max === '' ? Infinity : Number(el.max), c = Math.min(hi, Math.max(lo, v));
+      if (c !== v) { el.value = String(c); el.dispatchEvent(new Event('input', { bubbles: true })); }
+    }, true);
     api.val = function (id) { var el = document.getElementById(id); if (!el) return ''; return (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value; };
     api.today = function () { var d = new Date(Date.now() + 9 * 3600000); return d.toISOString().slice(0, 10); };
     // 결과 표: rows = [[이름, 값, 강조?]]

@@ -24,7 +24,7 @@
 (function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-ub'));
 function run(){var p=C.avgPeriod($('ub-l').value);var over=C.n($('ub-a').value)>=50||$('ub-d').checked;
 var r=C.unemployment({last:$('ub-l').value,wage3m:p?C.n($('ub-w').value)*3:0,dayHours:$('ub-h').value,insuredYears:$('ub-y').value,over50:over});
-var box=$('ub-r');if(r.error){box.innerHTML=C.note(r.error,'bad');return;}
+var box=$('ub-r');if(!r.error&&!C.n($('ub-w').value))r.error='퇴사 전 3개월 월급(세전)을 넣어 주세요.';if(r.error){box.innerHTML=C.note(r.error,'bad');return;}
 var ok=$('ub-c1').checked&&$('ub-c2').checked&&$('ub-c3').checked,h='';
 h+='<div class="cx-bigs">'+C.big('하루 받는 금액',C.won(r.daily),r.hitCap?'상한액 적용':r.hitLower?'하한액 적용':'평균임금의 60%')+C.big('받는 기간',r.days+'일',over?'50세 이상·장애인 기준':'50세 미만 기준')+C.big('총 예상 금액',C.won(r.total),'한 달(30일) 약 '+C.won(r.monthly))+'</div>';
 h+=C.note(ok?'조건을 모두 골랐습니다. 퇴사 후 고용24에서 구직 신청을 하고 고용센터에 수급자격 인정 신청을 하면 됩니다(퇴사 다음 날부터 12개월 안에 다 받아야 합니다).':'조건을 하나라도 채우지 못하면 실업급여를 받을 수 없습니다. 자발적 퇴사라도 인정되는 사유가 있으니 고용센터(1350)에 확인하세요.',ok?'ok':'warn');
