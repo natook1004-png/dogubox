@@ -240,7 +240,7 @@ def lift(daily, page, merged, after_days, idx):
 def verdict(m):
     if m is None:
         return '측정 대기'
-    if m['sample'] < MIN_SAMPLE:
+    if m['sample'] < MIN_SAMPLE or m['before'] < 5:  # 전 기간이 거의 0이면 '새로 생긴 흐름'이라 배율이 의미 없다
         return '미측정(표본 적음)'
     if m['lift'] >= WIN:
         return '효과 있음'
@@ -250,12 +250,19 @@ def verdict(m):
 
 
 def measure(changes, gsc, cf):
+    """같은 날 같은 페이지를 바꾼 PR은 하나의 사건으로 묶는다(결과를 여러 번 세지 않게).
+    사이트 전체만 바꾼 PR('*')은 비교군이 없어 학습에서 뺀다."""
+    ev = {}
+    for c in sorted(changes.values(), key=lambda c: c['n']):
+        for p in [p for p in c['pages'] if p != '*']:
+            e = ev.setdefault((c['merged'], p), {'prs': [], 'titles': [], 'types': set(), 'new': False})
+            e['prs'].append(c['n']); e['titles'].append(c['title']); e['types'].update(c['types']); e['new'] = e['new'] or p in c['new']
     out = []
-    for c in changes.values():
-        merged = dt.date.fromisoformat(c['merged'])
-        targets = [p for p in c['pages'] if p != '*'] or (['*'] if '*' in c['pages'] else [])
-        for p in targets:
-            row = {'pr': c['n'], 'title': c['title'], 'merged': c['merged'], 'types': c['types'], 'page': p, 'new': p in c['new']}
+    for (merged_s, p), e in sorted(ev.items()):
+        merged = dt.date.fromisoformat(merged_s)
+        if True:
+            row = {'pr': e['prs'][-1], 'prs': e['prs'], 'title': ' / '.join(t[:40] for t in e['titles'][:3]) + (f' 외 {len(e["titles"]) - 3}건' if len(e['titles']) > 3 else ''),
+                   'merged': merged_s, 'types': sorted(e['types']), 'page': p, 'new': e['new']}
             for key, daily, idx in (('views', cf, 0), ('imp', gsc, 0), ('clk', gsc, 1)):
                 for n in (3, 7, 28):
                     m = lift(daily, p, merged, n, idx)
@@ -277,7 +284,7 @@ def learn(effects):
             m = e['views7'] or e['imp7']
             if e['verdict'] in ('효과 있음', '나빠짐', '변화 없음'):
                 s['measured'] += 1
-                s['lifts'].append(m['lift'])
+                s['lifts'].append(max(-1.0, min(3.0, m['lift'])))  # 한 건이 평균을 끌고 가지 않게 -100%~+300%로 자름
                 s['good'] += e['verdict'] == '효과 있음'
                 s['bad'] += e['verdict'] == '나빠짐'
     rules = []
@@ -285,7 +292,7 @@ def learn(effects):
         ls = sorted(s['lifts'])
         med = ls[len(ls) // 2] if ls else None
         # 표본이 적을수록 0 쪽으로 당긴 점수(빠르게 배우되 한두 건에 휘둘리지 않게)
-        score = round((sum(ls) / (len(ls) + 3)) if ls else 0, 3)
+        score = round(med * len(ls) / (len(ls) + 3), 3) if ls else 0  # 중앙값 × 표본 가중
         rules.append({'type': t, 'changes': s['n'], 'measured': s['measured'], 'good': s['good'], 'bad': s['bad'], 'median_lift': med, 'score': score})
     rules.sort(key=lambda r: -r['score'])
     return rules
@@ -313,19 +320,21 @@ def write_md(rules, effects, cands, cover, notes):
           '| 종류 | 작업 | 측정됨 | 효과 있음 | 나빠짐 | 중앙 변화 | 점수 |', '|---|---|---|---|---|---|---|']
     for r in rules:
         L.append(f"| {r['type']} | {r['changes']} | {r['measured']} | {r['good']} | {r['bad']} | {'미측정' if r['median_lift'] is None else format(r['median_lift'], '+.0%')} | {r['score']:+.2f} |")
-    L += ['', '점수 = 측정된 변화의 합 ÷ (건수+3). 표본이 적으면 0 쪽으로 당겨 한두 건에 휘둘리지 않게 함.', '']
+    L += ['', '작업 = 같은 날 같은 페이지를 바꾼 PR을 묶은 사건 수. 점수 = 중앙 변화 × 측정 수/(측정 수+3): 표본이 적으면 0 쪽으로 당김.',
+          '전 7일 페이지 보기가 5 미만이면 미측정(새로 생긴 흐름). 사이트 전체만 바꾼 PR은 비교군이 없어 뺌.',
+          '주의: Cloudflare 페이지 보기에는 운영자·AI 시험 방문도 섞여 있다(특히 /ledger/). 구글 노출 쪽 결과를 더 믿을 것.', '']
     rec = sorted([e for e in effects if e['verdict'] in ('효과 있음', '나빠짐')], key=lambda e: -abs((e['views7'] or e['imp7'])['lift']))[:12]
     if rec:
         L += ['## 효과가 뚜렷했던 작업', '', '| PR | 날짜 | 페이지 | 판정 | 변화 | 전→후(7일) |', '|---|---|---|---|---|---|']
         for e in rec:
             m = e['views7'] or e['imp7']
-            L.append(f"| #{e['pr']} {e['title'][:40]} | {e['merged']} | {e['page']} | {e['verdict']} | {m['lift']:+.0%} | {m['before']}→{m['after']} |")
+            L.append(f"| {', '.join('#' + str(x) for x in e['prs'][:4])} {e['title'][:40]} | {e['merged']} | {e['page']} | {e['verdict']} | {m['lift']:+.0%} | {m['before']}→{m['after']} |")
         L.append('')
     early = [e for e in effects if e['verdict'] == '측정 대기' and e['early'] not in ('측정 대기',)]
     if early:
         L += ['## 초기 신호 (Merge 뒤 3일)', '']
         for e in early[:10]:
-            L.append(f"- #{e['pr']} {e['page']}: {e['early']} ({e['views3']['lift']:+.0%})")
+            L.append(f"- {', '.join('#' + str(x) for x in e['prs'][:4])} {e['page']}: {e['early']} ({e['views3']['lift']:+.0%})")
         L.append('')
     if cands:
         L += ['## 다음 할 일 후보: 노출은 많은데 클릭이 적은 페이지 (28일)', '', '| 페이지 | 노출 | 클릭 | 평균 순위 |', '|---|---|---|---|']
