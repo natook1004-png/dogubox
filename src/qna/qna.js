@@ -116,7 +116,10 @@ async function qList(env, url) {
     + '<form class="qn-search" method="get" action="/qna/" role="search">' + (cat ? '<input type="hidden" name="cat" value="' + cat + '">' : '') + '<input name="s" value="' + qEsc(s) + '" placeholder="질문 검색" aria-label="질문 검색"><button class="kx-btn2" type="submit" style="height:44px">검색</button></form>'
     + '<nav class="qn-tools" aria-label="분류"><a href="' + qs({s}) + '"' + (cat ? '' : ' class="on"') + '>전체</a>' + QNA_CATS.map(c => '<a href="' + qs({cat: c[0], s}) + '"' + (cat === c[0] ? ' class="on"' : '') + '>' + c[1] + '</a>').join('') + '</nav>'
     + (rows.length ? '<ul class="qn-list">' + rows.map(r => '<li><a href="/qna/' + r.id + '/"><span class="qn-n' + (r.ncom ? ' on' : '') + '">답변 ' + r.ncom + '</span><span class="qn-cat">' + qEsc(QNA_CAT[r.cat] || '기타') + '</span><b>' + qEsc(r.title) + '</b><span class="qn-meta">' + qEsc(r.nick) + ' · ' + qDate(r.created) + '</span></a></li>').join('') + '</ul>'
-      : '<p class="kx-empty">' + (s || cat ? '조건에 맞는 질문이 없습니다.' : '아직 질문이 없습니다. 첫 질문을 남겨 주세요.') + '</p>')
+      : (s || cat ? '<p class="kx-empty">조건에 맞는 질문이 없습니다. <a href="/qna/">전체 보기</a></p>'
+        : '<div class="kx-empty"><p style="margin:0 0 8px"><b>아직 올라온 질문이 없습니다.</b> 이런 것을 물어보세요.</p>'
+          + '<ul style="margin:0 0 10px;padding-left:20px;text-align:left;line-height:1.8"><li>한글(HWP) 파일을 PDF로 바꿨는데 글자가 깨져요</li><li>PDF 용량을 10MB 아래로 줄이려면 어떤 설정이 좋나요?</li><li>거래명세서에 도장을 넣으려면 어떻게 하나요?</li><li>쇼핑 키워드 랭킹의 경쟁 강도는 어떻게 보나요?</li></ul>'
+          + '<p style="margin:0">로그인 없이 위 [질문하기]로 남기면 AI가 먼저 답하고, 다른 이용자도 답할 수 있습니다. 먼저 <a href="/guide/">가이드</a>를 보면 바로 해결되는 경우도 많습니다.</p></div>'))
     + (pages > 1 ? '<nav class="qn-pg" aria-label="페이지">' + (pg > 1 ? '<a href="' + qs({cat, s, p: pg - 1}) + '">← 이전</a>' : '') + '<span class="qn-meta">' + pg + ' / ' + pages + '</span>' + (pg < pages ? '<a href="' + qs({cat, s, p: pg + 1}) + '">다음 →</a>' : '') + '</nav>' : '');
   return qPage('Q&A 묻고 답하기 — PDF·사진·서류 작업 질문 | 도구박스', 'PDF 합치기·용량 줄이기, 사진 변환, 도장·서명, 키워드 분석 사용법을 묻고 답하는 게시판입니다. 로그인 없이 질문하면 AI와 이용자가 답합니다.',
     body, qs({cat, s, p: pg}), 200, s || pg > 1 ? 'noindex,follow' : '');

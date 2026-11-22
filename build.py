@@ -115,11 +115,11 @@ def main_nav(path):
     seg = (path or '/').strip('/').split('/')[0]
     t = BYSLUG0.get(seg) if 'BYSLUG0' in globals() else None
     on = ('e' if seg == 'ledger' else 'f' if seg == 'forms' or (t and t['category'] == '문서') else 'k' if seg in ('keyword', 'realtime') else
-          'g' if seg in ('guide', 'blog', 'qna') else 't' if seg == 'tools' or seg.endswith('-tools') or t else '')
+          'g' if seg in ('guide', 'blog') else 'q' if seg == 'qna' else 't' if seg == 'tools' or seg.endswith('-tools') or t else '')
     return (''.join(f'<a class="m{" on" if k == on else ""}" href="{h}"' + (' aria-current="page"' if h == path else '') + f'>{n}</a>' for k, h, n in NAV4)
-            + '<a class="s" href="/qna/">Q&amp;A</a><a class="s" href="/keyword/saved/">☆ 관심</a>')
+            + '<a class="s' + (' on' if on == 'q' else '') + '" href="/qna/"' + (' aria-current="page"' if path == '/qna/' else '') + '>Q&amp;A</a><a class="s" href="/keyword/saved/">☆ 관심</a>')
 NAV_CSS = ('.yh-top nav a.m{color:#e2e8f0;font-size:15px;font-weight:700;padding:7px 12px}.yh-top nav a.m.on{color:#fff;background:var(--c)}'
-           '.yh-top nav a.s{color:#94a3b8;font-weight:500;font-size:13px}.yh-top nav a.m+a.s{margin-left:8px}'
+           '.yh-top nav a.s{color:#94a3b8;font-weight:500;font-size:13px}.yh-top nav a.s.on{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px}.yh-top nav a.m+a.s{margin-left:8px}'
            '@media(max-width:720px){.yh-top nav a.m{font-size:14px;padding:6px 10px}}'
            '.c4{margin:18px 0 8px}.c4-h{font-size:21px;margin:0 0 12px;letter-spacing:-.01em}.c4-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}'
            '.c4-c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(16,24,40,.04)}'
@@ -483,7 +483,7 @@ def _cx(x):
     if isinstance(x, tuple): return f'<a href="{x[1]}">{html.escape(x[0])}</a>'
     t = BYSLUG0.get(x); return f'<a href="/{x}/">{html.escape(t["short"])}</a>' if t else ''
 _n_form = sum(1 for s in FORM_CORE if s in BYSLUG0 and s != 'ledger')
-_n_tool = sum(1 for t in tools if t['category'] != '문서')
+_n_tool = sum(1 for t in tools if t['category'] not in ('문서', '계산기'))  # /tools/ 페이지와 같은 기준 (Grok QA #162-9)
 HCATS = [('form', '/forms/', '업무 서식', f'{_n_form}종', '견적서·거래명세서·사직서·재직증명서·차용증을 바로 작성해 PDF·한글·워드·엑셀로 저장',
           [('견적서', '/quotation/'), ('거래명세서', '/transaction-statement/'), ('사직서', '/resignation-letter/'), ('재직증명서', '/employment-certificate/')], '서식 센터'),
          ('tool', '/tools/', '문서 도구', f'{_n_tool}개', 'PDF 합치기·용량 줄이기, 사진 변환, 한글·워드 변환을 설치 없이 브라우저에서',
