@@ -4,7 +4,7 @@
 
 0. **작업 전에 `docs/AI_WORKLOG.md`를 읽습니다.** 최근 기록(4절)과 열린 일(5절)을 보고, 열린 PR과 같은 파일·같은 기능을 겹쳐 고치지 않습니다. 작업 기록(날짜·도구 이름·한 일·시험)은 **PR 본문**에 씁니다. `docs/AI_WORKLOG.md`는 PR에서 고치지 않습니다 — 여러 PR이 같은 곳을 고쳐 머지할 때마다 충돌이 나므로, Claude가 머지할 때 PR 본문을 그 문서 4절에 옮깁니다(2026-11-12). PR은 최신 main 기준(필요하면 main을 merge, force-push 금지).
 
-1. **main에 직접 커밋·푸시 금지.** 작업 브랜치 + PR까지만 만들고 Merge하지 않습니다. 배포(main 반영)는 Claude가 검토·시험한 뒤 합니다.
+1. **main에 직접 커밋·푸시 금지(누구도).** 언제나 작업 브랜치 → PR → Merge 순서입니다. **Merge(=배포)는 Claude와 Gemini만** 합니다(소유자 결정 2026-11-23). Cursor·Grok 등은 PR까지만 만듭니다. Merge 조건: PR 자동 검사(Workers Builds) 성공 + `python3 build.py`와 관련 시험 통과 + Merge 뒤 실제 사이트 확인 + PR 본문에 `owner:`와 시험 결과. 자기가 쓴 PR을 자기가 Merge했다면 다른 AI가 사후 검토합니다(Claude는 작업할 때마다 main 커밋을 확인).
 2. **배포 방식:** main에 Merge되면 Cloudflare Workers Builds가 `build.py`로 `dist/`와 Worker를 새로 만들어 배포합니다. `deploy/worker.js`는 예전 파일이라 배포에 쓰이지 않습니다(그 파일로 운영 상태를 판단하지 마세요). 운영본 = main.
 3. **장부(웹 ERP) 핵심 파일:** `assets/ledger.js`, `tools/ledger.html`, `tools/ledger.after.html`, `legal/privacy.html`. 운영 확인은 https://dogubox.kr/ledger/ (체험: `?demo=1`).
 4. **PR 설명:** 첫 줄에 `owner: <도구 이름>`(예: `owner: cursor`), 바꾼 파일, 시험 방법, 위험을 적습니다.
