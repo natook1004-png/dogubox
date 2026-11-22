@@ -115,10 +115,11 @@ async function seoAdminSection(env) {
   const rows = log.slice(0, 14).map(r => '<tr><td>' + e(r.date) + '</td><td>' + e(r.changed) + (r.first ? ' (기준선)' : '') + '</td>' +
     (r.gsc && r.gsc.state === 'OK' ? '<td>' + e(r.gsc.imp) + '</td><td>' + e(r.gsc.clicks) + '</td><td>' + e(r.gsc.ctr) + '%</td><td>' + e(r.gsc.pos) + '</td><td>' + (r.insp ? e(r.insp.indexed) + ' / ' + e(r.insp.checked) : '-') + (r.sitemap ? ' <small>(' + e(r.sitemap) + ')</small>' : '') + '</td>'
       : '<td colspan="4">' + e(r.gsc ? r.gsc.state + ' ' + (r.gsc.why || '') : '-') + '</td><td>-</td>') + '</tr>').join('');
-  const inspectHref = k => 'https://search.google.com/search-console/inspect?resource_id=' + encodeURIComponent(SEO_SITE) + '&id=' + encodeURIComponent('https://dogubox.kr' + k);
+  // GSC URL 검사 화면은 id가 구글 내부값이라 주소로 바로 열 수 없음(직접 넣으면 404). 주소를 복사하고 개요를 열어 위쪽 검사창에 붙여 넣게 한다.
+  const gscHome = 'https://search.google.com/search-console?resource_id=' + encodeURIComponent(SEO_SITE);
   const notIdx = Object.entries(insp).filter(([, v]) => v.v !== 'PASS').slice(0, 30).map(([k, v]) =>
     '<li>' + e(k) + ' <small>' + e(v.cov) + (v.crawl ? ' · 마지막 크롤 ' + e(v.crawl) : '') + '</small> ' +
-    '<a href="' + e(inspectHref(k)) + '" target="_blank" rel="noopener" style="display:inline-block;margin-left:6px;padding:2px 7px;border:1px solid #3b82f6;border-radius:5px;color:#1d4ed8;text-decoration:none;font-size:12px">GSC 색인 요청</a></li>'
+    '<a href="' + e(gscHome) + '" target="_blank" rel="noopener" data-u="' + e('https://dogubox.kr' + k) + '" onclick="try{navigator.clipboard.writeText(this.dataset.u)}catch(x){}" title="주소를 복사합니다. 열린 화면 위쪽 검사창에 붙여 넣고 색인 생성 요청을 누르세요" style="display:inline-block;margin-left:6px;padding:2px 7px;border:1px solid #3b82f6;border-radius:5px;color:#1d4ed8;text-decoration:none;font-size:12px">주소 복사·GSC 열기</a></li>'
   ).join('');
   const gscSitemapPage = 'https://search.google.com/search-console/sitemaps?resource_id=' + encodeURIComponent(SEO_SITE);
   return '<section style="margin:12px 0;padding:10px 12px;background:#f6f8fc;border-radius:10px"><b>검색 정비 매일 기록</b> <small>매일 17:15 · 바뀐 페이지 lastmod 갱신 · IndexNow 재전송 · 변경 시 GSC 사이트맵 자동 제출</small> ' +
@@ -126,5 +127,5 @@ async function seoAdminSection(env) {
     '<a href="' + e(gscSitemapPage) + '" target="_blank" rel="noopener" style="display:inline-block;margin-left:6px;padding:3px 8px;border:1px solid #cbd5e1;border-radius:5px;color:#334155;text-decoration:none;font-size:12px;background:#fff">GSC 사이트맵 열기</a>' +
     '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px" border="1" cellpadding="5"><thead><tr><th>날짜</th><th>바뀐 페이지</th><th>구글 노출(28일)</th><th>클릭</th><th>CTR</th><th>평균 순위</th><th>핵심 페이지 색인</th></tr></thead><tbody>' +
     (rows || '<tr><td colspan="7">아직 기록이 없습니다. 지금 실행을 누르거나 내일 17:15를 기다리세요.</td></tr>') + '</tbody></table>' +
-    (notIdx ? '<details open style="margin-top:6px"><summary>색인 안 된 핵심 페이지 (클릭 후 색인 생성 요청)</summary><ol>' + notIdx + '</ol></details>' : '') + '</section>';
+    (notIdx ? '<details open style="margin-top:6px"><summary>색인 안 된 핵심 페이지 (버튼 → 위쪽 검사창에 붙여 넣기 → 색인 생성 요청)</summary><ol>' + notIdx + '</ol></details>' : '') + '</section>';
 }

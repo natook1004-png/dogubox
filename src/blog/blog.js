@@ -909,7 +909,7 @@ async function handleBlogAdmin(request, env, url, authed) {
       else msg = '글을 찾지 못했습니다';
     }
     else if (a === 'idxn_all' || a === 'idxn_new') { const r = await indexnowRun(env, a === 'idxn_all' ? {force: true, all: true} : {}); msg = r.text; }
-    else if (a === 'seo_run') { msg = await seoDaily(env); try { const r = await indexnowRun(env, {cron: true}); msg += ' · ' + r.text; } catch (e) {} }
+    else if (a === 'seo_run') { msg = await seoDaily(env, {submitSitemap: true}); try { const r = await indexnowRun(env, {cron: true}); msg += ' · ' + r.text; } catch (e) {} }
     else if (a === 'topics_clear') { await bPut(env, 'topics', []); msg = '주제 대기열 비움 (다음 실행 때 새로 받음)'; }
     else if (/^[a-f0-9]{16}$/.test(id) && ['pub', 'draft', 'hold', 'trash'].includes(a)) {
       const idx = await bJSON(env, 'idx', []), m = idx.find(x => x.id === id), d = await bJSON(env, 'post:' + id, null);
