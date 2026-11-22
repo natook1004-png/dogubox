@@ -211,6 +211,7 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.className+=" embed"</script><style>html.embed .yh-top,html.embed footer,html.embed .yh-bc,html.embed .yh-after,html.embed .g-toc{{display:none!important}}html.embed body{{background:#fff}}</style>
 <title>{t}</title>
+<link rel="canonical" href="{ORIGIN}{path}"><meta property="og:url" content="{ORIGIN}{path}">
 <meta name="description" content="{d}">
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#111827">
 <meta property="og:type" content="{'article' if kind == 'guide' else 'website'}"><meta property="og:site_name" content="{html.escape(site['name'])}"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:locale" content="ko_KR">
@@ -1040,7 +1041,7 @@ for _ko in L10N_PATHS:
     _alts = [['ko', ORIGIN + _ko]]
     for _code, _name, _hl, *_rest in LANGS:
         _alts.append([_hl, ORIGIN + lpath(_code, _ko)])
-    _alts.append(['x-default', ORIGIN + lpath('en', _ko)])
+    _alts.append(['x-default', ORIGIN + _ko])
     SITEMAP_ALT[_ko] = _alts
 SITEMAP_LANGS = [c for c, *_rest in LANGS]
 
@@ -1117,8 +1118,8 @@ const ROUTER = {
       return new Response(xml, {headers: {'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=300'}});
     }
     if (p === '/favicon.svg' || p === '/favicon.ico') return new Response(FAV, {headers: {'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400'}});
-    if (p === '/') { let hb = ''; try { hb = await blogHomeSection(env || {}); } catch (e) {} return new Response(PAGES['/'].replace('<!--BLOG_LATEST-->', () => hb).replace('</title>', '</title>\\n<link rel="canonical" href="' + o + '/"><meta property="og:url" content="' + o + '/">'), {headers: H}); }
-    if (PAGES[p]) return new Response(PAGES[p].replace('</title>', '</title>\\n<link rel="canonical" href="' + o + p + '"><meta property="og:url" content="' + o + p + '">'), {headers: H});
+    if (p === '/') { let hb = ''; try { hb = await blogHomeSection(env || {}); } catch (e) {} return new Response(PAGES['/'].replace('<!--BLOG_LATEST-->', () => hb), {headers: H}); }
+    if (PAGES[p]) return new Response(PAGES[p], {headers: H});
     if (PAGES[p + '/']) return Response.redirect(o + p + '/', 301);
     return new Response(PAGES['/'].replace(/<main[^>]*>/, '$&<p style="max-width:960px;margin:0 auto 12px;color:#b42318">찾는 페이지가 없어 전체 도구 목록을 보여드립니다.</p>'), {status: 404, headers: {...H, 'cache-control': 'no-store'}});
   },
