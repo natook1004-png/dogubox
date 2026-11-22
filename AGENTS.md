@@ -13,3 +13,6 @@
 7. 공통 오픈소스 도구(REA·Crawl4AI·Stagehand·Browser Use·OpenHands)는 `docs/OPEN_SOURCE_TOOLS.md` 기준을 따릅니다(어디서 돌리나·무료 모델만·경쟁 사이트는 공개 동작만 보고 코드·문구 복사 금지·OpenHands 보류).
 
 - Gemini 독립 검토: PR에 `/gemini-review` 댓글을 달면 GitHub Actions가 무료 사용량으로 검토해 댓글로 남깁니다(배포 설정·생성물은 보내지 않음, 과부하 시 다른 무료 모델로 자동 전환). 참고 의견이며 Merge는 Claude 검증 후 합니다.
+
+## 공통 스킬 (2026-11-23)
+작업 전에 `.claude/skills/INDEX.md`에서 맞는 스킬을 찾아 읽습니다. AI끼리 일을 주고받을 때는 `.claude/skills/agent-handoff/SKILL.md` 형식을 씁니다. 원본은 younghak-ai 저장소 `skills/`이고 여기는 복사본입니다(여기서 고치지 말고 원본을 고친 뒤 다시 복사).
