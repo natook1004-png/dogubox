@@ -310,6 +310,12 @@
     "sign",
     "stamp-transparent",
     "pdf-sign"
+   ],
+   "faq": [
+    {
+     "q": "종이에 찍은 실제 도장을 이미지로 쓰고 싶어요.",
+     "a": "도장을 흰 종이에 찍어 사진을 찍은 뒤 <a href=\"/stamp-transparent/\">도장 배경 투명화</a>에 올리면 종이 배경만 지운 PNG로 저장할 수 있습니다."
+    }
    ]
   },
   "char-count": {
@@ -460,6 +466,12 @@
     "sign",
     "stamp-transparent",
     "pdf-protect"
+   ],
+   "faq": [
+    {
+     "q": "서명한 PDF를 다른 사람이 고치지 못하게 할 수 있나요?",
+     "a": "서명을 저장한 뒤 <a href=\"/pdf-protect/\">PDF 암호 설정</a>에서 열기 비밀번호를 걸어 보내면 됩니다."
+    }
    ]
   },
   "pdf-watermark": {
@@ -660,6 +672,16 @@
     "word-to-pdf",
     "pdf-merge",
     "pdf-to-word"
+   ],
+   "faq": [
+    {
+     "q": "HWPX 파일도 되나요?",
+     "a": "네. 예전 형식인 HWP와 새 형식인 HWPX 모두 열어서 변환할 수 있습니다."
+    },
+    {
+     "q": "여러 한글 파일을 PDF 하나로 묶을 수 있나요?",
+     "a": "파일마다 PDF로 바꾼 뒤 <a href=\"/pdf-merge/\">PDF 합치기</a>로 묶으면 됩니다. 용량이 크면 <a href=\"/pdf-compress/\">PDF 압축</a>으로 줄이세요."
+    }
    ]
   },
   "pdf-to-excel": {
