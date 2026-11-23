@@ -654,16 +654,116 @@
 "2026-11-21": {},
 "2026-11-22": {
 "/": [
+7,
+7
+],
+"/annual-leave/": [
+2,
+0
+],
+"/blog/resignation-letter-pdf-smartphone/": [
+1,
+1
+],
+"/calculators/": [
+12,
+10
+],
+"/char-count/": [
+1,
+1
+],
+"/discount-calculator/": [
+3,
+0
+],
+"/dojang/": [
+1,
+1
+],
+"/forms/": [
+1,
+0
+],
+"/four-insurance/": [
+1,
+0
+],
+"/hourly-wage/": [
+2,
+0
+],
+"/image-crop/": [
 2,
 2
 ],
-"/image-crop/": [
+"/ledger/": [
+2,
+0
+],
+"/loan-interest/": [
+3,
+0
+],
+"/pdf-sign/": [
 1,
 1
 ],
-"/remove-background-color/": [
+"/percent-calculator/": [
+2,
+0
+],
+"/pyeong-calculator/": [
+2,
+0
+],
+"/quotation/": [
 1,
+0
+],
+"/remove-background-color/": [
+2,
+2
+],
+"/retirement-tax/": [
+2,
+0
+],
+"/savings-interest/": [
+2,
+0
+],
+"/search/": [
+1,
+0
+],
+"/severance-pay/": [
+2,
+0
+],
+"/tax-33/": [
+2,
+0
+],
+"/tools/": [
+2,
 1
+],
+"/transaction-statement/": [
+1,
+0
+],
+"/unemployment-benefit/": [
+1,
+0
+],
+"/vat-calculator/": [
+2,
+0
+],
+"/weekly-holiday-pay/": [
+1,
+0
 ]
 }
 }

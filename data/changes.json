@@ -1035,6 +1035,48 @@
 "기타"
 ]
 },
+"167": {
+"files": 15,
+"merged": "2026-11-23",
+"n": 167,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "공통 스킬 복사본: 모든 AI가 같이 쓰는 스킬 15종 + AI 인계 형식",
+"types": [
+"기타"
+]
+},
+"168": {
+"files": 6,
+"merged": "2026-11-23",
+"n": 168,
+"new": [],
+"owner": "claude",
+"pages": [
+"*"
+],
+"title": "SEO: 번역 페이지 canonical 복구·관련 도구 양방향·계산기 예시표",
+"types": [
+"계산기",
+"SEO"
+]
+},
+"169": {
+"files": 2,
+"merged": "2026-11-23",
+"n": 169,
+"new": [],
+"owner": "claude",
+"pages": [
+"/blog/"
+],
+"title": "검색 정비: GSC 버튼 404 수정·지금 실행 때 사이트맵 재제출",
+"types": [
+"SEO",
+"수정"
+]
+},
 "17": {
 "files": 1,
 "merged": "2026-10-30",
@@ -1045,6 +1087,57 @@
 "title": "키워드 분석: 월별 검색수가 없어도 요일별 검색 비율은 표시",
 "types": [
 "기타"
+]
+},
+"170": {
+"files": 1,
+"merged": "2026-11-23",
+"n": 170,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "AGENTS: Gemini도 Merge 가능·main 직접 커밋 금지",
+"types": [
+"기타"
+]
+},
+"171": {
+"files": 1,
+"merged": "2026-11-23",
+"n": 171,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "[QA/SEO] 도구박스 직접 사용 점검 결과 및 개선 요청 기록",
+"types": [
+"SEO"
+]
+},
+"172": {
+"files": 14,
+"merged": "2026-11-23",
+"n": 172,
+"new": [],
+"owner": "claude",
+"pages": [
+"*",
+"/calculators/",
+"/char-count/",
+"/hourly-wage/",
+"/ledger/",
+"/percent-calculator/",
+"/purchase-order/",
+"/quotation/",
+"/transaction-statement/",
+"/unemployment-benefit/",
+"/vat-calculator/"
+],
+"title": "Gemini QA #171 반영: 계산기 입력·표시 오류, 장부·서식 화면 수정",
+"types": [
+"계산기",
+"장부",
+"화면",
+"수정"
 ]
 },
 "18": {

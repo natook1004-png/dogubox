@@ -3088,9 +3088,9 @@
 "views3": {
 "after": 0.0,
 "before": 0,
-"lift": 4.827,
+"lift": -0.338,
 "sample": 0.0,
-"site": -0.828
+"site": 0.512
 },
 "views7": null
 },
@@ -3120,9 +3120,9 @@
 "views3": {
 "after": 0.0,
 "before": 10,
-"lift": -0.523,
+"lift": -0.946,
 "sample": 10.0,
-"site": -0.81
+"site": 0.678
 },
 "views7": null
 },
@@ -3130,7 +3130,7 @@
 "clk28": null,
 "clk3": null,
 "clk7": null,
-"early": "변화 없음",
+"early": "나빠짐",
 "imp28": null,
 "imp3": null,
 "imp7": null,
@@ -3166,11 +3166,11 @@
 "verdict": "측정 대기",
 "views28": null,
 "views3": {
-"after": 2.3,
+"after": 7.0,
 "before": 20,
-"lift": -0.143,
-"sample": 22.333333333333332,
-"site": -0.815
+"lift": -0.788,
+"sample": 27.0,
+"site": 0.798
 },
 "views7": null
 },
@@ -3201,9 +3201,9 @@
 "views3": {
 "after": 0.0,
 "before": 20,
-"lift": -0.777,
+"lift": -0.975,
 "sample": 20.0,
-"site": -0.786
+"site": 0.885
 },
 "views7": null
 },
@@ -3233,9 +3233,9 @@
 "views3": {
 "after": 0.0,
 "before": 0,
-"lift": 4.827,
+"lift": -0.338,
 "sample": 0.0,
-"site": -0.828
+"site": 0.512
 },
 "views7": null
 },
@@ -3264,9 +3264,9 @@
 "views3": {
 "after": 0.0,
 "before": 0,
-"lift": 4.827,
+"lift": -0.338,
 "sample": 0.0,
-"site": -0.828
+"site": 0.512
 },
 "views7": null
 },
@@ -3294,11 +3294,11 @@
 "verdict": "측정 대기",
 "views28": null,
 "views3": {
-"after": 0.0,
+"after": 2.3,
 "before": 0,
-"lift": 4.827,
-"sample": 0.0,
-"site": -0.828
+"lift": 1.239,
+"sample": 2.3333333333333335,
+"site": 0.488
 },
 "views7": null
 },
@@ -3326,11 +3326,11 @@
 "verdict": "측정 대기",
 "views28": null,
 "views3": {
-"after": 0.0,
+"after": 2.3,
 "before": 0,
-"lift": 4.827,
-"sample": 0.0,
-"site": -0.828
+"lift": 1.239,
+"sample": 2.3333333333333335,
+"site": 0.488
 },
 "views7": null
 },
@@ -3376,6 +3376,301 @@
 "title": "Grok QA #162 반영: 하이픈·부가세 포함 합계·도장 겹침·파일 ",
 "types": [
 "수정"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-23",
+"new": false,
+"page": "/blog/",
+"pr": 169,
+"prs": [
+169
+],
+"title": "검색 정비: GSC 버튼 404 수정·지금 실행 때 사이트맵 재제출",
+"types": [
+"SEO",
+"수정"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-23",
+"new": false,
+"page": "/calculators/",
+"pr": 172,
+"prs": [
+172
+],
+"title": "Gemini QA #171 반영: 계산기 입력·표시 오류, 장부·서식 화",
+"types": [
+"계산기",
+"수정",
+"장부",
+"화면"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-23",
+"new": false,
+"page": "/char-count/",
+"pr": 172,
+"prs": [
+172
+],
+"title": "Gemini QA #171 반영: 계산기 입력·표시 오류, 장부·서식 화",
+"types": [
+"계산기",
+"수정",
+"장부",
+"화면"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-23",
+"new": false,
+"page": "/hourly-wage/",
+"pr": 172,
+"prs": [
+172
+],
+"title": "Gemini QA #171 반영: 계산기 입력·표시 오류, 장부·서식 화",
+"types": [
+"계산기",
+"수정",
+"장부",
+"화면"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-23",
+"new": false,
+"page": "/ledger/",
+"pr": 172,
+"prs": [
+172
+],
+"title": "Gemini QA #171 반영: 계산기 입력·표시 오류, 장부·서식 화",
+"types": [
+"계산기",
+"수정",
+"장부",
+"화면"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-23",
+"new": false,
+"page": "/percent-calculator/",
+"pr": 172,
+"prs": [
+172
+],
+"title": "Gemini QA #171 반영: 계산기 입력·표시 오류, 장부·서식 화",
+"types": [
+"계산기",
+"수정",
+"장부",
+"화면"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-23",
+"new": false,
+"page": "/purchase-order/",
+"pr": 172,
+"prs": [
+172
+],
+"title": "Gemini QA #171 반영: 계산기 입력·표시 오류, 장부·서식 화",
+"types": [
+"계산기",
+"수정",
+"장부",
+"화면"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-23",
+"new": false,
+"page": "/quotation/",
+"pr": 172,
+"prs": [
+172
+],
+"title": "Gemini QA #171 반영: 계산기 입력·표시 오류, 장부·서식 화",
+"types": [
+"계산기",
+"수정",
+"장부",
+"화면"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-23",
+"new": false,
+"page": "/transaction-statement/",
+"pr": 172,
+"prs": [
+172
+],
+"title": "Gemini QA #171 반영: 계산기 입력·표시 오류, 장부·서식 화",
+"types": [
+"계산기",
+"수정",
+"장부",
+"화면"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-23",
+"new": false,
+"page": "/unemployment-benefit/",
+"pr": 172,
+"prs": [
+172
+],
+"title": "Gemini QA #171 반영: 계산기 입력·표시 오류, 장부·서식 화",
+"types": [
+"계산기",
+"수정",
+"장부",
+"화면"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-23",
+"new": false,
+"page": "/vat-calculator/",
+"pr": 172,
+"prs": [
+172
+],
+"title": "Gemini QA #171 반영: 계산기 입력·표시 오류, 장부·서식 화",
+"types": [
+"계산기",
+"수정",
+"장부",
+"화면"
 ],
 "verdict": "측정 대기",
 "views28": null,

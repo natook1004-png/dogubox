@@ -1,5 +1,5 @@
 {
-"cover": "구글 2026-09-01~2026-11-20(81일), Cloudflare 2026-09-01~2026-11-22(83일), PR 145건",
+"cover": "구글 2026-09-01~2026-11-20(81일), Cloudflare 2026-09-01~2026-11-22(83일), PR 151건",
 "ctr_candidates": [],
 "notes": [
 "운영실 저장 실패: HTTP Error 401: Unauthorized"
@@ -16,7 +16,7 @@
 },
 {
 "bad": 0,
-"changes": 21,
+"changes": 31,
 "good": 0,
 "measured": 0,
 "median_lift": null,
@@ -43,7 +43,7 @@
 },
 {
 "bad": 2,
-"changes": 4,
+"changes": 5,
 "good": 0,
 "measured": 2,
 "median_lift": -0.322,
@@ -52,7 +52,7 @@
 },
 {
 "bad": 4,
-"changes": 14,
+"changes": 25,
 "good": 1,
 "measured": 5,
 "median_lift": -0.303,
@@ -61,7 +61,7 @@
 },
 {
 "bad": 5,
-"changes": 23,
+"changes": 33,
 "good": 1,
 "measured": 6,
 "median_lift": -0.303,
@@ -70,7 +70,7 @@
 },
 {
 "bad": 5,
-"changes": 12,
+"changes": 22,
 "good": 0,
 "measured": 5,
 "median_lift": -0.649,
