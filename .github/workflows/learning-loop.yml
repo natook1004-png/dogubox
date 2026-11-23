@@ -39,6 +39,11 @@ jobs:
           SITE_HOST: dogubox.kr
           DATA_DIR: learning-data/data
         run: python3 .github/scripts/learning_loop.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 배운 규칙 정리(LEARNED_RULES, 최대 40)
+        env:
+          HQ_MCP_URL: ${{ secrets.HQ_MCP_URL }}
+          DATA_DIR: learning-data/data
+        run: python3 .github/scripts/learned_rules.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 저장
         run: |
           cd learning-data

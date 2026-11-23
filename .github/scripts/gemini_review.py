@@ -19,6 +19,16 @@ MAX_CHARS = 180_000
 API = "https://generativelanguage.googleapis.com/v1beta"
 
 
+
+def learned_rules():
+    """learning-data 브랜치의 LEARNED_RULES.md(학습 루프가 매일 만듦). 없으면 빈 문자열."""
+    import base64
+    try:
+        r = gh("/contents/data/LEARNED_RULES.md?ref=learning-data")
+        return base64.b64decode(r.get("content", "")).decode("utf-8")[:8000]
+    except Exception:
+        return ""
+
 def gh(path, accept="application/vnd.github+json", data=None, method="GET"):
     req = urllib.request.Request(
         f"https://api.github.com/repos/{REPO}{path}", method=method,
@@ -110,6 +120,9 @@ def main():
     guide = ""
     if GUIDE and os.path.exists(GUIDE):
         guide = open(GUIDE, encoding="utf-8").read()[:20_000]
+    rules = learned_rules()
+    if rules:
+        guide = "[배운 규칙 — 먼저 확인]\n" + rules + "\n\n" + guide
     prompt = f"""당신은 이 저장소의 독립 코드 검토자입니다. 작성자는 다른 AI(Claude 등)입니다.
 아래 PR 변경 내용(diff)을 검토하고 한국어로 짧고 구체적으로 답하세요.
 
