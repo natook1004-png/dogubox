@@ -321,6 +321,28 @@ def crumbs(items):
     return '<nav class="yh-bc" aria-label="현재 위치">' + '<span>›</span>'.join(parts) + '</nav>', ld
 
 
+def seo_extras(after, S):
+    """seo.json tools.<slug>의 intro·steps·faq를 사용법 본문에 넣는다.
+    - intro·steps: 본문에 'N단계' 제목이 이미 있으면 넣지 않는다(같은 내용 중복 방지).
+    - faq: 같은 질문(공백·문장부호 무시)이 없을 때만 '자주 묻는 질문' 끝에 붙인다 → faq_ld가 FAQPage에 함께 담는다."""
+    if not S: return after
+    norm = lambda x: re.sub(r'[\s?.!·,]', '', re.sub(r'<[^>]+>', '', x))
+    has_steps = bool(re.search(r'<h2[^>]*>[^<]*\d단계', after))
+    top = ''
+    if S.get('intro') and not has_steps: top += f'<p>{S["intro"]}</p>'
+    if S.get('steps') and not has_steps:
+        top += '<h2 id="steps">사용 순서</h2><ol>' + ''.join(f'<li>{x}</li>' for x in S['steps']) + '</ol>'
+    seen = {norm(q) for q in re.findall(r'<p><b>(.+?)</b><br>', after, flags=re.S)}
+    items = ''.join(f'<p><b>{f["q"]}</b><br>{f["a"]}</p>' for f in S.get('faq', []) if f.get('q') and f.get('a') and norm(f['q']) not in seen)
+    if items:
+        i = after.find('<h2 id="faq">')
+        if i < 0: after = after + '<h2 id="faq">자주 묻는 질문</h2>' + items
+        else:
+            j = after.find('<h2', i + 5)
+            after = after + items if j < 0 else after[:j] + items + after[j:]
+    return top + after
+
+
 def faq_ld(after_html):
     qs = []
     for q, a in re.findall(r'<p><b>((?:(?!</?p[ >]).)+?)</b><br>((?:(?!</?p[ >]).)+?)</p>', after_html, flags=re.S):
@@ -586,6 +608,7 @@ for t in TOOLS_ALL:
     frag = re.sub(r'\{\{asset:([\w.-]+)\}\}', lambda m: '/assets/' + m.group(1) + '?v=' + ASSET_VER[m.group(1)], frag)
     after_p = ROOT / 'tools' / f'{t["slug"]}.after.html'
     after = after_p.read_text(encoding='utf-8') if after_p.exists() else ''
+    after = seo_extras(after, SEO['tools'].get(t['slug'], {}))
     _relids = list(SEO['tools'].get(t['slug'], {}).get('rel', []))
     _relids += [k for k, v in SEO['tools'].items() if t['slug'] in v.get('rel', []) and k not in _relids and k != t['slug']]  # 양방향: 나를 rel로 둔 도구도 함께
     _rel = [BYSLUG0[x] for x in _relids if x in BYSLUG0]
