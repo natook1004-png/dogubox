@@ -1140,6 +1140,20 @@
 "수정"
 ]
 },
+"174": {
+"files": 2,
+"merged": "2026-11-23",
+"n": 174,
+"new": [],
+"owner": "claude",
+"pages": [
+"*"
+],
+"title": "seo.json intro·steps·faq 렌더링(중복 방지)·핵심 3종 FAQ 보강",
+"types": [
+"SEO"
+]
+},
 "18": {
 "files": 13,
 "merged": "2026-10-30",
