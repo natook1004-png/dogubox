@@ -1166,6 +1166,30 @@
 "기타"
 ]
 },
+"177": {
+"files": 1,
+"merged": "2026-11-24",
+"n": 177,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "[QA/UX] 도구박스 2차 품질 점검 결과 및 UI 개선 요청 기록",
+"types": [
+"화면"
+]
+},
+"179": {
+"files": 1,
+"merged": "2026-11-23",
+"n": 179,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "GEMINI.md: Gemini 구현 규칙(PR·작업 기록·배운 규칙·Merge 권한)",
+"types": [
+"기타"
+]
+},
 "18": {
 "files": 13,
 "merged": "2026-10-30",
@@ -1174,6 +1198,66 @@
 "owner": "claude",
 "pages": [],
 "title": "사진 용량 줄이기: 압축 강도 3단계·목표 용량 단추·원본/결과 비교 + 8개 언어",
+"types": [
+"기타"
+]
+},
+"180": {
+"files": 1,
+"merged": "2026-11-23",
+"n": 180,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "Gemini Merge 권한 영학AI·tis까지(주문 코드 제외)",
+"types": [
+"기타"
+]
+},
+"181": {
+"files": 3,
+"merged": "2026-11-23",
+"n": 181,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "[CI] Gemini 통합 워크플로(/gemini-draft·review·check) 및 규칙 선행 읽기 추가",
+"types": [
+"기타"
+]
+},
+"182": {
+"files": 4,
+"merged": "2026-11-23",
+"n": 182,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "gemini-unified.yml Invalid workflow 수정(trim 제거·검토 중복 방지)",
+"types": [
+"수정"
+]
+},
+"183": {
+"files": 4,
+"merged": "2026-11-23",
+"n": 183,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "gemini-unified: 폐기된 모델 gemini-2.5-flash → gemini-flash-latest",
+"types": [
+"기타"
+]
+},
+"184": {
+"files": 2,
+"merged": "2026-11-23",
+"n": 184,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "gemini-unified: 과부하 재시도·대체 모델",
 "types": [
 "기타"
 ]
