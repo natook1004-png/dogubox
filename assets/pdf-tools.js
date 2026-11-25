@@ -56,7 +56,7 @@
     '.yp-drop:hover,.yp-drop.on{border-color:#d0281c;background:#fff4f3}' +
     '.yp-drop b{display:block;font-size:17px;margin-bottom:4px}.yp-drop span{color:#5d6570;font-size:14px}' +
     '.yp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:10px;border:1px solid #d0281c;background:#fff;color:#d0281c;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;line-height:1.3}' +
-    '.yp-btn.pri{background:#d0281c;color:#fff}.yp-btn:disabled{opacity:.45;cursor:not-allowed}' +
+    '.yp-btn.pri{background:#d0281c;color:#fff}.yp-btn:disabled,.yp-btn.pri:disabled{opacity:1;background:#e5e7eb;border-color:#d1d5db;color:#4b5563;cursor:not-allowed}' +
     '.yp-btn.sm{padding:6px 10px;font-size:13px;border-color:#cfd4da;color:#1f2328;background:#fff}' +
     '.yp-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}' +
     '.yp-list{list-style:none;margin:12px 0 0;padding:0}.yp-list li{display:flex;align-items:center;gap:10px;border:1px solid #e3e6ea;border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}' +
@@ -289,7 +289,7 @@
     var sortBtn = h('button', { class: 'yp-btn sm', type: 'button', hidden: true, onclick: function () { items.sort(function (a, b) { return a.f.name.localeCompare(b.f.name, 'ko', { numeric: true }); }); draw(); } }, ['이름순 정렬']);
     var isz = h('select', null, [h('option', { value: 'a4', selected: true }, ['A4 크기에 맞춤']), h('option', { value: 'fit' }, ['사진 크기 그대로'])]);
     var iopt = h('div', { class: 'yp-opt', hidden: true }, [h('div', null, [h('label', { text: '사진 페이지 크기' }), isz])]);
-    var add = dropzone({ accept: 'application/pdf,.pdf,image/*,.heic,.heif', multiple: true, filter: function (f) { return isPdf(f) || isImg(f) || /\.hei[cf]$/i.test(f.name); }, title: 'PDF·사진 파일을 여기로 끌어오거나 눌러서 선택하세요 (여러 개 가능)', sub: 'PDF와 JPG·PNG 사진을 섞어서 한 파일로 합칠 수 있습니다. 파일은 이 기기에서만 처리됩니다.', onBad: function () { U.say('PDF나 사진(JPG·PNG 등) 파일만 올릴 수 있습니다.', 'err'); }, onFiles: addFiles });
+    var add = dropzone({ accept: 'application/pdf,.pdf,image/*,.heic,.heif', multiple: true, filter: function (f) { return isPdf(f) || isImg(f) || /\.hei[cf]$/i.test(f.name); }, title: 'PDF·사진 파일을 여기로 끌어오거나 눌러서 선택하세요 (여러 개 가능)', sub: 'PDF와 사진(JPG·PNG·WEBP)을 섞어서 한 파일로 합칠 수 있습니다. 암호 PDF·HEIC는 먼저 변환·해제 후 올려 주세요. 파일은 이 기기에서만 처리됩니다.', onBad: function () { U.say('PDF나 사진(JPG·PNG 등) 파일만 올릴 수 있습니다.', 'err'); }, onFiles: addFiles });
     root.appendChild(h('div', { class: 'yp-card' }, [add, list, iopt, h('div', { class: 'yp-row' }, [btn, sortBtn, h('span', { style: 'color:#5d6570;font-size:13px', text: '끌어서 또는 ↑↓ 버튼으로 순서를 바꿀 수 있습니다. 쪽 칸에 "1-3, 5"처럼 쓰면 그 쪽만 넣습니다.' })]), U.bar, U.msg, U.res]));
     sortable(list, 'li', function (a, b) { move(items, a, b); draw(); });
     function loadImg(url) { return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { rej(new Error('사진을 읽지 못했습니다.')); }; im.src = url; }); }
@@ -2509,7 +2509,7 @@
   // ---------- 한글(HWP·HWPX) → PDF·워드·텍스트 ----------
   T.hwp = function () {
     singleFile({
-      accept: '.hwp,.hwpx', title: '한글 파일(.hwp, .hwpx)을 여기로 끌어오거나 눌러서 선택하세요', sub: '한글 프로그램이 없어도 됩니다. 파일은 이 기기에서만 처리됩니다.', bad: '.hwp 또는 .hwpx 파일만 변환할 수 있습니다.',
+      accept: '.hwp,.hwpx', title: '한글 파일(.hwp, .hwpx)을 여기로 끌어오거나 눌러서 선택하세요', sub: '한글 프로그램 없이 PDF(그림 저장)·워드·TXT·인쇄로 변환합니다. 파일은 이 기기에서만 처리됩니다.', bad: '.hwp 또는 .hwpx 파일만 변환할 수 있습니다.',
       filter: function (f) { return /\.hwpx?$/i.test(f.name); },
       ready: function (cur, body, U) {
         var box = previewBox(), pagesEls = [], texts = [];

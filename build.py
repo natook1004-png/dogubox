@@ -339,6 +339,7 @@ def seo_extras(after, S):
         if i < 0: after = after + '<h2 id="faq">자주 묻는 질문</h2>' + items
         else:
             j = after.find('<h2', i + 5)
+            if j < 0: j = after.find('<div class="g-end"', i + 5)
             after = after + items if j < 0 else after[:j] + items + after[j:]
     return top + after
 
