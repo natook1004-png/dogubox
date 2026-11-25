@@ -55,7 +55,8 @@ function qText(s) {
 }
 function qShell(title, desc, body, path, robots) {
   let h = QNA_SHELL.replace(/@@T@@/g, qEsc(title)).replace(/@@D@@/g, qEsc(desc)).replace('@@B@@', () => body);
-  h = h.replace('</title>', '</title>\n<link rel="canonical" href="https://dogubox.kr' + path + '"><meta property="og:url" content="https://dogubox.kr' + path + '">' + (robots ? '<meta name="robots" content="' + robots + '">' : ''));
+  h = h.replace(/<link rel="canonical" href="[^"]*">/g, '').replace(/<meta property="og:url" content="[^"]*">/g, '');
+  h = h.replace('</title>', '</title>\n<link rel="canonical" href="https://dogubox.kr' + qEsc(path) + '"><meta property="og:url" content="https://dogubox.kr' + qEsc(path) + '">' + (robots ? '<meta name="robots" content="' + robots + '">' : ''));
   return h;
 }
 function qPage(title, desc, body, path, status, robots) { return new Response(qShell(title, desc, QNA_CSS + body, path, robots), {status: status || 200, headers: qH}); }

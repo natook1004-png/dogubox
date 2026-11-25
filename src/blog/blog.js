@@ -602,8 +602,9 @@ function bFig(ph, cap, hero) {
 /* ---------- 공개 화면 ---------- */
 function bShell(o, path, title, desc, body, noindex, ogImg) {
   let h = BLOG_SHELL.replace(/@@T@@/g, bEsc(title)).replace(/@@D@@/g, bEsc(desc)).replace('@@B@@', () => body);
-  h = h.replace('</title>', '</title>\n<link rel="canonical" href="' + o + path + '"><meta property="og:url" content="' + o + path + '">' +
-    '<link rel="alternate" type="application/rss+xml" title="도구박스 블로그" href="' + o + '/blog/feed.xml">' + (noindex ? '<meta name="robots" content="noindex,nofollow">' : ''));
+  h = h.replace(/<link rel="canonical" href="[^"]*">/g, '').replace(/<meta property="og:url" content="[^"]*">/g, '');
+  h = h.replace('</title>', '</title>\n<link rel="canonical" href="' + bEsc(o + path) + '"><meta property="og:url" content="' + bEsc(o + path) + '">' +
+    '<link rel="alternate" type="application/rss+xml" title="도구박스 블로그" href="' + bEsc(o) + '/blog/feed.xml">' + (noindex ? '<meta name="robots" content="noindex,nofollow">' : ''));
   if (ogImg) h = h.replace(/(<meta property="og:image" content=")[^"]*(")/, (m, a, b) => a + bEsc(ogImg) + b).replace(/<meta property="og:image:height" content="\d+">/, '<meta property="og:image:height" content="627">');
   return h;
 }
