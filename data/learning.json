@@ -1,8 +1,8 @@
 {
-"cover": "구글 2026-09-01~2026-11-21(82일), Cloudflare 2026-09-01~2026-11-23(84일), PR 160건",
+"cover": "구글 2026-09-01~2026-11-22(83일), Cloudflare 2026-09-01~2026-11-24(85일), PR 161건",
 "ctr_candidates": [],
 "notes": [
-"운영실 숫자 저장: 이번 달 노출 12, 방문 708"
+"운영실 숫자 저장: 이번 달 노출 12, 방문 709"
 ],
 "rules": [
 {
@@ -24,24 +24,6 @@
 "type": "계산기"
 },
 {
-"bad": 1,
-"changes": 4,
-"good": 0,
-"measured": 1,
-"median_lift": -0.322,
-"score": -0.081,
-"type": "블로그"
-},
-{
-"bad": 1,
-"changes": 19,
-"good": 0,
-"measured": 1,
-"median_lift": -0.322,
-"score": -0.081,
-"type": "기타"
-},
-{
 "bad": 2,
 "changes": 5,
 "good": 0,
@@ -49,6 +31,15 @@
 "median_lift": -0.322,
 "score": -0.129,
 "type": "SEO"
+},
+{
+"bad": 2,
+"changes": 4,
+"good": 0,
+"measured": 2,
+"median_lift": -0.322,
+"score": -0.129,
+"type": "블로그"
 },
 {
 "bad": 4,
@@ -69,6 +60,15 @@
 "type": "장부"
 },
 {
+"bad": 3,
+"changes": 19,
+"good": 0,
+"measured": 3,
+"median_lift": -0.805,
+"score": -0.403,
+"type": "기타"
+},
+{
 "bad": 5,
 "changes": 22,
 "good": 0,
@@ -78,5 +78,5 @@
 "type": "화면"
 }
 ],
-"updated": "2026-11-24"
+"updated": "2026-11-25"
 }

@@ -1262,6 +1262,20 @@
 "기타"
 ]
 },
+"186": {
+"files": 4,
+"merged": "2026-11-25",
+"n": 186,
+"new": [],
+"owner": "claude",
+"pages": [
+"*"
+],
+"title": "fix: remove duplicate canonical and apply ux fixes",
+"types": [
+"수정"
+]
+},
 "19": {
 "files": 2,
 "merged": "2026-11-01",
