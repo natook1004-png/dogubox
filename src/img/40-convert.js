@@ -102,7 +102,7 @@
     var target = h('input', { type: 'number', min: 10, class: 'yi-in', placeholder: '비워두면 품질 값 사용' });
     var suffix = h('input', { type: 'text', class: 'yi-in', value: o.suffix, placeholder: '예: _변환' });
     var sizeBox = h('div', null, [h('label', { text: PRESET === 'svg' ? '크기' : '크기 바꾸기' }), rsel, h('div', { style: 'display:flex;gap:6px;margin-top:6px' }, [v1, v2]), fitSel, PRESET === 'resize' || PRESET === 'convert' ? presets : null]);
-    var qBox = q, bgBox = field('투명 부분 채울 색 (JPG)', bg), quantBox = h('div', null, [h('label', { text: 'PNG 용량 줄이기' }), h('label', { style: 'display:flex;gap:6px;align-items:center;font-size:14px;font-weight:400;color:#1f2328' }, [quant, '색상 수 줄이기 (TinyPNG 방식)']), colors]);
+    var qBox = q, bgBox = field('투명 부분 채울 색 (JPG)', bg), quantBox = h('div', null, [h('label', { text: 'PNG 용량 줄이기' }), h('label', { style: 'display:flex;gap:6px;align-items:center;font-size:14px;font-weight:400;color:#1f2328;word-break:keep-all;line-height:1.4' }, [quant, '색상 수 줄이기 (TinyPNG 방식)']), colors]);
     var targetBox = field('목표 용량 KB (JPG·WebP, 선택)', target);
     // 용량 줄이기 전용: 강도 3단계(품질·크기 한 번에) + 목표 용량 빠른 버튼 + 원본·결과 비교
     var lvRow = null, tgRow = null, cmpBox = null;
@@ -124,12 +124,18 @@
       });
       cmpBox = h('div', { hidden: true, style: 'margin-top:12px;border:1px solid #e3e6ea;border-radius:12px;padding:12px;background:#fbfbfc' });
     }
-    var opt = h('div', { class: 'yi-opt' }, [field('저장 형식', fmtSeg), qBox, sizeBox, bgBox, PRESET === 'compress' ? quantBox : null, PRESET === 'compress' ? targetBox : null, field('파일 이름 뒤에 붙일 말', suffix)]);
     var upRow = h('label', { style: 'display:flex;gap:6px;align-items:center;font-size:14px;margin-top:10px' }, [noUp, '원본보다 크게 키우지 않기']);
+    var opt, adv = null;
+    if (PRESET === 'compress') {
+      opt = h('div', { class: 'yi-opt' }, [field('저장 형식', fmtSeg), targetBox]);
+      adv = h('details', { class: 'yi-adv' }, [h('summary', { text: '고급 설정' }), h('div', { class: 'yi-opt' }, [qBox, sizeBox, bgBox, quantBox, field('파일 이름 뒤에 붙일 말', suffix)]), upRow]);
+    } else {
+      opt = h('div', { class: 'yi-opt' }, [field('저장 형식', fmtSeg), qBox, sizeBox, bgBox, field('파일 이름 뒤에 붙일 말', suffix)]);
+    }
     var btn = h('button', { class: 'yi-btn pri', type: 'button', disabled: true, onclick: run }, [P.btn]);
     var zipB = h('button', { class: 'yi-btn', type: 'button', hidden: true }, ['모두 저장 (ZIP)']);
     var note = h('p', { class: 'yi-note', text: PRESET === 'heic' ? '아이폰에서 바로 JPG로 저장되게 하려면: 설정 → 카메라 → 포맷 → 높은 호환성.' : PRESET === 'compress' ? 'JPG·WebP는 품질을 낮추고, PNG는 색상 수를 줄여 용량을 줄입니다. 결과가 원본보다 크면 원본을 그대로 둡니다.' : PRESET === 'svg' ? 'SVG는 벡터라서 배율을 키워도 깨지지 않습니다. 투명 배경은 PNG·WebP에서 유지됩니다.' : '여러 장을 한 번에 바꿀 수 있습니다. 사진 속 촬영 정보(EXIF·위치)는 변환하면서 지워집니다.' });
-    root.appendChild(h('div', { class: 'yi-card' }, [dz, list, cmpBox, lvRow, tgRow, opt, upRow, note, h('div', { class: 'yi-row' }, [btn, zipB, h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { items = []; draw(); U.done(''); U.say(''); } }, ['목록 비우기'])]), U.bar, U.msg, U.res]));
+    root.appendChild(h('div', { class: 'yi-card' }, [dz, list, cmpBox, lvRow, tgRow, opt, adv, adv ? null : upRow, note, h('div', { class: 'yi-row' }, [btn, zipB, h('button', { class: 'yi-btn sm', type: 'button', onclick: function () { items = []; draw(); U.done(''); U.say(''); } }, ['목록 비우기'])]), U.bar, U.msg, U.res]));
     rsel.onchange = sync; v1.oninput = sync; v2.oninput = sync; fitSel.onchange = sync; noUp.onchange = sync; bg.oninput = sync; quant.onchange = sync; colors.onchange = sync; target.oninput = sync; suffix.oninput = sync;
     function sync() {
       o.rmode = rsel.value; o.val = v1.value; o.val2 = v2.value; o.fit = fitSel.value; o.noUp = noUp.checked; o.bg = bg.value; o.quant = quant.checked; o.colors = +colors.value; o.target = +target.value || 0; o.suffix = suffix.value;
