@@ -1,0 +1,112 @@
+/* dogubox.kr 품질 보완 공통 스타일 (trust-badge + next-tool-cta) */
+.db-trust-banner {
+  margin: 14px 0 20px;
+  padding: 14px 16px;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #0f766e;
+  border-radius: 10px;
+  background: #f0fdfa;
+  color: #0f172a;
+}
+.db-trust-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.db-trust-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.db-trust-date {
+  font-size: 12px;
+  color: #475569;
+}
+.db-trust-desc {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #1e293b;
+}
+.db-trust-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.db-trust-link {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0f766e;
+  text-decoration: underline;
+}
+
+.db-next-flow {
+  margin: 28px 0 12px;
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+.db-next-head h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  color: #0f172a;
+}
+.db-next-head p {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: #475569;
+}
+.db-next-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.db-next-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.db-next-card:hover {
+  border-color: #0f766e;
+  transform: translateY(-2px);
+}
+.db-next-tag {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+}
+.db-next-title {
+  font-size: 15px;
+  color: #0f172a;
+}
+.db-next-desc {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #475569;
+}
+.db-next-go {
+  margin-top: auto;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f766e;
+}
