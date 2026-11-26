@@ -59,19 +59,23 @@
   function css() {
     if (document.getElementById('dgb-draft-css')) return;
     var st = document.createElement('style'); st.id = 'dgb-draft-css';
-    st.textContent = '.dgb-draft{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:10px 14px;border:1px solid #f0c36d;background:#fff8e6;color:#222;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.15);font-size:14px}'
+    st.textContent = '.dgb-draft{position:fixed;left:12px;right:12px;bottom:12px;margin:0 auto;width:fit-content;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:800px;padding:10px 14px;border:1px solid #f0c36d;background:#fff8e6;color:#222;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.15);font-size:14px}'
       + '.dgb-draft button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #c9ccd1;background:#fff;font:inherit;cursor:pointer}.dgb-draft button.p{background:#1f2937;color:#fff;border-color:#1f2937}.dgb-draft button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}';
     document.head.appendChild(st);
   }
   function offer(o) {
     css(); var d = new Date(o.t);
     bar = document.createElement('div'); bar.className = 'dgb-draft'; bar.setAttribute('role', 'status');
-    bar.innerHTML = '<span>' + (d.getMonth() + 1) + '.' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '에 쓰던 내용이 이 브라우저에 임시저장되어 있습니다.</span><button type="button" class="p" data-d="load">불러오기</button><button type="button" data-d="drop">지우기</button>';
+    bar.innerHTML = '<span>' + (d.getMonth() + 1) + '.' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '에 쓰던 내용이 이 브라우저에 임시저장되어 있습니다.</span><button type="button" class="p" data-d="load">불러오기</button><button type="button" data-d="drop">지우기</button><button type="button" data-d="later" aria-label="알림 닫기(임시저장은 남김)">나중에</button>';
     document.body.appendChild(bar);
+    // 알림이 떠 있는 동안 페이지 맨 아래 버튼(품목 추가·합계 등)을 가리지 않게 아래 여백을 준다
+    var pad0 = document.body.style.paddingBottom;
+    document.body.style.paddingBottom = (bar.offsetHeight + 32) + 'px';
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('[data-d]'); if (!b) return;
-      if (b.getAttribute('data-d') === 'load') apply(o); else ls(KEY, null);
-      bar.remove(); bar = null;
+      var a = b.getAttribute('data-d');
+      if (a === 'load') apply(o); else if (a === 'drop') ls(KEY, null);
+      bar.remove(); bar = null; document.body.style.paddingBottom = pad0;
     });
   }
   function start() {

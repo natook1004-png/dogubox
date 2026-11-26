@@ -34,6 +34,27 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
   }
 
+  // ---------- 최저임금 확인 (고용노동부 고시: 2026년 10,320원, 2027년 10,700원) ----------
+  var MINW = {2026: 10320, 2027: 10700};
+  function minFor(y) { var ys = Object.keys(MINW).map(Number).sort(); if (!y || y < ys[0]) return null; var u = y > ys[ys.length - 1] ? ys[ys.length - 1] : y; return {y: u, h: MINW[u], exact: u === y}; }
+  function wageNeed(d, m) {
+    if (d.payType === '시급') return {n: m.h, u: '시급'};
+    if (d.payType === '일급') return {n: m.h * 8, u: '일급(하루 8시간 기준)'};
+    if (d.type === 'part') return null; // 단시간 월급은 시간이 제각각이라 비교하지 않는다
+    return {n: m.h * 209, u: '월급(주 40시간·209시간 기준)'};
+  }
+  function wageWarn(d) {
+    var amt = Number(String(d.pay || '').replace(/[^\d]/g, '')); if (!amt) return '';
+    var y0 = parseInt(String(d.start || '').slice(0, 4), 10) || new Date().getFullYear();
+    var y1 = d.end ? (parseInt(String(d.end).slice(0, 4), 10) || y0) : y0 + 1; // 종료일이 없으면 다음 해 근무도 있다고 본다
+    var out = [];
+    for (var y = y0; y <= Math.min(y1, y0 + 1); y++) {
+      var m = minFor(y); if (!m) continue; var w = wageNeed(d, m); if (!w || amt >= w.n) continue;
+      out.push((y > y0 ? y + '년 1월 1일 근무분부터는 ' : y + '년 ') + '최저임금 기준 ' + w.u + ' ' + w.n.toLocaleString('ko-KR') + '원보다 낮습니다' + (m.exact ? '' : ' (' + m.y + '년 고시 금액으로 비교)') + '.');
+    }
+    return out.length ? out.join(' ') + ' 금액을 확인하세요. 식대 등 수당 포함 여부에 따라 달라질 수 있습니다.' : '';
+  }
+
   // ---------- 계약서 본문 ----------
   function defaults() {
     var co = lsGet(CO, {}), pre = lsGet('dgb-lc-pre', null);
@@ -91,7 +112,7 @@
       + '<fieldset><legend>근로자 <small>주민등록번호는 받지 않습니다</small></legend><div class="lc-c2">' + f('wName', '성명 *', 'maxlength="30" required') + f('wTel', '연락처', 'maxlength="20" inputmode="tel"') + f('wBirth', '생년월일 (선택)', 'maxlength="10" placeholder="예: 1985.03.02"') + f('wAddr', '주소 (선택)', 'maxlength="120"') + '</div></fieldset>'
       + '<fieldset><legend>근무</legend><div class="lc-c2">' + f('start', '시작일 *', 'type="date" required') + f('end', '종료일', 'type="date"', 'lc-end') + f('place', '근무장소 *', 'maxlength="80" required placeholder="예: OO아파트 신축현장"') + f('job', '업무 내용 *', 'maxlength="80" required placeholder="예: 내장 목공"')
       + f('tStart', '시작 시각', 'type="time"') + f('tEnd', '끝 시각', 'type="time"') + f('brk', '휴게시간', 'maxlength="40"') + f('days', '근무일', 'maxlength="40"') + f('hol', '주휴일', 'maxlength="20"') + f('partHours', '근로일별 근로시간 (단시간)', 'maxlength="80" placeholder="예: 월·수·금 4시간, 토 6시간"', 'lc-part') + '</div></fieldset>'
-      + '<fieldset><legend>임금</legend><div class="lc-c2"><label><span>형태</span><select name="payType">' + ['월급', '일급', '시급'].map(function (o) { return '<option' + (D.payType === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>' + f('pay', '금액 (원) *', 'inputmode="numeric" maxlength="15" required') + f('bonus', '상여금', 'maxlength="40"') + f('allow', '기타 수당', 'maxlength="80" placeholder="예: 식대 월 20만원"') + f('payDay', '지급일', 'maxlength="30"') + f('payWay', '지급방법', 'maxlength="40"') + '</div>'
+      + '<fieldset><legend>임금</legend><div class="lc-c2"><label><span>형태</span><select name="payType">' + ['월급', '일급', '시급'].map(function (o) { return '<option' + (D.payType === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>' + f('pay', '금액 (원) *', 'inputmode="numeric" maxlength="15" required') + f('bonus', '상여금', 'maxlength="40"') + f('allow', '기타 수당', 'maxlength="80" placeholder="예: 식대 월 20만원"') + f('payDay', '지급일', 'maxlength="30"') + f('payWay', '지급방법', 'maxlength="40"') + '</div><p id="lc-wage" class="lc-msg bad" hidden role="status" aria-live="polite"></p>'
       + '<div class="lc-ins">' + [['emp', '고용보험'], ['acc', '산재보험'], ['pen', '국민연금'], ['hea', '건강보험']].map(function (x) { return '<label><input type="checkbox" name="ins_' + x[0] + '"' + (D.ins[x[0]] ? ' checked' : '') + '>' + x[1] + '</label>'; }).join('') + '</div></fieldset>'
       + '<fieldset><legend>기타</legend><div class="lc-c2">' + f('etc', '기타 약정 (선택)', 'maxlength="200"', 'w') + f('cdate', '계약일', 'type="date"') + '</div></fieldset>'
       + '<fieldset><legend>사업주 서명 <small>서명 링크를 보낼 때 필요</small></legend><div id="lc-p1"></div><button type="button" class="lc-btn sm" data-a="p1-clear">다시 쓰기</button></fieldset>'
@@ -112,6 +133,7 @@
     D = read(); $('#lc-print').innerHTML = docHtml(D);
     root.classList.toggle('t-reg', D.type === 'reg'); root.classList.toggle('t-part', D.type === 'part');
     if (D.type === 'day' && D.payType === '월급') { $('#lc-f').elements.payType.value = '일급'; D.payType = '일급'; }
+    var ww = $('#lc-wage'); if (ww) { var wt = wageWarn(D); ww.textContent = wt; ww.hidden = !wt; }
     lsSet(CO, {coName: D.coName, coCeo: D.coCeo, coBrn: D.coBrn, coAddr: D.coAddr, coTel: D.coTel, place: D.place});
   }
   function check(forLink) {
