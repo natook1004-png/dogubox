@@ -85,6 +85,7 @@ footer nav{margin-top:6px}footer nav a{color:var(--muted);margin-right:12px;whit
 :root{--navy:#111827;--bg:#f6f8fc;--ink:#172033;--muted:#475569;--line:#dde3ec}
 body{background:var(--bg);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 .yh-top{background:var(--navy);border-bottom:0;position:sticky;top:0;z-index:20}
+html{scroll-padding-top:72px}@media(max-width:760px){html{scroll-padding-top:150px}}
 .yh-top .in{max-width:1200px;padding:10px 16px}
 .yh-logo{color:#fff}
 .yh-top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.yh-top nav::-webkit-scrollbar{display:none}
@@ -226,7 +227,7 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
 </main>
 <footer><div class="in">{foot or FOOT_DEFAULT} · {html.escape(site['name'])} · 운영 {html.escape(site.get('operator', ''))}
 <nav><a href="/about/">소개·문의</a><a href="/blog/">블로그</a><a href="/qna/">Q&amp;A</a><a href="/privacy/"><b>개인정보처리방침</b></a><a href="/terms/">이용약관</a><a href="/licenses/">오픈소스 고지</a></nav></div></footer>
-<script src="/assets/search.js?v={ASSET_VER['search.js']}" defer></script>{tail}{LANG_JS}</body></html>
+<script src="/assets/search.js?v={ASSET_VER['search.js']}" defer></script><script>(function(){{var h=document.querySelector('.yh-top'),d=document.documentElement;function s(){{if(h)d.style.scrollPaddingTop=(h.offsetHeight+8)+'px'}}s();addEventListener('resize',s);var id=location.hash.slice(1);if(id&&/^[\w-]+$/.test(id)){{var t=document.getElementById(id);if(t)t.scrollIntoView()}}}})()</script>{tail}{LANG_JS}</body></html>
 """
 
 
