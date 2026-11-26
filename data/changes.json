@@ -1262,6 +1262,22 @@
 "기타"
 ]
 },
+"185": {
+"files": 4,
+"merged": "2026-11-25",
+"n": 185,
+"new": [],
+"owner": "gemini",
+"pages": [
+"/blog/",
+"/qna/"
+],
+"title": "[SEO] 블로그·Q&A 중복 canonical / og:url 제거 및 회귀 테스트 추가 (Refs #178)",
+"types": [
+"블로그",
+"SEO"
+]
+},
 "186": {
 "files": 4,
 "merged": "2026-11-25",

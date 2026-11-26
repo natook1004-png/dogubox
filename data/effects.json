@@ -1,6 +1,12 @@
 [
 {
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": -0.2,
+"sample": 0.0,
+"site": 0.25
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -16,7 +22,13 @@
 "site": 0.0
 },
 "early": "미측정(표본 적음)",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": -0.765,
+"sample": 0.0,
+"site": 3.25
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -1918,7 +1930,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -1928,7 +1946,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/age-calculator/",
@@ -1966,7 +1990,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -1976,7 +2006,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/annual-leave/",
@@ -2014,7 +2050,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2024,7 +2066,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": false,
 "page": "/calculators/",
@@ -2063,7 +2111,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2073,7 +2127,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/construction-severance/",
@@ -2111,7 +2171,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2121,7 +2187,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/date-calculator/",
@@ -2159,7 +2231,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2169,7 +2247,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/dday-calculator/",
@@ -2207,7 +2291,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2217,7 +2307,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/discount-calculator/",
@@ -2255,7 +2351,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2265,7 +2367,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/four-insurance/",
@@ -2303,7 +2411,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2313,7 +2427,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/freelancer-severance/",
@@ -2351,7 +2471,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2361,7 +2487,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/hourly-wage/",
@@ -2399,7 +2531,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2409,7 +2547,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/loan-interest/",
@@ -2447,7 +2591,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2457,7 +2607,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/parttime-severance/",
@@ -2495,7 +2651,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2505,7 +2667,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/percent-calculator/",
@@ -2543,7 +2711,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2553,7 +2727,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/pyeong-calculator/",
@@ -2591,7 +2771,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2601,7 +2787,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/retirement-tax/",
@@ -2639,7 +2831,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2649,7 +2847,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/savings-interest/",
@@ -2687,7 +2891,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2697,7 +2907,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/severance-pay/",
@@ -2735,7 +2951,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2745,7 +2967,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/tax-33/",
@@ -2783,7 +3011,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2793,7 +3027,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/unemployment-benefit/",
@@ -2831,7 +3071,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2841,7 +3087,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/vat-calculator/",
@@ -2879,7 +3131,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -2889,7 +3147,13 @@
 "sample": 0.0,
 "site": -0.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 2.0,
+"sample": 0.0,
+"site": -0.667
+},
 "merged": "2026-11-16",
 "new": true,
 "page": "/weekly-holiday-pay/",
@@ -3050,7 +3314,7 @@
 "types": [
 "장부"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -3059,7 +3323,13 @@
 "sample": 0.0,
 "site": -0.122
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.598,
+"sample": 0.0,
+"site": 1.488
+}
 },
 {
 "clk28": null,
@@ -3094,7 +3364,7 @@
 "SEO",
 "블로그"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -3103,7 +3373,13 @@
 "sample": 0.0,
 "site": -0.122
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.598,
+"sample": 0.0,
+"site": 1.488
+}
 },
 {
 "clk28": null,
@@ -3138,7 +3414,7 @@
 "기타",
 "장부"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -3147,7 +3423,13 @@
 "sample": 0.0,
 "site": -0.122
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.598,
+"sample": 0.0,
+"site": 1.488
+}
 },
 {
 "clk28": null,
@@ -3191,7 +3473,7 @@
 "types": [
 "장부"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 11.7,
@@ -3200,7 +3482,13 @@
 "sample": 11.666666666666666,
 "site": -0.407
 },
-"views7": null
+"views7": {
+"after": 10.0,
+"before": 0,
+"lift": 3.902,
+"sample": 10.0,
+"site": 1.244
+}
 },
 {
 "clk28": null,
@@ -3236,7 +3524,7 @@
 "수정",
 "화면"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -3245,7 +3533,13 @@
 "sample": 0.0,
 "site": -0.122
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.598,
+"sample": 0.0,
+"site": 1.488
+}
 },
 {
 "clk28": null,
@@ -3278,7 +3572,7 @@
 "types": [
 "기타"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -3287,7 +3581,13 @@
 "sample": 0.0,
 "site": -0.122
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.598,
+"sample": 0.0,
+"site": 1.488
+}
 },
 {
 "clk28": null,
@@ -3662,7 +3962,7 @@
 "clk28": null,
 "clk3": null,
 "clk7": null,
-"early": "측정 대기",
+"early": "나빠짐",
 "imp28": null,
 "imp3": null,
 "imp7": null,
@@ -3679,14 +3979,20 @@
 ],
 "verdict": "측정 대기",
 "views28": null,
-"views3": null,
+"views3": {
+"after": 7.0,
+"before": 25,
+"lift": -0.502,
+"sample": 32.0,
+"site": -0.383
+},
 "views7": null
 },
 {
 "clk28": null,
 "clk3": null,
 "clk7": null,
-"early": "측정 대기",
+"early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": null,
 "imp7": null,
@@ -3703,7 +4009,13 @@
 ],
 "verdict": "측정 대기",
 "views28": null,
-"views3": null,
+"views3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.86,
+"sample": 0.0,
+"site": -0.462
+},
 "views7": null
 },
 {
@@ -3995,6 +4307,56 @@
 "수정",
 "장부",
 "화면"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-25",
+"new": false,
+"page": "/blog/",
+"pr": 185,
+"prs": [
+185
+],
+"title": "[SEO] 블로그·Q&A 중복 canonical / og:url 제거 및",
+"types": [
+"SEO",
+"블로그"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-25",
+"new": false,
+"page": "/qna/",
+"pr": 185,
+"prs": [
+185
+],
+"title": "[SEO] 블로그·Q&A 중복 canonical / og:url 제거 및",
+"types": [
+"SEO",
+"블로그"
 ],
 "verdict": "측정 대기",
 "views28": null,
