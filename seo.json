@@ -309,7 +309,8 @@
    "rel": [
     "sign",
     "stamp-transparent",
-    "pdf-sign"
+    "pdf-sign",
+    "labor-contract"
    ],
    "faq": [
     {
@@ -1693,6 +1694,14 @@
     "image-compress",
     "pdf-merge",
     "quotation"
+   ]
+  },
+  "labor-contract": {
+   "rel": [
+    "dojang",
+    "pdf-sign",
+    "weekly-holiday-pay",
+    "hourly-wage"
    ]
   }
  },
