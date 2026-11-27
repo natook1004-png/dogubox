@@ -68,6 +68,8 @@
     var i = 0; function art(t, body) { i++; return '<div class="a"><b>' + i + '. ' + t + '</b>' + body + '</div>'; }
     var ins = [['emp', '고용보험'], ['acc', '산재보험'], ['pen', '국민연금'], ['hea', '건강보험']].map(function (x) { return (d.ins && d.ins[x[0]] ? '☑ ' : '☐ ') + x[1]; }).join('&nbsp;&nbsp; ');
     var sig = function (img, alt) { return img ? '<img class="sg" src="' + esc(img) + '" alt="' + alt + '">' : '<span class="sgp">(서명)</span>'; };
+    // 2026-11-27: 사업주 도장(인감)을 올리면 서명 옆에 겹쳐 찍는다. 서명이 없고 도장만 있어도 된다.
+    var esig = function () { var st = s.st && /^data:image\/png;base64,/.test(s.st) ? '<img class="sg st" src="' + esc(s.st) + '" alt="사업주 도장">' : ''; return (s.es || !st ? sig(s.es, '사업주 서명') : '') + st; };
     return '<article class="lc-paper" aria-label="근로계약서">'
       + '<h2>표준근로계약서<small>(' + T[1] + ')</small></h2>'
       + '<p class="in"><u>' + (esc(d.coName) || '&nbsp;'.repeat(16)) + '</u>(이하 "사업주"라 함)과(와) <u>' + (esc(d.wName) || '&nbsp;'.repeat(12)) + '</u>(이하 "근로자"라 함)은 다음과 같이 근로계약을 체결한다.</p>'
@@ -83,7 +85,7 @@
       + art('근로계약, 취업규칙 등의 성실한 이행의무', '<p>사업주와 근로자는 각자가 근로계약, 취업규칙, 단체협약을 지키고 성실하게 이행하여야 함</p>')
       + art('기타', (d.etc ? '<p>' + esc(d.etc) + '</p>' : '') + '<p>이 계약에 정함이 없는 사항은 근로기준법령에 의함</p>')
       + '<p class="dt">' + dot(d.cdate) + '</p>'
-      + '<table class="sgt"><tr><th rowspan="3">(사업주)</th><td>사업체명: ' + esc(d.coName) + (d.coBrn ? ' (사업자번호 ' + esc(d.coBrn) + ')' : '') + '</td><td>전화: ' + esc(d.coTel) + '</td></tr><tr><td colspan="2">주소: ' + esc(d.coAddr) + '</td></tr><tr><td colspan="2">대표자: ' + esc(d.coCeo) + ' ' + sig(s.es, '사업주 서명') + '</td></tr>'
+      + '<table class="sgt"><tr><th rowspan="3">(사업주)</th><td>사업체명: ' + esc(d.coName) + (d.coBrn ? ' (사업자번호 ' + esc(d.coBrn) + ')' : '') + '</td><td>전화: ' + esc(d.coTel) + '</td></tr><tr><td colspan="2">주소: ' + esc(d.coAddr) + '</td></tr><tr><td colspan="2">대표자: ' + esc(d.coCeo) + ' ' + esig() + '</td></tr>'
       + '<tr><th rowspan="3">(근로자)</th><td colspan="2">주소: ' + esc(d.wAddr) + '</td></tr><tr><td>연락처: ' + esc(d.wTel) + '</td><td>생년월일: ' + esc(d.wBirth) + '</td></tr><tr><td colspan="2">성명: ' + esc(s.wn || d.wName) + ' ' + sig(s.ws, '근로자 서명') + '</td></tr></table>'
       + (s.foot ? '<p class="ft">' + s.foot + '</p>' : '')
       + '</article>';
@@ -97,12 +99,15 @@
     function pt(e) { var r = c.getBoundingClientRect(); return {x: (e.clientX - r.left) * c.width / r.width, y: (e.clientY - r.top) * c.height / r.height}; }
     c.addEventListener('pointerdown', function (e) { down = true; last = pt(e); try { c.setPointerCapture(e.pointerId); } catch (x2) {} e.preventDefault(); });
     c.addEventListener('pointermove', function (e) { if (!down) return; var p = pt(e); x.beginPath(); x.moveTo(last.x, last.y); x.lineTo(p.x, p.y); x.stroke(); last = p; ink = true; e.preventDefault(); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { c.addEventListener(t, function () { down = false; }); });
-    return {clear: function () { x.clearRect(0, 0, c.width, c.height); ink = false; }, has: function () { return ink; }, png: function () { return c.toDataURL('image/png'); }};
+    var cb = null; // 2026-11-27: 한 획을 끝낼 때마다 미리보기를 바로 고친다
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { c.addEventListener(t, function () { var was = down; down = false; if (was && ink && cb) cb(); }); });
+    return {clear: function () { x.clearRect(0, 0, c.width, c.height); ink = false; if (cb) cb(); }, has: function () { return ink; }, png: function () { return c.toDataURL('image/png'); }, on: function (f) { cb = f; }};
   }
 
   // ---------- 작성 화면 ----------
-  var D = defaults(), P1 = null;
+  var D = defaults(), P1 = null, STAMP = lsGet('dgb-lc-stamp', '') || '';
+  if (!/^data:image\/png;base64,/.test(STAMP)) STAMP = '';
+  function cur() { return {es: P1 && P1.has() ? P1.png() : '', st: STAMP}; }
   function f(name, label, attrs, cls) { return '<label class="' + (cls || '') + '"><span>' + label + '</span><input name="' + name + '" value="' + esc(D[name]) + '" ' + (attrs || '') + '></label>'; }
   function vForm() {
     var sent = lsGet(SENT, []);
@@ -115,13 +120,13 @@
       + '<fieldset><legend>임금</legend><div class="lc-c2"><label><span>형태</span><select name="payType">' + ['월급', '일급', '시급'].map(function (o) { return '<option' + (D.payType === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>' + f('pay', '금액 (원) *', 'inputmode="numeric" maxlength="15" required') + f('bonus', '상여금', 'maxlength="40"') + f('allow', '기타 수당', 'maxlength="80" placeholder="예: 식대 월 20만원"') + f('payDay', '지급일', 'maxlength="30"') + f('payWay', '지급방법', 'maxlength="40"') + '</div><p id="lc-wage" class="lc-msg bad" hidden role="status" aria-live="polite"></p>'
       + '<div class="lc-ins">' + [['emp', '고용보험'], ['acc', '산재보험'], ['pen', '국민연금'], ['hea', '건강보험']].map(function (x) { return '<label><input type="checkbox" name="ins_' + x[0] + '"' + (D.ins[x[0]] ? ' checked' : '') + '>' + x[1] + '</label>'; }).join('') + '</div></fieldset>'
       + '<fieldset><legend>기타</legend><div class="lc-c2">' + f('etc', '기타 약정 (선택)', 'maxlength="200"', 'w') + f('cdate', '계약일', 'type="date"') + '</div></fieldset>'
-      + '<fieldset><legend>사업주 서명 <small>서명 링크를 보낼 때 필요</small></legend><div id="lc-p1"></div><button type="button" class="lc-btn sm" data-a="p1-clear">다시 쓰기</button></fieldset>'
+      + '<fieldset><legend>사업주 서명·도장 <small>링크를 보낼 때 둘 중 하나 필요 · 쓰는 즉시 미리보기에 보임</small></legend><div id="lc-p1"></div><div class="lc-acts" style="margin:0"><button type="button" class="lc-btn sm" data-a="p1-clear">서명 다시 쓰기</button><label class="lc-btn sm" style="flex-direction:row;font-size:13px;color:#172033">도장 이미지 올리기<input id="lc-stamp" type="file" accept="image/*" hidden></label><button type="button" class="lc-btn sm" data-a="st-clear"' + (STAMP ? '' : ' hidden') + '>도장 빼기</button></div><p class="lc-note">흰 배경 도장 사진도 됩니다. 흰 배경은 자동으로 투명하게 바꾸고 이 브라우저에만 저장합니다. <a href="/dojang/">도장 만들기</a> · <a href="/stamp-transparent/">도장 배경 지우기</a></p></fieldset>'
       + '<p id="lc-msg" class="lc-msg" hidden role="status" aria-live="polite"></p>'
       + '<div class="lc-acts"><button type="button" class="lc-btn pri" data-a="link">근로자에게 서명 링크 보내기</button><button type="button" class="lc-btn" data-a="print">인쇄·PDF (종이에 서명)</button></div>'
       + '<div id="lc-out"></div>'
       + (sent.length ? '<section class="lc-sent"><h3>보낸 계약서 <small>이 브라우저에서 보낸 것 · 서버 보관 30일 · <a href="/ledger/#hr">장부 인사·현장에서 직원 명부로 관리</a></small></h3><ul>' + sent.map(function (x) { return '<li><a href="#m=' + esc(x.id + '.' + x.k + '.' + x.a) + '"><b>' + esc(x.n) + '</b> <span>' + esc(TYPES[x.t] ? TYPES[x.t][0] : '') + ' · ' + esc(x.d) + '</span></a></li>'; }).join('') + '</ul></section>' : '')
-      + '</form><div class="lc-pv"><div class="lc-pvh">미리보기</div><div id="lc-print">' + docHtml(D) + '</div></div></div>';
-    P1 = pad($('#lc-p1')); sync();
+      + '</form><div class="lc-pv"><div class="lc-pvh">미리보기</div><div id="lc-print">' + docHtml(D, {st: STAMP}) + '</div></div></div>';
+    P1 = pad($('#lc-p1')); P1.on(sync); sync();
   }
   function read() {
     var fm = $('#lc-f'), o = {}; if (!fm) return D;
@@ -130,7 +135,7 @@
     return o;
   }
   function sync() {
-    D = read(); $('#lc-print').innerHTML = docHtml(D);
+    D = read(); $('#lc-print').innerHTML = docHtml(D, cur());
     root.classList.toggle('t-reg', D.type === 'reg'); root.classList.toggle('t-part', D.type === 'part');
     if (D.type === 'day' && D.payType === '월급') { $('#lc-f').elements.payType.value = '일급'; D.payType = '일급'; }
     var ww = $('#lc-wage'); if (ww) { var wt = wageWarn(D); ww.textContent = wt; ww.hidden = !wt; }
@@ -143,14 +148,14 @@
     if (forLink && need.length) return need.map(function (x) { return x[1]; }).join(', ') + '을(를) 채워 주세요.';
     if (D.type !== 'reg' && forLink && !D.end) return '계약직·일용직·단시간은 종료일을 적어 주세요.';
     if (D.end && D.start && D.end < D.start) return '종료일이 시작일보다 빠릅니다.';
-    if (forLink && !P1.has()) return '아래 "사업주 서명" 칸에 서명해 주세요.';
+    if (forLink && !P1.has() && !STAMP) return '아래 "사업주 서명·도장" 칸에 서명하거나 도장 이미지를 올려 주세요.';
     return '';
   }
   function makeLink() {
     var e = check(true); if (e) { msg(e, true); return; }
     if (!(window.crypto && crypto.subtle)) { msg('이 브라우저는 암호화를 지원하지 않아 링크를 만들 수 없습니다. 최신 크롬·사파리를 쓰세요.', true); return; }
     var b = $('[data-a="link"]'); b.disabled = true; msg('링크를 만드는 중…');
-    var key = b64u(rnd(32)), body = {v: 1, d: D, es: P1.png(), at: new Date().toISOString()};
+    var key = b64u(rnd(32)), body = {v: 1, d: D, es: P1.has() ? P1.png() : '', st: STAMP, at: new Date().toISOString()};
     seal(key, body).then(function (c) { return api('/api/esign/new', c); }).then(function (r) {
       b.disabled = false;
       if (r.state !== 'OK') { msg(r.state === 'TOO_MANY' ? '오늘 만들 수 있는 링크 수(30건)를 넘었습니다. 내일 다시 해 주세요.' : '링크를 만들지 못했습니다. 잠시 뒤 다시 해 주세요. (' + (r.state || r._status) + ')', true); return; }
@@ -185,7 +190,7 @@
   }
   function vSign(L, doc, h) {
     root.innerHTML = '<div class="lc-one"><p class="lc-lead"><b>' + esc(doc.d.coName) + '</b>에서 보낸 근로계약서입니다. 내용을 끝까지 확인한 뒤 맨 아래에서 서명하세요.</p>'
-      + '<div id="lc-print">' + docHtml(doc.d, {es: doc.es}) + '</div>'
+      + '<div id="lc-print">' + docHtml(doc.d, {es: doc.es, st: doc.st}) + '</div>'
       + '<p class="lc-note">이 서명은 간이 동의 기록입니다(공인인증서·본인확인 전자서명 아님). 서명한 뒤 계약서를 PDF로 저장해 두세요.</p><form id="lc-sf" class="lc-f lc-sign" novalidate><fieldset><legend>근로자 서명</legend>'
       + '<label><span>성명 *</span><input name="wn" maxlength="30" autocomplete="name" value=""></label>'
       + '<label class="lc-agree"><input type="checkbox" name="ok"> 위 근로조건을 확인했고 이 계약에 동의합니다.</label>'
@@ -213,22 +218,40 @@
     root.innerHTML = '<div class="lc-one"><div class="lc-state wait"><b>아직 서명 전입니다</b><p>' + esc(doc.d.wName) + '님에게 아래 링크를 보내 주세요.</p></div>'
       + shareBox(location.origin + '/labor-contract/#s=' + L.id + '.' + L.key, doc.d.wName)
       + '<div class="lc-acts"><button type="button" class="lc-btn" data-a="reload">다시 확인</button><a class="lc-btn" href="#">새 계약서</a>' + (L.admin ? '<button type="button" class="lc-btn danger" data-a="del">서버에서 지우기</button>' : '') + '</div>'
-      + '<div id="lc-print">' + docHtml(doc.d, {es: doc.es}) + '</div></div>';
+      + '<div id="lc-print">' + docHtml(doc.d, {es: doc.es, st: doc.st}) + '</div></div>';
   }
   function vDone(L, doc, sg, sat, h) {
     var ok = sg.h === h;
     var foot = '전자서명: 근로자 ' + esc(sg.wn) + ' · 서명 시각 ' + kst(sat) + ' (도구박스 서버 기록, 한국시간) · 문서 확인값 ' + esc(h.slice(0, 16)) + (ok ? ' (서명 당시 내용과 일치)' : ' (불일치 — 사업주에게 문의)');
     root.innerHTML = '<div class="lc-one"><div class="lc-state ' + (ok ? 'done' : 'bad') + '"><b>' + (ok ? '서명이 끝났습니다' : '확인이 필요합니다') + '</b><p>' + (L.mode === 's' ? '아래 [PDF로 저장]을 눌러 계약서를 보관하세요. 이 링크는 30일 뒤 지워집니다.' : '[PDF로 저장]으로 계약서를 받아 3년간 보관하세요. 근로자에게도 PDF가 교부되었는지 확인하세요.') + '</p></div>'
       + '<div class="lc-acts"><button type="button" class="lc-btn pri" data-a="print">PDF로 저장 (인쇄)</button>' + (L.mode === 'm' ? '<a class="lc-btn" href="#">새 계약서</a>' + (L.admin ? '<button type="button" class="lc-btn danger" data-a="del">서버에서 지우기</button>' : '') : '') + '</div>'
-      + '<div id="lc-print">' + docHtml(doc.d, {es: doc.es, ws: sg.ws, wn: sg.wn, foot: foot}) + '</div></div>';
+      + '<div id="lc-print">' + docHtml(doc.d, {es: doc.es, st: doc.st, ws: sg.ws, wn: sg.wn, foot: foot}) + '</div></div>';
   }
 
   // ---------- 이벤트 ----------
   root.addEventListener('input', function (e) { if (e.target.form && e.target.form.id === 'lc-f') sync(); });
-  root.addEventListener('change', function (e) { if (e.target.form && e.target.form.id === 'lc-f') sync(); });
+  root.addEventListener('change', function (e) {
+    if (e.target.id === 'lc-stamp') { loadStamp(e.target.files && e.target.files[0]); e.target.value = ''; return; }
+    if (e.target.form && e.target.form.id === 'lc-f') sync();
+  });
+  // 도장 이미지: 최대 240px로 줄이고 흰 배경을 투명하게 (링크 암호문 크기를 작게 유지)
+  function loadStamp(file) {
+    if (!file) return; if (!/^image\//.test(file.type)) { msg('이미지 파일(PNG·JPG)을 골라 주세요.', true); return; }
+    if (file.size > 10 * 1024 * 1024) { msg('도장 이미지는 10MB 이하로 올려 주세요.', true); return; }
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function () {
+      var k = Math.min(1, 240 / Math.max(im.width, im.height)), w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+      var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url);
+      try { var px = x.getImageData(0, 0, w, h), a = px.data; for (var i = 0; i < a.length; i += 4) { if (a[i] > 235 && a[i + 1] > 235 && a[i + 2] > 235) a[i + 3] = 0; } x.putImageData(px, 0, 0); } catch (e2) {}
+      STAMP = c.toDataURL('image/png'); lsSet('dgb-lc-stamp', STAMP); var cb = $('[data-a="st-clear"]'); if (cb) cb.hidden = false; msg(''); sync();
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); msg('이미지를 읽지 못했습니다. 다른 파일을 골라 주세요.', true); };
+    im.src = url;
+  }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a');
     if (a === 'p1-clear') P1.clear();
+    else if (a === 'st-clear') { STAMP = ''; lsSet('dgb-lc-stamp', ''); b.hidden = true; sync(); }
     else if (a === 'link') makeLink();
     else if (a === 'print') { var er = $('#lc-f') ? check(false) : ''; if (er) { msg(er, true); return; } window.print(); }
     else if (a === 'copy') { var v = b.getAttribute('data-v'); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { b.textContent = '복사했습니다'; setTimeout(function () { b.textContent = '링크 복사'; }, 1800); }, function () { var i = root.querySelector('.lc-share input'); if (i) { i.focus(); i.select(); } }); }
