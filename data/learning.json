@@ -1,8 +1,8 @@
 {
-"cover": "구글 2026-09-01~2026-11-23(84일), Cloudflare 2026-09-01~2026-11-25(86일), PR 162건",
+"cover": "구글 2026-09-01~2026-11-24(85일), Cloudflare 2026-09-01~2026-11-26(87일), PR 165건",
 "ctr_candidates": [],
 "notes": [
-"운영실 숫자 저장: 이번 달 노출 12, 방문 712"
+"운영실 숫자 저장: 이번 달 노출 12, 방문 736"
 ],
 "rules": [
 {
@@ -42,41 +42,41 @@
 "type": "블로그"
 },
 {
-"bad": 4,
-"changes": 25,
+"bad": 6,
+"changes": 26,
 "good": 1,
-"measured": 5,
-"median_lift": -0.303,
-"score": -0.189,
+"measured": 7,
+"median_lift": -0.322,
+"score": -0.225,
 "type": "수정"
 },
 {
-"bad": 5,
-"changes": 33,
-"good": 1,
+"bad": 6,
+"changes": 22,
+"good": 0,
 "measured": 6,
-"median_lift": -0.303,
-"score": -0.202,
-"type": "장부"
+"median_lift": -0.649,
+"score": -0.433,
+"type": "화면"
 },
 {
-"bad": 3,
+"bad": 4,
 "changes": 19,
 "good": 0,
-"measured": 3,
+"measured": 4,
 "median_lift": -0.805,
-"score": -0.403,
+"score": -0.46,
 "type": "기타"
 },
 {
-"bad": 5,
-"changes": 22,
-"good": 0,
-"measured": 5,
+"bad": 8,
+"changes": 33,
+"good": 1,
+"measured": 9,
 "median_lift": -0.649,
-"score": -0.406,
-"type": "화면"
+"score": -0.487,
+"type": "장부"
 }
 ],
-"updated": "2026-11-26"
+"updated": "2026-11-27"
 }
