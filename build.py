@@ -168,7 +168,7 @@ SEARCH_FORM = ('<form class="yh-sf" id="yh-sf" action="/search/" method="get" ro
     '<div class="yh-sl" id="yh-sl" role="listbox" aria-label="검색 결과" hidden></div></form>')
 FOOT_DEFAULT = '무료 도구(PDF·이미지·도장 등)는 브라우저 안에서 처리되어 파일과 입력한 글이 서버로 전송·저장되지 않습니다. 키워드 분석은 입력한 키워드만 네이버 API 조회에 사용합니다.'
 
-LEGAL = [('about', '도구박스 소개', '도구박스 운영자(바르고오르다)와 운영 원칙: 파일을 서버에 올리지 않는 무료 문서 도구 33개·계산기 20개·업무 서식 16개, 키워드 분석 데이터 출처, 블로그 작성 방식, 문의 방법을 안내합니다.'),
+LEGAL = [('about', '도구박스 소개', '도구박스 운영자(바르고오르다)와 운영 원칙: 파일을 서버에 올리지 않는 무료 문서 도구 {{N_DOC}}개·계산기 {{N_CALC}}개·업무 서식 {{N_FORM}}종, 키워드 분석 데이터 출처, 블로그 작성 방식, 문의 방법을 안내합니다.'),
          ('privacy', '개인정보처리방침', '도구박스 도구는 파일과 입력한 글을 서버로 보내지 않습니다(키워드 분석 제외). 어떤 정보를 처리하고 처리하지 않는지 안내합니다.'),
          ('terms', '이용약관', '도구박스 무료 도구의 이용 조건, 결과물 확인, 책임 범위, 금지하는 이용을 안내합니다.'),
          ('licenses', '오픈소스 고지', '도구박스가 사용하는 공개 소프트웨어와 글꼴의 라이선스 목록입니다.')]
@@ -369,7 +369,10 @@ pages = {}
 cats = site.get('categories') or []
 for t in tools:
     if t['category'] not in cats: cats.append(t['category'])
-def cat_head(c):
+def cat_head(c, seal=False):
+    # 2026-11-27: '문서' 분류는 업무 서식+도장·명판·서명 묶음이라 '문서 도구'(PDF·이미지 등)와 헷갈리지 않게 이름을 바꿔 보인다
+    if c == '문서':
+        return '<a href="/stamp-sign-tools/">도장·서명</a>' if seal else '<a href="/forms/">업무 서식·도장</a>'
     h = HUB_OF.get(c)
     return f'<a href="/{h["slug"]}/">{html.escape(c)} 도구</a>' if h else f'{html.escape(c)} 도구'
 sections = ''.join(
@@ -419,10 +422,13 @@ def picto(k, cls='pi'):
     return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
             f'stroke-linejoin="round" aria-hidden="true" focusable="false">{PICTO.get(k, "")}</svg>')
 CAT_PICTO = {'PDF': 'pdf', '이미지': 'image', '변환': 'convert', '문서': 'stamp', '글쓰기': 'text', '계산기': 'calc'}
-CAT_TILES = ''.join(f'<a class="yh-card" href="{u}"><i>{picto(CAT_PICTO.get(c, "tool"))}</i><div><b>{n}</b><span>{sum(1 for t in tools if t["category"] == c)}개<em> · {d}</em></span></div></a>'
+_SEAL_N = sum(1 for s in ('dojang', 'sign') if any(t['slug'] == s for t in tools))
+_FORM_N = sum(1 for s in FORM_CORE if s != 'ledger' and any(t['slug'] == s for t in tools))
+CAT_TILES = ''.join(f'<a class="yh-card" href="{u}"><i>{picto(CAT_PICTO.get(c, "tool"))}</i><div><b>{n}</b><span>{(_SEAL_N if c == "문서" else sum(1 for t in tools if t["category"] == c))}개<em> · {d}</em></span></div></a>'
     for c, n, u, d in [('PDF', 'PDF', '/pdf-tools/', '합치기·용량'), ('이미지', '이미지', '/image-tools/', '변환·용량·자르기'),
                        ('변환', '변환', '/convert-tools/', '워드·엑셀·한글'), ('문서', '도장·서명', '/stamp-sign-tools/', '도장·전자서명'),
-                       ('글쓰기', '글쓰기', '/char-count/', '글자수 세기'), ('계산기', '계산기', '/calculators/', '퇴직금·실업급여·4대보험')] if any(t['category'] == c for t in tools))
+                       ('글쓰기', '글쓰기', '/char-count/', '글자수 세기'), ('계산기', '계산기', '/calculators/', '퇴직금·실업급여·4대보험')] if any(t['category'] == c for t in tools)) + (
+    f'<a class="yh-card" href="/forms/"><i>{picto("form")}</i><div><b>업무 서식</b><span>{_FORM_N}종<em> · 견적서·근로계약서·사직서</em></span></div></a>')
 HOME_JS = ("<script>(function(){var T=" + json.dumps({t['slug']: [t['short'], tool_icon(t), t.get('card') or t['desc']] for t in tools}, ensure_ascii=False).replace('</', '<\\/') + ";"
     "function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}"
     "try{var rc=JSON.parse(localStorage.getItem('dgb_recent')||'[]').filter(function(s){return T[s];});"
@@ -508,7 +514,16 @@ def _cx(x):
     if isinstance(x, tuple): return f'<a href="{x[1]}">{html.escape(x[0])}</a>'
     t = BYSLUG0.get(x); return f'<a href="/{x}/">{html.escape(t["short"])}</a>' if t else ''
 _n_form = sum(1 for s in FORM_CORE if s in BYSLUG0 and s != 'ledger')
-_n_tool = sum(1 for t in tools if t['category'] not in ('문서', '계산기'))  # /tools/ 페이지와 같은 기준 (Grok QA #162-9)
+# 2026-11-27 도구 개수·명칭 통일(메인 상단·하단·/tools/·/about/ 같은 기준): 문서 도구 = PDF·이미지·변환·글쓰기 + 도장·서명
+DOC_SEAL = [s for s in ('dojang', 'sign') if s in BYSLUG0]
+DOC_TOOLS = [t for t in tools if t['category'] not in ('문서', '계산기')] + [BYSLUG0[s] for s in DOC_SEAL]
+_n_tool = len(DOC_TOOLS)
+COUNTS = {'N_DOC': _n_tool, 'N_FORM': _n_form, 'N_CALC': sum(1 for t in tools if t['category'] == '계산기'), 'N_SEAL': len(DOC_SEAL),
+          'N_PDF': sum(1 for t in tools if t['category'] == 'PDF'), 'N_IMG': sum(1 for t in tools if t['category'] == '이미지'),
+          'N_CONV': sum(1 for t in tools if t['category'] == '변환')}
+def fill_counts(s):
+    for k, v in COUNTS.items(): s = s.replace('{{' + k + '}}', str(v))
+    return s
 HCATS = [('form', '/forms/', '업무 서식', f'{_n_form}종', '견적서·거래명세서·사직서·재직증명서·차용증을 바로 작성해 PDF·한글·워드·엑셀로 저장',
           [('견적서', '/quotation/'), ('거래명세서', '/transaction-statement/'), ('사직서', '/resignation-letter/'), ('재직증명서', '/employment-certificate/')], '서식 센터'),
          ('tool', '/tools/', '문서 도구', f'{_n_tool}개', 'PDF 합치기·용량 줄이기, 사진 변환, 한글·워드 변환을 설치 없이 브라우저에서',
@@ -676,11 +691,11 @@ if GUIDES:
 
 # 2026-11-03 4대 메뉴: 문서 도구 전체(/tools/) · 업무 서식 센터(/forms/)
 bc_html, bc_ld = crumbs([('홈', '/'), ('문서 도구', '/tools/')])
-_doc = [t for t in tools if t['category'] not in ('문서', '계산기')]
+_doc = DOC_TOOLS  # 2026-11-27: 도장·서명 2개 포함(메뉴 '문서 도구 > 도장·서명'과 같게)
 body = (f'<div class="yh-head" style="max-width:960px">{bc_html}<h1>무료 문서 도구 <small>{len(_doc)}개</small></h1>'
         '<p class="lead">PDF 합치기·용량 줄이기, 사진 변환·압축, 한글·워드·엑셀 변환, 글자수 세기까지. 설치·회원가입 없이 브라우저에서 바로 처리하고 파일은 서버로 보내지 않습니다.</p>'
         '<p class="fm-jump"><a href="/pdf-tools/">PDF</a><a href="/image-tools/">이미지</a><a href="/convert-tools/">변환</a><a href="/char-count/">글자수 세기</a><a href="/calculators/">계산기</a><a href="/forms/">업무 서식 →</a></p></div>'
-        + ''.join(f'<h2 class="yh-cat">{cat_head(c)} <small>{sum(1 for t in _doc if t["category"] == c)}개</small></h2><div class="yh-cards">{"".join(card(t) for t in _doc if t["category"] == c)}</div>'
+        + ''.join(f'<h2 class="yh-cat">{cat_head(c, seal=True)} <small>{sum(1 for t in _doc if t["category"] == c)}개</small></h2><div class="yh-cards">{"".join(card(t) for t in _doc if t["category"] == c)}</div>'
                   for c in cats if any(t['category'] == c for t in _doc)))
 il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
     {"@type": "ListItem", "position": i + 1, "url": ORIGIN + f'/{o["slug"]}/', "name": o['title']} for i, o in enumerate(_doc)]}
@@ -767,9 +782,9 @@ _fd_faq = faq_ld(body)
 pages['/forms/download/'] = page(f'서식 자료실 — 빈 양식 무료 다운로드 (한글·PDF·워드·엑셀) | {site["name"]}', '견적서·거래명세서·발주서·영수증, 품의서·지출결의서·회의록, 사직서·휴가신청서·경위서·재직·경력증명서, 차용증·위임장 빈 양식을 한글(HWPX)·PDF·워드·엑셀로 무료 다운로드. 회원가입 없음.', body, '/forms/download/', kind='doc', extra_ld=[bc_ld, il] + ([_fd_faq] if _fd_faq else []))
 
 for slug, title, desc in LEGAL:
-    frag = (ROOT / 'legal' / f'{slug}.html').read_text(encoding='utf-8')
+    frag = fill_counts((ROOT / 'legal' / f'{slug}.html').read_text(encoding='utf-8'))
     body = f'<div class="yh-head"><h1>{html.escape(title)}</h1></div><div class="yh-after">{frag}</div>'
-    pages[f'/{slug}/'] = page(f'{title} | {site["name"]}', desc, body, f'/{slug}/', kind='doc')
+    pages[f'/{slug}/'] = page(f'{title} | {site["name"]}', fill_counts(desc), body, f'/{slug}/', kind='doc')
 
 # 실시간 분석 (/realtime/) — 허브 + 블로그 키워드 분석. 데이터는 /api/kw (NAVER API HUB + 네이버 검색광고 API)에서 받음
 RT_FOOT = '무료 도구는 브라우저 안에서 동작하며 파일·글을 서버로 보내지 않습니다. 실시간 분석은 입력한 키워드만 네이버 API 조회에 사용합니다.'

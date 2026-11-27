@@ -29,6 +29,7 @@
 #yh-stamp .yh-btn.yh-ghost{background:#fff;color:var(--red)}
 #yh-stamp .yh-note{font-size:13px;color:var(--muted);margin-top:8px}
 #yh-stamp .yh-msg{font-size:13px;color:#0a7a3d;min-height:1.2em;margin-top:6px}
+#yh-stamp .yh-next{margin:8px 0 4px;padding:10px 12px;border:1px solid #cfe9d8;background:#eef8f1;border-radius:12px;font-size:14px}#yh-stamp .yh-next>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#yh-stamp .yh-next .yh-btn{text-decoration:none}
 </style>
 
 <div id="yh-stamp">
@@ -85,6 +86,7 @@
         <button type="button" class="yh-btn yh-ghost" id="yh-again">다시 찍기</button>
       </div>
       <div class="yh-msg" id="yh-msg" role="status"></div>
+      <div class="yh-next" id="yh-next" hidden><b>저장한 도장, 바로 쓰기</b><div><a class="yh-btn yh-ghost" href="/labor-contract/">근로계약서에 찍기</a><a class="yh-btn yh-ghost" href="/quotation/">견적서에 찍기</a><a class="yh-btn yh-ghost" href="/pdf-sign/">PDF에 찍기</a></div></div>
       <p class="yh-note">배경이 투명한 1000×1000 PNG로 저장됩니다. 한글 문서, PDF, 전자계약서에 바로 붙여 쓸 수 있습니다. 입력한 이름은 이 브라우저 안에서만 처리되고 어디로도 전송되지 않습니다.</p>
     </div>
   </div>
@@ -216,7 +218,7 @@
   document.getElementById('yh-again').addEventListener('click',function(){state.seed=Math.floor(Math.random()*1e6)+1;draw();});
   document.getElementById('yh-dl').addEventListener('click',function(){
     var name=(chars().join('')||'stamp');
-    cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='도장_'+name+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);msg('다운로드했습니다.');},'image/png');
+    cv.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='도장_'+name+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);msg('다운로드했습니다.');var nx=document.getElementById('yh-next');if(nx)nx.hidden=false;},'image/png');
   });
   document.getElementById('yh-copy').addEventListener('click',function(){
     if(!(navigator.clipboard&&window.ClipboardItem)){msg('이 브라우저는 이미지 복사를 지원하지 않습니다. PNG 다운로드를 이용하세요.');return;}
