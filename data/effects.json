@@ -188,7 +188,13 @@
 "기타"
 ],
 "verdict": "미측정(표본 적음)",
-"views28": null,
+"views28": {
+"after": 0.2,
+"before": 0,
+"lift": -0.806,
+"sample": 0.25,
+"site": 5.456
+},
 "views3": {
 "after": 0.0,
 "before": 0,
@@ -3319,7 +3325,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -3329,7 +3341,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-18",
 "new": true,
 "page": "/attend/",
@@ -3370,7 +3388,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -3380,7 +3404,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-18",
 "new": false,
 "page": "/blog/",
@@ -3420,7 +3450,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -3430,7 +3466,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-18",
 "new": true,
 "page": "/labor-contract/",
@@ -3470,7 +3512,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -3480,7 +3528,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-18",
 "new": false,
 "page": "/ledger/",
@@ -3529,7 +3583,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -3539,7 +3599,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-18",
 "new": true,
 "page": "/photo-sheet/",
@@ -3580,7 +3646,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -3590,7 +3662,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-18",
 "new": false,
 "page": "/qna/",
@@ -4038,11 +4116,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "나빠짐",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-22",
 "new": false,
@@ -4068,11 +4158,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "미측정(표본 적음)",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-22",
 "new": false,
@@ -4525,6 +4627,54 @@
 "title": "fix: 앵커 가림·임시저장 알림 가림·근로계약서 최저임금 경고 (Gem",
 "types": [
 "수정"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-27",
+"new": false,
+"page": "/dojang/",
+"pr": 191,
+"prs": [
+191
+],
+"title": "도구박스 UX 4건: 도구 개수 통일·근로계약서 서명 미리보기·도장 바로",
+"types": [
+"기타"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-27",
+"new": false,
+"page": "/labor-contract/",
+"pr": 191,
+"prs": [
+191
+],
+"title": "도구박스 UX 4건: 도구 개수 통일·근로계약서 서명 미리보기·도장 바로",
+"types": [
+"기타"
 ],
 "verdict": "측정 대기",
 "views28": null,

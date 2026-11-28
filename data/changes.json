@@ -1346,6 +1346,70 @@
 "기타"
 ]
 },
+"191": {
+"files": 6,
+"merged": "2026-11-27",
+"n": 191,
+"new": [],
+"owner": "claude",
+"pages": [
+"*",
+"/dojang/",
+"/labor-contract/"
+],
+"title": "도구박스 UX 4건: 도구 개수 통일·근로계약서 서명 미리보기·도장 바로쓰기·임시저장 알림 위치",
+"types": [
+"기타"
+]
+},
+"192": {
+"files": 1,
+"merged": "2026-11-27",
+"n": 192,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "[도구박스] 실측 지표(Search Console·Cloudflare) 적재 및 실배포 Readback 검증 지시",
+"types": [
+"기타"
+]
+},
+"193": {
+"files": 1,
+"merged": "2026-11-27",
+"n": 193,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "[도구박스 블로그] 2026·2027 최저임금 기준 표준근로계약서 작성법 및 주휴수당 계산",
+"types": [
+"블로그"
+]
+},
+"194": {
+"files": 4,
+"merged": "2026-11-28",
+"n": 194,
+"new": [],
+"owner": "cursor",
+"pages": [],
+"title": "[도구박스] Gemini 검토 워크플로 수정",
+"types": [
+"수정"
+]
+},
+"195": {
+"files": 1,
+"merged": "2026-11-28",
+"n": 195,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "[도구박스] docs/blog-drafts Merge 시 BLOG KV 자동 발행 연동 및 #193 등록 지시",
+"types": [
+"블로그"
+]
+},
 "2": {
 "files": 4,
 "merged": "2026-10-23",
