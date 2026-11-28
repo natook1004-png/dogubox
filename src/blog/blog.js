@@ -647,19 +647,26 @@ function bArticleHtml(o, meta, art, others, preview) {
     const t = bTool(s.tool); if (t) h += '<p><a class="g-cta" href="/' + t.slug + '/">' + bEsc(t.short) + ' 바로 쓰기 →</a></p>';
     return h;
   }).join('');
-  if (art.bodyHtml) secs = bSanitizeHtml(art.bodyHtml);
-  const faq = '<h2 id="faq">자주 묻는 질문</h2>' + art.faq.map(f => '<p><b>' + bEsc(f.q) + '</b><br>' + bEsc(f.a) + '</p>').join('');
-  const src = '<h2>확인한 공식 안내</h2><ul>' + art.sources.map(s => '<li><a href="' + bEsc(s.url) + '" rel="nofollow noopener" target="_blank">' + bEsc(s.name) + '</a></li>').join('') + '</ul>' +
+  const hasFaq = (art.faq || []).length > 0;
+  if (art.bodyHtml) {
+    // 2026-11-28: 본문 HTML 글(편집기·자동 등록)은 목차를 본문 소제목(h2)으로 만들고, 빈 요약·FAQ·출처 칸은 감춘다
+    secs = bSanitizeHtml(art.bodyHtml);
+    const heads = [];
+    secs = secs.replace(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi, (m0, inner) => { const t = inner.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); if (!t) return m0; heads.push(t); return '<h2 id="s' + heads.length + '">' + inner + '</h2>'; });
+    toc = heads.length >= 2 ? '<nav class="g-toc"><p>목차</p><ol>' + heads.map((t, i) => '<li><a href="#s' + (i + 1) + '">' + t.replace(/[<>&"]/g, (c) => ({'<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;'})[c]) + '</a></li>').join('') + (hasFaq ? '<li><a href="#faq">자주 묻는 질문</a></li>' : '') + '</ol></nav>' : '';
+  }
+  const faq = !hasFaq ? '' : '<h2 id="faq">자주 묻는 질문</h2>' + art.faq.map(f => '<p><b>' + bEsc(f.q) + '</b><br>' + bEsc(f.a) + '</p>').join('');
+  const src = (!(art.sources || []).length ? '' : '<h2>확인한 공식 안내</h2><ul>' + art.sources.map(s => '<li><a href="' + bEsc(s.url) + '" rel="nofollow noopener" target="_blank">' + bEsc(s.name) + '</a></li>').join('') + '</ul>') +
     '<p class="warn">기준일 ' + bEsc(meta.updated || date) + '. 제도·수수료·화면 구성은 바뀔 수 있습니다. 신청·제출 전에 공식 사이트에서 최신 안내를 확인하세요.</p>';
   const tools = art.tools.map(bTool).filter(Boolean);
   const more = (tools.length ? '<div class="yh-more"><h2>이 글에서 쓰는 도구</h2><div class="yh-cards">' + tools.map(bCard).join('') + '</div></div>' : '') +
     (others.length ? '<div class="g-rel"><b>다른 글</b>' + others.map(x => '<a href="/blog/' + x.slug + '/">' + bEsc(x.title) + '</a>').join(' · ') + '</div>' : '');
   const banner = preview ? '<p class="warn"><b>검토용 미리보기</b> — 아직 공개되지 않은 글입니다. 상태: ' + bEsc(meta.status) + (meta.issues.length ? ' · 미달: ' + bEsc(meta.issues.join(', ')) : '') + (meta.flags.length ? ' · 확인: ' + bEsc(meta.flags.join(', ')) : '') + '</p>' : '';
-  const sum = '<div class="g-sum"><p class="g-sum-t">핵심 요약</p><ol>' + art.summary.map(x => '<li>' + bEsc(x) + '</li>').join('') + '</ol></div>';
+  const sum = !(art.summary || []).length ? '' : '<div class="g-sum"><p class="g-sum-t">핵심 요약</p><ol>' + art.summary.map(x => '<li>' + bEsc(x) + '</li>').join('') + '</ol></div>';
   const lds = [{"@context": "https://schema.org", "@type": "BlogPosting", headline: art.title, description: art.desc, datePublished: date, dateModified: meta.updated || date, inLanguage: 'ko', mainEntityOfPage: o + path,
     image: (art.photos || []).concat(shots).length ? (art.photos || []).map(x => x.src).concat(shots.map(s => s.src)).filter(Boolean) : [o + '/og.png'], author: {"@type": "Organization", name: '도구박스', url: o + '/'}, publisher: {"@type": "Organization", name: '도구박스'}},
     {"@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{"@type": "ListItem", position: 1, name: '홈', item: o + '/'}, {"@type": "ListItem", position: 2, name: '블로그', item: o + '/blog/'}].concat(cs ? [{"@type": "ListItem", position: 3, name: meta.cat, item: o + '/blog/c/' + cs + '/'}] : [], [{"@type": "ListItem", position: cs ? 4 : 3, name: art.title, item: o + path}])},
-    {"@context": "https://schema.org", "@type": "FAQPage", mainEntity: art.faq.map(f => ({"@type": "Question", name: f.q, acceptedAnswer: {"@type": "Answer", text: f.a}}))}];
+  ].concat(hasFaq ? [{"@context": "https://schema.org", "@type": "FAQPage", mainEntity: art.faq.map(f => ({"@type": "Question", name: f.q, acceptedAnswer: {"@type": "Answer", text: f.a}}))}] : []);
   const body = banner + '<article class="g-art">' + bc + '<h1>' + bEsc(art.title) + '</h1><p class="lead">' + bEsc(art.desc) + '</p><p class="g-meta"><span>도구박스 블로그</span><span>' + bEsc(date) + '</span><span>' + mins + '분 읽기</span><span>' + bEsc(meta.cat) + '</span></p>' +
     ((art.photos || [])[0] ? bFig(art.photos[0], '', true) : '') + sum + toc + secs + faq + src + '</article>' + more + (preview ? '' : lds.map(bLd).join(''));
   return body;
