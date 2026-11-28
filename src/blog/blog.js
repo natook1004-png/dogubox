@@ -718,6 +718,14 @@ function bNeighbors(pub, meta, nSame = 4, nAll = 6) {
   return same.concat(rest);
 }
 async function blogPublicIndex(env) { if (!env || !env.BLOG) return []; return (await bJSON(env, 'idx', [])).filter(x => x.status === 'pub'); }
+// 블로그 초안 자동 등록(서버 간 전용) — 자세한 규칙은 src/blog/ingest.mjs
+async function handleBlogIngest(request, env) {
+  return blogIngest(request, env, {
+    getJSON: (k, def) => bJSON(env, k, def), put: (k, v) => bPut(env, k, v), rid: bRid, today: () => bKST(),
+    nowKst: () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '),
+    sanitize: bSanitizeHtml, indexNow: (slugs) => bIndexNow(env, slugs),
+  });
+}
 async function handleBlog(request, env, url) {
   const o = url.origin, p = url.pathname;
   if (p === '/blog') return Response.redirect(o + '/blog/', 301);

@@ -1133,6 +1133,7 @@ const ROUTER = {
       const q = url.searchParams.get('q'), shop = p === '/realtime/shopping/' || url.searchParams.get('m') === 'shop';
       return Response.redirect('https://dogubox.kr' + (shop ? '/keyword/rank/' : '/keyword/blog-rank/') + '?view=kw' + (q ? '&q=' + encodeURIComponent(q) : '') + (url.searchParams.get('tab') ? '&tab=' + encodeURIComponent(url.searchParams.get('tab')) : ''), 301);
     }
+    if (p === '/api/blog/ingest') return handleBlogIngest(request, env || {});
     if (p === '/blog' || p.startsWith('/blog/')) return handleBlog(request, env || {}, url);
     const idxKeyBody = indexnowKeyBody(env || {}, p);
     if (idxKeyBody) return new Response(idxKeyBody, {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store'}});
@@ -1214,6 +1215,7 @@ ADMIN_BUNDLE = '\n'.join([
     '// ---- blog editor: src/blog/editor.mjs ----', _mod('src/blog/editor.mjs'),
     '// ---- blog capture: src/blog/capture.mjs ----', _mod('src/blog/capture.mjs'),
     '// ---- blog quality: src/blog/quality.mjs ----', _mod('src/blog/quality.mjs'),
+    '// ---- blog ingest: src/blog/ingest.mjs ----', _mod('src/blog/ingest.mjs'),
     '// ---- seo: src/seo/indexnow.mjs ----', _mod('src/seo/indexnow.mjs'),
     (ROOT / 'src/blog/blog.js').read_text(encoding='utf-8'),
     '// ---- blogger writer: src/blog/blogger.mjs ----', _mod('src/blog/blogger.mjs'),
