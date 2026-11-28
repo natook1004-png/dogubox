@@ -17,7 +17,8 @@ const BLOG_STYLE_RULE = '확인하지 않은 일을 단정하지 않는다(예: 
 function bWeeklyCap(env, cfg) { const n = parseInt((cfg && cfg.weekly) || (env && env.BLOG_WEEKLY_POSTS) || BLOG_WEEKLY, 10); return Number.isFinite(n) && n >= 1 && n <= 14 ? n : BLOG_WEEKLY; }
 function bWeekCount(idx, today) {
   const from = new Date(Date.parse(today + 'T00:00:00Z') - 6 * 86400e3).toISOString().slice(0, 10);
-  return idx.filter(x => x.status !== 'trash' && x.created && x.created.slice(0, 10) >= from && x.created.slice(0, 10) <= today).length;
+  // 2026-11-29: 주 한도는 '자동으로 쓴 글'만 센다 — 보류(hold, 공개 안 됨)와 초안 통로(ingest)로 들어온 글은 빼서, 실패한 글이 한 주를 막지 않게 한다.
+  return idx.filter(x => x.status !== 'trash' && x.status !== 'hold' && x.model !== 'ingest' && x.created && x.created.slice(0, 10) >= from && x.created.slice(0, 10) <= today).length;
 }
 // 제목 틀: 'PDF' 뒤의 작업 말이 기존 공개 글과 같으면 같은 틀로 본다 (서류 이름만 바꾼 글 방지)
 function bTitleFrame(t) { const m = String(t || '').replace(/\s+/g, ' ').match(/PDF\s*(.*)$/i); return m ? m[1].replace(/[^가-힣a-z0-9]/gi, '') : ''; }
@@ -38,7 +39,9 @@ const BLOG_CATS = ['서류·민원', 'PDF·문서', '사진·이미지', '온라
 const BLOG_NOTOOL_CATS = ['경제'];   // 도구 연결 없이도 쓸 수 있는 분류
 const BLOG_REVIEW_CATS = ['경제'];   // 자동 공개를 켜도 항상 사람 확인 (세금·보험료·연금은 틀리면 피해가 큼)
 const BLOGSPOT_FEED = 'https://googooglegle.blogspot.com/feeds/posts/summary?alt=json&max-results=200';   // 기존 블로그스팟 글과 주제가 겹치지 않게
-const BLOG_OFFICIAL = ['gov.kr', 'go.kr', 'nhis.or.kr', 'nps.or.kr', '4insure.or.kr', 'safedriving.or.kr', 'kca.go.kr', 'help.naver.com', 'sell.smartstore.naver.com', 'searchad.naver.com', 'datalab.naver.com', 'wing.coupang.com', 'support.google.com', 'support.apple.com', 'helpx.adobe.com', 'hancom.com', 'support.microsoft.com'];
+const BLOG_OFFICIAL = ['gov.kr', 'go.kr', 'nhis.or.kr', 'nps.or.kr', '4insure.or.kr', 'safedriving.or.kr', 'kca.go.kr', 'help.naver.com', 'sell.smartstore.naver.com', 'searchad.naver.com', 'datalab.naver.com', 'wing.coupang.com', 'support.google.com', 'support.apple.com', 'helpx.adobe.com', 'hancom.com', 'support.microsoft.com', 'w3.org', 'developer.mozilla.org'];
+// 분류별로 쓸 수 있는 공식 출처(프롬프트에 그대로 준다 — 목록에 없는 주소는 bOfficial에서 버려진다)
+const BLOG_SRC_HINT = {'서류·민원': 'https://www.gov.kr/ , https://www.law.go.kr/ , https://www.moel.go.kr/ , https://www.nts.go.kr/ , https://www.hometax.go.kr/ , https://www.iros.go.kr/', 'PDF·문서': 'https://support.microsoft.com/ , https://helpx.adobe.com/ , https://www.hancom.com/ , https://support.google.com/ , https://www.gov.kr/', '사진·이미지': 'https://www.w3.org/ , https://developer.mozilla.org/ , https://support.apple.com/ , https://support.google.com/ , https://www.gov.kr/', '온라인 판매': 'https://sell.smartstore.naver.com/ , https://help.naver.com/ , https://searchad.naver.com/ , https://datalab.naver.com/ , https://wing.coupang.com/', '경제': 'https://www.nts.go.kr/ , https://www.hometax.go.kr/ , https://www.nhis.or.kr/ , https://www.nps.or.kr/ , https://www.4insure.or.kr/ , https://www.moel.go.kr/'};
 const BLOG_BAN = /(카지노|토토|도박|성인|대출|카드론|코인|비트코인|가상자산|주식\s?추천|종목\s?추천|질병|증상|치료|복용|다이어트|영양제|불법|해킹|우회|크랙)/;
 const BLOG_BAN_BODY = /(카지노|토토|도박|성인용|해킹|크랙|불법\s?다운)/;   // 본문은 좁게 ("대출 서류 제출" 같은 정상 문맥 허용)
 const BLOG_NUM = /(\d[\d,.]*\s?(원|만원|억|%|퍼센트|일\s?이내|개월|년\s?이내))/;
@@ -150,7 +153,7 @@ const bParseJSON = t => JSON.parse(String(t).replace(/^\s*```(?:json)?/i, '').re
 
 /* ---------- 프롬프트 ---------- */
 function bToolList() { return BLOG_TOOLS.map(t => '- ' + t.slug + ': ' + t.short + ' — ' + t.desc).join('\n'); }
-function bTopicPrompt(existing, n) {
+function bTopicPrompt(existing, n, demand) {
   return ['너는 무료 웹도구 사이트 "도구박스(dogubox.kr)" 블로그의 편집장이다. 다음에 쓸 글 주제 ' + n + '개를 고른다.',
     '', '[분류] ' + BLOG_CATS.join(' / '),
     '- 서류·민원: 공공 서류를 발급·저장·제출하는 실제 절차 (PDF로 저장, 여러 장 합치기, 용량 줄이기, 서명 등과 연결)',
@@ -164,7 +167,9 @@ function bTopicPrompt(existing, n) {
     '4. 금지: 건강·질병, 투자 추천, 대출, 도박, 성인, 불법·우회.',
     '5. 도구 이름 그대로("PDF 합치기")만 쓰는 주제는 금지 — 도구 페이지와 겹친다. 상황을 붙인다.',
     '6. 제목 40자 이내, 핵심 검색어를 앞쪽에. [이미 있는 글]과 같거나 겹치는 의도 금지.',
-    '', '[도구 목록]', bToolList(), '', '[이미 있는 글]', existing.slice(0, 250).map(t => '- ' + t).join('\n'),
+    '', '[도구 목록]', bToolList(),
+    ...(demand && demand.length ? ['', '[구글에서 이미 노출되는 검색어 — 이 수요와 가까운 상황을 우선 고른다(같은 글 반복은 금지)]', demand.slice(0, 25).map(q => '- ' + q[0] + ' (노출 ' + q[1] + ', 평균 ' + q[3] + '위)').join('\n')] : []),
+    '', '[이미 있는 글]', existing.slice(0, 250).map(t => '- ' + t).join('\n'),
     '', '[출력] JSON만: {"topics":[{"t":"제목","kw":"핵심 검색어","cat":"서류·민원","tools":["pdf-merge"],"why":"누가 어떤 상황에서 검색하는지 한 줄"}]}'].join('\n');
 }
 function bArticlePrompt(tp, today) {
@@ -173,7 +178,8 @@ function bArticlePrompt(tp, today) {
     '', '[원칙 — 정확성이 최우선]',
     '1. 확실하지 않은 내용은 쓰지 않는다. 화면 메뉴 이름·버튼 위치처럼 바뀌기 쉬운 것은 "보통", "사이트 개편에 따라 다를 수 있음"으로 표현.',
     '2. 수수료·금액·요율·기한 같은 숫자는 널리 확인된 경우만 쓰고, 바로 뒤에 "(변경될 수 있으니 공식 안내 확인)"을 붙인다. 모르면 숫자 대신 "공식 사이트에서 확인"이라고 쓴다.',
-    '3. sources에는 실제로 존재하는 공식 기관·서비스의 첫 화면 주소만 (예: https://www.gov.kr/ , https://www.hometax.go.kr/). 세부 경로 금지. 2~4개.',
+    '3. sources는 아래 [쓸 수 있는 출처]의 첫 화면 주소 중에서만 2~4개 고른다(세부 경로 금지). 목록 밖 주소(블로그·뉴스·다른 회사)는 자동으로 버려지고, 공식 출처가 0개면 글이 공개되지 않는다.',
+    '   [쓸 수 있는 출처] ' + (BLOG_SRC_HINT[tp.cat] || BLOG_SRC_HINT['PDF·문서']) + ' (그 밖에 허용: ' + BLOG_OFFICIAL.join(', ') + ')',
     '4. 도구박스 도구를 쓰는 단계는 구체적으로: 도구박스는 파일을 서버에 올리지 않고 브라우저 안에서 처리한다.',
     '5. 과장·광고 문구, 근거 없는 "100%", "무조건" 금지. 존댓말, 짧은 문장.',
     '6. 다른 사이트(정부24·홈택스 등)의 출력·저장·다운로드 방법을 단정하지 않는다. 예: 정부24 문서는 위·변조 방지 출력이라 일반 "PDF로 저장" 프린터가 막힐 수 있다 → "공식 안내에서 전자문서 발급·저장 방법을 확인"으로 쓴다.',
@@ -181,7 +187,7 @@ function bArticlePrompt(tp, today) {
     '8. ' + BLOG_STYLE_RULE,
     '', '[구성]', '- title: 45자 이내, 핵심 검색어로 시작', '- desc: 80~150자 요약 (검색결과 설명)',
     '- slug: 영문 소문자·숫자·하이픈 3~8단어 (예: merge-resident-registration-pdf)',
-    '- summary: 핵심 3줄 (각 60자 이내)', '- sections: 5~7개. 각 {h2, p:[문단 3~4개, 각 120~300자], steps:[선택, 순서가 있으면 3~6단계], tip:선택 한 문장, tool:선택 도구 slug}',
+    '- summary: 핵심 3줄 (각 60자 이내)', '- sections: 6~7개. 각 {h2, p:[문단 4개, 각 150~300자], steps:[선택, 순서가 있으면 3~6단계], tip:선택 한 문장, tool:선택 도구 slug}. 본문 전체(공백 제외) 3,000자 이상',
     '  첫 섹션은 "어떤 경우에 필요한가", 마지막 섹션은 "자주 하는 실수와 확인할 것"',
     '- faq: 3~5개 {q, a} (a는 60~200자)', '- tools: 연결할 도구 slug 1~3개 (아래 목록에서만)', '- sources: [{name, url}]',
     '- photo_queries: 무료 사진 검색용 영어 검색어 3개 (예: "office documents desk", "laptop paperwork"). 상황을 보여 주는 일반 장면. 상표·로고·글자·특정 인물 금지',
@@ -250,7 +256,10 @@ async function bFillTopics(env, idx, log, daily) {
   if (spot.length) log.push('블로그스팟 제목 ' + spot.length + '개 대조');
   const own = idx.map(x => x.title).concat(idx.map(x => x.topic || ''), q.map(x => x.t), spot).filter(Boolean);
   const kws = idx.map(x => x.kw || '').concat(q.map(x => x.kw)).filter(Boolean);
-  const r = await bGemini(env, bTopicPrompt(own.concat(BLOG_EXIST), 12), log);
+  const sq = await bJSON(env, 'seo_queries', null);
+  const demand = sq && Array.isArray(sq.rows) ? sq.rows.filter(x => Array.isArray(x) && x[1] >= 3).slice(0, 25) : [];
+  if (demand.length) log.push('구글 노출 검색어 ' + demand.length + '개 반영');
+  const r = await bGemini(env, bTopicPrompt(own.concat(BLOG_EXIST), 12, demand), log);
   const c = (bParseJSON(r.text).topics || []);
   let add = 0;
   for (const x of c) {
@@ -382,13 +391,16 @@ async function blogRun(env, opt = {}) {
     const promptFn = String(env.BLOG_CAPTURE || '') === '1' ? bArticlePromptCapture : bArticlePrompt;
     let r = await bGemini(env, promptFn(tp, today), log);
     let v = bValidate(bParseJSON(r.text), tp);
-    if (v.issues.length) {
-      // 기준 미달이면 1번만 다시 쓴다 (미달 항목을 알려 주고). 더 나아졌을 때만 바꾼다
-      log.push('1차 미달: ' + v.issues.join(', ') + ' → 다시 씀');
+    // 기준 미달이거나 자동 공개 분량(3,000자)에 못 미치면 1번만 다시 쓴다 (미달 항목을 알려 주고). 더 나아졌을 때만 바꾼다
+    const short = v.chars < BLOG_PUB_MIN_CHARS ? ['본문 ' + v.chars + '자(공개는 ' + BLOG_PUB_MIN_CHARS + '자 이상 — 섹션 6~7개, 문단 4개씩)'] : [];
+    if (v.issues.length || short.length) {
+      const why = v.issues.concat(short);
+      log.push('1차 미달: ' + why.join(', ') + ' → 다시 씀');
       try {
-        const r2 = await bGemini(env, promptFn(tp, today) + '\n\n[이전 초안이 기준 미달이었다: ' + v.issues.join(', ') + '. 이 기준을 반드시 채워서 처음부터 다시 작성한다.]', log);
+        const srcNote = v.issues.includes('공식 출처 없음') ? ' sources는 반드시 [쓸 수 있는 출처] 목록의 주소로 2개 이상.' : '';
+        const r2 = await bGemini(env, promptFn(tp, today) + '\n\n[이전 초안이 기준 미달이었다: ' + why.join(', ') + '.' + srcNote + ' 이 기준을 반드시 채워서 처음부터 다시 작성한다.]', log);
         const v2 = bValidate(bParseJSON(r2.text), tp);
-        if (v2.issues.length < v.issues.length) { r = r2; v = v2; }
+        if (v2.issues.length < v.issues.length || (v2.issues.length === v.issues.length && v2.chars > v.chars)) { r = r2; v = v2; }
       } catch (e) { log.push('재작성 실패: ' + String(e).slice(0, 80)); }
     }
     const dupT = bDup(v.art.title, idx.filter(x => x.status !== 'trash').map(x => x.title), []);

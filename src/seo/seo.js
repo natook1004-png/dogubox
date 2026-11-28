@@ -85,6 +85,13 @@ async function seoDaily(env, opts = {}) {
       const top = await seoGscQuery(tok, d(30), d(3), ['page'], 5);
       row.gsc = {state: 'OK', from: d(30), to: d(3), clicks: tot.clicks || 0, imp: tot.impressions || 0, ctr: Math.round((tot.ctr || 0) * 1000) / 10, pos: Math.round((tot.position || 0) * 10) / 10,
         top: top.map(x => [String(x.keys[0]).replace('https://dogubox.kr', ''), x.impressions, x.clicks])};
+      // 2026-11-29: 노출되는 검색어(30일) → 블로그 주제 고르기에 쓴다 (KV seo_queries). 실패해도 나머지는 그대로.
+      try {
+        const qs = await seoGscQuery(tok, d(30), d(3), ['query'], 60);
+        const rows = qs.map(x => [String(x.keys[0]).slice(0, 60), x.impressions || 0, x.clicks || 0, Math.round((x.position || 0) * 10) / 10]).filter(x => x[0]).sort((a, b) => b[1] - a[1]);
+        await bPut(env, 'seo_queries', {at: today, from: d(30), to: d(3), rows: rows.slice(0, 60)});
+        row.gsc.queries = rows.length;
+      } catch (e) { row.gsc.queries = 'ERR ' + String(e.message || e).slice(0, 40); }
       const core = seoCore(), insp = await bJSON(env, 'seo_insp', {});
       const order = core.slice().sort((a, b) => String((insp[a] || {}).at || '').localeCompare(String((insp[b] || {}).at || '')));
       const done = [];
