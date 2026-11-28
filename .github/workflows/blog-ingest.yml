@@ -1,0 +1,67 @@
+name: blog-ingest
+
+# docs/blog-drafts/*.html 이 main 에 Merge 되면 dogubox.kr 블로그(KV BLOG)에 자동 등록한다.
+#  - push(자동) : 공개 여부는 관리 화면 '자동 공개'(Kill Switch)와 숫자 규칙을 따른다(숫자 든 글은 검토 대기).
+#  - 수동 실행  : path 와 publish(공개) 를 골라 한 장만 보낸다. publish=true 는 소유자가 직접 돌리거나 소유자 요청 때만.
+# 비밀값 BLOG_INGEST_SECRET(GitHub Actions)과 Cloudflare dogubox Worker 비밀값 BLOG_INGEST_SECRET 이 같아야 한다. 값은 로그에 찍지 않는다.
+on:
+  push:
+    branches: [main]
+    paths: ['docs/blog-drafts/*.html']
+  workflow_dispatch:
+    inputs:
+      path:
+        description: 'docs/blog-drafts/<파일>.html'
+        required: true
+      publish:
+        description: '바로 공개(true) / 규칙대로(false)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blog-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Send drafts
+        env:
+          INGEST_SECRET: ${{ secrets.BLOG_INGEST_SECRET }}
+          EVENT: ${{ github.event_name }}
+          IN_PATH: ${{ inputs.path }}
+          IN_PUBLISH: ${{ inputs.publish }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -z "${INGEST_SECRET:-}" ]; then
+            echo "::warning::GitHub 비밀값 BLOG_INGEST_SECRET 이 없어 건너뜁니다."; echo "- 건너뜀: BLOG_INGEST_SECRET 없음" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            files="$IN_PATH"; publish="$IN_PUBLISH"
+          else
+            base="$BEFORE"; if ! git cat-file -e "$base" 2>/dev/null; then base="HEAD^"; fi
+            files=$(git diff --name-only --diff-filter=AM "$base" HEAD -- 'docs/blog-drafts/*.html' || true); publish=false
+          fi
+          echo "## 블로그 등록" >> "$GITHUB_STEP_SUMMARY"
+          [ -n "$files" ] || { echo "- 보낼 파일 없음" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          fail=0
+          for f in $files; do
+            case "$f" in docs/blog-drafts/*.html) ;; *) echo "- $f: 경로 거절" >> "$GITHUB_STEP_SUMMARY"; fail=1; continue;; esac
+            [ -f "$f" ] || { echo "- $f: 파일 없음" >> "$GITHUB_STEP_SUMMARY"; fail=1; continue; }
+            node -e 'const fs=require("fs");process.stdout.write(JSON.stringify({path:process.argv[1],html:fs.readFileSync(process.argv[1],"utf8"),publish:process.argv[2]==="true"}))' "$f" "$publish" > "$RUNNER_TEMP/body.json"
+            code=$(curl -sS -o "$RUNNER_TEMP/res.json" -w '%{http_code}' -X POST https://dogubox.kr/api/blog/ingest \
+              -H "content-type: application/json" -H "x-blog-ingest-secret: $INGEST_SECRET" --data-binary @"$RUNNER_TEMP/body.json" || echo 000)
+            res=$(node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log([j.status||j.error,j.slug||"",j.url||"",j.message||""].join(" · "))}catch(e){console.log("응답 읽기 실패")}' "$RUNNER_TEMP/res.json")
+            echo "- $f → HTTP $code · $res" >> "$GITHUB_STEP_SUMMARY"
+            case "$code" in 200|201) ;; *) fail=1;; esac
+          done
+          exit $fail
