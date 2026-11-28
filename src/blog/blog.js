@@ -725,13 +725,46 @@ function bNeighbors(pub, meta, nSame = 4, nAll = 6) {
   return same.concat(rest);
 }
 async function blogPublicIndex(env) { if (!env || !env.BLOG) return []; return (await bJSON(env, 'idx', [])).filter(x => x.status === 'pub'); }
-// 블로그 초안 자동 등록(서버 간 전용) — 자세한 규칙은 src/blog/ingest.mjs
+// 블로그 초안 자동 등록(서버 간 전용) — 받는 규칙은 src/blog/ingest.mjs, 검사·저장은 아래 bIngestArticle
 async function handleBlogIngest(request, env) {
-  return blogIngest(request, env, {
-    getJSON: (k, def) => bJSON(env, k, def), put: (k, v) => bPut(env, k, v), rid: bRid, today: () => bKST(),
-    nowKst: () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '),
-    sanitize: bSanitizeHtml, indexNow: (slugs) => bIndexNow(env, slugs),
-  });
+  return blogIngest(request, env, {processArticle: (a, opt) => bIngestArticle(env, a, opt)});
+}
+// 2026-11-28: 받은 글도 매일 AI 글과 같은 검사(bValidate → 사진 → bScorePost → bQualityStatus → bPubGate)를 거친다.
+// 공개 = 검사 통과 + (관리 화면 자동 공개 켜짐 또는 publish:true). 못 넘으면 보류(hold)·승인 대기(draft)로 이유와 함께 남긴다.
+// 같은 파일(meta.src)이 다시 오면 같은 글을 고친다. 이미 공개된 글은 이 경로로 내리지 않는다.
+async function bIngestArticle(env, a, opt) {
+  const idx = await bJSON(env, 'idx', []), cfg = await bJSON(env, 'cfg', {auto: false}), today = bKST(), log = [];
+  const tp = {t: bClean(a.title, 70), cat: a.cat, kw: bClean(a.kw || a.title, 40), tools: Array.isArray(a.tools) ? a.tools : []};
+  const v = bValidate(a, tp);
+  const intent = bIntentOf(tp, v.art);
+  if (v.chars >= (intent === 'calc' ? 900 : intent === 'info' ? 1200 : 1500)) v.issues = v.issues.filter(x => !/^본문 /.test(x));
+  v.flags = v.flags.filter(f => !/사람 확인 필요/.test(f) && !/^숫자\(금액/.test(f));
+  const verify = bVerifyNumbers(v.art);
+  const photos = await bPhotos(env, v.art); v.art.photos = photos.photos; log.push(photos.note);
+  const score = bScorePost(v.art, {topic: tp, intent, verify, hosts: BLOG_OFFICIAL, capture: {attempted: false}});
+  const decision = bQualityStatus(score, verify, v.issues);
+  if (decision.status === 'pub' && !(cfg && cfg.auto) && opt.publish !== true) { decision.status = 'draft'; decision.reasons = ['자동 공개 꺼짐 — 승인 대기']; }
+  if (decision.status === 'pub') { const g = bPubGate(v.art, v.chars, idx.filter(x => x.src !== opt.path)); if (g.length) { decision.status = 'draft'; decision.reasons = ['공개 기준 강화 — 사람 확인 후 공개'].concat(g); } }
+  v.flags = v.flags.concat(decision.reasons);
+  const breakdown = score.checks.map(c => ({id: c.id, pass: c.pass, points: c.points, max: c.max, reason: c.reason}));
+  const old = idx.find(x => x && x.src === opt.path);
+  if (old) {
+    const d = (await bJSON(env, 'post:' + old.id, null)) || {meta: {}, art: {}};
+    const status = old.status === 'pub' ? 'pub' : decision.status;
+    v.art.slug = old.slug;
+    try { v.art.aiText = bToText(v.art).slice(0, 8000); } catch (e) {}
+    Object.assign(old, {title: v.art.title, desc: v.art.desc, cat: v.art.cat, kw: v.art.kw, tools: v.art.tools, img: (v.art.photos[0] || {}).tiny || old.img || '', status, updated: today, issues: v.issues, flags: v.flags, chars: v.chars, score: score.score, holdReasons: decision.reasons, breakdown, model: 'ingest'});
+    if (status === 'pub' && !old.published) old.published = today;
+    d.meta = Object.assign({}, d.meta, old); d.art = v.art;
+    await bPut(env, 'post:' + old.id, d); await bPut(env, 'idx', idx);
+    if (status === 'pub' && old.status !== 'pub') await bIndexNow(env, [old.slug]);
+    return {created: false, id: old.id, slug: old.slug, status, score: score.score, issues: v.issues, reasons: decision.reasons, chars: v.chars, photos: v.art.photos.length, url: status === 'pub' ? '/blog/' + old.slug + '/' : '/blog/draft/' + old.id + '/'};
+  }
+  const saved = await bStorePost(env, idx, v, tp, {today, log, status: decision.status, model: 'ingest', score: score.score, reasons: decision.reasons, breakdown, photos});
+  saved.meta.src = opt.path;
+  const d = await bJSON(env, 'post:' + saved.id, null); if (d) { d.meta.src = opt.path; await bPut(env, 'post:' + saved.id, d); }
+  await bPut(env, 'idx', idx.slice(0, BLOG_MAX_POSTS));
+  return {created: true, id: saved.id, slug: saved.slug, status: decision.status, score: score.score, issues: v.issues, reasons: decision.reasons, chars: v.chars, photos: v.art.photos.length, url: decision.status === 'pub' ? '/blog/' + saved.slug + '/' : '/blog/draft/' + saved.id + '/'};
 }
 async function handleBlog(request, env, url) {
   const o = url.origin, p = url.pathname;
