@@ -45,3 +45,14 @@ test('분량 미달·출처 없음이면 한 번 다시 쓰고, 주제 고를 �
   assert.match(seo, /\['query'\], 60\)/);
   assert.match(seo, /bPut\(env, 'seo_queries'/);
 });
+
+test('공개 글과 제목 틀이 같으면 한 번 다시 쓴다(사장님 "제목재작성" 2026-11-29)', () => {
+  const env = [constText('B_STOP').replace(/^const /, 'var '), fnText('bCore'), fnText('bGrams'), fnText('bSim'), fnText('bTitleFrame'), fnText('bFrameClash'), 'return bFrameClash;'].join('\n');
+  const bFrameClash = new Function(env)();
+  const idx = [{status: 'pub', title: '강의록 PDF 용량 줄이기: 스캔본 인쇄 오류 해결 방법'}, {status: 'hold', title: '여권 PDF 용량 줄이기 방법'}];
+  assert.match(bFrameClash('청약 소득금액증명원 PDF 용량 줄이기 및 제출 오류 해결 가이드', idx), /강의록/);
+  assert.equal(bFrameClash('청약 서류 제출 전 확인할 것: 용량 초과로 반려될 때', idx), '');
+  assert.equal(bFrameClash('강의록 PDF 용량 줄이기: 스캔본 인쇄 오류 해결 방법', idx), ''); // 자기 자신은 제외
+  assert.match(src, /const clash = bFrameClash\(v\.art\.title, idx\);/);
+  assert.match(src, /!bFrameClash\(v3\.art\.title, idx\) && v3\.issues\.length <= v\.issues\.length/);
+});
