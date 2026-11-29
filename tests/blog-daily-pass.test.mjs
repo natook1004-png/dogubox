@@ -18,13 +18,13 @@ test('주 한도는 보류·초안 통로 글을 세지 않는다', () => {
   assert.equal(bWeekCount(idx, '2026-11-28'), 2); // 11-25 pub + 11-27 draft (예전에는 5 → 주 3편 한도에 막혀 11-26부터 멈춤)
 });
 
-test('글쓰기 프롬프트가 분류별 허용 출처와 2,000자 공개 기준을 알려 준다', () => {
+test('글쓰기 프롬프트가 분류별 허용 출처와 2,500자 공개 기준을 알려 준다', () => {
   const env = [constText('BLOG_OFFICIAL'), constText('BLOG_SRC_HINT'), constText('BLOG_STYLE_RULE').replace(/^const /, 'var '),
     'var BLOG_TOOLS=[{slug:"svg-to-png",short:"SVG→PNG",desc:"d"}];', fnText('bToolList'), fnText('bArticlePrompt'), 'return {bArticlePrompt, BLOG_OFFICIAL, BLOG_SRC_HINT};'].join('\n');
   const m = new Function(env)();
   const p = m.bArticlePrompt({t: 'SVG PNG 변환', kw: 'svg png', cat: '사진·이미지', tools: ['svg-to-png']}, '2026-11-29');
   assert.match(p, /\[쓸 수 있는 출처\] https:\/\/www\.w3\.org\//);
-  assert.match(p, /2,500자 이상\(공개 기준 2,000자\)/);
+  assert.match(p, /3,000자 이상\(공개 기준 2,500자\)/);
   assert.match(p, /문단 4개, 각 150~300자/);
   assert.ok(m.BLOG_OFFICIAL.includes('w3.org') && m.BLOG_OFFICIAL.includes('developer.mozilla.org'));
   // 힌트에 적은 주소는 모두 허용 목록(bOfficial)에 들어 있어야 한다 — 아니면 모델이 따라 써도 버려진다
