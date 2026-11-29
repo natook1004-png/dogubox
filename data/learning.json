@@ -1,5 +1,5 @@
 {
-"cover": "구글 2026-09-01~2026-11-26(87일), Cloudflare 2026-09-01~2026-11-28(89일), PR 174건",
+"cover": "구글 2026-09-01~2026-11-26(87일), Cloudflare 2026-09-01~2026-11-28(89일), PR 178건",
 "ctr_candidates": [],
 "notes": [
 "운영실 숫자 저장: 이번 달 노출 13, 방문 757"
@@ -10,6 +10,7 @@
 "changes": 1,
 "good": 0,
 "measured": 0,
+"measured_google": 0,
 "median_lift": null,
 "score": 0,
 "type": "새 도구"
@@ -19,6 +20,7 @@
 "changes": 31,
 "good": 0,
 "measured": 0,
+"measured_google": 0,
 "median_lift": null,
 "score": 0,
 "type": "계산기"
@@ -28,6 +30,7 @@
 "changes": 8,
 "good": 0,
 "measured": 2,
+"measured_google": 0,
 "median_lift": -0.322,
 "score": -0.129,
 "type": "SEO"
@@ -37,6 +40,7 @@
 "changes": 8,
 "good": 0,
 "measured": 2,
+"measured_google": 0,
 "median_lift": -0.322,
 "score": -0.129,
 "type": "블로그"
@@ -46,6 +50,7 @@
 "changes": 26,
 "good": 1,
 "measured": 7,
+"measured_google": 0,
 "median_lift": -0.322,
 "score": -0.225,
 "type": "수정"
@@ -55,6 +60,7 @@
 "changes": 22,
 "good": 0,
 "measured": 6,
+"measured_google": 0,
 "median_lift": -0.649,
 "score": -0.433,
 "type": "화면"
@@ -64,6 +70,7 @@
 "changes": 21,
 "good": 0,
 "measured": 4,
+"measured_google": 0,
 "median_lift": -0.805,
 "score": -0.46,
 "type": "기타"
@@ -73,10 +80,69 @@
 "changes": 33,
 "good": 1,
 "measured": 9,
+"measured_google": 0,
 "median_lift": -0.649,
 "score": -0.487,
 "type": "장부"
 }
 ],
-"updated": "2026-11-29"
+"updated": "2026-11-29",
+"weekly": [
+{
+"clk": 0,
+"end": "2026-11-26",
+"imp": 1,
+"src": "구글",
+"start": "2026-11-20"
+},
+{
+"clk": 0,
+"end": "2026-11-19",
+"imp": 0,
+"src": "구글",
+"start": "2026-11-13"
+},
+{
+"clk": 0,
+"end": "2026-11-12",
+"imp": 7,
+"src": "구글",
+"start": "2026-11-06"
+},
+{
+"clk": 1,
+"end": "2026-11-05",
+"imp": 5,
+"src": "구글",
+"start": "2026-10-30"
+},
+{
+"end": "2026-11-28",
+"src": "CF",
+"start": "2026-11-22",
+"views": 160,
+"visits": 89
+},
+{
+"end": "2026-11-21",
+"src": "CF",
+"start": "2026-11-15",
+"views": 105,
+"visits": 88
+},
+{
+"end": "2026-11-14",
+"src": "CF",
+"start": "2026-11-08",
+"views": 640,
+"visits": 480
+},
+{
+"end": "2026-11-07",
+"src": "CF",
+"start": "2026-11-01",
+"views": 430,
+"visits": 100
+}
+]
 }
