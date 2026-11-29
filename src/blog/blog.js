@@ -748,6 +748,7 @@ async function bIngestArticle(env, a, opt) {
   const idx = await bJSON(env, 'idx', []), cfg = await bJSON(env, 'cfg', {auto: false}), today = bKST(), log = [];
   const tp = {t: bClean(a.title, 70), cat: a.cat, kw: bClean(a.kw || a.title, 40), tools: Array.isArray(a.tools) ? a.tools : []};
   const v = bValidate(a, tp);
+  if (Array.isArray(a.tags) && a.tags.length) v.art.tags = a.tags.map(t => bClean(t, 20)).filter(Boolean).slice(0, 8);
   const intent = bIntentOf(tp, v.art);
   if (v.chars >= (intent === 'calc' ? 900 : intent === 'info' ? 1200 : 1500)) v.issues = v.issues.filter(x => !/^본문 /.test(x));
   v.flags = v.flags.filter(f => !/사람 확인 필요/.test(f) && !/^숫자\(금액/.test(f));
