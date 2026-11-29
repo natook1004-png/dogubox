@@ -11,9 +11,10 @@ const BLOG_MAX_POSTS = 400;
 const BLOG_PER_DAY = 2;
 // 2026-11-18 사용자 결정(점검15): 자동 글은 주 3편·하루 1편까지. 공개 기준 강화(3,000자·같은 제목 틀·상투어·확인 안 된 단정).
 const BLOG_WEEKLY = 3;
-const BLOG_PUB_MIN_CHARS = 3000;
+// 2026-11-29 사용자 결정: 자동 공개 분량 3,000자 → 2,500자(공백 제외). 숫자 글은 공식 출처가 있으면 예시 없이도 통과(quality.mjs bVerifyNumbers).
+const BLOG_PUB_MIN_CHARS = 2500;
 const BLOG_CLICHE = /(중요합니다|손쉽게|간편하게|다양한|효율적으로|효율적인|필수적|완벽하게|한눈에)/g;
-const BLOG_STYLE_RULE = '확인하지 않은 일을 단정하지 않는다(예: "채용 시스템이 자동으로 오류를 낸다" 대신 "제출처에 따라 열리지 않을 수 있다"). "중요합니다·손쉽게·간편하게·다양한·효율적" 같은 상투어는 글 전체에서 3번 이하. 다른 글과 같은 제목 틀("[서류명] PDF [작업] 방법")을 피하고, 이 주제에만 있는 상황·예시를 넣는다. 본문은 3,000자 이상.';
+const BLOG_STYLE_RULE = '확인하지 않은 일을 단정하지 않는다(예: "채용 시스템이 자동으로 오류를 낸다" 대신 "제출처에 따라 열리지 않을 수 있다"). "중요합니다·손쉽게·간편하게·다양한·효율적" 같은 상투어는 글 전체에서 3번 이하. 다른 글과 같은 제목 틀("[서류명] PDF [작업] 방법")을 피하고, 이 주제에만 있는 상황·예시를 넣는다. 본문은 3,000자 이상(공개 기준 2,500자).';
 function bWeeklyCap(env, cfg) { const n = parseInt((cfg && cfg.weekly) || (env && env.BLOG_WEEKLY_POSTS) || BLOG_WEEKLY, 10); return Number.isFinite(n) && n >= 1 && n <= 14 ? n : BLOG_WEEKLY; }
 function bWeekCount(idx, today) {
   const from = new Date(Date.parse(today + 'T00:00:00Z') - 6 * 86400e3).toISOString().slice(0, 10);
@@ -194,7 +195,7 @@ function bArticlePrompt(tp, today) {
     '8. ' + BLOG_STYLE_RULE,
     '', '[구성]', '- title: 45자 이내, 핵심 검색어로 시작', '- desc: 80~150자 요약 (검색결과 설명)',
     '- slug: 영문 소문자·숫자·하이픈 3~8단어 (예: merge-resident-registration-pdf)',
-    '- summary: 핵심 3줄 (각 60자 이내)', '- sections: 6~7개. 각 {h2, p:[문단 4개, 각 150~300자], steps:[선택, 순서가 있으면 3~6단계], tip:선택 한 문장, tool:선택 도구 slug}. 본문 전체(공백 제외) 3,000자 이상',
+    '- summary: 핵심 3줄 (각 60자 이내)', '- sections: 6~7개. 각 {h2, p:[문단 4개, 각 150~300자], steps:[선택, 순서가 있으면 3~6단계], tip:선택 한 문장, tool:선택 도구 slug}. 본문 전체(공백 제외) 3,000자 이상(공개 기준 2,500자)',
     '  첫 섹션은 "어떤 경우에 필요한가", 마지막 섹션은 "자주 하는 실수와 확인할 것"',
     '- faq: 3~5개 {q, a} (a는 60~200자)', '- tools: 연결할 도구 slug 1~3개 (아래 목록에서만)', '- sources: [{name, url}]',
     '- photo_queries: 무료 사진 검색용 영어 검색어 3개 (예: "office documents desk", "laptop paperwork"). 상황을 보여 주는 일반 장면. 상표·로고·글자·특정 인물 금지',
@@ -398,7 +399,7 @@ async function blogRun(env, opt = {}) {
     const promptFn = String(env.BLOG_CAPTURE || '') === '1' ? bArticlePromptCapture : bArticlePrompt;
     let r = await bGemini(env, promptFn(tp, today), log);
     let v = bValidate(bParseJSON(r.text), tp);
-    // 기준 미달이거나 자동 공개 분량(3,000자)에 못 미치면 1번만 다시 쓴다 (미달 항목을 알려 주고). 더 나아졌을 때만 바꾼다
+    // 기준 미달이거나 자동 공개 분량(2,500자)에 못 미치면 1번만 다시 쓴다 (미달 항목을 알려 주고). 더 나아졌을 때만 바꾼다
     const short = v.chars < BLOG_PUB_MIN_CHARS ? ['본문 ' + v.chars + '자(공개는 ' + BLOG_PUB_MIN_CHARS + '자 이상 — 섹션 6~7개, 문단 4개씩)'] : [];
     if (v.issues.length || short.length) {
       const why = v.issues.concat(short);
