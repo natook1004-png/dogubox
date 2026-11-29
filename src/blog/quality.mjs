@@ -299,7 +299,9 @@ export function bVerifyNumbers(art) {
   const numeric = bHasMoney(text) || (art && art.cat === '경제');
   const examples = Array.isArray(art && art.examples) ? art.examples : [];
   if (!numeric) return {ok: true, note: '숫자 검증 대상 아님'};
-  if (bHasMoney(text) && !examples.length) return {ok: false, note: '금액·요율이 있는데 검증용 예시가 없음'};
+  // 2026-11-29 사용자 결정: 계산 예시가 없어도 공식 출처(go.kr 등, bValidate가 이미 걸러 낸 주소)가 있으면 통과. 예시가 있으면 그대로 계산을 맞춰 본다.
+  const official = (Array.isArray(art && art.sources) ? art.sources : []).filter(x => x && /^https:\/\//.test(String(x.url || ''))).length;
+  if (bHasMoney(text) && !examples.length) return official ? {ok: true, note: '계산 예시 없음 — 공식 출처 ' + official + '개로 확인'} : {ok: false, note: '금액·요율이 있는데 검증용 예시도 공식 출처도 없음'};
   if (!examples.length) return {ok: true, note: '금액 표현 없음'};
   const fails = [];
   for (const ex of examples) {

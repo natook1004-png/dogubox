@@ -63,7 +63,10 @@ test('숫자 검증은 틀릴 때만 실패한다', () => {
   assert.equal(bVerifyNumbers(bad).ok, false);
   const noExample = goodArt();
   noExample.examples = [];
-  assert.equal(bVerifyNumbers(noExample).ok, false);
+  noExample.sources = [];
+  assert.equal(bVerifyNumbers(noExample).ok, false, '예시도 출처도 없으면 실패');
+  noExample.sources = [{name: '국세청', url: 'https://www.nts.go.kr/'}];
+  assert.equal(bVerifyNumbers(noExample).ok, true, '공식 출처가 있으면 예시 없이 통과(2026-11-29)');
   const plain = {title: 'PDF 합치기 상황', desc: '서류 여러 장을 하나로 합칩니다.', summary: ['합칩니다'], sections: [], faq: [], cat: 'PDF·문서', examples: []};
   assert.equal(bVerifyNumbers(plain).ok, true);
   assert.deepEqual(bCalcVatIn(11000), {sup: 10000, tax: 1000});
