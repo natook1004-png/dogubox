@@ -927,5 +927,87 @@
 1,
 1
 ]
+},
+"2026-11-28": {
+"/": [
+3,
+2
+],
+"/about/": [
+1,
+0
+],
+"/blog/": [
+3,
+2
+],
+"/blog/c/documents/": [
+1,
+0
+],
+"/blog/c/money/": [
+1,
+0
+],
+"/blog/labor-contract-2027-guide/": [
+6,
+5
+],
+"/dojang/": [
+1,
+1
+],
+"/excel-to-pdf/": [
+3,
+3
+],
+"/forms/": [
+1,
+0
+],
+"/labor-contract/": [
+1,
+0
+],
+"/ledger/": [
+1,
+0
+],
+"/licenses/": [
+1,
+0
+],
+"/pdf-sign/": [
+1,
+1
+],
+"/privacy/": [
+1,
+0
+],
+"/qna/": [
+1,
+0
+],
+"/quotation/": [
+1,
+1
+],
+"/realtime/": [
+1,
+0
+],
+"/search/": [
+1,
+0
+],
+"/terms/": [
+1,
+0
+],
+"/tools/": [
+1,
+0
+]
 }
 }

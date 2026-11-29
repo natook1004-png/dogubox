@@ -78,7 +78,13 @@
 }
 },
 {
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": -0.2,
+"sample": 0.0,
+"site": 0.25
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -94,7 +100,13 @@
 "site": 1.0
 },
 "early": "미측정(표본 적음)",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": -0.529,
+"sample": 0.0,
+"site": 1.125
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -3706,7 +3718,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -3716,7 +3734,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-19",
 "new": false,
 "page": "/attend/",
@@ -3757,7 +3781,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "나빠짐",
 "imp28": null,
 "imp3": {
@@ -3767,7 +3797,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-19",
 "new": false,
 "page": "/labor-contract/",
@@ -3807,7 +3843,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "나빠짐",
 "imp28": null,
 "imp3": {
@@ -3817,7 +3859,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-19",
 "new": false,
 "page": "/ledger/",
@@ -3873,7 +3921,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "나빠짐",
 "imp28": null,
 "imp3": {
@@ -3883,7 +3937,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-19",
 "new": false,
 "page": "/photo-sheet/",
@@ -3924,7 +3984,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -3934,7 +4000,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-19",
 "new": false,
 "page": "/purchase-order/",
@@ -3974,7 +4046,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -3984,7 +4062,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-19",
 "new": false,
 "page": "/qna/",
@@ -4023,7 +4107,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -4033,7 +4123,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-19",
 "new": false,
 "page": "/quotation/",
@@ -4073,7 +4169,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -4083,7 +4185,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.5,
+"sample": 0.0,
+"site": 1.0
+},
 "merged": "2026-11-19",
 "new": false,
 "page": "/transaction-statement/",
@@ -4200,11 +4308,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "미측정(표본 적음)",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-23",
 "new": false,
@@ -4231,11 +4351,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "나빠짐",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-23",
 "new": false,
@@ -4264,11 +4396,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "미측정(표본 적음)",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-23",
 "new": false,
@@ -4297,11 +4441,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "미측정(표본 적음)",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-23",
 "new": false,
@@ -4330,11 +4486,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "나빠짐",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-23",
 "new": false,
@@ -4363,11 +4531,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "미측정(표본 적음)",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-23",
 "new": false,
@@ -4396,11 +4576,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "미측정(표본 적음)",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-23",
 "new": false,
@@ -4429,11 +4621,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "미측정(표본 적음)",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-23",
 "new": false,
@@ -4462,11 +4666,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "미측정(표본 적음)",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-23",
 "new": false,
@@ -4495,11 +4711,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "미측정(표본 적음)",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-23",
 "new": false,
@@ -4528,11 +4756,23 @@
 },
 {
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "미측정(표본 적음)",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.7,
+"sample": 0.0,
+"site": 2.333
+},
 "imp7": null,
 "merged": "2026-11-23",
 "new": false,
@@ -4563,7 +4803,7 @@
 "clk28": null,
 "clk3": null,
 "clk7": null,
-"early": "측정 대기",
+"early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": null,
 "imp7": null,
@@ -4581,14 +4821,20 @@
 ],
 "verdict": "측정 대기",
 "views28": null,
-"views3": null,
+"views3": {
+"after": 9.3,
+"before": 0,
+"lift": 8.998,
+"sample": 9.333333333333334,
+"site": 0.034
+},
 "views7": null
 },
 {
 "clk28": null,
 "clk3": null,
 "clk7": null,
-"early": "측정 대기",
+"early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": null,
 "imp7": null,
@@ -4606,7 +4852,13 @@
 ],
 "verdict": "측정 대기",
 "views28": null,
-"views3": null,
+"views3": {
+"after": 4.7,
+"before": 0,
+"lift": 4.331,
+"sample": 4.666666666666667,
+"site": 0.063
+},
 "views7": null
 },
 {
@@ -4675,6 +4927,57 @@
 "title": "도구박스 UX 4건: 도구 개수 통일·근로계약서 서명 미리보기·도장 바로",
 "types": [
 "기타"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-28",
+"new": false,
+"page": "/blog/",
+"pr": 198,
+"prs": [
+196,
+197,
+198
+],
+"title": "[도구박스] 블로그 초안 자동 등록 /api/blog/ingest + M / 블로그: 본문 HTML 글 목차·빈 요약/FAQ 칸 정리 (#193 글) / 블로그 ingest 품질 검사 적용 + Gemini JSON 초안 규격",
+"types": [
+"SEO",
+"블로그"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-29",
+"new": false,
+"page": "/blog/",
+"pr": 199,
+"prs": [
+199
+],
+"title": "블로그 매일 글 공개 기준 통과율 올리기 + 노출 검색어로 주제 고르기",
+"types": [
+"블로그"
 ],
 "verdict": "측정 대기",
 "views28": null,

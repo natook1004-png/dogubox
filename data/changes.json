@@ -1410,6 +1410,64 @@
 "블로그"
 ]
 },
+"196": {
+"files": 5,
+"merged": "2026-11-28",
+"n": 196,
+"new": [],
+"owner": "claude",
+"pages": [
+"*",
+"/blog/"
+],
+"title": "[도구박스] 블로그 초안 자동 등록 /api/blog/ingest + Merge 시 자동 호출 (#195)",
+"types": [
+"블로그"
+]
+},
+"197": {
+"files": 1,
+"merged": "2026-11-28",
+"n": 197,
+"new": [],
+"owner": "claude",
+"pages": [
+"/blog/"
+],
+"title": "블로그: 본문 HTML 글 목차·빈 요약/FAQ 칸 정리 (#193 글)",
+"types": [
+"블로그",
+"SEO"
+]
+},
+"198": {
+"files": 6,
+"merged": "2026-11-28",
+"n": 198,
+"new": [],
+"owner": "claude",
+"pages": [
+"/blog/"
+],
+"title": "블로그 ingest 품질 검사 적용 + Gemini JSON 초안 규격",
+"types": [
+"블로그"
+]
+},
+"199": {
+"files": 4,
+"merged": "2026-11-29",
+"n": 199,
+"new": [],
+"owner": "claude",
+"pages": [
+"/blog/"
+],
+"title": "블로그 매일 글 공개 기준 통과율 올리기 + 노출 검색어로 주제 고르기",
+"types": [
+"블로그"
+]
+},
 "2": {
 "files": 4,
 "merged": "2026-10-23",
