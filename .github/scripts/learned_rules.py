@@ -24,8 +24,12 @@ def data_rules():
     for r in L.get('rules', []):
         if r.get('measured', 0) < 10 or r.get('median_lift') is None: continue
         pct = round(r['median_lift'] * 100)
-        act = '계속 우선한다' if r['score'] > 0.05 else ('효과가 확인될 때까지 줄이고 원인을 본다' if r['score'] < -0.05 else '효과 판단 보류, 다른 작업과 같이 본다')
-        out.append({'tag': '숫자', 'if': f"'{r['type']}' 작업을 할 때", 'then': f"{act} (측정 {r['measured']}건, 중앙 변화 {pct:+d}%, 좋아짐 {r['good']}·나빠짐 {r['bad']})", 'src': '학습 루프', 'date': L.get('updated', '')})
+        g = r.get('measured_google', 0)
+        if g < 10:  # 구글 근거가 10건 미만이면 CF(시험 방문 섞임) 신호뿐 → 늘리거나 줄이는 규칙으로 만들지 않는다
+            act = '효과 판단 보류(구글 근거 부족, CF 신호뿐)'
+        else:
+            act = '계속 우선한다' if r['score'] > 0.05 else ('효과가 확인될 때까지 줄이고 원인을 본다' if r['score'] < -0.05 else '효과 판단 보류, 다른 작업과 같이 본다')
+        out.append({'tag': '숫자', 'if': f"'{r['type']}' 작업을 할 때", 'then': f"{act} (측정 {r['measured']}건·구글 {g}건, 중앙 변화 {pct:+d}%, 좋아짐 {r['good']}·나빠짐 {r['bad']})", 'src': '학습 루프', 'date': L.get('updated', '')})
     return out[:8]
 
 

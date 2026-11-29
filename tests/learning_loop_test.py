@@ -22,7 +22,7 @@ for i in range(40):
     d = (base + dt.timedelta(days=i)).isoformat()
     after = i > 15
     cf[d] = {'/a/': [30 if after else 10, 5], '/b/': [100, 50], '/c/': [2, 1], '/z/': [500, 100]}
-    gsc[d] = {'/a/': [20, 0, 8.0], '/b/': [5, 1, 3.0]}
+    gsc[d] = {'/a/': [60 if after else 20, 0, 8.0], '/b/': [5, 1, 3.0]}
 changes = {'1': {'n': 1, 'title': '계산기 새로', 'merged': (base + dt.timedelta(days=15)).isoformat(), 'types': ['계산기'], 'pages': ['/a/'], 'new': []},
            '2': {'n': 2, 'title': '화면 수정', 'merged': (base + dt.timedelta(days=15)).isoformat(), 'types': ['화면'], 'pages': ['/b/'], 'new': []},
            '3': {'n': 3, 'title': '블로그', 'merged': (base + dt.timedelta(days=15)).isoformat(), 'types': ['블로그'], 'pages': ['/c/'], 'new': []},
@@ -41,4 +41,20 @@ cands = ll.ctr_candidates(gsc, base + dt.timedelta(days=39))
 ok(any(c['page'] == '/a/' for c in cands) and not any(c['page'] == '/b/' for c in cands), '노출 많고 클릭 0인 페이지만 후보')
 md = ll.write_md(rules, list(eff.values()), cands, 'test', [])
 ok('작업 종류별 효과' in md and '| 계산기 |' in md, '요약 문서 생성')
+
+# 구글 노출로 판정 가능하면 구글이 근거, 아니면 CF(신호)
+ok(eff[1]['basis'] == '구글', '구글 노출 20/일 → 구글 근거 ' + eff[1]['basis'])
+g2 = {d: {'/a/': [0, 0, 0.0]} for d in gsc}
+e2 = {e['pr']: e for e in ll.measure(changes, g2, cf)}
+ok(e2[1]['basis'] == 'CF' and e2[1]['verdict'] == '효과 있음', '구글 노출 0 → CF 근거로 판정 ' + e2[1]['basis'])
+r2 = ll.learn(list(e2.values()))
+ok(all(r['measured_google'] == 0 for r in r2), '구글 근거 수 0으로 집계')
+# 구글은 그대로인데 CF만 3배 → 구글 근거로 '효과 없음' (시험 방문이 판정을 끌지 않게)
+g3 = {d: {'/a/': [20, 0, 8.0], '/b/': [20, 1, 3.0], '/z/': [50, 0, 5.0]} for d in gsc}
+e3 = {e['pr']: e for e in ll.measure(changes, g3, cf)}
+ok(e3[1]['basis'] == '구글' and e3[1]['verdict'] == '변화 없음', 'CF만 늘고 구글 그대로 → 구글 판정 변화 없음 ' + e3[1]['verdict'])
+wk = ll.weekly(gsc, cf)
+ok(len(wk) == 8 and wk[0]['src'] == '구글' and wk[0]['imp'] == 7 * 65 and wk[4]['views'] == 7 * 632, '주간 추이 4주 × 2출처 ' + str(wk[0]))
+md2 = ll.write_md(r2, list(e2.values()), [], 'test', ['운영실 숫자 저장: 이번 달 노출 1, 방문 2'], ll.weekly(g2, cf))
+ok('구글 노출 표본 부족' in md2 and '(신호)' in md2 and '주간 추이' in md2 and '수집·저장 상태' in md2, '구글 표본 부족 경고·CF 신호 표시·주간 추이')
 print('실패 %d' % fails if fails else '모두 통과'); sys.exit(1 if fails else 0)

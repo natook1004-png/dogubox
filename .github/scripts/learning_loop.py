@@ -249,6 +249,13 @@ def verdict(m):
     return '변화 없음'
 
 
+JUDGED = ('효과 있음', '나빠짐', '변화 없음')
+
+
+def basis_metric(e):
+    return e['imp7'] if e.get('basis') == '구글' else e['views7']
+
+
 def measure(changes, gsc, cf):
     """같은 날 같은 페이지를 바꾼 PR은 하나의 사건으로 묶는다(결과를 여러 번 세지 않게).
     사이트 전체만 바꾼 PR('*')은 비교군이 없어 학습에서 뺀다."""
@@ -267,7 +274,11 @@ def measure(changes, gsc, cf):
                 for n in (3, 7, 28):
                     m = lift(daily, p, merged, n, idx)
                     row[f'{key}{n}'] = m
-            main = row['views7'] or row['imp7']
+            # 구글 노출로 판정할 수 있으면 구글을 쓴다(운영자·AI 시험 방문이 섞이지 않음). 아니면 Cloudflare 페이지 보기 = '신호'
+            if verdict(row['imp7']) in JUDGED:
+                row['basis'], main = '구글', row['imp7']
+            else:
+                row['basis'], main = 'CF', row['views7']
             row['verdict'] = verdict(main)
             row['early'] = verdict(row['views3'])
             out.append(row)
@@ -279,11 +290,12 @@ def learn(effects):
     by = {}
     for e in effects:
         for t in e['types']:
-            s = by.setdefault(t, {'n': 0, 'measured': 0, 'good': 0, 'bad': 0, 'lifts': []})
+            s = by.setdefault(t, {'n': 0, 'measured': 0, 'google': 0, 'good': 0, 'bad': 0, 'lifts': []})
             s['n'] += 1
-            m = e['views7'] or e['imp7']
-            if e['verdict'] in ('효과 있음', '나빠짐', '변화 없음'):
+            m = basis_metric(e)
+            if e['verdict'] in JUDGED:
                 s['measured'] += 1
+                s['google'] += e.get('basis') == '구글'
                 s['lifts'].append(max(-1.0, min(3.0, m['lift'])))  # 한 건이 평균을 끌고 가지 않게 -100%~+300%로 자름
                 s['good'] += e['verdict'] == '효과 있음'
                 s['bad'] += e['verdict'] == '나빠짐'
@@ -293,7 +305,7 @@ def learn(effects):
         med = ls[len(ls) // 2] if ls else None
         # 표본이 적을수록 0 쪽으로 당긴 점수(빠르게 배우되 한두 건에 휘둘리지 않게)
         score = round(med * len(ls) / (len(ls) + 3), 3) if ls else 0  # 중앙값 × 표본 가중
-        rules.append({'type': t, 'changes': s['n'], 'measured': s['measured'], 'good': s['good'], 'bad': s['bad'], 'median_lift': med, 'score': score})
+        rules.append({'type': t, 'changes': s['n'], 'measured': s['measured'], 'measured_google': s['google'], 'good': s['good'], 'bad': s['bad'], 'median_lift': med, 'score': score})
     rules.sort(key=lambda r: -r['score'])
     return rules
 
@@ -314,21 +326,48 @@ def ctr_candidates(gsc, end, days=28):
     return sorted(out, key=lambda x: -x['imp'])[:10]
 
 
-def write_md(rules, effects, cands, cover, notes):
+def weekly(gsc, cf, weeks=4):
+    """마지막 자료일부터 7일씩 거꾸로: 구글 노출·클릭, Cloudflare 보기·방문. 자료가 하루라도 없으면 None(미측정)."""
+    out = []
+    for src, daily, keys in (('구글', gsc, ('imp', 'clk')), ('CF', cf, ('views', 'visits'))):
+        if not daily:
+            continue
+        end = dt.date.fromisoformat(max(daily))
+        for w in range(weeks):
+            e = end - dt.timedelta(days=7 * w)
+            s = e - dt.timedelta(days=6)
+            row = {'src': src, 'start': s.isoformat(), 'end': e.isoformat()}
+            for i, k in enumerate(keys):
+                row[k] = window_sum(daily, '*', s, e, i)
+            out.append(row)
+    return out
+
+
+def write_md(rules, effects, cands, cover, notes, weeks=None):
     L = ['# 도구박스 학습 기록 (자동)', '', f'갱신: {dt.datetime.now(KST):%Y-%m-%d %H:%M} KST · 자료: {cover}', '']
     L += ['## 작업 종류별 효과 (Merge 전 7일 vs 뒤 7일, 사이트 전체 변화로 보정)', '',
-          '| 종류 | 작업 | 측정됨 | 효과 있음 | 나빠짐 | 중앙 변화 | 점수 |', '|---|---|---|---|---|---|---|']
+          '| 종류 | 작업 | 측정됨 | 그중 구글 | 효과 있음 | 나빠짐 | 중앙 변화 | 점수 |', '|---|---|---|---|---|---|---|---|']
     for r in rules:
-        L.append(f"| {r['type']} | {r['changes']} | {r['measured']} | {r['good']} | {r['bad']} | {'미측정' if r['median_lift'] is None else format(r['median_lift'], '+.0%')} | {r['score']:+.2f} |")
+        L.append(f"| {r['type']} | {r['changes']} | {r['measured']} | {r.get('measured_google', 0)} | {r['good']} | {r['bad']} | {'미측정' if r['median_lift'] is None else format(r['median_lift'], '+.0%')} | {r['score']:+.2f} |")
     L += ['', '작업 = 같은 날 같은 페이지를 바꾼 PR을 묶은 사건 수. 점수 = 중앙 변화 × 측정 수/(측정 수+3): 표본이 적으면 0 쪽으로 당김.',
           '전 7일 페이지 보기가 5 미만이면 미측정(새로 생긴 흐름). 사이트 전체만 바꾼 PR은 비교군이 없어 뺌.',
-          '주의: Cloudflare 페이지 보기에는 운영자·AI 시험 방문도 섞여 있다(특히 /ledger/). 구글 노출 쪽 결과를 더 믿을 것.', '']
-    rec = sorted([e for e in effects if e['verdict'] in ('효과 있음', '나빠짐')], key=lambda e: -abs((e['views7'] or e['imp7'])['lift']))[:12]
+          '판정 근거: 구글 노출로 판정할 수 있으면 구글, 아니면 Cloudflare 페이지 보기(CF). CF에는 운영자·AI 시험 방문이 섞여 있어(특히 /ledger/) CF만으로 난 판정은 **신호**로만 본다.', '']
+    g28 = sum(r['imp'] or 0 for r in (weeks or []) if r['src'] == '구글')
+    if weeks and g28 < 100:
+        L += [f'> 구글 노출 표본 부족: 최근 4주 노출 {g28}회. 이 표의 판정은 거의 전부 CF 신호다. 확정 규칙으로 쓰지 말 것.', '']
+    if weeks:
+        L += ['## 주간 추이 (마지막 자료일부터 7일씩)', '', '| 출처 | 기간 | 노출/보기 | 클릭/방문 |', '|---|---|---|---|']
+        for r in weeks:
+            a, b = (r['imp'], r['clk']) if r['src'] == '구글' else (r['views'], r['visits'])
+            L.append(f"| {r['src']} | {r['start'][5:]}~{r['end'][5:]} | {'미측정' if a is None else a} | {'미측정' if b is None else b} |")
+        L.append('')
+    rec = sorted([e for e in effects if e['verdict'] in ('효과 있음', '나빠짐')], key=lambda e: -abs(basis_metric(e)['lift']))[:12]
     if rec:
-        L += ['## 효과가 뚜렷했던 작업', '', '| PR | 날짜 | 페이지 | 판정 | 변화 | 전→후(7일) |', '|---|---|---|---|---|---|']
+        L += ['## 효과가 뚜렷했던 작업', '', '| PR | 날짜 | 페이지 | 판정 | 근거 | 변화 | 전→후(7일) |', '|---|---|---|---|---|---|---|']
         for e in rec:
-            m = e['views7'] or e['imp7']
-            L.append(f"| {', '.join('#' + str(x) for x in e['prs'][:4])} {e['title'][:40]} | {e['merged']} | {e['page']} | {e['verdict']} | {m['lift']:+.0%} | {m['before']}→{m['after']} |")
+            m = basis_metric(e)
+            v = e['verdict'] if e.get('basis') == '구글' else e['verdict'] + '(신호)'
+            L.append(f"| {', '.join('#' + str(x) for x in e['prs'][:4])} {e['title'][:40]} | {e['merged']} | {e['page']} | {v} | {e.get('basis', 'CF')} | {m['lift']:+.0%} | {m['before']}→{m['after']} |")
         L.append('')
     early = [e for e in effects if e['verdict'] == '측정 대기' and e['early'] not in ('측정 대기',)]
     if early:
@@ -342,7 +381,7 @@ def write_md(rules, effects, cands, cover, notes):
             L.append(f"| {c['page']} | {c['imp']} | {c['clk']} | {c['pos']} |")
         L.append('')
     if notes:
-        L += ['## 측정 못 한 것', ''] + ['- ' + n for n in notes] + ['']
+        L += ['## 수집·저장 상태', ''] + ['- ' + n for n in notes] + ['']
     return '\n'.join(L)
 
 
@@ -396,8 +435,9 @@ def main():
     save('cf_path_daily.json', cf)
     save('changes.json', changes)
     save('effects.json', effects)
-    save('learning.json', {'updated': today.isoformat(), 'cover': cover, 'rules': rules, 'ctr_candidates': cands, 'notes': notes})
-    md = write_md(rules, effects, cands, cover, notes)
+    weeks = weekly(gsc, cf)
+    save('learning.json', {'updated': today.isoformat(), 'cover': cover, 'rules': rules, 'ctr_candidates': cands, 'weekly': weeks, 'notes': notes})
+    md = write_md(rules, effects, cands, cover, notes, weeks)
     with open(os.path.join(DATA, 'LEARNING.md'), 'w', encoding='utf-8') as f:
         f.write(md)
     print(md)
