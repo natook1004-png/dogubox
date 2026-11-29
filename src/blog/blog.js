@@ -22,6 +22,13 @@ function bWeekCount(idx, today) {
 }
 // 제목 틀: 'PDF' 뒤의 작업 말이 기존 공개 글과 같으면 같은 틀로 본다 (서류 이름만 바꾼 글 방지)
 function bTitleFrame(t) { const m = String(t || '').replace(/\s+/g, ' ').match(/PDF\s*(.*)$/i); return m ? m[1].replace(/[^가-힣a-z0-9]/gi, '') : ''; }
+// 같은 제목 틀(예: "[서류명] PDF 용량 줄이기")의 공개 글이 있으면 그 제목을 돌려준다 (bPubGate 와 같은 기준)
+function bFrameClash(title, idx) {
+  const fr = bTitleFrame(title);
+  if (!fr || fr.length < 4) return '';
+  const same = (idx || []).find(x => x.status === 'pub' && x.title !== title && bTitleFrame(x.title) && bSim(bTitleFrame(x.title), fr) >= 0.6);
+  return same ? String(same.title) : '';
+}
 function bPubGate(art, chars, idx) {
   const why = [];
   if ((chars || 0) < BLOG_PUB_MIN_CHARS) why.push('본문 ' + (chars || 0) + '자(자동 공개는 ' + BLOG_PUB_MIN_CHARS + '자 이상)');
@@ -29,7 +36,7 @@ function bPubGate(art, chars, idx) {
   const cl = (text.match(BLOG_CLICHE) || []).length;
   if (cl > 3) why.push('상투어 ' + cl + '번(3번까지)');
   const fr = bTitleFrame(art.title);
-  if (fr && fr.length >= 4) { const same = (idx || []).find(x => x.status === 'pub' && x.title !== art.title && bTitleFrame(x.title) && bSim(bTitleFrame(x.title), fr) >= 0.6); if (same) why.push('같은 제목 틀: ' + String(same.title).slice(0, 30)); }
+  if (fr && fr.length >= 4) { const same = bFrameClash(art.title, idx); if (same) why.push('같은 제목 틀: ' + same.slice(0, 30)); }
   return why;
 }
 const BLOG_CAT_SLUG = {'서류·민원': 'documents', 'PDF·문서': 'pdf', '사진·이미지': 'photo', '온라인 판매': 'seller', '경제': 'money'};
@@ -402,6 +409,17 @@ async function blogRun(env, opt = {}) {
         const v2 = bValidate(bParseJSON(r2.text), tp);
         if (v2.issues.length < v.issues.length || (v2.issues.length === v.issues.length && v2.chars > v.chars)) { r = r2; v = v2; }
       } catch (e) { log.push('재작성 실패: ' + String(e).slice(0, 80)); }
+    }
+    // 2026-11-29 사장님 "제목재작성": 공개 글과 제목 틀이 같으면 1번 다시 쓴다(제목 틀만 바꾸라고 알려 줌). 틀이 달라지고 미달이 늘지 않을 때만 바꾼다
+    const clash = bFrameClash(v.art.title, idx);
+    if (clash) {
+      log.push('같은 제목 틀(' + clash.slice(0, 30) + ') → 다시 씀');
+      try {
+        const r3 = await bGemini(env, promptFn(tp, today) + '\n\n[제목 틀이 이미 공개된 글 "' + clash.slice(0, 60) + '"과 같다. "[서류·대상] PDF [작업] 방법/가이드" 모양을 쓰지 말고, 이 주제에만 있는 상황·대상·문제로 시작하는 다른 모양의 제목으로 처음부터 다시 작성한다(예: "청약 서류 제출 전 확인할 것: …", "…가 안 될 때"). 다른 기준은 그대로 지킨다.]', log);
+        const v3 = bValidate(bParseJSON(r3.text), tp);
+        if (!bFrameClash(v3.art.title, idx) && v3.issues.length <= v.issues.length && v3.chars >= Math.min(v.chars, BLOG_PUB_MIN_CHARS)) { r = r3; v = v3; log.push('제목 다시 씀: ' + String(v.art.title).slice(0, 40)); }
+        else log.push('제목 재작성 결과가 더 낫지 않음 → 처음 글 유지');
+      } catch (e) { log.push('제목 재작성 실패: ' + String(e).slice(0, 80)); }
     }
     const dupT = bDup(v.art.title, idx.filter(x => x.status !== 'trash').map(x => x.title), []);
     if (dupT) { await bPut(env, 'topics', q.slice(1)); throw new Error('기존 글과 제목 겹침 → 이 주제 건너뜀 (' + dupT + ')'); }
