@@ -160,7 +160,13 @@
 },
 {
 "basis": "CF",
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": -0.2,
+"sample": 0.0,
+"site": 0.25
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -176,7 +182,13 @@
 "site": 1.0
 },
 "early": "미측정(표본 적음)",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": -0.529,
+"sample": 0.0,
+"site": 1.125
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -270,7 +282,13 @@
 "기타"
 ],
 "verdict": "미측정(표본 적음)",
-"views28": null,
+"views28": {
+"after": 2.5,
+"before": 0,
+"lift": -0.244,
+"sample": 2.5,
+"site": 3.63
+},
 "views3": {
 "after": 0.0,
 "before": 0,
@@ -4322,7 +4340,7 @@
 "types": [
 "수정"
 ],
-"verdict": "측정 대기",
+"verdict": "나빠짐",
 "views28": null,
 "views3": {
 "after": 7.0,
@@ -4331,7 +4349,13 @@
 "sample": 32.0,
 "site": -0.383
 },
-"views7": null
+"views7": {
+"after": 6.0,
+"before": 25,
+"lift": -0.78,
+"sample": 31.0,
+"site": 0.222
+}
 },
 {
 "basis": "CF",
@@ -4365,7 +4389,7 @@
 "types": [
 "수정"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -4374,7 +4398,13 @@
 "sample": 0.0,
 "site": -0.462
 },
-"views7": null
+"views7": {
+"after": 2.0,
+"before": 0,
+"lift": 2.087,
+"sample": 2.0,
+"site": -0.028
+}
 },
 {
 "basis": "CF",
@@ -4949,7 +4979,7 @@
 "clk28": null,
 "clk3": null,
 "clk7": null,
-"early": "측정 대기",
+"early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": null,
 "imp7": null,
@@ -4966,7 +4996,13 @@
 ],
 "verdict": "측정 대기",
 "views28": null,
-"views3": null,
+"views3": {
+"after": 2.3,
+"before": 0,
+"lift": 2.434,
+"sample": 2.3333333333333335,
+"site": -0.029
+},
 "views7": null
 },
 {
@@ -5069,6 +5105,31 @@
 "title": "블로그 매일 글 공개 기준 통과율 올리기 + 노출 검색어로 주제 고르기 / [도구박스] 블로그 ingest Bearer 인증·글 필드 그대로 받기 / 블로그: 제목 틀 겹치면 1번 다시 쓰기 외 1건",
 "types": [
 "블로그"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-11-30",
+"new": false,
+"page": "/blog/",
+"pr": 204,
+"prs": [
+204
+],
+"title": "[도구박스] 매일 글: 출처 있는 숫자 글 자동 공개(기존 경로 누락 수",
+"types": [
+"수정"
 ],
 "verdict": "측정 대기",
 "views28": null,
