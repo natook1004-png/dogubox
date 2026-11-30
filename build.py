@@ -175,6 +175,10 @@ LEGAL = [('about', '도구박스 소개', '도구박스 운영자(바르고오�
 
 
 SEO = json.loads((ROOT / 'seo.json').read_text(encoding='utf-8'))
+_contact_page = (SEO.get('pages') or {}).get('contact') or {}
+if not str(_contact_page.get('title') or '').strip() or not str(_contact_page.get('desc') or '').strip():
+    raise SystemExit('seo.json pages.contact 에 title 과 desc 가 필요합니다')
+LEGAL.append(('contact', _contact_page['title'].strip(), _contact_page['desc'].strip()))
 ORIGIN = 'https://' + site['primaryHost']
 OG = ORIGIN + '/og.png'
 HUB_OF = {h['cat']: h for h in SEO['hubs']}
@@ -226,7 +230,7 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
 {body}
 </main>
 <footer><div class="in">{foot or FOOT_DEFAULT} · {html.escape(site['name'])} · 운영 {html.escape(site.get('operator', ''))}
-<nav><a href="/about/">소개·문의</a><a href="/blog/">블로그</a><a href="/qna/">Q&amp;A</a><a href="/privacy/"><b>개인정보처리방침</b></a><a href="/terms/">이용약관</a><a href="/licenses/">오픈소스 고지</a></nav></div></footer>
+<nav><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/blog/">블로그</a><a href="/qna/">Q&amp;A</a><a href="/privacy/"><b>개인정보처리방침</b></a><a href="/terms/">이용약관</a><a href="/licenses/">오픈소스 고지</a></nav></div></footer>
 <script src="/assets/search.js?v={ASSET_VER['search.js']}" defer></script><script>(function(){{var h=document.querySelector('.yh-top'),d=document.documentElement;function s(){{if(h)d.style.scrollPaddingTop=(h.offsetHeight+8)+'px'}}s();addEventListener('resize',s);var id=location.hash.slice(1);if(id&&/^[\w-]+$/.test(id)){{var t=document.getElementById(id);if(t)t.scrollIntoView()}}}})()</script>{tail}{LANG_JS}</body></html>
 """
 
@@ -784,7 +788,15 @@ pages['/forms/download/'] = page(f'서식 자료실 — 빈 양식 무료 다운
 for slug, title, desc in LEGAL:
     frag = fill_counts((ROOT / 'legal' / f'{slug}.html').read_text(encoding='utf-8'))
     body = f'<div class="yh-head"><h1>{html.escape(title)}</h1></div><div class="yh-after">{frag}</div>'
-    pages[f'/{slug}/'] = page(f'{title} | {site["name"]}', fill_counts(desc), body, f'/{slug}/', kind='doc')
+    extra = None
+    if slug == 'contact':
+        _mail_m = re.search(r'href="mailto:([^"?]+)"', frag)
+        mail = _mail_m.group(1) if _mail_m else ''
+        extra = [{"@context": "https://schema.org", "@type": "ContactPage", "name": title,
+                  "description": fill_counts(desc), "url": ORIGIN + '/contact/', "inLanguage": "ko",
+                  "mainEntity": {"@type": "Organization", "name": site.get('operator') or site['name'],
+                                 "url": ORIGIN + '/', "email": mail}}]
+    pages[f'/{slug}/'] = page(f'{title} | {site["name"]}', fill_counts(desc), body, f'/{slug}/', kind='doc', extra_ld=extra)
 
 # 실시간 분석 (/realtime/) — 허브 + 블로그 키워드 분석. 데이터는 /api/kw (NAVER API HUB + 네이버 검색광고 API)에서 받음
 RT_FOOT = '무료 도구는 브라우저 안에서 동작하며 파일·글을 서버로 보내지 않습니다. 실시간 분석은 입력한 키워드만 네이버 API 조회에 사용합니다.'
@@ -959,7 +971,7 @@ def _scat(p):
     if seg in ('forms',) or seg in FORM_CORE: return 'form'
     if seg in ('keyword', 'realtime'): return 'kw'
     if seg in ('guide', 'blog', 'qna'): return 'guide'
-    if seg in ('about', 'privacy', 'terms', 'licenses', 'search'): return 'etc'
+    if seg in ('about', 'privacy', 'terms', 'licenses', 'search', 'contact'): return 'etc'
     return 'tool'
 _LANGP = tuple('/' + l + '/' for l in ('en', 'ja', 'zh-cn', 'zh-tw', 'es', 'pt', 'id', 'hi'))
 SIDX = []
@@ -971,7 +983,7 @@ for _p, _h in pages.items():
     _slug = _p.strip('/')
     _t = BYSLUG0.get(_slug)
     _short = _t['short'] if _t else re.split(r'\s+[—–-]\s+', _title)[0]
-    _kw = ' '.join(SEO['tools'].get(_slug, {}).get('kw', [])) + ' ' + _title + ((' ' + _t['title']) if _t else '')
+    _kw = ' '.join(SEO['tools'].get(_slug, {}).get('kw', [])) + ' ' + ' '.join((SEO.get('pages') or {}).get(_slug, {}).get('kw', [])) + ' ' + _title + ((' ' + _t['title']) if _t else '')
     SIDX.append({'u': _p, 't': _short, 'd': html.unescape(_md.group(1) if _md else '')[:90], 'c': _scat(_p), 'k': _kw.strip(),
                  'w': 3 if _slug in ('ledger', 'quotation', 'pdf-merge', 'forms', 'tools', 'realtime') else 0})
 for _u, _tt, _dd, _kk in [('/qna/', 'Q&A 게시판', '도구 사용 중 궁금한 점을 묻고 답을 봅니다', 'qna 질문 문의 답변 게시판'), ('/blog/', '블로그 글 전체', '도구 사용법과 업무 팁 글 목록', '블로그 가이드 사용법 팁 글')]:

@@ -171,6 +171,7 @@ test('사이트맵은 관리·데모·noindex 를 빼고 hreflang 을 이스케�
   assert.equal(sitemapIncludeStatic('/secret-demo/', ''), false);
   assert.equal(sitemapIncludeStatic('/pdf-merge/', '<meta name="robots" content="noindex">'), false);
   assert.equal(sitemapIncludeStatic('/pdf-merge/', '<html>'), true);
+  assert.equal(sitemapIncludeStatic('/contact/', '<html>'), true);
   const xml = sitemapUrlset([{
     loc: 'https://dogubox.kr/a&b/',
     lastmod: '2026-01-02',

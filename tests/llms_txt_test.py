@@ -24,6 +24,7 @@ class LlmsTest(unittest.TestCase):
         self.assertIn('키워드만 네이버', short)
         self.assertIn('https://dogubox.kr/en/', short)
         self.assertIn('https://dogubox.kr/ja/', short)
+        self.assertIn('https://dogubox.kr/contact/', short)
         self.assertIn('브라우저 안에서 동작', full)
         self.assertIn('구글 드라이브', full)
         self.assertNotIn('모든 파일이 서버로 올라가지 않습니다', short)

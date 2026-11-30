@@ -1,45 +1,44 @@
 #!/usr/bin/env python3
-"""무료 AI 3단 Fallback (2026-11-30 사장님 지시). 유료 전환·결제는 하지 않는다.
+"""무료 AI 3단 Fallback. 유료 전환·결제는 하지 않는다.
 
-1순위 Google AI Studio 무료 모델: GEMINI_MODEL(기본 gemini-flash-latest) → gemini-2.5-flash-lite → gemini-2.0-flash
-2순위 Groq 무료(GROQ_API_KEY): GROQ_MODEL(기본 openai/gpt-oss-120b)
-3순위 Cloudflare Workers AI 무료 사용량(CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_AI_TOKEN): @cf/meta/llama-3.3-70b-instruct-fp8-fast
+비밀값이 있는 단계만 호출한다. 오류·429·빈 응답이면 다음 단계로 간다.
+로그에는 응답한 공급자 이름만 남기고 키 값은 남기지 않는다.
 
-- 키 값은 헤더로만 보내고 출력하지 않는다. 오류 글은 호출한 쪽 redact()로 가린 뒤 댓글에 쓴다.
-- 2·3순위는 무료 등급의 입력 한도가 작아 프롬프트 앞부분만 보낸다(잘렸다고 표시).
-- GPT 계열도 무료 사용량이면 쓴다(2026-11-30 사장님 결정으로 'GPT 배제' 규칙 폐지). 유료 호출은 여전히 하지 않는다.
+1) GEMINI_API_KEY → Google AI Studio. 모델은 GEMINI_MODEL, 기본 gemini-flash-latest.
+   gemini-2.5-flash-lite 는 폐기되어 쓰지 않는다. 그 이름이 변수로 들어오면 gemini-flash-latest 로 바꾼다.
+2) GROQ_API_KEY → Groq OpenAI 호환 API. 모델 이름은 GROQ_MODEL 한 곳(기본 qwen/qwen3.8-27b).
+3) CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_AI_TOKEN → Workers AI REST.
+   모델은 CF_AI_MODEL 한 곳. 기본 @cf/google/gemma-4-26b-a4b-it.
+   @cf/meta/llama-3.1-8b-instruct 와 -fast·fp8-fast 는 2026-11-30 기준으로 카탈로그에서 빠졌다.
+   gemma-4-26b-a4b-it 는 카탈로그에 있고, 유료 플랜 전용 목록(2026-07-28)에 없다. 하루 10,000 뉴런 무료 한도 안에서만 쓴다.
 """
 import json, os, urllib.request, urllib.error
 
-GEMINI_FALLBACKS = [m.strip() for m in os.environ.get("GEMINI_FALLBACK_MODELS", "gemini-2.5-flash-lite,gemini-2.0-flash").split(",") if m.strip()]
+BROKEN_GEMINI = {"gemini-2.5-flash-lite"}
+GEMINI_MODEL = (os.environ.get("GEMINI_MODEL") or "gemini-flash-latest").strip() or "gemini-flash-latest"
+if GEMINI_MODEL in BROKEN_GEMINI:
+    GEMINI_MODEL = "gemini-flash-latest"
+GROQ_MODEL = (os.environ.get("GROQ_MODEL") or "qwen/qwen3.8-27b").strip() or "qwen/qwen3.8-27b"
+CF_MODEL = (os.environ.get("CF_AI_MODEL") or "@cf/google/gemma-4-26b-a4b-it").strip() or "@cf/google/gemma-4-26b-a4b-it"
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "")
-GROQ_MODEL = os.environ.get("GROQ_MODEL") or "openai/gpt-oss-120b"
 CF_ACCOUNT = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
 CF_TOKEN = os.environ.get("CLOUDFLARE_AI_TOKEN", "")
-CF_MODEL = os.environ.get("CF_AI_MODEL") or "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 GROQ_MAX = 24_000   # 무료 등급 분당 토큰 한도 안
 CF_MAX = 20_000     # 문맥 길이 안
 CUT_NOTE = "\n\n[무료 대체 모델 입력 한도 때문에 여기서 잘림. 잘린 부분은 '확인 필요'로 적을 것]"
 
 
-def discover_gemini(key, skip, limit=2):
-    """설정한 모델이 없거나(404 '새 사용자에게 제공 안 함') 한도일 때 쓸 수 있는 다른 flash 모델을 목록 API로 찾는다(이름을 추측하지 않음)."""
-    try:
-        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", headers={"x-goog-api-key": key, "User-Agent": "younghak-ai-review/1.0"})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            models = json.loads(r.read()).get("models", [])
-    except Exception:
-        return []
-    import re
-    pat = re.compile(r"^gemini-(\d+(?:\.\d+)?)-flash(-lite)?$")
-    names = [m["name"].split("/", 1)[-1] for m in models if "generateContent" in m.get("supportedGenerationMethods", [])]
-    cands = [n for n in names if pat.match(n) and n not in skip]
-    cands.sort(key=lambda n: (float(pat.match(n).group(1)), pat.match(n).group(2) is None), reverse=True)
-    return cands[:limit]
-
-
 def has_fallback():
     return bool(GROQ_KEY or (CF_ACCOUNT and CF_TOKEN))
+
+
+def scrub(text, extra=""):
+    """오류 글에 비밀값이 섞이면 지운다. 짧은 시험용 값은 본문을 망가뜨리지 않게 둔다."""
+    out = str(text)
+    for secret in (GROQ_KEY, CF_TOKEN, CF_ACCOUNT, extra, os.environ.get("GEMINI_API_KEY", "")):
+        if secret and len(secret) >= 12:
+            out = out.replace(secret, "[redacted]")
+    return out
 
 
 def _post(url, headers, payload, timeout=180):
@@ -49,7 +48,7 @@ def _post(url, headers, payload, timeout=180):
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}")
+        raise RuntimeError(f"HTTP {e.code}: {scrub(e.read().decode('utf-8', 'replace')[:300])}")
     except (TimeoutError, OSError) as e:
         raise RuntimeError(f"응답 시간 초과·연결 오류: {e}")
 
@@ -58,82 +57,80 @@ def _cut(prompt, n):
     return prompt if len(prompt) <= n else prompt[:n] + CUT_NOTE
 
 
-def groq_models():
-    """Groq 에서 지금 쓸 수 있는 글 모델(이름을 추측하지 않는다). 음성·안전 분류 모델은 뺀다."""
-    req = urllib.request.Request("https://api.groq.com/openai/v1/models", headers={"Authorization": "Bearer " + GROQ_KEY, "User-Agent": "younghak-ai-review/1.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            ids = [m.get("id", "") for m in json.loads(r.read()).get("data", []) if m.get("active", True)]
-    except Exception:
-        return []
-    bad = ("whisper", "guard", "tts", "playai", "distil")
-    ok = [i for i in ids if i and not any(b in i.lower() for b in bad)]
-    pref = ("gpt-oss-120b", "gpt-oss", "llama-4", "llama-3.3-70b", "llama", "qwen", "kimi", "deepseek", "mistral", "gemma")
-    return sorted(ok, key=lambda i: next((k for k, p in enumerate(pref) if p in i.lower()), len(pref)))
-
-
 def groq(prompt):
-    global GROQ_MODEL
-    body = lambda m: {"model": m, "temperature": 0.2, "messages": [{"role": "user", "content": _cut(prompt, GROQ_MAX)}]}
-    try:
-        j = _post("https://api.groq.com/openai/v1/chat/completions", {"Authorization": "Bearer " + GROQ_KEY}, body(GROQ_MODEL))
-    except RuntimeError as e:
-        if "HTTP 404" not in str(e) and "model_not_found" not in str(e) and "decommissioned" not in str(e):
-            raise
-        alts = [m for m in groq_models() if m != GROQ_MODEL]
-        if not alts:
-            raise
-        GROQ_MODEL = alts[0]  # 댓글에 실제로 쓴 모델 이름이 나가게
-        j = _post("https://api.groq.com/openai/v1/chat/completions", {"Authorization": "Bearer " + GROQ_KEY}, body(GROQ_MODEL))
+    j = _post("https://api.groq.com/openai/v1/chat/completions", {"Authorization": "Bearer " + GROQ_KEY},
+              {"model": GROQ_MODEL, "temperature": 0.2, "messages": [{"role": "user", "content": _cut(prompt, GROQ_MAX)}]})
     text = (((j.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
     if not text:
         raise RuntimeError("빈 응답")
     return text
 
 
+def _cf_text(res):
+    if isinstance(res, str):
+        return res.strip()
+    if not isinstance(res, dict):
+        return ""
+    text = str(res.get("response") or "").strip()
+    if text:
+        return text
+    choice = (res.get("choices") or [{}])[0]
+    if isinstance(choice, dict):
+        return str(((choice.get("message") or {}).get("content") or choice.get("text") or "")).strip()
+    return ""
+
+
 def cf_ai(prompt):
     j = _post(f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT}/ai/run/{CF_MODEL}", {"Authorization": "Bearer " + CF_TOKEN},
               {"messages": [{"role": "user", "content": _cut(prompt, CF_MAX)}], "max_tokens": 2048, "temperature": 0.2})
     if not j.get("success", True):
-        raise RuntimeError("Workers AI 오류: " + json.dumps(j.get("errors", []), ensure_ascii=False)[:300])
-    res = j.get("result") or {}
-    text = str(res.get("response") or "").strip() if isinstance(res, dict) else ""
+        raise RuntimeError("Workers AI 오류: " + scrub(json.dumps(j.get("errors", []), ensure_ascii=False)[:300]))
+    text = _cf_text(j.get("result"))
     if not text:
         raise RuntimeError("빈 응답")
     return text
 
 
+def _step(name, fn, prompt, redact):
+    try:
+        text = (fn(prompt) or "").strip()
+        if not text:
+            raise RuntimeError("빈 응답")
+        print(f"provider answered: {name}", flush=True)
+        return text, None
+    except Exception as e:
+        msg = redact(scrub(f"`{name}`: {str(e)[:300]}"))
+        print(f"{name} failed: {msg}", flush=True)
+        return None, msg
+
+
 def review_chain(prompt, gemini_fn, gemini_key, primary, redact=lambda s: s):
     """(글, '공급자 모델', 오류 목록). 셋 다 실패하면 글은 None."""
     errors = []
+    model = (primary or GEMINI_MODEL).strip() or GEMINI_MODEL
+    if model in BROKEN_GEMINI:
+        print("gemini-2.5-flash-lite 는 폐기된 모델이라 gemini-flash-latest 로 바꿉니다.", flush=True)
+        model = "gemini-flash-latest"
     if gemini_key:
-        seen = []
-        chain = [primary] + GEMINI_FALLBACKS
-        chain += discover_gemini(gemini_key, chain)
-        for model in chain:
-            if model in seen:
-                continue
-            seen.append(model)
-            try:
-                return gemini_fn(prompt, model), f"Google AI Studio {model}", errors
-            except Exception as e:
-                msg = redact(f"`{model}`: {str(e)[:300]}")
-                errors.append(msg)
-                print(f"gemini {model} failed: {msg}", flush=True)
-                if "HTTP 401" in str(e) or "HTTP 403" in str(e) or "429" in str(e):
-                    break  # 키 거부·무료 한도면 다른 Gemini 모델도 같은 계정 한도 → 오래 기다리지 말고 Groq 로
+        text, err = _step(f"Google AI Studio {model}", lambda p: gemini_fn(p, model), prompt, redact)
+        if text:
+            return text, f"Google AI Studio {model}", errors
+        errors.append(err)
     else:
         errors.append("Google AI Studio: GEMINI_API_KEY 없음")
-    for name, ok, fn in (("Groq", bool(GROQ_KEY), groq), ("Cloudflare Workers AI", bool(CF_ACCOUNT and CF_TOKEN), cf_ai)):
-        if not ok:
-            miss = ["GROQ_API_KEY"] if name == "Groq" else [n for n, v in (("CLOUDFLARE_ACCOUNT_ID", CF_ACCOUNT), ("CLOUDFLARE_AI_TOKEN", CF_TOKEN)) if not v]
-            errors.append(f"{name}: 비밀값 없음({', '.join(miss)}) — 저장소 Settings > Secrets and variables > Actions > Repository secrets 에 이 이름으로")
-            continue
-        try:
-            text = fn(prompt)
-            return text, f"{name} {GROQ_MODEL if name == 'Groq' else CF_MODEL}", errors
-        except Exception as e:
-            msg = redact(f"`{name} {GROQ_MODEL if name == 'Groq' else CF_MODEL}`: {str(e)[:300]}")
-            errors.append(msg)
-            print(f"{name} failed: {msg}", flush=True)
+    if GROQ_KEY:
+        text, err = _step(f"Groq {GROQ_MODEL}", groq, prompt, redact)
+        if text:
+            return text, f"Groq {GROQ_MODEL}", errors
+        errors.append(err)
+    else:
+        errors.append("Groq: 비밀값 없음(GROQ_API_KEY) — 저장소 Settings > Secrets and variables > Actions > Repository secrets 에 이 이름으로")
+    if CF_ACCOUNT and CF_TOKEN:
+        text, err = _step(f"Cloudflare Workers AI {CF_MODEL}", cf_ai, prompt, redact)
+        if text:
+            return text, f"Cloudflare Workers AI {CF_MODEL}", errors
+        errors.append(err)
+    else:
+        miss = [n for n, v in (("CLOUDFLARE_ACCOUNT_ID", CF_ACCOUNT), ("CLOUDFLARE_AI_TOKEN", CF_TOKEN)) if not v]
+        errors.append(f"Cloudflare Workers AI: 비밀값 없음({', '.join(miss)}) — 저장소 Settings > Secrets and variables > Actions > Repository secrets 에 이 이름으로")
     return None, None, errors
