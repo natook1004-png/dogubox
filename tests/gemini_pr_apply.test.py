@@ -69,6 +69,8 @@ bad({"branch": "gemini/t", "files": [{"path": "a.md", "content": 3}]})
 plan = g.parse_plan_text('설명\n```json\n{"branch":"gemini/a","files":[{"path":"a.md","content":"}"}]}\n```')
 assert plan["files"][0]["content"] == "}"
 assert g.parse_plan_text('{"branch":"gemini/b","files":[]}')["branch"] == "gemini/b"
+# 내용 안 이스케이프 안 된 줄바꿈·탭(Gemini가 자주 보냄)도 받는다
+assert g.parse_plan_text('{"branch":"gemini/c","files":[{"path":"a.md","content":"줄1\n\t줄2"}]}')["files"][0]["content"] == "줄1\n\t줄2"
 try:
     g.parse_plan_text("JSON 없음")
     raise AssertionError("JSON 아님은 실패해야 함")
