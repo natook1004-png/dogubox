@@ -8,6 +8,8 @@
 - 커밋 작성자를 소유자 이름이 아닌 봇으로(누가 썼는지 섞이지 않게)
 - PR만 만든다. Merge·강제 푸시는 하지 않는다.
 """
+import datetime
+import difflib
 import json
 import os
 import posixpath
@@ -39,6 +41,189 @@ SECRET_RE = re.compile(
     r"(sk_live_[A-Za-z0-9]{8,}|AIza[0-9A-Za-z_\-]{20,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
     r"|xox[abp]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)"
 )
+# 이 문장 그대로 이슈에 한 번만 남긴다. docs/ai-log PR로 바꾸지 않는다.
+GITHUB_LOCAL_COMMENT = "`.github/` 수정은 로컬 직접 PR 필요"
+TITLE_SIMILARITY = 0.85
+# .github/workflows 에만 있는 파일. 이슈가 이 이름을 고치라고 하면 가드가 거절할 작업이다.
+GITHUB_WORKFLOW_NAMES = (
+    "blog-ingest.yml",
+    "gemini-pr-guard-test.yml",
+    "gemini-review.yml",
+    "gemini-unified.yml",
+    "hq-log.yml",
+    "index-diagnose.yml",
+    "learning-loop.yml",
+    "weekly-report.yml",
+)
+
+
+def normalize_title(title: str) -> str:
+    """소문자, [태그]·문장부호·공백을 뺀 비교용 제목."""
+    s = str(title or "").lower()
+    s = re.sub(r"\[[^\]]*\]", " ", s)
+    s = re.sub(r"[^\w\s]", " ", s, flags=re.UNICODE)
+    s = re.sub(r"\s+", "", s)
+    return s
+
+
+def titles_similar(a: str, b: str, threshold: float = TITLE_SIMILARITY) -> bool:
+    na, nb = normalize_title(a), normalize_title(b)
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    return difflib.SequenceMatcher(None, na, nb).ratio() >= threshold
+
+
+def parse_github_time(value):
+    if not value or not isinstance(value, str):
+        return None
+    s = value.strip()
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        dt = datetime.datetime.fromisoformat(s)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    return dt
+
+
+def _pr_head_ref(pr: dict) -> str:
+    head = pr.get("head") if isinstance(pr, dict) else None
+    if isinstance(head, dict):
+        return str(head.get("ref") or "")
+    return str(head or "")
+
+
+def find_duplicate_pr(prs, branch: str = "", titles=None, now=None, hours: int = 24):
+    """열린 같은 브랜치, 또는 열린 PR·24시간 안 머지된 PR 중 제목이 같거나 비슷한 것. 없으면 None."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=datetime.timezone.utc)
+    window = datetime.timedelta(hours=hours)
+    want_branch = str(branch or "").strip()
+    want_titles = [t for t in (titles or []) if str(t or "").strip()]
+    branch_hit = None
+    title_hits = []
+    for pr in prs or []:
+        if not isinstance(pr, dict):
+            continue
+        state = pr.get("state")
+        merged_at = parse_github_time(pr.get("merged_at"))
+        if want_branch and state == "open" and _pr_head_ref(pr) == want_branch:
+            branch_hit = pr
+            break
+        recent_merge = merged_at is not None and datetime.timedelta(0) <= (now - merged_at) <= window
+        if state != "open" and not recent_merge:
+            continue
+        if any(titles_similar(t, pr.get("title") or "") for t in want_titles):
+            title_hits.append(pr)
+    if branch_hit:
+        return branch_hit
+    if not title_hits:
+        return None
+    title_hits.sort(key=lambda pr: (pr.get("state") == "open", int(pr.get("number") or 0)), reverse=True)
+    return title_hits[0]
+
+
+def request_needs_github_edit(text: str) -> bool:
+    """요청이 .github/ 파일을 고쳐야 하면 True. 가드가 그 경로를 거절한다."""
+    blob = str(text or "")
+    if re.search(r"\.github\b", blob, re.I):
+        return True
+    for name in GITHUB_WORKFLOW_NAMES:
+        if re.search(r"(?:^|[^\w.-])" + re.escape(name) + r"(?:$|[^\w.-])", blob, re.I):
+            return True
+    return False
+
+
+def path_is_github(path: str) -> bool:
+    p = str(path or "").strip().replace("\\", "/")
+    while p.startswith("./"):
+        p = p[2:]
+    return p == ".github" or p.startswith(".github/") or "/.github/" in "/" + p + "/"
+
+
+def plan_file_paths(files) -> list:
+    out = []
+    for entry in files or []:
+        raw = entry.get("path") if isinstance(entry, dict) else entry
+        p = str(raw or "").strip().replace("\\", "/")
+        while p.startswith("./"):
+            p = p[2:]
+        if p:
+            out.append(p)
+    return out
+
+
+def plan_is_only_ai_log(files) -> bool:
+    paths = plan_file_paths(files)
+    return bool(paths) and all(p.startswith("docs/ai-log/") for p in paths)
+
+
+def should_refuse_github_plan(request_text: str, plan: dict) -> bool:
+    """가드가 거절할 .github 변경이거나, 그 요청을 docs/ai-log 질문 PR로 바꾼 경우."""
+    if not isinstance(plan, dict):
+        return False
+    paths = plan_file_paths(plan.get("files"))
+    if any(path_is_github(p) for p in paths):
+        return True
+    blob = "\n".join([request_text or "", str(plan.get("title") or ""), str(plan.get("body") or "")])
+    return plan_is_only_ai_log(plan.get("files")) and request_needs_github_edit(blob)
+
+
+def comment_bodies(comments) -> list:
+    out = []
+    for c in comments or []:
+        if isinstance(c, dict):
+            out.append(c.get("body") or "")
+        else:
+            out.append(str(c or ""))
+    return out
+
+
+def has_exact_comment(comments, text: str) -> bool:
+    want = str(text or "").strip()
+    if not want:
+        return False
+    return any(body.strip() == want for body in comment_bodies(comments))
+
+
+def duplicate_pr_comment(number) -> str:
+    return f"같은 작업의 PR이 이미 있습니다: #{number}\n<!-- gemini-pr-dup:{number} -->"
+
+
+def has_duplicate_notice(comments, number) -> bool:
+    marker = f"<!-- gemini-pr-dup:{number} -->"
+    return any(marker in body for body in comment_bodies(comments))
+
+
+def preflight_github_request(request_text: str, comments):
+    """('stop', 댓글 또는 None) 또는 ('go', None). 같은 댓글이 있으면 댓글은 None."""
+    if not request_needs_github_edit(request_text):
+        return ("go", None)
+    if has_exact_comment(comments, GITHUB_LOCAL_COMMENT):
+        return ("stop", None)
+    return ("stop", GITHUB_LOCAL_COMMENT)
+
+
+def gate_new_pr(request_text: str, plan: dict, prs, comments, now=None):
+    """PR을 만들기 전에 거절·중복을 가른다. ('stop', 댓글|None) 또는 ('go', None)."""
+    if should_refuse_github_plan(request_text, plan):
+        if has_exact_comment(comments, GITHUB_LOCAL_COMMENT):
+            return ("stop", None)
+        return ("stop", GITHUB_LOCAL_COMMENT)
+    first = str(request_text or "").split("\n", 1)[0]
+    titles = [plan.get("title") if isinstance(plan, dict) else "", first]
+    dup = find_duplicate_pr(prs, (plan or {}).get("branch") if isinstance(plan, dict) else "", titles, now=now)
+    if not dup:
+        return ("go", None)
+    number = dup.get("number")
+    if has_duplicate_notice(comments, number):
+        return ("stop", None)
+    return ("stop", duplicate_pr_comment(number))
 
 
 def normalize_path(raw: str) -> str:
