@@ -96,7 +96,9 @@ jobs:
           python-version: "3.12"
 
       - name: Guard self-test
-        run: python3 tests/gemini_pr_apply.test.py
+        run: |
+          python3 tests/gemini_pr_apply.test.py
+          python3 tests/gemini_pr_dedup.test.py
 
       - name: Run Gemini /gemini-pr
         env:

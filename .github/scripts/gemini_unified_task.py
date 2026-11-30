@@ -355,25 +355,64 @@ def main() -> None:
     post_github_comment(gh_token, repo_full_name, issue_number, reply)
 
 
+def _github_list(token: str, url: str):
+    try:
+        data = github_get_json(token, url)
+    except Exception as exc:
+        print(f"GitHub 목록 조회 실패: {type(exc).__name__}", flush=True)
+        return None
+    return data if isinstance(data, list) else []
+
+
+def list_issue_comments(token: str, repo_full_name: str, issue_number: int):
+    url = f"https://api.github.com/repos/{repo_full_name}/issues/{issue_number}/comments?per_page=100"
+    return _github_list(token, url)
+
+
+def list_prs_for_dedup(token: str, repo_full_name: str):
+    base = f"https://api.github.com/repos/{repo_full_name}/pulls"
+    opened = _github_list(token, base + "?state=open&per_page=100")
+    closed = _github_list(token, base + "?state=closed&sort=updated&direction=desc&per_page=50")
+    if opened is None and closed is None:
+        return None
+    return list(opened or []) + list(closed or [])
+
+
 def run_gemini_pr(api_key, model, gh_token, repo_full_name, issue_number, issue_title, issue_body, is_pr, guides_block, extra) -> None:
     """/gemini-pr: 이슈 요청 → Gemini 계획(JSON) → 검사 → gemini/* 브랜치·PR. Merge는 하지 않는다."""
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from gemini_pr_apply import create_pr_from_plan, parse_plan_text
+    from gemini_pr_apply import create_pr_from_plan, gate_new_pr, parse_plan_text, preflight_github_request
 
     if is_pr:
         post_github_comment(gh_token, repo_full_name, issue_number,
                             "`/gemini-pr` 은 이슈 댓글에서만 씁니다(PR 위에 또 PR을 만들지 않음). 이슈를 만들고 그 이슈에 댓글로 달아 주세요.")
         return
+    request_text = "\n".join([issue_title or "", issue_body or "", extra or ""])
+    comments = list_issue_comments(gh_token, repo_full_name, issue_number) or []
+    action, msg = preflight_github_request(request_text, comments)
+    if action == "stop":
+        if msg:
+            post_github_comment(gh_token, repo_full_name, issue_number, msg)
+        print("건너뜀: .github 수정은 로컬 PR", flush=True)
+        return
     try:
         prompt = build_pr_prompt(issue_number, issue_title, issue_body, guides_block, extra)
         text, used = call_gemini_retry(api_key, model, prompt, json_mode=True)
         try:
-            parse_plan_text(text)
+            plan = parse_plan_text(text)
         except ValueError:  # 형식이 틀리면 한 번 더 받는다
             text, used = call_gemini_retry(api_key, model, prompt, json_mode=True)
-        pr = create_pr_from_plan(parse_plan_text(text), repo_full_name, gh_token)
-        files = ", ".join(f.get("path", "") for f in (parse_plan_text(text).get("files") or [])[:10])
+            plan = parse_plan_text(text)
+        prs = list_prs_for_dedup(gh_token, repo_full_name) or []
+        action, msg = gate_new_pr(request_text, plan, prs, comments)
+        if action == "stop":
+            if msg:
+                post_github_comment(gh_token, repo_full_name, issue_number, msg)
+            print("건너뜀: 중복 PR 또는 .github 질문 PR", flush=True)
+            return
+        pr = create_pr_from_plan(plan, repo_full_name, gh_token)
+        files = ", ".join(f.get("path", "") for f in (plan.get("files") or [])[:10])
         reply = (
             f"### `/gemini-pr` PR을 만들었습니다\n\n- PR: {pr.get('html_url')}\n- 브랜치: `{pr.get('head', {}).get('ref', '')}`\n- 파일: {files}\n"
             f"- 모델: {used}\n\nMerge 전에 Claude 검증(바뀐 파일 전부 읽기·시험)이 필요합니다. 이 PR은 GITHUB_TOKEN으로 만들어져 PR 자동 검사가 돌지 않을 수 있습니다."

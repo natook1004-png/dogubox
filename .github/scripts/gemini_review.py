@@ -164,6 +164,38 @@ def gemini(prompt, model):
     raise RuntimeError(last)
 
 
+def review_marker(sha: str) -> str:
+    return f"<!-- gemini-review sha={sha} -->"
+
+
+def review_already_posted(comments, sha: str) -> bool:
+    needle = review_marker(sha) if sha else ""
+    if not sha or "sha=" not in needle:
+        return False
+    for c in comments or []:
+        body = c.get("body") if isinstance(c, dict) else str(c or "")
+        if needle in (body or ""):
+            return True
+    return False
+
+
+def load_review_comments():
+    """이 스크립트가 다는 이슈 댓글. 실패하면 None(검토는 계속)."""
+    out = []
+    try:
+        for page in range(1, 4):
+            batch = gh(f"/issues/{PR}/comments?per_page=100&page={page}")
+            if not isinstance(batch, list) or not batch:
+                break
+            out.extend(batch)
+            if len(batch) < 100:
+                break
+    except Exception:
+        note("댓글 목록을 읽지 못했습니다. 검토 댓글은 그대로 답니다.")
+        return None
+    return out
+
+
 def load_pull(number):
     """PR이 아니면 GitHub이 404를 준다. 그때는 None."""
     try:
@@ -215,7 +247,12 @@ def main():
 [diff{' — 길이 제한으로 뒷부분 잘림' if truncated else ''}]
 {sent or '(보낼 변경 없음)'}
 """
-    head = pr["head"]["sha"][:7]
+    head_full = pr["head"]["sha"]
+    head = head_full[:7]
+    existing = load_review_comments()
+    if existing is not None and review_already_posted(existing, head_full):
+        note(f"건너뜀: 커밋 {head} 검토 댓글이 이미 있습니다.")
+        return
     review, used, errors = free_ai.review_chain(prompt, gemini, KEY, MODEL, redact)
     if review is None:
         comment(failure_comment(head, errors))
@@ -230,7 +267,8 @@ def main():
         note.append("diff가 길어 뒷부분은 보내지 않음")
     comment(f"**사용한 무료 모델: `{used}`**\n\n### AI 독립 검토 (무료 3단 Fallback)\n- 커밋 `{head}` · 유료 전환 없음\n"
             + "".join(f"- {n}\n" for n in note) + "\n" + review
-            + "\n\n<sub>참고 의견입니다. Merge 결정은 Claude 검증과 소유자 판단으로 합니다.</sub>")
+            + "\n\n<sub>참고 의견입니다. Merge 결정은 Claude 검증과 소유자 판단으로 합니다.</sub>\n"
+            + review_marker(head_full))
 
 
 if __name__ == "__main__":
