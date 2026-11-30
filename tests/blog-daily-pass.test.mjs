@@ -56,3 +56,14 @@ test('공개 글과 제목 틀이 같으면 한 번 다시 쓴다(사장님 "제
   assert.match(src, /const clash = bFrameClash\(v\.art\.title, idx\);/);
   assert.match(src, /!bFrameClash\(v3\.art\.title, idx\) && v3\.issues\.length <= v\.issues\.length/);
 });
+
+test('매일 글: 공식 출처가 있으면 숫자 "사람 확인 필요" 표시가 자동 공개를 막지 않는다(2026-11-29 결정)', () => {
+  const line = src.match(/const block = v\.flags\.filter\(([^\n]*)\);/);
+  assert.ok(line, 'block 줄');
+  const keep = new Function('hasOfficial', 'f', 'return ' + line[1].replace(/^f => /, '') + ';');
+  const num = '숫자(금액·요율·기한) 포함 — 사람 확인 필요';
+  assert.equal(keep(true, num), false, '출처 있으면 막지 않음');
+  assert.equal(keep(false, num), true, '출처 없으면 막음');
+  assert.equal(keep(true, '비공식 출처 2개 제외'), false);
+  assert.equal(keep(true, 'Workers AI 예비 모델로 작성 — 자동 공개 보류'), true);
+});

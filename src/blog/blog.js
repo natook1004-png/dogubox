@@ -433,7 +433,9 @@ async function blogRun(env, opt = {}) {
     if (cap && cap.hold) v.flags.push('단계 수·사진 수·본문 번호 불일치 — 자동 공개 보류');
     if (String(r.model || '').startsWith('workers-ai:')) v.flags.push('Workers AI 예비 모델로 작성 — 자동 공개 보류');
     // '비공식 출처 N개 제외'는 이미 걸러낸 결과를 알려 주는 표시라 공개를 막지 않는다
-    const block = v.flags.filter(f => !/^비공식 출처/.test(f));
+    // 2026-11-29 사장님 결정: 공식 출처가 있으면 숫자 글도 자동 공개 → '사람 확인 필요' 표시는 출처가 있을 때 공개를 막지 않는다(표시는 남김)
+    const hasOfficial = (v.art.sources || []).length > 0;
+    const block = v.flags.filter(f => !/^비공식 출처/.test(f) && !(hasOfficial && /사람 확인 필요/.test(f)));
     const gate = bPubGate(v.art, v.chars, idx);
     if (gate.length) v.flags.push('공개 기준 강화 — ' + gate.join(', '));
     const status = v.issues.length ? 'hold' : (cfg.auto && !block.length && !gate.length ? 'pub' : 'draft');
