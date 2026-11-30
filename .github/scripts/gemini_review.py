@@ -9,6 +9,8 @@
 - 그 밖(503 소진, 404, GitHub API 오류)은 댓글 뒤 종료 코드 1이다.
 """
 import json, os, re, sys, time, urllib.request, urllib.error
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import free_ai  # 무료 AI 3단 Fallback(Gemini → Groq → Workers AI)
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
 PR = os.environ.get("PR_NUMBER", "")
@@ -191,7 +193,7 @@ def load_pull(number):
 
 
 def main():
-    if not KEY:
+    if not KEY and not free_ai.has_fallback():
         comment(MISSING_KEY_COMMENT)
         note("건너뜀: 비밀값 GEMINI_API_KEY 없음. 워크플로는 실패로 끝내지 않습니다.")
         return
@@ -232,19 +234,7 @@ def main():
 {sent or '(보낼 변경 없음)'}
 """
     head = pr["head"]["sha"][:7]
-    tried, review, used, errors = [], None, None, []
-    for model in [MODEL] + fallback_models(MODEL):
-        if len(tried) >= 3:
-            break
-        tried.append(model)
-        try:
-            review, used = gemini(prompt, model), model
-            break
-        except Exception as e:
-            errors.append(redact(f"`{model}`: {str(e)[:300]}"))
-            print(f"model {model} failed: {redact(str(e)[:300])}", flush=True)
-            if ("429" in str(e) and "한도" in str(e)) or "HTTP 401" in str(e) or "HTTP 403" in str(e):
-                break
+    review, used, errors = free_ai.review_chain(prompt, gemini, KEY, MODEL, redact)
     if review is None:
         comment(failure_comment(head, errors))
         if owner_action_failure(errors):
@@ -256,7 +246,7 @@ def main():
         note.append("보내지 않은 파일(규칙상 제외): " + ", ".join(f"`{s}`" for s in skipped))
     if truncated:
         note.append("diff가 길어 뒷부분은 보내지 않음")
-    comment(f"### Gemini 독립 검토\n- 커밋 `{head}` · 모델 `{used}` · 무료 사용량\n"
+    comment(f"**사용한 무료 모델: `{used}`**\n\n### AI 독립 검토 (무료 3단 Fallback)\n- 커밋 `{head}` · 유료 전환 없음\n"
             + "".join(f"- {n}\n" for n in note) + "\n" + review
             + "\n\n<sub>참고 의견입니다. Merge 결정은 Claude 검증과 소유자 판단으로 합니다.</sub>")
 
