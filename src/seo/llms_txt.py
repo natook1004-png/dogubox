@@ -66,6 +66,7 @@ def build_llms(site, tools, langs, origin):
     tail = ['', '## 더 보기',
             f'- [블로그]({origin}/blog/): 사용 방법 글. 공개된 글만 검색에 나온다.',
             f'- [Q&A]({origin}/qna/): 도구 사용 질문.',
+            f'- [문의]({origin}/contact/): 오류 신고·도구 제안·개인정보 요청. 이메일만 안내하고 전화·주소는 없다.',
             f'- [개인정보처리방침]({origin}/privacy/)',
             f'- [사이트맵]({origin}/sitemap.xml)',
             '']

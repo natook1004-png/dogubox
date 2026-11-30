@@ -4,7 +4,7 @@
 - PR 코드를 실행하지 않는다. GitHub REST로 diff만 받는다.
 - EXCLUDE_PATHS(콤마 구분 접두사)에 걸리는 파일은 Gemini로 보내지 않는다.
 - API 키는 헤더(x-goog-api-key)로만 보내고 출력하지 않는다.
-- 429/500/503만 재시도한다.
+- 429는 재시도하지 않고 다음 무료 공급자(Groq → Workers AI)로 넘긴다. 500/503·시간 초과는 한 번만 다시 시도한다.
 - 비밀값 없음·키 거부(401/403)·무료 한도(429)는 댓글로 알리고 종료 코드 0이다(실패로 보이지 않음).
 - 그 밖(503 소진, 404, GitHub API 오류)은 댓글 뒤 종료 코드 1이다.
 """
@@ -16,7 +16,7 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "")
 PR = os.environ.get("PR_NUMBER", "")
 GH = os.environ.get("GITHUB_TOKEN", "")
 KEY = os.environ.get("GEMINI_API_KEY", "")
-MODEL = os.environ.get("GEMINI_MODEL") or "gemini-flash-latest"
+MODEL = free_ai.GEMINI_MODEL
 EXCLUDE = [p.strip() for p in os.environ.get("EXCLUDE_PATHS", "").split(",") if p.strip()]
 GUIDE = os.environ.get("REVIEW_GUIDE", "")
 MAX_CHARS = 180_000
@@ -136,7 +136,7 @@ def gemini(prompt, model):
     body = json.dumps({"contents": [{"role": "user", "parts": [{"text": prompt}]}],
                        "generationConfig": {"temperature": 0.2}}).encode()
     last = ""
-    for attempt in range(4):  # 429/500/503 재시도, 시간 초과는 1번만 재시도
+    for attempt in range(2):  # 500/503·시간 초과만 한 번 더. 429는 바로 다음 공급자.
         req = urllib.request.Request(f"{API}/models/{model}:generateContent", data=body, method="POST",
                                      headers={"x-goog-api-key": KEY, "Content-Type": "application/json"})
         try:
@@ -148,38 +148,20 @@ def gemini(prompt, model):
                 raise RuntimeError("빈 응답: " + json.dumps(j.get("promptFeedback", {}), ensure_ascii=False))
             return text
         except urllib.error.HTTPError as e:
-            msg = e.read().decode("utf-8", "replace")[:500]
+            msg = free_ai.scrub(e.read().decode("utf-8", "replace")[:500], KEY)
             last = f"HTTP {e.code}: {msg}"
             if e.code == 404:
                 raise LookupError(f"모델 '{model}' 없음: {last}")
-            if e.code not in (429, 500, 503):
+            if e.code == 429:
+                raise RuntimeError("무료 사용량 한도 초과(429). 유료 전환하지 않고 다음 공급자로 넘김.")
+            if e.code not in (500, 503) or attempt >= 1:
                 raise RuntimeError(last)
-            time.sleep(15 * (attempt + 1))
+            time.sleep(5)
         except (TimeoutError, OSError) as e:
             last = f"응답 시간 초과·연결 오류: {e}"
             if attempt >= 1:
                 break
-    if last.startswith("HTTP 429"):
-        raise RuntimeError("무료 사용량 한도 초과(429). 유료 전환하지 않고 멈춤. 나중에 다시 요청하세요.")
     raise RuntimeError(last)
-
-
-def fallback_models(primary):
-    """과부하(503) 등으로 실패하면 같은 키로 쓸 수 있는 다른 flash 계열 모델을 고른다(이름을 추측하지 않고 목록 API로 확인)."""
-    try:
-        req = urllib.request.Request(f"{API}/models?pageSize=200", headers={"x-goog-api-key": KEY})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            models = json.loads(r.read()).get("models", [])
-    except Exception as e:
-        print(f"모델 목록 조회 실패: {e}", flush=True)
-        return []
-    names = [m["name"].split("/", 1)[-1] for m in models
-             if "generateContent" in m.get("supportedGenerationMethods", [])]
-    pat = re.compile(r"^gemini-(\d+(?:\.\d+)?)-flash(-lite)?$")
-    cands = [n for n in names if pat.match(n) and n != primary]
-    cands.sort(key=lambda n: (float(pat.match(n).group(1)), pat.match(n).group(2) is None), reverse=True)
-    print("대체 후보: " + ", ".join(cands[:5]), flush=True)
-    return cands
 
 
 def load_pull(number):

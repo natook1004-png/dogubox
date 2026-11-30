@@ -1,60 +1,123 @@
 # python3 tests/free_ai.test.py — 무료 AI 3단 Fallback 순서 시험(네트워크 없이)
-import os, sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "scripts"))
-os.environ.update({"GROQ_API_KEY": "g", "CLOUDFLARE_ACCOUNT_ID": "a", "CLOUDFLARE_AI_TOKEN": "t"})
-import importlib, free_ai as f
+import os, sys, importlib
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
+sys.path.insert(0, os.path.join(ROOT, ".github", "scripts"))
+os.environ.pop("GEMINI_MODEL", None)
+os.environ.pop("GROQ_MODEL", None)
+os.environ.pop("CF_AI_MODEL", None)
+os.environ.update({"GROQ_API_KEY": "g", "CLOUDFLARE_ACCOUNT_ID": "a", "CLOUDFLARE_AI_TOKEN": "t", "GEMINI_API_KEY": ""})
+import free_ai as f
 importlib.reload(f)
-f.discover_gemini = lambda key, skip, limit=2: []  # 네트워크 없이
-calls = []
-def gem_fail(code):
+
+def gem_fail(code, calls):
     def fn(prompt, model):
-        calls.append(model); raise RuntimeError(f"HTTP {code}: x")
+        calls.append(model)
+        raise RuntimeError(f"HTTP {code}: x")
     return fn
-# 1) Gemini 첫 모델 성공
+
+calls = []
+# 1) Gemini 첫 모델 성공. 폐기 모델은 호출하지 않는다.
 text, used, errs = f.review_chain("p", lambda p, m: "좋음", "k", "gemini-flash-latest")
-assert text == "좋음" and used == "Google AI Studio gemini-flash-latest" and errs == []
-# 2) Gemini 3개 모두 503 → Groq
-calls.clear(); f.groq = lambda p: "groq 결과"
-text, used, errs = f.review_chain("p", gem_fail(503), "k", "gemini-flash-latest")
-assert calls == ["gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.0-flash"], calls
-assert used.startswith("Groq ") and text == "groq 결과" and len(errs) == 3
-assert f.GROQ_MODEL == "openai/gpt-oss-120b", "무료 GPT 허용(2026-11-30)"
-# 3) 401 이면 다른 Gemini 모델은 건너뛰고 Groq 실패 → Cloudflare
+assert text == "좋음" and used == "Google AI Studio gemini-flash-latest" and errs == [], (text, used, errs)
+# 2) 503 이면 Gemini 는 한 번만 시도하고 Groq 으로
 calls.clear()
-def gfail(p): raise RuntimeError("HTTP 429: rate")
-f.groq = gfail; f.cf_ai = lambda p: "cf 결과"
-text, used, errs = f.review_chain("p", gem_fail(401), "k", "gemini-flash-latest")
-assert calls == ["gemini-flash-latest"] and used.startswith("Cloudflare Workers AI @cf/meta/llama-3.3-70b") and text == "cf 결과"
-# 4) 키 없음 → 바로 대체, 모두 실패하면 None
-def cfail(p): raise RuntimeError("HTTP 500: x")
+f.groq = lambda p: "groq 결과"
+text, used, errs = f.review_chain("p", gem_fail(503, calls), "k", "gemini-flash-latest")
+assert calls == ["gemini-flash-latest"], calls
+assert used == "Groq qwen/qwen3.8-27b" and text == "groq 결과" and len(errs) == 1, (used, errs)
+assert f.GROQ_MODEL == "qwen/qwen3.8-27b"
+# 3) 변수로 폐기 모델이 들어오면 gemini-flash-latest 만 호출
+calls.clear()
+text, used, errs = f.review_chain("p", lambda p, m: calls.append(m) or "우회", "k", "gemini-2.5-flash-lite")
+assert calls == ["gemini-flash-latest"] and used == "Google AI Studio gemini-flash-latest", (calls, used)
+# 4) 401 이면 Groq 실패(429) 뒤 Cloudflare. 빈 응답도 실패로 보고 넘긴다.
+calls.clear()
+f.groq = lambda p: "   "
+f.cf_ai = lambda p: "cf 결과"
+text, used, errs = f.review_chain("p", gem_fail(401, calls), "k", "gemini-flash-latest")
+assert calls == ["gemini-flash-latest"] and text == "cf 결과", (calls, text, errs)
+assert used == "Cloudflare Workers AI @cf/google/gemma-4-26b-a4b-it", used
+# 5) 키 없음 → 바로 대체, 모두 실패하면 None
+def cfail(p):
+    raise RuntimeError("HTTP 500: x")
 f.cf_ai = cfail
-text, used, errs = f.review_chain("p", gem_fail(503), "", "gemini-flash-latest")
-assert text is None and used is None and any("GEMINI_API_KEY 없음" in e for e in errs)
-# 5) 입력 자르기·키는 오류 글에 안 남김
+text, used, errs = f.review_chain("p", gem_fail(503, calls), "", "gemini-flash-latest")
+assert text is None and used is None and any("GEMINI_API_KEY 없음" in e for e in errs), errs
+# 6) 입력 자르기·대체 키 있음
 assert f._cut("a" * 30, 10).startswith("a" * 10) and "잘림" in f._cut("a" * 30, 10)
 assert f.has_fallback()
-# 6) 비밀값 없음 글에 빠진 이름
+# 7) 비밀값 없음 글에 빠진 이름. Groq 키가 없으면 Groq 를 호출하지 않는다.
 f.CF_TOKEN = ""
-_, _, errs = f.review_chain("p", gem_fail(503), "", "gemini-flash-latest")
+f.GROQ_KEY = ""
+groq_called = []
+f.groq = lambda p: groq_called.append(1) or "no"
+_, _, errs = f.review_chain("p", gem_fail(503, calls), "", "gemini-flash-latest")
+assert groq_called == [], groq_called
 assert any("CLOUDFLARE_AI_TOKEN" in e and "CLOUDFLARE_ACCOUNT_ID" not in e for e in errs), errs
-# 7) Groq 모델이 없으면(404) 목록에서 다른 모델로 다시
-import free_ai as f2
-importlib.reload(f2)
-f2.discover_gemini = lambda key, skip, limit=2: []
+assert any("GROQ_API_KEY" in e for e in errs)
+# 8) Groq 404 는 다른 Groq 모델로 가지 않고 Workers AI 로
+importlib.reload(f)
 posted = []
 def fake_post(url, headers, payload, timeout=180):
-    posted.append(payload["model"])
-    if payload["model"] == "openai/gpt-oss-120b":
+    posted.append((url, payload.get("model")))
+    if "api.groq.com" in url:
         raise RuntimeError("HTTP 404: model_not_found")
-    return {"choices": [{"message": {"content": "ok " + payload["model"]}}]}
-f2._post = fake_post
-f2.groq_models = lambda: ["llama-4-scout-x", "qwen-y"]
-text, used, _ = f2.review_chain("p", gem_fail(503), "", "gemini-flash-latest")
-assert posted == ["openai/gpt-oss-120b", "llama-4-scout-x"] and used == "Groq llama-4-scout-x" and text == "ok llama-4-scout-x", (posted, used)
-# 8) Gemini 429 면 다른 Gemini 모델을 돌지 않고 바로 다음 단계
-import free_ai as f3
-importlib.reload(f3); f3.discover_gemini = lambda key, skip, limit=2: []
-calls.clear(); f3.groq = lambda p: "groq"
-_, used, _ = f3.review_chain("p", gem_fail(429), "k", "gemini-flash-latest")
-assert calls == ["gemini-flash-latest"] and used.startswith("Groq"), calls
+    return {"success": True, "result": {"response": "cf ok"}}
+f._post = fake_post
+text, used, _ = f.review_chain("p", gem_fail(503, calls), "", "gemini-flash-latest")
+assert [p[1] for p in posted] == ["qwen/qwen3.8-27b", None], posted
+assert "/ai/run/@cf/google/gemma-4-26b-a4b-it" in posted[1][0], posted
+assert used == "Cloudflare Workers AI @cf/google/gemma-4-26b-a4b-it" and text == "cf ok", (used, text)
+# 9) Gemini 429 도 한 번만
+importlib.reload(f)
+calls.clear()
+f.groq = lambda p: "groq"
+_, used, _ = f.review_chain("p", gem_fail(429, calls), "k", "gemini-flash-latest")
+assert calls == ["gemini-flash-latest"] and used == "Groq qwen/qwen3.8-27b", (calls, used)
+# 10) 오류 글에 긴 비밀값이 남지 않는다
+os.environ["GROQ_API_KEY"] = "gsk_test_key_should_not_leak_123456"
+os.environ["CLOUDFLARE_ACCOUNT_ID"] = "account-should-not-leak"
+os.environ["CLOUDFLARE_AI_TOKEN"] = "cf_token_should_not_leak_123456"
+importlib.reload(f)
+def leak(p):
+    raise RuntimeError("bad " + f.GROQ_KEY + " " + f.CF_TOKEN)
+f.groq = leak
+f.cf_ai = leak
+_, _, errs = f.review_chain("p", gem_fail(503, calls), "", "gemini-flash-latest")
+blob = "\n".join(errs)
+assert "gsk_test_key_should_not_leak" not in blob and "cf_token_should_not_leak" not in blob, blob
+assert "[redacted]" in blob
+# 11) 모듈을 다시 읽어도 폐기 모델이 기본값이 되지 않는다
+os.environ["GEMINI_MODEL"] = "gemini-2.5-flash-lite"
+os.environ["GROQ_API_KEY"] = "g"
+os.environ["CLOUDFLARE_ACCOUNT_ID"] = "a"
+os.environ["CLOUDFLARE_AI_TOKEN"] = "t"
+importlib.reload(f)
+assert f.GEMINI_MODEL == "gemini-flash-latest"
+assert not hasattr(f, "GEMINI_FALLBACKS")
+# 12) 워크플로 YAML·권한·폐기 모델을 호출 목록으로 쓰지 않는다
+review_yml = open(os.path.join(ROOT, ".github", "workflows", "gemini-review.yml"), encoding="utf-8").read()
+try:
+    import yaml
+except ImportError:
+    yaml = None
+if yaml:
+    doc = yaml.safe_load(review_yml)
+    assert doc["permissions"] == {"contents": "read", "pull-requests": "write", "issues": "write"}, doc["permissions"]
+    # YAML 1.1 에서 on: 은 true 로 읽힌다
+    trigger = doc.get("on", doc.get(True))
+    assert trigger["issue_comment"]["types"] == ["created"]
+    assert "workflow_dispatch" in trigger
+else:
+    assert "contents: read" in review_yml and "pull-requests: write" in review_yml and "issues: write" in review_yml
+    assert "id-token:" not in review_yml and "contents: write" not in review_yml
+script = open(os.path.join(ROOT, ".github", "scripts", "free_ai.py"), encoding="utf-8").read()
+assert 'GROQ_MODEL = (os.environ.get("GROQ_MODEL") or "qwen/qwen3.8-27b")' in script
+assert "gemini-2.5-flash-lite" in script and "BROKEN_GEMINI" in script
+assert script.count("gemini-2.5-flash-lite") <= 3
+seo = open(os.path.join(ROOT, "seo.json"), encoding="utf-8").read()
+import json
+pages = json.loads(seo)["pages"]["contact"]
+assert pages["title"] == "문의" and pages["desc"] and "전화" in pages["desc"]
 print("free_ai: OK")
