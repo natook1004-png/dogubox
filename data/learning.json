@@ -1,8 +1,8 @@
 {
-"cover": "구글 2026-09-01~2026-11-27(88일), Cloudflare 2026-09-01~2026-11-29(90일), PR 179건",
+"cover": "구글 2026-09-01~2026-11-28(89일), Cloudflare 2026-09-01~2026-11-30(91일), PR 190건",
 "ctr_candidates": [],
 "notes": [
-"운영실 숫자 저장: 이번 달 노출 13, 방문 762"
+"운영실 숫자 저장: 이번 달 노출 0, 방문 0"
 ],
 "rules": [
 {
@@ -14,16 +14,6 @@
 "median_lift": null,
 "score": 0,
 "type": "새 도구"
-},
-{
-"bad": 0,
-"changes": 31,
-"good": 0,
-"measured": 0,
-"measured_google": 0,
-"median_lift": null,
-"score": 0,
-"type": "계산기"
 },
 {
 "bad": 2,
@@ -46,24 +36,24 @@
 "type": "블로그"
 },
 {
-"bad": 7,
-"changes": 27,
-"good": 1,
-"measured": 8,
+"bad": 2,
+"changes": 31,
+"good": 0,
+"measured": 2,
 "measured_google": 0,
-"median_lift": -0.322,
-"score": -0.234,
-"type": "수정"
+"median_lift": -0.788,
+"score": -0.315,
+"type": "계산기"
 },
 {
-"bad": 6,
-"changes": 22,
-"good": 0,
-"measured": 6,
+"bad": 9,
+"changes": 27,
+"good": 1,
+"measured": 10,
 "measured_google": 0,
-"median_lift": -0.649,
-"score": -0.433,
-"type": "화면"
+"median_lift": -0.597,
+"score": -0.459,
+"type": "수정"
 },
 {
 "bad": 4,
@@ -77,72 +67,82 @@
 },
 {
 "bad": 8,
+"changes": 22,
+"good": 0,
+"measured": 8,
+"measured_google": 0,
+"median_lift": -0.708,
+"score": -0.515,
+"type": "화면"
+},
+{
+"bad": 10,
 "changes": 33,
 "good": 1,
-"measured": 9,
+"measured": 11,
 "measured_google": 0,
-"median_lift": -0.649,
-"score": -0.487,
+"median_lift": -0.708,
+"score": -0.556,
 "type": "장부"
 }
 ],
-"updated": "2026-11-30",
+"updated": "2026-12-01",
 "weekly": [
 {
 "clk": 0,
-"end": "2026-11-27",
-"imp": 1,
+"end": "2026-11-28",
+"imp": 3,
 "src": "구글",
-"start": "2026-11-21"
+"start": "2026-11-22"
 },
 {
 "clk": 0,
-"end": "2026-11-20",
+"end": "2026-11-21",
 "imp": 0,
 "src": "구글",
-"start": "2026-11-14"
+"start": "2026-11-15"
 },
 {
 "clk": 0,
-"end": "2026-11-13",
+"end": "2026-11-14",
 "imp": 7,
 "src": "구글",
-"start": "2026-11-07"
+"start": "2026-11-08"
 },
 {
 "clk": 1,
-"end": "2026-11-06",
+"end": "2026-11-07",
 "imp": 5,
 "src": "구글",
-"start": "2026-10-31"
+"start": "2026-11-01"
 },
 {
-"end": "2026-11-29",
+"end": "2026-11-30",
 "src": "CF",
-"start": "2026-11-23",
-"views": 104,
-"visits": 68
+"start": "2026-11-24",
+"views": 122,
+"visits": 75
 },
 {
-"end": "2026-11-22",
+"end": "2026-11-23",
 "src": "CF",
-"start": "2026-11-16",
-"views": 167,
-"visits": 114
+"start": "2026-11-17",
+"views": 157,
+"visits": 98
 },
 {
-"end": "2026-11-15",
+"end": "2026-11-16",
 "src": "CF",
-"start": "2026-11-09",
-"views": 640,
-"visits": 480
+"start": "2026-11-10",
+"views": 350,
+"visits": 250
 },
 {
-"end": "2026-11-08",
+"end": "2026-11-09",
 "src": "CF",
-"start": "2026-11-02",
-"views": 410,
-"visits": 80
+"start": "2026-11-03",
+"views": 700,
+"visits": 340
 }
 ]
 }

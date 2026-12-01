@@ -1565,6 +1565,30 @@
 "수정"
 ]
 },
+"206": {
+"files": 2,
+"merged": "2026-11-30",
+"n": 206,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "/gemini-pr 계획 JSON 줄바꿈 허용",
+"types": [
+"기타"
+]
+},
+"209": {
+"files": 1,
+"merged": "2026-11-30",
+"n": 209,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "/gemini-pr 계획을 JSON 모드로(형식 오류·시간 초과 대응)",
+"types": [
+"수정"
+]
+},
 "21": {
 "files": 2,
 "merged": "2026-11-02",
@@ -1579,6 +1603,18 @@
 "기타"
 ]
 },
+"219": {
+"files": 1,
+"merged": "2026-11-30",
+"n": 219,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "docs: .github 파일 수정 제한 문의",
+"types": [
+"수정"
+]
+},
 "22": {
 "files": 5,
 "merged": "2026-11-02",
@@ -1590,6 +1626,92 @@
 "/qna/"
 ],
 "title": "Q&A 게시판(누구나 질문·답변, 바로 공개, AI 자동 답변)",
+"types": [
+"기타"
+]
+},
+"220": {
+"files": 5,
+"merged": "2026-11-30",
+"n": 220,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "[도구박스] AI 검토 무료 3단 Fallback(Gemini → Groq → Workers AI)",
+"types": [
+"기타"
+]
+},
+"221": {
+"files": 2,
+"merged": "2026-11-30",
+"n": 221,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "무료 AI Fallback 보강(Groq User-Agent·Gemini 모델 목록·빠진 비밀값 이름)",
+"types": [
+"기타"
+]
+},
+"222": {
+"files": 2,
+"merged": "2026-11-30",
+"n": 222,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "무료 AI Fallback: Groq 모델 자동 선택(OpenAI 계열 제외)",
+"types": [
+"기타"
+]
+},
+"223": {
+"files": 2,
+"merged": "2026-11-30",
+"n": 223,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "무료 AI Fallback: Gemini 429면 바로 Groq로",
+"types": [
+"기타"
+]
+},
+"225": {
+"files": 3,
+"merged": "2026-11-30",
+"n": 225,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "무료 GPT 허용(GPT 배제 규칙 삭제)",
+"types": [
+"기타"
+]
+},
+"226": {
+"files": 13,
+"merged": "2026-11-30",
+"n": 226,
+"new": [],
+"owner": "cursor",
+"pages": [
+"*"
+],
+"title": "[도구박스] 문의 페이지와 무료 검토 모델 폴백",
+"types": [
+"기타"
+]
+},
+"227": {
+"files": 7,
+"merged": "2026-11-30",
+"n": 227,
+"new": [],
+"owner": "cursor",
+"pages": [],
+"title": "[도구박스] /gemini-pr 중복과 .github 질문 PR 차단",
 "types": [
 "기타"
 ]
@@ -1608,6 +1730,19 @@
 "title": "사업자 명판 만들기 도구 추가",
 "types": [
 "새 도구"
+]
+},
+"230": {
+"files": 1,
+"merged": "2026-12-01",
+"n": 230,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "[도구박스] #229 사이드바·블로그 링크 렌더링·도구 안내 오류 점검 명세 추가",
+"types": [
+"블로그",
+"수정"
 ]
 },
 "24": {
