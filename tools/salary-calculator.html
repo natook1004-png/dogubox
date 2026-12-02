@@ -1,0 +1,136 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-sal">
+  <div class="cx-card">
+    <h2>급여 조건 입력</h2>
+    <div class="cx-seg">
+      <label><input type="radio" name="sal-mode" id="sal-m-year" checked>연봉 기준</label>
+      <label><input type="radio" name="sal-mode" id="sal-m-month">월급 기준</label>
+    </div>
+    <div class="cx-grid" style="margin-top:10px">
+      <div class="cx-f">
+        <label for="sal-amt" id="sal-amt-l">세전 연봉</label>
+        <div class="cx-u"><input type="text" id="sal-amt" data-money value="40,000,000"><em>원</em></div>
+      </div>
+      <div class="cx-f">
+        <label for="sal-taxfree">월 비과세액 (식대 등)</label>
+        <div class="cx-u"><input type="text" id="sal-taxfree" data-money value="200,000"><em>원</em></div>
+      </div>
+      <div class="cx-f">
+        <label for="sal-fam">부양가족 수 (본인 포함)</label>
+        <select id="sal-fam">
+          <option value="1" selected>1명 (본인)</option>
+          <option value="2">2명</option>
+          <option value="3">3명</option>
+          <option value="4">4명</option>
+          <option value="5">5명 이상</option>
+        </select>
+      </div>
+      <div class="cx-f">
+        <label for="sal-sev">퇴직금 포함 여부</label>
+        <select id="sal-sev">
+          <option value="12" selected>퇴직금 별도 (÷12)</option>
+          <option value="13">퇴직금 포함 (÷13)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="cx-card cx-res" id="sal-out">
+    <div class="cx-big">
+      <span>월 예상 실수령액</span>
+      <strong id="sal-net-m">-</strong>
+    </div>
+    <div class="cx-kv"><span>연 예상 실수령액</span><b id="sal-net-y">-</b></div>
+    <div class="cx-kv"><span>월 세전 급여 (과세 기준)</span><b id="sal-gross-m">-</b></div>
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0">
+    <div class="cx-kv"><span>국민연금 (4.5%)</span><b id="sal-np">-</b></div>
+    <div class="cx-kv"><span>건강보험 (3.545%)</span><b id="sal-hi">-</b></div>
+    <div class="cx-kv"><span>장기요양보험 (건강보험의 12.95%)</span><b id="sal-ltc">-</b></div>
+    <div class="cx-kv"><span>고용보험 (0.9%)</span><b id="sal-ei">-</b></div>
+    <div class="cx-kv"><span>근로소득세 (간이세액 기준)</span><b id="sal-it">-</b></div>
+    <div class="cx-kv"><span>지방소득세 (소득세의 10%)</span><b id="sal-lt">-</b></div>
+    <div class="cx-kv" style="font-weight:700;color:#0f172a"><span>월 총 공제액 합계</span><b id="sal-ded">-</b></div>
+  </div>
+
+  <div class="cx-card">
+    <h2>안내 및 활용 팁</h2>
+    <ul class="cx-list">
+      <li>4대보험 및 근로소득 간이세액표를 바탕으로 계산한 <strong>예상 실수령액</strong>이며, 실제 급여명세서는 회사의 비과세 항목·두루누리 지원·연말정산 조정에 따라 소폭 차이가 날 수 있습니다.</li>
+      <li>프리랜서 3.3% 정산은 <a href="/tax-33/">3.3% 계산기</a>, 퇴직 시 예상 금액은 <a href="/severance-pay/">퇴직금 계산기</a>에서 이어서 확인하세요.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function () {
+  function num(id) {
+    var el = document.getElementById(id);
+    if (!el) return 0;
+    return Number(String(el.value || '').replace(/[^0-9]/g, '')) || 0;
+  }
+  function fmt(n) {
+    return Math.round(n).toLocaleString('ko-KR') + '원';
+  }
+  function approxMonthlyIncomeTax(annualTaxable, fam) {
+    if (annualTaxable <= 0) return 0;
+    var ded = 0;
+    if (annualTaxable <= 5000000) ded = annualTaxable * 0.7;
+    else if (annualTaxable <= 15000000) ded = 3500000 + (annualTaxable - 5000000) * 0.4;
+    else if (annualTaxable <= 45000000) ded = 7500000 + (annualTaxable - 15000000) * 0.15;
+    else if (annualTaxable <= 100000000) ded = 12000000 + (annualTaxable - 45000000) * 0.05;
+    else ded = 14750000 + (annualTaxable - 100000000) * 0.02;
+
+    var base = Math.max(0, annualTaxable - ded - fam * 1500000 - annualTaxable * 0.09);
+    var tax = 0;
+    if (base <= 14000000) tax = base * 0.06;
+    else if (base <= 50000000) tax = 840000 + (base - 14000000) * 0.15;
+    else if (base <= 88000000) tax = 6240000 + (base - 50000000) * 0.24;
+    else if (base <= 150000000) tax = 15360000 + (base - 88000000) * 0.35;
+    else tax = 37060000 + (base - 150000000) * 0.38;
+
+    var tc = tax <= 1300000 ? tax * 0.55 : 715000 + (tax - 1300000) * 0.30;
+    var cap = annualTaxable <= 33000000 ? 740000 : (annualTaxable <= 70000000 ? 660000 : 500000);
+    var annualTax = Math.max(0, tax - Math.min(tc, cap) - 130000);
+    return Math.floor((annualTax / 12) / 10) * 10;
+  }
+  function calc() {
+    var isYear = document.getElementById('sal-m-year').checked;
+    document.getElementById('sal-amt-l').textContent = isYear ? '세전 연봉' : '세전 월급';
+    var raw = num('sal-amt');
+    var div = Number(document.getElementById('sal-sev').value) || 12;
+    var grossM = isYear ? (raw / div) : raw;
+    var taxFree = Math.min(num('sal-taxfree'), grossM);
+    var taxableM = Math.max(0, grossM - taxFree);
+    var fam = Number(document.getElementById('sal-fam').value) || 1;
+
+    var npBase = Math.min(Math.max(taxableM, 390000), 6170000);
+    var np = taxableM > 0 ? Math.floor((npBase * 0.045) / 10) * 10 : 0;
+    var hi = Math.floor((taxableM * 0.03545) / 10) * 10;
+    var ltc = Math.floor((hi * 0.1295) / 10) * 10;
+    var ei = Math.floor((taxableM * 0.009) / 10) * 10;
+    var it = approxMonthlyIncomeTax(taxableM * 12, fam);
+    var lt = Math.floor((it * 0.1) / 10) * 10;
+
+    var ded = np + hi + ltc + ei + it + lt;
+    var netM = Math.max(0, grossM - ded);
+
+    document.getElementById('sal-net-m').textContent = fmt(netM);
+    document.getElementById('sal-net-y').textContent = fmt(netM * 12);
+    document.getElementById('sal-gross-m').textContent = fmt(grossM) + ' (과세 ' + fmt(taxableM) + ')';
+    document.getElementById('sal-np').textContent = fmt(np);
+    document.getElementById('sal-hi').textContent = fmt(hi);
+    document.getElementById('sal-ltc').textContent = fmt(ltc);
+    document.getElementById('sal-ei').textContent = fmt(ei);
+    document.getElementById('sal-it').textContent = fmt(it);
+    document.getElementById('sal-lt').textContent = fmt(lt);
+    document.getElementById('sal-ded').textContent = fmt(ded);
+  }
+  ['sal-amt', 'sal-taxfree', 'sal-fam', 'sal-sev', 'sal-m-year', 'sal-m-month'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', calc);
+    if (el) el.addEventListener('change', calc);
+  });
+  calc();
+})();
+</script>
