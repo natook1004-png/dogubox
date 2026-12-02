@@ -1,1725 +1,1752 @@
 {
- "home": {
-  "title": "도구박스(dogubox.kr) — 무료 장부 ERP·업무 서식·급여 계산기·PDF 도구",
-  "h1": "도구박스 — 무료 PDF·이미지·문서 도구 모음",
-  "desc": "1~5인 사업자용 무료 웹 장부, 견적서·거래명세서 같은 업무 서식, 퇴직금·실업급여·주휴수당 계산기, PDF·이미지 도구와 네이버 키워드 분석. 가입 없이 브라우저에서 바로 쓰는 dogubox.kr입니다.",
-  "intro": "회원가입·설치·업로드 없이 쓰는 무료 도구 모음입니다. 모든 처리는 내 브라우저 안에서 끝나서 계약서·신분증·회사 문서도 안심하고 쓸 수 있습니다. 휴대폰에서도 그대로 동작합니다."
- },
- "hubs": [
-  {
-   "slug": "pdf-tools",
-   "cat": "PDF",
-   "name": "PDF 도구",
-   "title": "무료 PDF 편집 도구 모음 — 합치기·나누기·압축·암호",
-   "h1": "무료 PDF 도구 모음",
-   "desc": "PDF 합치기, 나누기, 용량 줄이기, 페이지 편집, 서명 넣기, 비밀번호 설정·해제, JPG 변환까지 무료로. 설치·가입 없이 브라우저에서 바로 처리하고 파일은 서버에 올라가지 않습니다.",
-   "intro": "PDF 편집 프로그램을 설치하지 않아도 자주 하는 PDF 작업을 브라우저에서 바로 할 수 있습니다. 파일은 서버로 보내지 않고 내 기기 안에서만 처리합니다.",
-   "tools": [
-    "pdf-merge",
-    "pdf-split",
-    "pdf-organize",
-    "pdf-compress",
-    "pdf-sign",
-    "pdf-watermark",
-    "image-to-pdf",
-    "pdf-to-image",
-    "pdf-to-text",
-    "pdf-unlock",
-    "pdf-protect",
-    "pdf-to-word",
-    "pdf-to-excel",
-    "pdf-to-ppt"
-   ],
-   "tips": [
-    [
-     "PDF 여러 개를 하나로",
-     "pdf-merge"
-    ],
-    [
-     "PDF 용량이 커서 메일·민원 첨부가 안 될 때",
-     "pdf-compress"
-    ],
-    [
-     "필요한 페이지만 따로 저장",
-     "pdf-split"
-    ],
-    [
-     "계약서에 서명·도장 넣기",
-     "pdf-sign"
-    ],
-    [
-     "PDF를 워드·엑셀로 고치기",
-     "pdf-to-word"
-    ]
-   ]
+  "home": {
+    "title": "도구박스(dogubox.kr) — 무료 장부 ERP·업무 서식·급여 계산기·PDF 도구",
+    "h1": "도구박스 — 무료 PDF·이미지·문서 도구 모음",
+    "desc": "1~5인 사업자용 무료 웹 장부, 견적서·거래명세서 같은 업무 서식, 퇴직금·실업급여·주휴수당 계산기, PDF·이미지 도구와 네이버 키워드 분석. 가입 없이 브라우저에서 바로 쓰는 dogubox.kr입니다.",
+    "intro": "회원가입·설치·업로드 없이 쓰는 무료 도구 모음입니다. 모든 처리는 내 브라우저 안에서 끝나서 계약서·신분증·회사 문서도 안심하고 쓸 수 있습니다. 휴대폰에서도 그대로 동작합니다."
   },
-  {
-   "slug": "convert-tools",
-   "cat": "변환",
-   "name": "파일 변환",
-   "title": "무료 파일 변환 — PDF 워드·엑셀·한글·JPG 변환 모음",
-   "h1": "무료 파일 변환 도구 모음",
-   "desc": "PDF를 워드·엑셀·PPT·JPG로, 워드·엑셀·한글(HWP)을 PDF로, HEIC·SVG를 JPG·PNG로 무료 변환. 가입·설치 없이 브라우저에서 바로 변환하고 파일은 서버에 올라가지 않습니다.",
-   "intro": "문서와 사진 형식을 서로 바꾸는 변환 도구를 한곳에 모았습니다. 변환은 내 브라우저 안에서 이루어지고 파일은 어디에도 저장되지 않습니다.",
-   "tools": [
-    "pdf-to-word",
-    "word-to-pdf",
-    "pdf-to-excel",
-    "excel-to-pdf",
-    "pdf-to-ppt",
-    "hwp-to-pdf",
-    "image-to-pdf",
-    "pdf-to-image",
-    "heic-to-jpg",
-    "image-convert",
-    "svg-to-png"
-   ],
-   "tips": [
-    [
-     "한글(HWP) 파일을 PDF로",
-     "hwp-to-pdf"
-    ],
-    [
-     "PDF 표를 엑셀로",
-     "pdf-to-excel"
-    ],
-    [
-     "아이폰 사진(HEIC)을 JPG로",
-     "heic-to-jpg"
-    ],
-    [
-     "사진 여러 장을 PDF 한 파일로",
-     "image-to-pdf"
-    ]
-   ]
-  },
-  {
-   "slug": "image-tools",
-   "cat": "이미지",
-   "name": "이미지 도구",
-   "title": "무료 사진 편집 도구 — 용량 줄이기·배경 지우기·자르기",
-   "h1": "무료 이미지·사진 도구 모음",
-   "desc": "사진 용량 줄이기, 크기 변경, 자르기, 배경색 지우기, 도장 배경 투명하게, 워터마크, DPI 변경, EXIF 위치정보 삭제, GIF 만들기까지 무료. 사진은 서버에 올라가지 않습니다.",
-   "intro": "포토샵 없이 자주 하는 사진 작업을 브라우저에서 바로 할 수 있습니다. 여러 장을 한꺼번에 처리하고, 사진은 내 기기 밖으로 나가지 않습니다.",
-   "tools": [
-    "image-compress",
-    "image-resize",
-    "image-crop",
-    "remove-background-color",
-    "stamp-transparent",
-    "image-convert",
-    "heic-to-jpg",
-    "image-watermark",
-    "image-dpi",
-    "exif-remove",
-    "svg-to-png",
-    "gif-maker",
-    "image-viewer"
-   ],
-   "tips": [
-    [
-     "사진 용량 제한 때문에 업로드가 안 될 때",
-     "image-compress"
-    ],
-    [
-     "증명사진·프로필 비율로 자르기",
-     "image-crop"
-    ],
-    [
-     "인쇄소가 300DPI를 요구할 때",
-     "image-dpi"
-    ],
-    [
-     "사진 올리기 전 위치정보 지우기",
-     "exif-remove"
-    ]
-   ]
-  },
-  {
-   "slug": "stamp-sign-tools",
-   "cat": "문서",
-   "name": "도장·서명",
-   "title": "도장·서명 만들기 무료 — 전자도장·투명 PNG 서명",
-   "h1": "도장·서명 도구 모음",
-   "desc": "이름만 넣으면 만드는 도장, 손글씨 전자서명, 찍은 도장 사진의 배경 투명하게, PDF에 서명·도장 넣기까지 무료. 한글·워드·PDF 문서에 바로 붙여 쓸 수 있는 투명 PNG로 저장됩니다.",
-   "intro": "전자 문서에 붙일 도장과 서명 이미지를 만들고, 종이에 찍은 도장을 투명 배경으로 바꾸고, PDF에 바로 넣을 수 있습니다. 본인 도장·서명만 사용하세요.",
-   "tools": [
-    "dojang",
-    "business-nameplate",
-    "quotation",
-    "sign",
-    "stamp-transparent",
-    "pdf-sign"
-   ],
-   "tips": [
-    [
-     "도장이 없는데 문서에 날인해야 할 때",
-     "dojang"
-    ],
-    [
-     "견적서·거래명세서에 찍을 사업자 명판",
-     "business-nameplate"
-    ],
-    [
-     "사업자등록증으로 견적서 바로 작성",
-     "quotation"
-    ],
-    [
-     "종이에 찍은 도장을 파일로",
-     "stamp-transparent"
-    ],
-    [
-     "PDF 계약서에 서명하기",
-     "pdf-sign"
-    ]
-   ]
-  },
-  {
-   "slug": "calculators",
-   "cat": "계산기",
-   "name": "계산기",
-   "h1": "무료 계산기 — 퇴직금·실업급여·시급·대출이자",
-   "title": "무료 계산기 모음 — 퇴직금·실업급여·4대보험·시급·부가세·대출이자·날짜",
-   "desc": "퇴직금(건설 일용직·알바·프리랜서), 실업급여, 4대보험, 시급, 부가세, 퍼센트, 날짜·디데이·만 나이, 대출이자, 예적금, 평수 계산기 20종. 2026년 기준, 가입 없이 무료, 입력값은 서버로 보내지 않습니다.",
-   "intro": "일반인이 직접 계산하기 어려운 퇴직금·세금·보험료를 2026년 법령·고시 기준으로 계산합니다. 입력한 값은 이 브라우저에서만 계산하고 저장하지 않습니다.",
-   "tools": [
-    "severance-pay",
-    "construction-severance",
-    "parttime-severance",
-    "freelancer-severance",
-    "retirement-tax",
-    "unemployment-benefit",
-    "weekly-holiday-pay",
-    "four-insurance",
-    "tax-33",
-    "annual-leave",
-    "hourly-wage",
-    "vat-calculator",
-    "percent-calculator",
-    "discount-calculator",
-    "date-calculator",
-    "dday-calculator",
-    "age-calculator",
-    "loan-interest",
-    "savings-interest",
-    "pyeong-calculator"
-   ],
-   "tips": [
-    [
-     "퇴직금 얼마 받을까",
-     "severance-pay"
-    ],
-    [
-     "건설 현장 퇴직공제금",
-     "construction-severance"
-    ],
-    [
-     "알바도 퇴직금 받나",
-     "parttime-severance"
-    ],
-    [
-     "3.3% 프리랜서 퇴직금",
-     "freelancer-severance"
-    ],
-    [
-     "실업급여 얼마",
-     "unemployment-benefit"
-    ],
-    [
-     "시급으로 월급 계산",
-     "hourly-wage"
-    ],
-    [
-     "대출 월 상환액",
-     "loan-interest"
-    ],
-    [
-     "디데이",
-     "dday-calculator"
-    ]
-   ]
-  }
- ],
- "tools": {
-  "business-nameplate": {
-   "title": "사업자 명판 만들기 무료 — 직인 합성 명판 이미지 투명 PNG",
-   "uses": [
-    "견적서·거래명세서·납품서에 사업자 정보와 직인을 한 번에 넣을 때",
-    "고무 명판 스탬프 없이 PDF·한글·엑셀 서류에 명판 이미지를 붙일 때",
-    "사업자등록번호 오타를 확인하면서 명판을 새로 만들 때"
-   ],
-   "kw": [
-    "사업자명판",
-    "명판",
-    "사업자 명판 만들기",
-    "회사 명판",
-    "명판 도장",
-    "직인",
-    "사업자 도장",
-    "법인 명판"
-   ],
-   "rel": [
-    "quotation",
-    "dojang",
-    "stamp-transparent"
-   ]
-  },
-  "quotation": {
-   "title": "견적서 양식 무료 — 사업자등록증 올리면 자동 작성, PDF·엑셀·구글 드라이브 저장",
-   "uses": [
-    "거래처에 보낼 견적서를 양식 없이 바로 만들 때",
-    "사업자등록증 PDF·사진으로 공급자·공급받는자 정보를 자동으로 채울 때",
-    "부가세·합계·한글 금액을 자동 계산하고 직인까지 넣어 PDF로 보낼 때"
-   ],
-   "kw": [
-    "견적서",
-    "견적서 양식",
-    "견적서 양식 무료",
-    "견적서 만들기",
-    "견적서 엑셀",
-    "견적서 작성",
-    "간이 견적서",
-    "견적서 PDF"
-   ],
-   "rel": [
-    "transaction-statement",
-    "purchase-order",
-    "business-nameplate",
-    "dojang"
-   ]
-  },
-  "dojang": {
-   "title": "도장 만들기 무료 — 이름 도장 이미지 투명 PNG 만드는 법",
-   "uses": [
-    "도장이 없는데 전자 문서·견적서·신청서에 날인이 필요할 때",
-    "원형·사각형·타원 모양과 글꼴을 골라 개인 도장 이미지를 만들 때",
-    "한글·워드·PDF에 바로 붙일 투명 배경 도장이 필요할 때"
-   ],
-   "kw": [
-    "도장",
-    "인감",
-    "전자도장",
-    "도장이미지",
-    "막도장",
-    "직인",
-    "회사도장",
-    "날인",
-    "도장 만들기"
-   ],
-   "rel": [
-    "sign",
-    "stamp-transparent",
-    "pdf-sign",
-    "labor-contract"
-   ],
-   "faq": [
+  "hubs": [
     {
-     "q": "종이에 찍은 실제 도장을 이미지로 쓰고 싶어요.",
-     "a": "도장을 흰 종이에 찍어 사진을 찍은 뒤 <a href=\"/stamp-transparent/\">도장 배경 투명화</a>에 올리면 종이 배경만 지운 PNG로 저장할 수 있습니다."
-    }
-   ]
-  },
-  "char-count": {
-   "title": "글자수 세기 — 공백 포함·제외, 바이트 계산",
-   "uses": [
-    "자기소개서·지원서 글자수 제한(공백 포함/제외)을 맞출 때",
-    "문자·SNS·게시판의 바이트 제한을 확인할 때",
-    "블로그 글 분량과 문단·줄 수를 확인할 때"
-   ],
-   "kw": [
-    "글자수",
-    "글자 수",
-    "자소서",
-    "자기소개서",
-    "바이트",
-    "공백",
-    "문자수",
-    "단어수"
-   ],
-   "rel": [
-    "pdf-to-text"
-   ]
-  },
-  "sign": {
-   "title": "전자서명 만들기 무료 — 손글씨 서명 투명 PNG",
-   "uses": [
-    "계약서·동의서 파일에 넣을 서명 이미지가 필요할 때",
-    "마우스·손가락으로 직접 그리거나 이름을 서명 글꼴로 만들 때",
-    "배경 없는 투명 PNG로 문서 어디에나 붙일 때"
-   ],
-   "kw": [
-    "서명",
-    "사인",
-    "싸인",
-    "전자서명",
-    "손글씨",
-    "서명 만들기"
-   ],
-   "rel": [
-    "dojang",
-    "pdf-sign",
-    "stamp-transparent"
-   ]
-  },
-  "pdf-merge": {
-   "title": "PDF 합치기 무료 — 여러 PDF·사진 하나로 병합, 설치 없이",
-   "uses": [
-    "제출 서류 여러 개를 PDF 한 파일로 묶어야 할 때",
-    "스캔한 페이지를 원하는 순서대로 합칠 때",
-    "메일·민원 사이트에 파일을 하나만 올릴 수 있을 때"
-   ],
-   "kw": [
-    "합치기",
-    "병합",
-    "합병",
-    "묶기",
-    "여러 pdf",
-    "pdf 합치기"
-   ],
-   "rel": [
-    "pdf-split",
-    "pdf-organize",
-    "pdf-compress",
-    "image-to-pdf"
-   ]
-  },
-  "pdf-split": {
-   "title": "PDF 나누기 무료 — 페이지 추출·분할, 설치 없이",
-   "uses": [
-    "긴 PDF에서 필요한 페이지만 따로 저장할 때",
-    "페이지마다 파일 하나씩으로 나눌 때",
-    "용량 제한 때문에 PDF를 여러 개로 쪼갤 때"
-   ],
-   "kw": [
-    "나누기",
-    "분할",
-    "추출",
-    "페이지 뽑기",
-    "pdf 자르기"
-   ],
-   "rel": [
-    "pdf-merge",
-    "pdf-organize",
-    "pdf-to-image"
-   ]
-  },
-  "pdf-organize": {
-   "title": "PDF 페이지 편집 무료 — 회전·삭제·순서 변경",
-   "uses": [
-    "거꾸로 스캔된 페이지를 똑바로 돌릴 때",
-    "빈 페이지나 필요 없는 페이지를 지울 때",
-    "페이지 순서를 끌어서 바꿀 때"
-   ],
-   "kw": [
-    "회전",
-    "삭제",
-    "순서",
-    "페이지 편집",
-    "돌리기",
-    "페이지 삭제"
-   ],
-   "rel": [
-    "pdf-merge",
-    "pdf-split",
-    "pdf-compress"
-   ]
-  },
-  "pdf-compress": {
-   "title": "PDF 용량 줄이기 무료 — 글자 그대로 압축, 설치 없이",
-   "uses": [
-    "메일·민원·입사지원 첨부 용량 제한에 걸릴 때",
-    "사진이 많이 든 보고서·카탈로그를 글자 검색이 되게 줄일 때",
-    "스캔한 PDF가 너무 무거울 때",
-    "휴대폰으로 보내기 전에 파일을 가볍게 만들 때"
-   ],
-   "kw": [
-    "용량",
-    "압축",
-    "줄이기",
-    "크기 줄이기",
-    "파일 크기",
-    "pdf 용량",
-    "pdf 압축"
-   ],
-   "rel": [
-    "image-compress",
-    "pdf-merge",
-    "pdf-split"
-   ]
-  },
-  "pdf-sign": {
-   "title": "PDF 서명 넣기 무료 — 사인·도장·날짜 추가, 설치 없이",
-   "uses": [
-    "PDF 계약서·동의서에 서명이나 도장을 넣을 때",
-    "프린트 없이 PDF 양식에 이름·날짜를 적을 때",
-    "여러 페이지에 같은 서명을 찍을 때"
-   ],
-   "kw": [
-    "서명 넣기",
-    "도장 넣기",
-    "사인",
-    "계약서",
-    "날인",
-    "pdf 서명"
-   ],
-   "rel": [
-    "dojang",
-    "sign",
-    "stamp-transparent",
-    "pdf-protect"
-   ],
-   "faq": [
-    {
-     "q": "서명한 PDF를 다른 사람이 고치지 못하게 할 수 있나요?",
-     "a": "서명을 저장한 뒤 <a href=\"/pdf-protect/\">PDF 암호 설정</a>에서 열기 비밀번호를 걸어 보내면 됩니다."
-    }
-   ]
-  },
-  "pdf-watermark": {
-   "title": "PDF 페이지 번호 넣기 무료 — 쪽번호·워터마크 한번에",
-   "uses": [
-    "보고서·제출 자료에 쪽번호를 넣을 때",
-    "'사본'·'대외비' 같은 글자를 모든 페이지에 찍을 때",
-    "공유하는 PDF에 이름을 넣어 무단 사용을 막을 때"
-   ],
-   "kw": [
-    "워터마크",
-    "쪽번호",
-    "페이지 번호",
-    "대외비"
-   ],
-   "rel": [
-    "pdf-protect",
-    "pdf-sign",
-    "image-watermark"
-   ]
-  },
-  "image-to-pdf": {
-   "title": "JPG PDF 변환 무료 — 사진 여러 장을 PDF 하나로",
-   "uses": [
-    "휴대폰으로 찍은 서류 사진을 PDF 한 파일로 만들 때",
-    "여러 장의 사진을 순서대로 묶어 제출할 때",
-    "PNG·JPG 이미지를 인쇄용 PDF로 바꿀 때"
-   ],
-   "kw": [
-    "jpg pdf",
-    "사진 pdf",
-    "이미지 pdf",
-    "png pdf",
-    "스캔",
-    "사진을 pdf로"
-   ],
-   "rel": [
-    "pdf-merge",
-    "pdf-compress",
-    "heic-to-jpg",
-    "image-compress"
-   ]
-  },
-  "pdf-to-image": {
-   "title": "PDF JPG 변환 무료 — PDF를 이미지·PNG로",
-   "uses": [
-    "PDF 한 페이지를 사진으로 SNS·메신저에 올릴 때",
-    "PDF를 PPT·블로그에 이미지로 붙일 때",
-    "페이지 전체를 JPG·PNG로 한꺼번에 저장할 때"
-   ],
-   "kw": [
-    "pdf jpg",
-    "pdf png",
-    "pdf 사진",
-    "이미지로",
-    "pdf를 사진으로"
-   ],
-   "rel": [
-    "pdf-split",
-    "image-compress",
-    "pdf-to-text"
-   ]
-  },
-  "pdf-to-text": {
-   "title": "PDF 텍스트 추출 무료 — PDF 글자 복사",
-   "uses": [
-    "복사가 잘 안 되는 PDF에서 글자만 뽑을 때",
-    "PDF 내용을 메모·문서에 옮겨 적을 때",
-    "번역기나 AI에 넣을 텍스트가 필요할 때"
-   ],
-   "kw": [
-    "텍스트",
-    "글자 추출",
-    "복사",
-    "txt",
-    "글자 복사"
-   ],
-   "rel": [
-    "pdf-to-word",
-    "pdf-to-excel",
-    "char-count"
-   ]
-  },
-  "pdf-unlock": {
-   "title": "PDF 비밀번호 해제 — 암호·편집 제한 풀기",
-   "uses": [
-    "비밀번호를 아는 내 PDF를 매번 입력하지 않고 열고 싶을 때",
-    "편집·인쇄 제한이 걸린 내 문서를 합치거나 고쳐야 할 때",
-    "급여명세서·카드명세서 PDF 암호를 풀어 보관할 때"
-   ],
-   "kw": [
-    "비밀번호 해제",
-    "암호 해제",
-    "잠금 해제",
-    "풀기",
-    "암호 풀기"
-   ],
-   "rel": [
-    "pdf-protect",
-    "pdf-merge",
-    "pdf-compress"
-   ]
-  },
-  "pdf-protect": {
-   "title": "PDF 비밀번호 설정 무료 — PDF 암호 걸기",
-   "uses": [
-    "개인정보가 담긴 PDF를 메일로 보내기 전에",
-    "열기 암호와 편집·인쇄 제한을 함께 걸 때",
-    "회사 문서를 외부에 공유할 때"
-   ],
-   "kw": [
-    "비밀번호 설정",
-    "암호 걸기",
-    "잠금",
-    "비밀번호 걸기"
-   ],
-   "rel": [
-    "pdf-unlock",
-    "pdf-watermark",
-    "pdf-sign"
-   ]
-  },
-  "pdf-to-word": {
-   "title": "PDF 워드 변환 무료 — PDF를 DOCX로",
-   "uses": [
-    "PDF로 받은 문서를 워드에서 고쳐 써야 할 때",
-    "양식 PDF를 편집 가능한 파일로 바꿀 때",
-    "PDF 글을 문단 그대로 옮겨 붙일 때"
-   ],
-   "kw": [
-    "pdf 워드",
-    "docx",
-    "워드 변환",
-    "워드로",
-    "pdf 편집"
-   ],
-   "rel": [
-    "word-to-pdf",
-    "pdf-to-text",
-    "hwp-to-pdf",
-    "pdf-to-excel"
-   ]
-  },
-  "word-to-pdf": {
-   "title": "워드 PDF 변환 무료 — DOCX를 PDF로",
-   "uses": [
-    "워드가 없는 컴퓨터·휴대폰에서 DOCX를 PDF로 바꿀 때",
-    "제출용으로 서식이 깨지지 않는 PDF가 필요할 때",
-    "여러 워드 파일을 PDF로 바꿔 합칠 때"
-   ],
-   "kw": [
-    "워드 pdf",
-    "docx pdf",
-    "doc",
-    "워드를 pdf로"
-   ],
-   "rel": [
-    "pdf-to-word",
-    "pdf-merge",
-    "hwp-to-pdf"
-   ]
-  },
-  "pdf-to-ppt": {
-   "title": "PDF PPT 변환 무료 — PDF를 파워포인트로",
-   "uses": [
-    "PDF 발표 자료를 파워포인트에서 다시 쓰고 싶을 때",
-    "페이지마다 슬라이드 한 장으로 옮길 때",
-    "강의·회의 자료를 PPT로 정리할 때"
-   ],
-   "kw": [
-    "ppt",
-    "파워포인트",
-    "pptx",
-    "pdf ppt"
-   ],
-   "rel": [
-    "pdf-to-image",
-    "pdf-to-word"
-   ]
-  },
-  "hwp-to-pdf": {
-   "title": "HWP PDF 변환 무료 — 한글 파일 PDF·워드로",
-   "uses": [
-    "한글 프로그램이 없는 PC·맥·휴대폰에서 HWP 파일을 열어야 할 때",
-    "HWP 문서를 PDF로 제출해야 할 때",
-    "한글 파일 내용을 워드나 텍스트로 옮길 때"
-   ],
-   "kw": [
-    "한글",
-    "hwp",
-    "한글파일",
-    "아래아한글",
-    "hwp 열기",
-    "한글 pdf",
-    "hwp 변환"
-   ],
-   "rel": [
-    "word-to-pdf",
-    "pdf-merge",
-    "pdf-to-word"
-   ],
-   "faq": [
-    {
-     "q": "HWPX 파일도 되나요?",
-     "a": "네. 예전 형식인 HWP와 새 형식인 HWPX 모두 열어서 변환할 수 있습니다."
+      "slug": "pdf-tools",
+      "cat": "PDF",
+      "name": "PDF 도구",
+      "title": "무료 PDF 편집 도구 모음 — 합치기·나누기·압축·암호",
+      "h1": "무료 PDF 도구 모음",
+      "desc": "PDF 합치기, 나누기, 용량 줄이기, 페이지 편집, 서명 넣기, 비밀번호 설정·해제, JPG 변환까지 무료로. 설치·가입 없이 브라우저에서 바로 처리하고 파일은 서버에 올라가지 않습니다.",
+      "intro": "PDF 편집 프로그램을 설치하지 않아도 자주 하는 PDF 작업을 브라우저에서 바로 할 수 있습니다. 파일은 서버로 보내지 않고 내 기기 안에서만 처리합니다.",
+      "tools": [
+        "pdf-merge",
+        "pdf-split",
+        "pdf-organize",
+        "pdf-compress",
+        "pdf-sign",
+        "pdf-watermark",
+        "image-to-pdf",
+        "pdf-to-image",
+        "pdf-to-text",
+        "pdf-unlock",
+        "pdf-protect",
+        "pdf-to-word",
+        "pdf-to-excel",
+        "pdf-to-ppt"
+      ],
+      "tips": [
+        [
+          "PDF 여러 개를 하나로",
+          "pdf-merge"
+        ],
+        [
+          "PDF 용량이 커서 메일·민원 첨부가 안 될 때",
+          "pdf-compress"
+        ],
+        [
+          "필요한 페이지만 따로 저장",
+          "pdf-split"
+        ],
+        [
+          "계약서에 서명·도장 넣기",
+          "pdf-sign"
+        ],
+        [
+          "PDF를 워드·엑셀로 고치기",
+          "pdf-to-word"
+        ]
+      ]
     },
     {
-     "q": "여러 한글 파일을 PDF 하나로 묶을 수 있나요?",
-     "a": "파일마다 PDF로 바꾼 뒤 <a href=\"/pdf-merge/\">PDF 합치기</a>로 묶으면 됩니다. 용량이 크면 <a href=\"/pdf-compress/\">PDF 압축</a>으로 줄이세요."
+      "slug": "convert-tools",
+      "cat": "변환",
+      "name": "파일 변환",
+      "title": "무료 파일 변환 — PDF 워드·엑셀·한글·JPG 변환 모음",
+      "h1": "무료 파일 변환 도구 모음",
+      "desc": "PDF를 워드·엑셀·PPT·JPG로, 워드·엑셀·한글(HWP)을 PDF로, HEIC·SVG를 JPG·PNG로 무료 변환. 가입·설치 없이 브라우저에서 바로 변환하고 파일은 서버에 올라가지 않습니다.",
+      "intro": "문서와 사진 형식을 서로 바꾸는 변환 도구를 한곳에 모았습니다. 변환은 내 브라우저 안에서 이루어지고 파일은 어디에도 저장되지 않습니다.",
+      "tools": [
+        "pdf-to-word",
+        "word-to-pdf",
+        "pdf-to-excel",
+        "excel-to-pdf",
+        "pdf-to-ppt",
+        "hwp-to-pdf",
+        "image-to-pdf",
+        "pdf-to-image",
+        "heic-to-jpg",
+        "image-convert",
+        "svg-to-png"
+      ],
+      "tips": [
+        [
+          "한글(HWP) 파일을 PDF로",
+          "hwp-to-pdf"
+        ],
+        [
+          "PDF 표를 엑셀로",
+          "pdf-to-excel"
+        ],
+        [
+          "아이폰 사진(HEIC)을 JPG로",
+          "heic-to-jpg"
+        ],
+        [
+          "사진 여러 장을 PDF 한 파일로",
+          "image-to-pdf"
+        ]
+      ]
+    },
+    {
+      "slug": "image-tools",
+      "cat": "이미지",
+      "name": "이미지 도구",
+      "title": "무료 사진 편집 도구 — 용량 줄이기·배경 지우기·자르기",
+      "h1": "무료 이미지·사진 도구 모음",
+      "desc": "사진 용량 줄이기, 크기 변경, 자르기, 배경색 지우기, 도장 배경 투명하게, 워터마크, DPI 변경, EXIF 위치정보 삭제, GIF 만들기까지 무료. 사진은 서버에 올라가지 않습니다.",
+      "intro": "포토샵 없이 자주 하는 사진 작업을 브라우저에서 바로 할 수 있습니다. 여러 장을 한꺼번에 처리하고, 사진은 내 기기 밖으로 나가지 않습니다.",
+      "tools": [
+        "image-compress",
+        "image-resize",
+        "image-crop",
+        "remove-background-color",
+        "stamp-transparent",
+        "image-convert",
+        "heic-to-jpg",
+        "image-watermark",
+        "image-dpi",
+        "exif-remove",
+        "svg-to-png",
+        "gif-maker",
+        "image-viewer"
+      ],
+      "tips": [
+        [
+          "사진 용량 제한 때문에 업로드가 안 될 때",
+          "image-compress"
+        ],
+        [
+          "증명사진·프로필 비율로 자르기",
+          "image-crop"
+        ],
+        [
+          "인쇄소가 300DPI를 요구할 때",
+          "image-dpi"
+        ],
+        [
+          "사진 올리기 전 위치정보 지우기",
+          "exif-remove"
+        ]
+      ]
+    },
+    {
+      "slug": "stamp-sign-tools",
+      "cat": "문서",
+      "name": "도장·서명",
+      "title": "도장·서명 만들기 무료 — 전자도장·투명 PNG 서명",
+      "h1": "도장·서명 도구 모음",
+      "desc": "이름만 넣으면 만드는 도장, 손글씨 전자서명, 찍은 도장 사진의 배경 투명하게, PDF에 서명·도장 넣기까지 무료. 한글·워드·PDF 문서에 바로 붙여 쓸 수 있는 투명 PNG로 저장됩니다.",
+      "intro": "전자 문서에 붙일 도장과 서명 이미지를 만들고, 종이에 찍은 도장을 투명 배경으로 바꾸고, PDF에 바로 넣을 수 있습니다. 본인 도장·서명만 사용하세요.",
+      "tools": [
+        "dojang",
+        "business-nameplate",
+        "quotation",
+        "sign",
+        "stamp-transparent",
+        "pdf-sign"
+      ],
+      "tips": [
+        [
+          "도장이 없는데 문서에 날인해야 할 때",
+          "dojang"
+        ],
+        [
+          "견적서·거래명세서에 찍을 사업자 명판",
+          "business-nameplate"
+        ],
+        [
+          "사업자등록증으로 견적서 바로 작성",
+          "quotation"
+        ],
+        [
+          "종이에 찍은 도장을 파일로",
+          "stamp-transparent"
+        ],
+        [
+          "PDF 계약서에 서명하기",
+          "pdf-sign"
+        ]
+      ]
+    },
+    {
+      "slug": "calculators",
+      "cat": "계산기",
+      "name": "계산기",
+      "h1": "무료 계산기 — 퇴직금·실업급여·시급·대출이자",
+      "title": "무료 계산기 모음 — 퇴직금·실업급여·4대보험·시급·부가세·대출이자·날짜",
+      "desc": "퇴직금(건설 일용직·알바·프리랜서), 실업급여, 4대보험, 시급, 부가세, 퍼센트, 날짜·디데이·만 나이, 대출이자, 예적금, 평수 계산기 20종. 2026년 기준, 가입 없이 무료, 입력값은 서버로 보내지 않습니다.",
+      "intro": "일반인이 직접 계산하기 어려운 퇴직금·세금·보험료를 2026년 법령·고시 기준으로 계산합니다. 입력한 값은 이 브라우저에서만 계산하고 저장하지 않습니다.",
+      "tools": [
+        "severance-pay",
+        "construction-severance",
+        "parttime-severance",
+        "freelancer-severance",
+        "retirement-tax",
+        "unemployment-benefit",
+        "weekly-holiday-pay",
+        "four-insurance",
+        "tax-33",
+        "annual-leave",
+        "hourly-wage",
+        "vat-calculator",
+        "percent-calculator",
+        "discount-calculator",
+        "date-calculator",
+        "dday-calculator",
+        "age-calculator",
+        "loan-interest",
+        "savings-interest",
+        "pyeong-calculator"
+      ],
+      "tips": [
+        [
+          "퇴직금 얼마 받을까",
+          "severance-pay"
+        ],
+        [
+          "건설 현장 퇴직공제금",
+          "construction-severance"
+        ],
+        [
+          "알바도 퇴직금 받나",
+          "parttime-severance"
+        ],
+        [
+          "3.3% 프리랜서 퇴직금",
+          "freelancer-severance"
+        ],
+        [
+          "실업급여 얼마",
+          "unemployment-benefit"
+        ],
+        [
+          "시급으로 월급 계산",
+          "hourly-wage"
+        ],
+        [
+          "대출 월 상환액",
+          "loan-interest"
+        ],
+        [
+          "디데이",
+          "dday-calculator"
+        ]
+      ]
     }
-   ]
+  ],
+  "tools": {
+    "business-nameplate": {
+      "title": "사업자 명판 만들기 무료 — 직인 합성 명판 이미지 투명 PNG",
+      "uses": [
+        "견적서·거래명세서·납품서에 사업자 정보와 직인을 한 번에 넣을 때",
+        "고무 명판 스탬프 없이 PDF·한글·엑셀 서류에 명판 이미지를 붙일 때",
+        "사업자등록번호 오타를 확인하면서 명판을 새로 만들 때"
+      ],
+      "kw": [
+        "사업자명판",
+        "명판",
+        "사업자 명판 만들기",
+        "회사 명판",
+        "명판 도장",
+        "직인",
+        "사업자 도장",
+        "법인 명판"
+      ],
+      "rel": [
+        "quotation",
+        "dojang",
+        "stamp-transparent"
+      ]
+    },
+    "quotation": {
+      "title": "견적서 양식 무료 — 사업자등록증 올리면 자동 작성, PDF·엑셀·구글 드라이브 저장",
+      "uses": [
+        "거래처에 보낼 견적서를 양식 없이 바로 만들 때",
+        "사업자등록증 PDF·사진으로 공급자·공급받는자 정보를 자동으로 채울 때",
+        "부가세·합계·한글 금액을 자동 계산하고 직인까지 넣어 PDF로 보낼 때"
+      ],
+      "kw": [
+        "견적서",
+        "견적서 양식",
+        "견적서 양식 무료",
+        "견적서 만들기",
+        "견적서 엑셀",
+        "견적서 작성",
+        "간이 견적서",
+        "견적서 PDF"
+      ],
+      "rel": [
+        "transaction-statement",
+        "purchase-order",
+        "business-nameplate",
+        "dojang"
+      ]
+    },
+    "dojang": {
+      "title": "도장 만들기 무료 — 이름 도장 이미지 투명 PNG 만드는 법",
+      "uses": [
+        "도장이 없는데 전자 문서·견적서·신청서에 날인이 필요할 때",
+        "원형·사각형·타원 모양과 글꼴을 골라 개인 도장 이미지를 만들 때",
+        "한글·워드·PDF에 바로 붙일 투명 배경 도장이 필요할 때"
+      ],
+      "kw": [
+        "도장",
+        "인감",
+        "전자도장",
+        "도장이미지",
+        "막도장",
+        "직인",
+        "회사도장",
+        "날인",
+        "도장 만들기"
+      ],
+      "rel": [
+        "sign",
+        "stamp-transparent",
+        "pdf-sign",
+        "labor-contract"
+      ],
+      "faq": [
+        {
+          "q": "종이에 찍은 실제 도장을 이미지로 쓰고 싶어요.",
+          "a": "도장을 흰 종이에 찍어 사진을 찍은 뒤 <a href=\"/stamp-transparent/\">도장 배경 투명화</a>에 올리면 종이 배경만 지운 PNG로 저장할 수 있습니다."
+        }
+      ]
+    },
+    "char-count": {
+      "title": "글자수 세기 — 공백 포함·제외, 바이트 계산",
+      "uses": [
+        "자기소개서·지원서 글자수 제한(공백 포함/제외)을 맞출 때",
+        "문자·SNS·게시판의 바이트 제한을 확인할 때",
+        "블로그 글 분량과 문단·줄 수를 확인할 때"
+      ],
+      "kw": [
+        "글자수",
+        "글자 수",
+        "자소서",
+        "자기소개서",
+        "바이트",
+        "공백",
+        "문자수",
+        "단어수"
+      ],
+      "rel": [
+        "pdf-to-text"
+      ]
+    },
+    "sign": {
+      "title": "전자서명 만들기 무료 — 손글씨 서명 투명 PNG",
+      "uses": [
+        "계약서·동의서 파일에 넣을 서명 이미지가 필요할 때",
+        "마우스·손가락으로 직접 그리거나 이름을 서명 글꼴로 만들 때",
+        "배경 없는 투명 PNG로 문서 어디에나 붙일 때"
+      ],
+      "kw": [
+        "서명",
+        "사인",
+        "싸인",
+        "전자서명",
+        "손글씨",
+        "서명 만들기"
+      ],
+      "rel": [
+        "dojang",
+        "pdf-sign",
+        "stamp-transparent"
+      ]
+    },
+    "pdf-merge": {
+      "title": "PDF 합치기 무료 — 여러 PDF·사진 하나로 병합, 설치 없이",
+      "uses": [
+        "제출 서류 여러 개를 PDF 한 파일로 묶어야 할 때",
+        "스캔한 페이지를 원하는 순서대로 합칠 때",
+        "메일·민원 사이트에 파일을 하나만 올릴 수 있을 때"
+      ],
+      "kw": [
+        "합치기",
+        "병합",
+        "합병",
+        "묶기",
+        "여러 pdf",
+        "pdf 합치기"
+      ],
+      "rel": [
+        "pdf-split",
+        "pdf-organize",
+        "pdf-compress",
+        "image-to-pdf"
+      ]
+    },
+    "pdf-split": {
+      "title": "PDF 나누기 무료 — 페이지 추출·분할, 설치 없이",
+      "uses": [
+        "긴 PDF에서 필요한 페이지만 따로 저장할 때",
+        "페이지마다 파일 하나씩으로 나눌 때",
+        "용량 제한 때문에 PDF를 여러 개로 쪼갤 때"
+      ],
+      "kw": [
+        "나누기",
+        "분할",
+        "추출",
+        "페이지 뽑기",
+        "pdf 자르기"
+      ],
+      "rel": [
+        "pdf-merge",
+        "pdf-organize",
+        "pdf-to-image"
+      ]
+    },
+    "pdf-organize": {
+      "title": "PDF 페이지 편집 무료 — 회전·삭제·순서 변경",
+      "uses": [
+        "거꾸로 스캔된 페이지를 똑바로 돌릴 때",
+        "빈 페이지나 필요 없는 페이지를 지울 때",
+        "페이지 순서를 끌어서 바꿀 때"
+      ],
+      "kw": [
+        "회전",
+        "삭제",
+        "순서",
+        "페이지 편집",
+        "돌리기",
+        "페이지 삭제"
+      ],
+      "rel": [
+        "pdf-merge",
+        "pdf-split",
+        "pdf-compress"
+      ]
+    },
+    "pdf-compress": {
+      "title": "PDF 용량 줄이기 무료 — 글자 그대로 압축, 설치 없이",
+      "uses": [
+        "메일·민원·입사지원 첨부 용량 제한에 걸릴 때",
+        "사진이 많이 든 보고서·카탈로그를 글자 검색이 되게 줄일 때",
+        "스캔한 PDF가 너무 무거울 때",
+        "휴대폰으로 보내기 전에 파일을 가볍게 만들 때"
+      ],
+      "kw": [
+        "용량",
+        "압축",
+        "줄이기",
+        "크기 줄이기",
+        "파일 크기",
+        "pdf 용량",
+        "pdf 압축"
+      ],
+      "rel": [
+        "image-compress",
+        "pdf-merge",
+        "pdf-split"
+      ]
+    },
+    "pdf-sign": {
+      "title": "PDF 서명 넣기 무료 — 사인·도장·날짜 추가, 설치 없이",
+      "uses": [
+        "PDF 계약서·동의서에 서명이나 도장을 넣을 때",
+        "프린트 없이 PDF 양식에 이름·날짜를 적을 때",
+        "여러 페이지에 같은 서명을 찍을 때"
+      ],
+      "kw": [
+        "서명 넣기",
+        "도장 넣기",
+        "사인",
+        "계약서",
+        "날인",
+        "pdf 서명"
+      ],
+      "rel": [
+        "dojang",
+        "sign",
+        "stamp-transparent",
+        "pdf-protect"
+      ],
+      "faq": [
+        {
+          "q": "서명한 PDF를 다른 사람이 고치지 못하게 할 수 있나요?",
+          "a": "서명을 저장한 뒤 <a href=\"/pdf-protect/\">PDF 암호 설정</a>에서 열기 비밀번호를 걸어 보내면 됩니다."
+        }
+      ]
+    },
+    "pdf-watermark": {
+      "title": "PDF 페이지 번호 넣기 무료 — 쪽번호·워터마크 한번에",
+      "uses": [
+        "보고서·제출 자료에 쪽번호를 넣을 때",
+        "'사본'·'대외비' 같은 글자를 모든 페이지에 찍을 때",
+        "공유하는 PDF에 이름을 넣어 무단 사용을 막을 때"
+      ],
+      "kw": [
+        "워터마크",
+        "쪽번호",
+        "페이지 번호",
+        "대외비"
+      ],
+      "rel": [
+        "pdf-protect",
+        "pdf-sign",
+        "image-watermark"
+      ]
+    },
+    "image-to-pdf": {
+      "title": "JPG PDF 변환 무료 — 사진 여러 장을 PDF 하나로",
+      "uses": [
+        "휴대폰으로 찍은 서류 사진을 PDF 한 파일로 만들 때",
+        "여러 장의 사진을 순서대로 묶어 제출할 때",
+        "PNG·JPG 이미지를 인쇄용 PDF로 바꿀 때"
+      ],
+      "kw": [
+        "jpg pdf",
+        "사진 pdf",
+        "이미지 pdf",
+        "png pdf",
+        "스캔",
+        "사진을 pdf로"
+      ],
+      "rel": [
+        "pdf-merge",
+        "pdf-compress",
+        "heic-to-jpg",
+        "image-compress"
+      ]
+    },
+    "pdf-to-image": {
+      "title": "PDF JPG 변환 무료 — PDF를 이미지·PNG로",
+      "uses": [
+        "PDF 한 페이지를 사진으로 SNS·메신저에 올릴 때",
+        "PDF를 PPT·블로그에 이미지로 붙일 때",
+        "페이지 전체를 JPG·PNG로 한꺼번에 저장할 때"
+      ],
+      "kw": [
+        "pdf jpg",
+        "pdf png",
+        "pdf 사진",
+        "이미지로",
+        "pdf를 사진으로"
+      ],
+      "rel": [
+        "pdf-split",
+        "image-compress",
+        "pdf-to-text"
+      ]
+    },
+    "pdf-to-text": {
+      "title": "PDF 텍스트 추출 무료 — PDF 글자 복사",
+      "uses": [
+        "복사가 잘 안 되는 PDF에서 글자만 뽑을 때",
+        "PDF 내용을 메모·문서에 옮겨 적을 때",
+        "번역기나 AI에 넣을 텍스트가 필요할 때"
+      ],
+      "kw": [
+        "텍스트",
+        "글자 추출",
+        "복사",
+        "txt",
+        "글자 복사"
+      ],
+      "rel": [
+        "pdf-to-word",
+        "pdf-to-excel",
+        "char-count"
+      ]
+    },
+    "pdf-unlock": {
+      "title": "PDF 비밀번호 해제 — 암호·편집 제한 풀기",
+      "uses": [
+        "비밀번호를 아는 내 PDF를 매번 입력하지 않고 열고 싶을 때",
+        "편집·인쇄 제한이 걸린 내 문서를 합치거나 고쳐야 할 때",
+        "급여명세서·카드명세서 PDF 암호를 풀어 보관할 때"
+      ],
+      "kw": [
+        "비밀번호 해제",
+        "암호 해제",
+        "잠금 해제",
+        "풀기",
+        "암호 풀기"
+      ],
+      "rel": [
+        "pdf-protect",
+        "pdf-merge",
+        "pdf-compress"
+      ]
+    },
+    "pdf-protect": {
+      "title": "PDF 비밀번호 설정 무료 — PDF 암호 걸기",
+      "uses": [
+        "개인정보가 담긴 PDF를 메일로 보내기 전에",
+        "열기 암호와 편집·인쇄 제한을 함께 걸 때",
+        "회사 문서를 외부에 공유할 때"
+      ],
+      "kw": [
+        "비밀번호 설정",
+        "암호 걸기",
+        "잠금",
+        "비밀번호 걸기"
+      ],
+      "rel": [
+        "pdf-unlock",
+        "pdf-watermark",
+        "pdf-sign"
+      ]
+    },
+    "pdf-to-word": {
+      "title": "PDF 워드 변환 무료 — PDF를 DOCX로",
+      "uses": [
+        "PDF로 받은 문서를 워드에서 고쳐 써야 할 때",
+        "양식 PDF를 편집 가능한 파일로 바꿀 때",
+        "PDF 글을 문단 그대로 옮겨 붙일 때"
+      ],
+      "kw": [
+        "pdf 워드",
+        "docx",
+        "워드 변환",
+        "워드로",
+        "pdf 편집"
+      ],
+      "rel": [
+        "word-to-pdf",
+        "pdf-to-text",
+        "hwp-to-pdf",
+        "pdf-to-excel"
+      ]
+    },
+    "word-to-pdf": {
+      "title": "워드 PDF 변환 무료 — DOCX를 PDF로",
+      "uses": [
+        "워드가 없는 컴퓨터·휴대폰에서 DOCX를 PDF로 바꿀 때",
+        "제출용으로 서식이 깨지지 않는 PDF가 필요할 때",
+        "여러 워드 파일을 PDF로 바꿔 합칠 때"
+      ],
+      "kw": [
+        "워드 pdf",
+        "docx pdf",
+        "doc",
+        "워드를 pdf로"
+      ],
+      "rel": [
+        "pdf-to-word",
+        "pdf-merge",
+        "hwp-to-pdf"
+      ]
+    },
+    "pdf-to-ppt": {
+      "title": "PDF PPT 변환 무료 — PDF를 파워포인트로",
+      "uses": [
+        "PDF 발표 자료를 파워포인트에서 다시 쓰고 싶을 때",
+        "페이지마다 슬라이드 한 장으로 옮길 때",
+        "강의·회의 자료를 PPT로 정리할 때"
+      ],
+      "kw": [
+        "ppt",
+        "파워포인트",
+        "pptx",
+        "pdf ppt"
+      ],
+      "rel": [
+        "pdf-to-image",
+        "pdf-to-word"
+      ]
+    },
+    "hwp-to-pdf": {
+      "title": "HWP PDF 변환 무료 — 한글 파일 PDF·워드로",
+      "uses": [
+        "한글 프로그램이 없는 PC·맥·휴대폰에서 HWP 파일을 열어야 할 때",
+        "HWP 문서를 PDF로 제출해야 할 때",
+        "한글 파일 내용을 워드나 텍스트로 옮길 때"
+      ],
+      "kw": [
+        "한글",
+        "hwp",
+        "한글파일",
+        "아래아한글",
+        "hwp 열기",
+        "한글 pdf",
+        "hwp 변환"
+      ],
+      "rel": [
+        "word-to-pdf",
+        "pdf-merge",
+        "pdf-to-word"
+      ],
+      "faq": [
+        {
+          "q": "HWPX 파일도 되나요?",
+          "a": "네. 예전 형식인 HWP와 새 형식인 HWPX 모두 열어서 변환할 수 있습니다."
+        },
+        {
+          "q": "여러 한글 파일을 PDF 하나로 묶을 수 있나요?",
+          "a": "파일마다 PDF로 바꾼 뒤 <a href=\"/pdf-merge/\">PDF 합치기</a>로 묶으면 됩니다. 용량이 크면 <a href=\"/pdf-compress/\">PDF 압축</a>으로 줄이세요."
+        }
+      ]
+    },
+    "pdf-to-excel": {
+      "title": "PDF 엑셀 변환 무료 — 표 그대로 XLSX로",
+      "uses": [
+        "PDF 견적서·명세서의 표를 엑셀로 계산하고 싶을 때",
+        "셀 병합·테두리·숫자 서식을 살려서 옮길 때",
+        "여러 페이지 표를 시트 하나 또는 페이지별 시트로 받을 때"
+      ],
+      "kw": [
+        "엑셀",
+        "xlsx",
+        "표",
+        "excel",
+        "pdf 엑셀"
+      ],
+      "rel": [
+        "excel-to-pdf",
+        "pdf-to-word",
+        "pdf-to-text"
+      ]
+    },
+    "excel-to-pdf": {
+      "title": "엑셀 PDF 변환 무료 — XLSX를 PDF로",
+      "uses": [
+        "엑셀이 없는 기기에서 XLSX를 PDF로 바꿀 때",
+        "견적서·명세서를 수정되지 않는 PDF로 보낼 때",
+        "시트를 인쇄용 PDF로 만들 때"
+      ],
+      "kw": [
+        "엑셀 pdf",
+        "xlsx pdf",
+        "xls",
+        "엑셀을 pdf로"
+      ],
+      "rel": [
+        "pdf-to-excel",
+        "pdf-merge",
+        "word-to-pdf"
+      ]
+    },
+    "stamp-transparent": {
+      "title": "도장 배경 투명하게 만드는 법 — 무료 투명 PNG 도장 만들기",
+      "uses": [
+        "종이에 찍은 도장 사진에서 흰 배경을 없앨 때",
+        "그림자·조명 얼룩이 있는 사진도 도장만 깔끔하게 남길 때",
+        "한글·워드·PDF에 붙일 투명 도장 이미지가 필요할 때"
+      ],
+      "kw": [
+        "도장 배경",
+        "누끼",
+        "도장 투명",
+        "배경 지우기",
+        "배경 제거",
+        "도장 스캔",
+        "도장 배경 지우기",
+        "서명 배경"
+      ],
+      "rel": [
+        "dojang",
+        "pdf-sign",
+        "remove-background-color",
+        "image-crop"
+      ]
+    },
+    "remove-background-color": {
+      "title": "사진 배경 지우기 무료 — 흰 배경 투명 PNG 만들기",
+      "uses": [
+        "흰색·단색 배경의 로고나 상품 사진을 투명 PNG로 만들 때",
+        "서명·그림 스캔본의 종이 배경을 지울 때",
+        "배경을 다른 색으로 바꿔 채울 때"
+      ],
+      "kw": [
+        "배경 제거",
+        "배경 지우기",
+        "누끼",
+        "투명 배경",
+        "흰 배경",
+        "배경색"
+      ],
+      "rel": [
+        "stamp-transparent",
+        "image-crop",
+        "image-convert"
+      ]
+    },
+    "image-convert": {
+      "title": "이미지 확장자 변환 무료 — PNG·WebP를 JPG로",
+      "uses": [
+        "업로드 사이트가 JPG만 받을 때 PNG·WebP를 바꿀 때",
+        "투명 배경이 필요해 PNG로 저장할 때",
+        "여러 장을 한꺼번에 같은 형식으로 바꿀 때"
+      ],
+      "kw": [
+        "확장자",
+        "변환",
+        "jpg",
+        "png",
+        "webp",
+        "포맷",
+        "이미지 변환"
+      ],
+      "rel": [
+        "heic-to-jpg",
+        "image-compress",
+        "svg-to-png"
+      ]
+    },
+    "heic-to-jpg": {
+      "title": "HEIC JPG 변환 무료 — 아이폰 사진 여러 장 한 번에",
+      "uses": [
+        "아이폰 사진(HEIC)이 윈도우·관공서 사이트에서 안 열릴 때",
+        "여러 장의 HEIC를 한꺼번에 JPG로 바꿀 때",
+        "카톡·메일로 보내기 전에 호환되는 형식으로 바꿀 때"
+      ],
+      "kw": [
+        "heic",
+        "아이폰",
+        "아이폰 사진",
+        "heif",
+        "heic jpg"
+      ],
+      "rel": [
+        "image-convert",
+        "image-compress",
+        "image-to-pdf"
+      ]
+    },
+    "image-viewer": {
+      "title": "온라인 이미지 뷰어 — HEIC·WebP 열기, 사진 정보",
+      "uses": [
+        "프로그램 없이 HEIC·WebP·AVIF 사진을 열어볼 때",
+        "사진 크기·해상도·파일 정보를 확인할 때",
+        "여러 장을 넘겨 보며 확대해서 볼 때"
+      ],
+      "kw": [
+        "뷰어",
+        "사진 보기",
+        "열기",
+        "webp 열기",
+        "avif",
+        "이미지 보기"
+      ],
+      "rel": [
+        "exif-remove",
+        "image-convert",
+        "heic-to-jpg"
+      ]
+    },
+    "image-compress": {
+      "title": "사진 용량 줄이기 무료 — JPG·PNG 압축, 목표 KB",
+      "uses": [
+        "업로드 용량 제한(예: 1MB·500KB)에 걸릴 때",
+        "블로그·쇼핑몰 사진을 가볍게 만들어 빨리 뜨게 할 때",
+        "여러 장을 한꺼번에 압축해 ZIP으로 받을 때"
+      ],
+      "kw": [
+        "사진 용량",
+        "이미지 용량",
+        "압축",
+        "줄이기",
+        "1mb",
+        "용량 줄이기"
+      ],
+      "rel": [
+        "image-resize",
+        "pdf-compress",
+        "image-convert"
+      ]
+    },
+    "image-resize": {
+      "title": "사진 크기 줄이기 무료 — 해상도·픽셀 변경, 여러 장",
+      "uses": [
+        "사이트가 요구하는 가로·세로 픽셀에 맞출 때",
+        "너무 큰 사진을 줄여 용량도 함께 줄일 때",
+        "여러 장을 같은 크기로 한꺼번에 바꿀 때"
+      ],
+      "kw": [
+        "크기",
+        "해상도",
+        "픽셀",
+        "사이즈",
+        "리사이즈",
+        "사진 크기"
+      ],
+      "rel": [
+        "image-compress",
+        "image-crop",
+        "image-dpi"
+      ]
+    },
+    "image-crop": {
+      "title": "사진 자르기 무료 — 증명사진 비율·원형 프로필",
+      "uses": [
+        "증명사진·여권 사진 비율로 자를 때",
+        "프로필 사진을 원형으로 자를 때",
+        "기울어진 사진을 돌리고 필요한 부분만 남길 때"
+      ],
+      "kw": [
+        "자르기",
+        "크롭",
+        "증명사진",
+        "여권사진",
+        "원형",
+        "회전",
+        "사진 자르기"
+      ],
+      "rel": [
+        "image-resize",
+        "remove-background-color",
+        "image-compress"
+      ]
+    },
+    "image-dpi": {
+      "title": "사진 DPI 변경 무료 — 300DPI 만들기, 화질 그대로",
+      "uses": [
+        "인쇄소·공모전이 300DPI 파일을 요구할 때",
+        "화질 손실 없이 DPI 정보만 바꿀 때",
+        "인쇄 크기(cm)에 맞는 DPI를 확인할 때"
+      ],
+      "kw": [
+        "dpi",
+        "300dpi",
+        "해상도",
+        "인쇄"
+      ],
+      "rel": [
+        "image-resize",
+        "image-crop"
+      ]
+    },
+    "image-watermark": {
+      "title": "사진 워터마크 넣기 무료 — 글자·로고 여러 장 한 번에",
+      "uses": [
+        "블로그·쇼핑몰 사진 도용을 막고 싶을 때",
+        "로고나 글자를 여러 장에 한꺼번에 넣을 때",
+        "신분증 사본에 '제출용' 문구를 넣을 때"
+      ],
+      "kw": [
+        "워터마크",
+        "로고",
+        "저작권",
+        "사진 워터마크"
+      ],
+      "rel": [
+        "pdf-watermark",
+        "image-compress"
+      ]
+    },
+    "exif-remove": {
+      "title": "사진 위치정보 삭제 — EXIF 확인·제거 무료",
+      "uses": [
+        "중고거래·SNS에 올리기 전 GPS 위치정보를 지울 때",
+        "촬영 날짜·기기 정보를 확인할 때",
+        "화질 그대로 메타데이터만 없앨 때"
+      ],
+      "kw": [
+        "exif",
+        "위치정보",
+        "gps",
+        "메타데이터",
+        "사진 정보"
+      ],
+      "rel": [
+        "image-viewer",
+        "image-compress"
+      ]
+    },
+    "svg-to-png": {
+      "title": "SVG PNG 변환 무료 — 고해상도·투명 배경 유지",
+      "uses": [
+        "SVG 로고·아이콘을 PPT·문서에 넣을 PNG로 바꿀 때",
+        "원하는 크기의 고해상도 이미지가 필요할 때",
+        "투명 배경을 유지한 채 변환할 때"
+      ],
+      "kw": [
+        "svg",
+        "벡터",
+        "로고 변환",
+        "svg png"
+      ],
+      "rel": [
+        "image-convert",
+        "remove-background-color"
+      ]
+    },
+    "gif-maker": {
+      "title": "GIF 만들기 무료 — 사진으로 움짤 만들기",
+      "uses": [
+        "여러 장의 사진으로 움직이는 이미지를 만들 때",
+        "제품 사용 순서를 한 장의 움짤로 보여줄 때",
+        "넘어가는 속도와 반복 횟수를 조절해 GIF를 만들 때"
+      ],
+      "kw": [
+        "gif",
+        "움짤",
+        "애니메이션",
+        "gif 만들기"
+      ],
+      "rel": [
+        "image-resize",
+        "image-compress"
+      ]
+    },
+    "transaction-statement": {
+      "title": "거래명세서 양식 무료 — 사업자등록증 올리면 자동 작성, PDF·엑셀·구글 드라이브 저장",
+      "uses": [
+        "납품하면서 거래처에 보낼 거래명세서를 바로 만들 때",
+        "한 달 거래 내역을 모아 공급가액·세액·합계를 정리할 때",
+        "인수자 서명 칸이 있는 거래명세서를 PDF로 보낼 때"
+      ],
+      "kw": [
+        "거래명세서",
+        "거래명세서 양식",
+        "거래명세서 양식 무료",
+        "거래명세표",
+        "거래명세서 작성",
+        "거래명세서 엑셀",
+        "거래명세서 PDF",
+        "간이 거래명세서"
+      ],
+      "rel": [
+        "quotation",
+        "purchase-order",
+        "business-nameplate"
+      ]
+    },
+    "purchase-order": {
+      "title": "발주서 양식 무료 — 사업자등록증 올리면 자동 작성, PDF·엑셀·구글 드라이브 저장",
+      "uses": [
+        "공급업체에 보낼 발주서를 양식 없이 바로 만들 때",
+        "품목·수량·납기일·납품 장소를 한 장에 정리할 때",
+        "받은 견적서를 보고 주문을 확정할 때"
+      ],
+      "kw": [
+        "발주서",
+        "발주서 양식",
+        "발주서 양식 무료",
+        "발주서 작성",
+        "발주서 엑셀",
+        "구매 발주서",
+        "발주서 PDF",
+        "주문서 양식"
+      ],
+      "rel": [
+        "quotation",
+        "transaction-statement",
+        "business-nameplate"
+      ]
+    },
+    "resignation-letter": {
+      "title": "사직서 양식 무료 — 바로 작성해 한글·PDF·워드 저장, 작성법·예시",
+      "uses": [
+        "퇴사 전에 회사에 낼 사직서를 바로 만들 때",
+        "사직 사유를 어떻게 적을지 고민될 때",
+        "사직서를 PDF·워드로 저장해 메일로 낼 때"
+      ],
+      "kw": [
+        "사직서",
+        "사직서 양식",
+        "사직서 양식 무료",
+        "사직서 쓰는법",
+        "사직서 작성법",
+        "사직서 사유",
+        "사직서 양식 다운로드",
+        "사직서 워드"
+      ],
+      "rel": [
+        "leave-request",
+        "career-certificate",
+        "incident-report"
+      ]
+    },
+    "leave-request": {
+      "title": "휴가신청서 양식 무료 — 연차·반차·병가 신청서 작성, 일수 자동 계산",
+      "uses": [
+        "연차·반차를 신청서로 내야 할 때",
+        "병가·경조사 휴가 신청서가 필요할 때",
+        "결재란이 있는 휴가신청서를 PDF로 낼 때"
+      ],
+      "kw": [
+        "휴가신청서",
+        "휴가신청서 양식",
+        "연차신청서",
+        "연차신청서 양식",
+        "병가신청서",
+        "병가신청서 양식",
+        "반차 신청서",
+        "휴가원"
+      ],
+      "rel": [
+        "resignation-letter",
+        "incident-report",
+        "employment-certificate"
+      ]
+    },
+    "incident-report": {
+      "title": "경위서 양식 무료 — 쓰는 법·예시, 한글·PDF·워드 저장",
+      "uses": [
+        "회사에 사고·지연·실수 경위를 보고해야 할 때",
+        "경위서와 시말서의 차이가 궁금할 때",
+        "원인과 대책을 정리한 경위서를 낼 때"
+      ],
+      "kw": [
+        "경위서",
+        "경위서 양식",
+        "경위서 쓰는법",
+        "경위서 작성법",
+        "경위서 예시",
+        "시말서",
+        "시말서 양식",
+        "사고 경위서"
+      ],
+      "rel": [
+        "written-apology",
+        "leave-request",
+        "resignation-letter"
+      ]
+    },
+    "employment-certificate": {
+      "title": "재직증명서 양식 무료 — 직인 넣어 바로 발급, 한글·PDF·워드 저장",
+      "uses": [
+        "직원이 은행·관공서에 낼 재직증명서를 요청할 때",
+        "작은 회사라 증명서 양식이 따로 없을 때",
+        "재직 기간을 자동으로 계산해 넣고 싶을 때"
+      ],
+      "kw": [
+        "재직증명서",
+        "재직증명서 양식",
+        "재직증명서 발급",
+        "재직증명서 양식 무료",
+        "재직증명서 워드",
+        "재직증명서 직인",
+        "재직증명서 양식 다운로드"
+      ],
+      "rel": [
+        "career-certificate",
+        "business-nameplate",
+        "dojang"
+      ]
+    },
+    "career-certificate": {
+      "title": "경력증명서 양식 무료 — 근무 기간 자동 계산, 직인·한글·PDF·워드",
+      "uses": [
+        "퇴사한 직원이 경력증명서를 요청할 때",
+        "이직 서류로 경력증명서가 필요할 때",
+        "담당 업무를 자세히 적은 증명서를 낼 때"
+      ],
+      "kw": [
+        "경력증명서",
+        "경력증명서 양식",
+        "경력증명서 발급",
+        "경력증명서 양식 무료",
+        "경력증명서 워드",
+        "경력증명서 담당업무"
+      ],
+      "rel": [
+        "employment-certificate",
+        "resignation-letter",
+        "business-nameplate"
+      ]
+    },
+    "loan-agreement": {
+      "title": "차용증 양식 무료 — 쓰는 법, 이자·변제기일 조항 자동 정리, 한글·PDF·워드",
+      "uses": [
+        "지인·가족에게 돈을 빌려주거나 빌릴 때",
+        "갚을 날과 이자를 문서로 남기고 싶을 때",
+        "금액을 한글로 적은 차용증이 필요할 때"
+      ],
+      "kw": [
+        "차용증",
+        "차용증 양식",
+        "차용증 쓰는법",
+        "차용증 작성법",
+        "차용증 양식 무료",
+        "차용증 양식 다운로드",
+        "금전차용증서",
+        "개인 차용증"
+      ],
+      "rel": [
+        "power-of-attorney",
+        "dojang",
+        "pdf-sign"
+      ]
+    },
+    "power-of-attorney": {
+      "title": "위임장 양식 무료 — 대리인 위임장 작성, 한글·PDF·워드 저장",
+      "uses": [
+        "관공서·은행 일을 가족이나 직원이 대신 볼 때",
+        "위임 내용을 정확히 적은 위임장이 필요할 때",
+        "위임장을 출력해 도장을 찍어 낼 때"
+      ],
+      "kw": [
+        "위임장",
+        "위임장 양식",
+        "위임장 양식 무료",
+        "위임장 쓰는법",
+        "위임장 작성법",
+        "대리인 위임장",
+        "위임장 양식 다운로드"
+      ],
+      "rel": [
+        "loan-agreement",
+        "dojang",
+        "sign"
+      ]
+    },
+    "written-apology": {
+      "title": "시말서 양식 무료 — 쓰는 법·예시, PDF·한글·워드·엑셀 저장",
+      "uses": [
+        "회사에서 시말서 제출을 요구받았을 때",
+        "경위서와 시말서의 차이가 궁금할 때",
+        "잘못과 재발 방지 약속을 정리해 낼 때"
+      ],
+      "kw": [
+        "시말서",
+        "시말서 양식",
+        "시말서 쓰는법",
+        "시말서 작성법",
+        "시말서 예시",
+        "시말서 양식 다운로드",
+        "시말서 한글"
+      ],
+      "rel": [
+        "incident-report",
+        "resignation-letter",
+        "leave-request"
+      ]
+    },
+    "certified-letter": {
+      "title": "내용증명 양식 무료 — 쓰는 법·보내는 법, PDF·한글·워드 저장",
+      "uses": [
+        "빌려준 돈·보증금을 돌려 달라고 공식적으로 요구할 때",
+        "계약 해지·이행 요구를 서면으로 남길 때",
+        "우체국에 낼 내용증명 3부를 바로 만들 때"
+      ],
+      "kw": [
+        "내용증명",
+        "내용증명 양식",
+        "내용증명 쓰는법",
+        "내용증명 작성법",
+        "내용증명 보내는법",
+        "내용증명 양식 다운로드",
+        "내용증명 예시"
+      ],
+      "rel": [
+        "loan-agreement",
+        "power-of-attorney",
+        "written-apology"
+      ]
+    },
+    "ledger": {
+      "title": "무료 장부 프로그램 · 웹 ERP — 거래처·재고·미수금 관리, 구글 시트 저장",
+      "uses": [
+        "엑셀로 하던 거래처·매출·미수금 관리를 한 화면으로 옮길 때",
+        "견적서를 거래명세서로 바꾸고 받을 돈·연체를 자동으로 계산할 때",
+        "재고 수량과 안전재고 부족을 휴대폰에서도 확인할 때"
+      ],
+      "kw": [
+        "무료 장부 프로그램",
+        "무료 ERP",
+        "웹 ERP",
+        "소상공인 장부",
+        "거래처 관리 프로그램",
+        "미수금 관리",
+        "재고관리 프로그램 무료",
+        "매출 장부"
+      ],
+      "rel": [
+        "quotation",
+        "transaction-statement",
+        "purchase-order",
+        "business-nameplate"
+      ]
+    },
+    "severance-pay": {
+      "title": "퇴직금 계산기 2026 — 평균임금·퇴직소득세 실수령액",
+      "uses": [
+        "퇴사 전에 받을 퇴직금을 미리 확인할 때",
+        "회사가 계산한 퇴직금이 맞는지 검증할 때",
+        "상여금·연차수당이 퇴직금에 얼마나 반영되는지 볼 때"
+      ],
+      "kw": [
+        "퇴직금",
+        "퇴직금계산기",
+        "평균임금",
+        "퇴직금계산",
+        "퇴직소득세"
+      ],
+      "rel": [
+        "construction-severance",
+        "parttime-severance",
+        "freelancer-severance",
+        "retirement-tax"
+      ]
+    },
+    "construction-severance": {
+      "title": "건설 일용직 퇴직금 계산기 — 퇴직공제금 8,700원·252일",
+      "uses": [
+        "건설 현장 일용직 퇴직공제금이 얼마인지 볼 때",
+        "252일을 채웠는지, 언제 청구할 수 있는지 확인할 때",
+        "같은 회사에 1년 넘게 일해 퇴직금 대상인지 볼 때"
+      ],
+      "kw": [
+        "건설일용직퇴직금",
+        "퇴직공제금",
+        "건설근로자공제회",
+        "건설공제조합퇴직금",
+        "일용직퇴직금"
+      ],
+      "rel": [
+        "severance-pay",
+        "parttime-severance",
+        "freelancer-severance",
+        "retirement-tax"
+      ]
+    },
+    "parttime-severance": {
+      "title": "알바 퇴직금 계산기 — 주휴수당 포함·15시간 조건",
+      "uses": [
+        "편의점·카페 알바를 1년 넘게 하고 그만둘 때",
+        "주 15시간 조건을 채웠는지 확인할 때",
+        "사장님이 퇴직금이 없다고 할 때"
+      ],
+      "kw": [
+        "알바퇴직금",
+        "아르바이트퇴직금",
+        "알바퇴직금계산",
+        "단시간근로자퇴직금"
+      ],
+      "rel": [
+        "severance-pay",
+        "construction-severance",
+        "freelancer-severance",
+        "retirement-tax"
+      ]
+    },
+    "freelancer-severance": {
+      "title": "프리랜서 퇴직금 계산기 — 3.3% 근로자성 체크",
+      "uses": [
+        "3.3% 떼고 일했는데 퇴직금을 받을 수 있는지 볼 때",
+        "학원 강사·디자이너·작가가 근로자성을 확인할 때",
+        "노동청 진정 전에 금액을 가늠할 때"
+      ],
+      "kw": [
+        "프리랜서퇴직금",
+        "3.3%퇴직금",
+        "근로자성",
+        "위장프리랜서",
+        "학원강사퇴직금"
+      ],
+      "rel": [
+        "severance-pay",
+        "construction-severance",
+        "parttime-severance",
+        "retirement-tax"
+      ]
+    },
+    "retirement-tax": {
+      "title": "퇴직소득세 계산기 2026 — 근속연수공제·환산급여 단계별",
+      "uses": [
+        "퇴직금에서 세금이 얼마나 빠지는지 볼 때",
+        "IRP로 받으면 얼마나 아끼는지 비교할 때",
+        "원천징수영수증을 검증할 때"
+      ],
+      "kw": [
+        "퇴직소득세",
+        "퇴직소득세계산기",
+        "퇴직금세금",
+        "근속연수공제",
+        "환산급여"
+      ],
+      "rel": [
+        "severance-pay",
+        "construction-severance",
+        "parttime-severance",
+        "freelancer-severance"
+      ]
+    },
+    "unemployment-benefit": {
+      "title": "실업급여 계산기 2026 — 상한 68,100원·받는 기간",
+      "uses": [
+        "퇴사 후 실업급여를 얼마나 받을지 볼 때",
+        "받을 수 있는 기간(120~270일)을 확인할 때",
+        "단시간 근로자의 하한액을 확인할 때"
+      ],
+      "kw": [
+        "실업급여",
+        "실업급여계산기",
+        "구직급여",
+        "실업급여조건",
+        "실업급여상한액"
+      ],
+      "rel": [
+        "severance-pay",
+        "construction-severance",
+        "parttime-severance",
+        "freelancer-severance"
+      ]
+    },
+    "weekly-holiday-pay": {
+      "title": "주휴수당 계산기 2026·2027 — 주급·월급 환산",
+      "uses": [
+        "알바 주휴수당이 맞게 들어왔는지 확인할 때",
+        "근무시간을 정할 때 인건비를 미리 볼 때",
+        "2027년 최저임금 기준 월급을 볼 때"
+      ],
+      "kw": [
+        "주휴수당",
+        "주휴수당계산기",
+        "주휴수당조건",
+        "알바비",
+        "시급계산"
+      ],
+      "rel": [
+        "severance-pay",
+        "construction-severance",
+        "parttime-severance",
+        "freelancer-severance"
+      ]
+    },
+    "four-insurance": {
+      "title": "4대보험 계산기 2026 — 근로자·회사 부담 요율",
+      "uses": [
+        "월급에서 4대보험이 얼마나 빠지는지 볼 때",
+        "직원 채용 전 회사 부담 인건비를 계산할 때",
+        "급여명세서 공제액을 검증할 때"
+      ],
+      "kw": [
+        "4대보험",
+        "4대보험계산기",
+        "사대보험",
+        "국민연금",
+        "건강보험료",
+        "4대보험요율"
+      ],
+      "rel": [
+        "severance-pay",
+        "construction-severance",
+        "parttime-severance",
+        "freelancer-severance"
+      ]
+    },
+    "tax-33": {
+      "title": "3.3% 계산기 — 세전↔실수령 양방향·8.8% 기타소득",
+      "uses": [
+        "프리랜서 계약 금액에서 실수령액을 볼 때",
+        "통장에 들어온 금액으로 원래 금액을 알고 싶을 때",
+        "강연료·원고료 8.8%를 계산할 때"
+      ],
+      "kw": [
+        "3.3%계산기",
+        "3.3%",
+        "프리랜서세금",
+        "원천징수",
+        "8.8%"
+      ],
+      "rel": [
+        "severance-pay",
+        "construction-severance",
+        "parttime-severance",
+        "freelancer-severance"
+      ]
+    },
+    "annual-leave": {
+      "title": "연차 계산기 — 입사일 기준 연차 일수·연차수당",
+      "uses": [
+        "입사 후 연차가 며칠인지 확인할 때",
+        "퇴사 전 남은 연차를 돈으로 받을 때",
+        "1년 계약직 연차를 확인할 때"
+      ],
+      "kw": [
+        "연차",
+        "연차계산기",
+        "연차개수",
+        "연차수당",
+        "연차수당계산"
+      ],
+      "rel": [
+        "severance-pay",
+        "construction-severance",
+        "parttime-severance",
+        "freelancer-severance"
+      ]
+    },
+    "hourly-wage": {
+      "title": "시급 계산기 — 월급·연봉 환산, 2026·2027 최저임금",
+      "uses": [
+        "알바 시급으로 한 달 월급을 계산할 때",
+        "월급이 최저임금 이상인지 확인할 때",
+        "2027년 최저임금 월급을 볼 때"
+      ],
+      "kw": [
+        "시급계산기",
+        "시급",
+        "최저시급",
+        "월급계산",
+        "알바비계산기"
+      ],
+      "rel": [
+        "vat-calculator",
+        "percent-calculator",
+        "discount-calculator",
+        "date-calculator"
+      ]
+    },
+    "vat-calculator": {
+      "title": "부가세 계산기 — 공급가액·부가세 10% 역산",
+      "uses": [
+        "견적서 금액에 부가세를 붙일 때",
+        "부가세 포함 금액에서 공급가액을 뺄 때",
+        "세금계산서 금액을 맞출 때"
+      ],
+      "kw": [
+        "부가세계산기",
+        "부가세",
+        "공급가액계산기",
+        "부가세계산"
+      ],
+      "rel": [
+        "hourly-wage",
+        "percent-calculator",
+        "discount-calculator",
+        "date-calculator"
+      ]
+    },
+    "percent-calculator": {
+      "title": "퍼센트 계산기 — 비율·증감률·% 올리기 내리기",
+      "uses": [
+        "몇 퍼센트인지 비율을 구할 때",
+        "작년 대비 증가율을 계산할 때",
+        "가격을 몇 % 올리거나 내릴 때"
+      ],
+      "kw": [
+        "퍼센트계산기",
+        "%계산기",
+        "증감률",
+        "비율계산",
+        "퍼센트계산"
+      ],
+      "rel": [
+        "hourly-wage",
+        "vat-calculator",
+        "discount-calculator",
+        "date-calculator"
+      ]
+    },
+    "discount-calculator": {
+      "title": "할인율 계산기 — 할인가·중복 할인 실제 할인율",
+      "uses": [
+        "세일 가격이 몇 % 할인인지 볼 때",
+        "쿠폰을 겹쳐 쓸 때 최종가를 볼 때",
+        "셀러가 할인 전 정가를 정할 때"
+      ],
+      "kw": [
+        "할인율계산기",
+        "할인율",
+        "할인가계산",
+        "할인계산기"
+      ],
+      "rel": [
+        "hourly-wage",
+        "vat-calculator",
+        "percent-calculator",
+        "date-calculator"
+      ]
+    },
+    "date-calculator": {
+      "title": "날짜 계산기 — 두 날짜 사이 일수, 며칠 뒤 날짜",
+      "uses": [
+        "계약 기간이 며칠인지 셀 때",
+        "오늘부터 100일 뒤가 언제인지 볼 때",
+        "근무일수를 셀 때"
+      ],
+      "kw": [
+        "날짜계산기",
+        "날짜계산",
+        "일수계산",
+        "며칠",
+        "날짜차이"
+      ],
+      "rel": [
+        "hourly-wage",
+        "vat-calculator",
+        "percent-calculator",
+        "discount-calculator"
+      ]
+    },
+    "dday-calculator": {
+      "title": "디데이 계산기 — D-day, 100일·1000일 기념일",
+      "uses": [
+        "시험·결혼식까지 남은 날을 볼 때",
+        "사귄 지 며칠인지 셀 때",
+        "100일·1000일 날짜를 미리 볼 때"
+      ],
+      "kw": [
+        "디데이계산기",
+        "디데이",
+        "D-day",
+        "100일계산",
+        "기념일계산"
+      ],
+      "rel": [
+        "hourly-wage",
+        "vat-calculator",
+        "percent-calculator",
+        "discount-calculator"
+      ]
+    },
+    "age-calculator": {
+      "title": "만 나이 계산기 — 만 나이·연 나이·세는 나이",
+      "uses": [
+        "서류에 쓸 만 나이를 확인할 때",
+        "병역·청소년보호법 연 나이를 볼 때",
+        "다음 생일까지 며칠인지 볼 때"
+      ],
+      "kw": [
+        "나이계산기",
+        "만나이계산기",
+        "만나이",
+        "연나이",
+        "나이계산"
+      ],
+      "rel": [
+        "hourly-wage",
+        "vat-calculator",
+        "percent-calculator",
+        "discount-calculator"
+      ]
+    },
+    "loan-interest": {
+      "title": "대출이자 계산기 — 원리금균등·원금균등·만기일시 상환표",
+      "uses": [
+        "주택담보대출 월 상환액을 볼 때",
+        "상환 방식별 총이자를 비교할 때",
+        "신용대출 이자를 계산할 때"
+      ],
+      "kw": [
+        "대출이자계산기",
+        "대출계산기",
+        "원리금균등",
+        "원금균등",
+        "대출이자"
+      ],
+      "rel": [
+        "hourly-wage",
+        "vat-calculator",
+        "percent-calculator",
+        "discount-calculator"
+      ]
+    },
+    "savings-interest": {
+      "title": "예적금 이자 계산기 — 적금·예금 세후 이자 15.4%",
+      "uses": [
+        "적금 만기에 얼마 받는지 볼 때",
+        "예금 이자에서 세금을 뺄 때",
+        "비과세·세금우대 차이를 볼 때"
+      ],
+      "kw": [
+        "이자계산기",
+        "적금계산기",
+        "예금이자계산기",
+        "적금이자",
+        "예금이자"
+      ],
+      "rel": [
+        "hourly-wage",
+        "vat-calculator",
+        "percent-calculator",
+        "discount-calculator"
+      ]
+    },
+    "pyeong-calculator": {
+      "title": "평수 계산기 — ㎡ 평 변환, 84㎡는 몇 평",
+      "uses": [
+        "아파트 전용면적이 몇 평인지 볼 때",
+        "평을 ㎡로 바꿀 때",
+        "전용·공급면적 차이를 확인할 때"
+      ],
+      "kw": [
+        "평수계산기",
+        "평수",
+        "제곱미터평",
+        "평계산",
+        "면적계산"
+      ],
+      "rel": [
+        "hourly-wage",
+        "vat-calculator",
+        "percent-calculator",
+        "discount-calculator"
+      ]
+    },
+    "photo-sheet": {
+      "title": "사진대지 만들기 무료 — 공사 현장 사진 목록·A4 PDF",
+      "uses": [
+        "공사 현장 사진을 날짜순으로 정리해 사진대지로 낼 때",
+        "공종·위치·내용을 적은 시공 전·후 사진대지가 필요할 때",
+        "휴대폰으로 찍은 현장 사진을 한 번에 A4 PDF로 묶을 때"
+      ],
+      "kw": [
+        "사진대지",
+        "사진대지 양식",
+        "공사 사진대지",
+        "현장 사진 정리",
+        "사진대지 엑셀"
+      ],
+      "rel": [
+        "image-compress",
+        "pdf-merge",
+        "quotation"
+      ]
+    },
+    "labor-contract": {
+      "rel": [
+        "dojang",
+        "pdf-sign",
+        "weekly-holiday-pay",
+        "hourly-wage"
+      ]
+    },
+    "salary-calculator": {
+      "title": "연봉·월급 실수령액 계산기 – 2026 4대보험·세금 공제 자동 계산",
+      "uses": [
+        "이직이나 연봉 협상 시 세전 연봉 기준 월 실수령액을 확인할 때",
+        "식대 비과세·부양가족 수·퇴직금 포함 여부에 따른 실수령 차이를 비교할 때",
+        "4대보험과 근로소득세 공제 내역을 항목별로 바로 보고 싶을 때"
+      ],
+      "kw": [
+        "연봉계산기",
+        "실수령액계산기",
+        "월급계산기",
+        "4대보험계산",
+        "2026연봉실수령액"
+      ],
+      "rel": [
+        "four-insurance",
+        "tax-33",
+        "severance-pay",
+        "hourly-wage"
+      ]
+    }
   },
-  "pdf-to-excel": {
-   "title": "PDF 엑셀 변환 무료 — 표 그대로 XLSX로",
-   "uses": [
-    "PDF 견적서·명세서의 표를 엑셀로 계산하고 싶을 때",
-    "셀 병합·테두리·숫자 서식을 살려서 옮길 때",
-    "여러 페이지 표를 시트 하나 또는 페이지별 시트로 받을 때"
-   ],
-   "kw": [
-    "엑셀",
-    "xlsx",
-    "표",
-    "excel",
-    "pdf 엑셀"
-   ],
-   "rel": [
-    "excel-to-pdf",
-    "pdf-to-word",
-    "pdf-to-text"
-   ]
+  "pages": {
+    "contact": {
+      "title": "문의",
+      "desc": "도구박스 오류 신고, 도구 제안, 개인정보 요청은 이메일로 보내 주세요. 전화와 주소는 받지 않으며, 이 페이지는 내용을 서버로 보내지 않습니다.",
+      "kw": [
+        "문의",
+        "연락처",
+        "오류 신고",
+        "도구 제안",
+        "개인정보"
+      ]
+    }
   },
-  "excel-to-pdf": {
-   "title": "엑셀 PDF 변환 무료 — XLSX를 PDF로",
-   "uses": [
-    "엑셀이 없는 기기에서 XLSX를 PDF로 바꿀 때",
-    "견적서·명세서를 수정되지 않는 PDF로 보낼 때",
-    "시트를 인쇄용 PDF로 만들 때"
-   ],
-   "kw": [
-    "엑셀 pdf",
-    "xlsx pdf",
-    "xls",
-    "엑셀을 pdf로"
-   ],
-   "rel": [
-    "pdf-to-excel",
+  "popular": [
     "pdf-merge",
-    "word-to-pdf"
-   ]
-  },
-  "stamp-transparent": {
-   "title": "도장 배경 투명하게 만드는 법 — 무료 투명 PNG 도장 만들기",
-   "uses": [
-    "종이에 찍은 도장 사진에서 흰 배경을 없앨 때",
-    "그림자·조명 얼룩이 있는 사진도 도장만 깔끔하게 남길 때",
-    "한글·워드·PDF에 붙일 투명 도장 이미지가 필요할 때"
-   ],
-   "kw": [
-    "도장 배경",
-    "누끼",
-    "도장 투명",
-    "배경 지우기",
-    "배경 제거",
-    "도장 스캔",
-    "도장 배경 지우기",
-    "서명 배경"
-   ],
-   "rel": [
-    "dojang",
-    "pdf-sign",
-    "remove-background-color",
-    "image-crop"
-   ]
-  },
-  "remove-background-color": {
-   "title": "사진 배경 지우기 무료 — 흰 배경 투명 PNG 만들기",
-   "uses": [
-    "흰색·단색 배경의 로고나 상품 사진을 투명 PNG로 만들 때",
-    "서명·그림 스캔본의 종이 배경을 지울 때",
-    "배경을 다른 색으로 바꿔 채울 때"
-   ],
-   "kw": [
-    "배경 제거",
-    "배경 지우기",
-    "누끼",
-    "투명 배경",
-    "흰 배경",
-    "배경색"
-   ],
-   "rel": [
-    "stamp-transparent",
-    "image-crop",
-    "image-convert"
-   ]
-  },
-  "image-convert": {
-   "title": "이미지 확장자 변환 무료 — PNG·WebP를 JPG로",
-   "uses": [
-    "업로드 사이트가 JPG만 받을 때 PNG·WebP를 바꿀 때",
-    "투명 배경이 필요해 PNG로 저장할 때",
-    "여러 장을 한꺼번에 같은 형식으로 바꿀 때"
-   ],
-   "kw": [
-    "확장자",
-    "변환",
-    "jpg",
-    "png",
-    "webp",
-    "포맷",
-    "이미지 변환"
-   ],
-   "rel": [
-    "heic-to-jpg",
-    "image-compress",
-    "svg-to-png"
-   ]
-  },
-  "heic-to-jpg": {
-   "title": "HEIC JPG 변환 무료 — 아이폰 사진 여러 장 한 번에",
-   "uses": [
-    "아이폰 사진(HEIC)이 윈도우·관공서 사이트에서 안 열릴 때",
-    "여러 장의 HEIC를 한꺼번에 JPG로 바꿀 때",
-    "카톡·메일로 보내기 전에 호환되는 형식으로 바꿀 때"
-   ],
-   "kw": [
-    "heic",
-    "아이폰",
-    "아이폰 사진",
-    "heif",
-    "heic jpg"
-   ],
-   "rel": [
-    "image-convert",
-    "image-compress",
-    "image-to-pdf"
-   ]
-  },
-  "image-viewer": {
-   "title": "온라인 이미지 뷰어 — HEIC·WebP 열기, 사진 정보",
-   "uses": [
-    "프로그램 없이 HEIC·WebP·AVIF 사진을 열어볼 때",
-    "사진 크기·해상도·파일 정보를 확인할 때",
-    "여러 장을 넘겨 보며 확대해서 볼 때"
-   ],
-   "kw": [
-    "뷰어",
-    "사진 보기",
-    "열기",
-    "webp 열기",
-    "avif",
-    "이미지 보기"
-   ],
-   "rel": [
-    "exif-remove",
-    "image-convert",
-    "heic-to-jpg"
-   ]
-  },
-  "image-compress": {
-   "title": "사진 용량 줄이기 무료 — JPG·PNG 압축, 목표 KB",
-   "uses": [
-    "업로드 용량 제한(예: 1MB·500KB)에 걸릴 때",
-    "블로그·쇼핑몰 사진을 가볍게 만들어 빨리 뜨게 할 때",
-    "여러 장을 한꺼번에 압축해 ZIP으로 받을 때"
-   ],
-   "kw": [
-    "사진 용량",
-    "이미지 용량",
-    "압축",
-    "줄이기",
-    "1mb",
-    "용량 줄이기"
-   ],
-   "rel": [
-    "image-resize",
     "pdf-compress",
-    "image-convert"
-   ]
-  },
-  "image-resize": {
-   "title": "사진 크기 줄이기 무료 — 해상도·픽셀 변경, 여러 장",
-   "uses": [
-    "사이트가 요구하는 가로·세로 픽셀에 맞출 때",
-    "너무 큰 사진을 줄여 용량도 함께 줄일 때",
-    "여러 장을 같은 크기로 한꺼번에 바꿀 때"
-   ],
-   "kw": [
-    "크기",
-    "해상도",
-    "픽셀",
-    "사이즈",
-    "리사이즈",
-    "사진 크기"
-   ],
-   "rel": [
+    "hwp-to-pdf",
+    "pdf-to-excel",
+    "stamp-transparent",
+    "dojang",
     "image-compress",
-    "image-crop",
-    "image-dpi"
-   ]
-  },
-  "image-crop": {
-   "title": "사진 자르기 무료 — 증명사진 비율·원형 프로필",
-   "uses": [
-    "증명사진·여권 사진 비율로 자를 때",
-    "프로필 사진을 원형으로 자를 때",
-    "기울어진 사진을 돌리고 필요한 부분만 남길 때"
-   ],
-   "kw": [
-    "자르기",
-    "크롭",
-    "증명사진",
-    "여권사진",
-    "원형",
-    "회전",
-    "사진 자르기"
-   ],
-   "rel": [
-    "image-resize",
-    "remove-background-color",
-    "image-compress"
-   ]
-  },
-  "image-dpi": {
-   "title": "사진 DPI 변경 무료 — 300DPI 만들기, 화질 그대로",
-   "uses": [
-    "인쇄소·공모전이 300DPI 파일을 요구할 때",
-    "화질 손실 없이 DPI 정보만 바꿀 때",
-    "인쇄 크기(cm)에 맞는 DPI를 확인할 때"
-   ],
-   "kw": [
-    "dpi",
-    "300dpi",
-    "해상도",
-    "인쇄"
-   ],
-   "rel": [
-    "image-resize",
-    "image-crop"
-   ]
-  },
-  "image-watermark": {
-   "title": "사진 워터마크 넣기 무료 — 글자·로고 여러 장 한 번에",
-   "uses": [
-    "블로그·쇼핑몰 사진 도용을 막고 싶을 때",
-    "로고나 글자를 여러 장에 한꺼번에 넣을 때",
-    "신분증 사본에 '제출용' 문구를 넣을 때"
-   ],
-   "kw": [
-    "워터마크",
-    "로고",
-    "저작권",
-    "사진 워터마크"
-   ],
-   "rel": [
-    "pdf-watermark",
-    "image-compress"
-   ]
-  },
-  "exif-remove": {
-   "title": "사진 위치정보 삭제 — EXIF 확인·제거 무료",
-   "uses": [
-    "중고거래·SNS에 올리기 전 GPS 위치정보를 지울 때",
-    "촬영 날짜·기기 정보를 확인할 때",
-    "화질 그대로 메타데이터만 없앨 때"
-   ],
-   "kw": [
-    "exif",
-    "위치정보",
-    "gps",
-    "메타데이터",
-    "사진 정보"
-   ],
-   "rel": [
-    "image-viewer",
-    "image-compress"
-   ]
-  },
-  "svg-to-png": {
-   "title": "SVG PNG 변환 무료 — 고해상도·투명 배경 유지",
-   "uses": [
-    "SVG 로고·아이콘을 PPT·문서에 넣을 PNG로 바꿀 때",
-    "원하는 크기의 고해상도 이미지가 필요할 때",
-    "투명 배경을 유지한 채 변환할 때"
-   ],
-   "kw": [
-    "svg",
-    "벡터",
-    "로고 변환",
-    "svg png"
-   ],
-   "rel": [
-    "image-convert",
-    "remove-background-color"
-   ]
-  },
-  "gif-maker": {
-   "title": "GIF 만들기 무료 — 사진으로 움짤 만들기",
-   "uses": [
-    "여러 장의 사진으로 움직이는 이미지를 만들 때",
-    "제품 사용 순서를 한 장의 움짤로 보여줄 때",
-    "넘어가는 속도와 반복 횟수를 조절해 GIF를 만들 때"
-   ],
-   "kw": [
-    "gif",
-    "움짤",
-    "애니메이션",
-    "gif 만들기"
-   ],
-   "rel": [
-    "image-resize",
-    "image-compress"
-   ]
-  },
-  "transaction-statement": {
-   "title": "거래명세서 양식 무료 — 사업자등록증 올리면 자동 작성, PDF·엑셀·구글 드라이브 저장",
-   "uses": [
-    "납품하면서 거래처에 보낼 거래명세서를 바로 만들 때",
-    "한 달 거래 내역을 모아 공급가액·세액·합계를 정리할 때",
-    "인수자 서명 칸이 있는 거래명세서를 PDF로 보낼 때"
-   ],
-   "kw": [
-    "거래명세서",
-    "거래명세서 양식",
-    "거래명세서 양식 무료",
-    "거래명세표",
-    "거래명세서 작성",
-    "거래명세서 엑셀",
-    "거래명세서 PDF",
-    "간이 거래명세서"
-   ],
-   "rel": [
-    "quotation",
-    "purchase-order",
-    "business-nameplate"
-   ]
-  },
-  "purchase-order": {
-   "title": "발주서 양식 무료 — 사업자등록증 올리면 자동 작성, PDF·엑셀·구글 드라이브 저장",
-   "uses": [
-    "공급업체에 보낼 발주서를 양식 없이 바로 만들 때",
-    "품목·수량·납기일·납품 장소를 한 장에 정리할 때",
-    "받은 견적서를 보고 주문을 확정할 때"
-   ],
-   "kw": [
-    "발주서",
-    "발주서 양식",
-    "발주서 양식 무료",
-    "발주서 작성",
-    "발주서 엑셀",
-    "구매 발주서",
-    "발주서 PDF",
-    "주문서 양식"
-   ],
-   "rel": [
-    "quotation",
-    "transaction-statement",
-    "business-nameplate"
-   ]
-  },
-  "resignation-letter": {
-   "title": "사직서 양식 무료 — 바로 작성해 한글·PDF·워드 저장, 작성법·예시",
-   "uses": [
-    "퇴사 전에 회사에 낼 사직서를 바로 만들 때",
-    "사직 사유를 어떻게 적을지 고민될 때",
-    "사직서를 PDF·워드로 저장해 메일로 낼 때"
-   ],
-   "kw": [
-    "사직서",
-    "사직서 양식",
-    "사직서 양식 무료",
-    "사직서 쓰는법",
-    "사직서 작성법",
-    "사직서 사유",
-    "사직서 양식 다운로드",
-    "사직서 워드"
-   ],
-   "rel": [
-    "leave-request",
-    "career-certificate",
-    "incident-report"
-   ]
-  },
-  "leave-request": {
-   "title": "휴가신청서 양식 무료 — 연차·반차·병가 신청서 작성, 일수 자동 계산",
-   "uses": [
-    "연차·반차를 신청서로 내야 할 때",
-    "병가·경조사 휴가 신청서가 필요할 때",
-    "결재란이 있는 휴가신청서를 PDF로 낼 때"
-   ],
-   "kw": [
-    "휴가신청서",
-    "휴가신청서 양식",
-    "연차신청서",
-    "연차신청서 양식",
-    "병가신청서",
-    "병가신청서 양식",
-    "반차 신청서",
-    "휴가원"
-   ],
-   "rel": [
-    "resignation-letter",
-    "incident-report",
-    "employment-certificate"
-   ]
-  },
-  "incident-report": {
-   "title": "경위서 양식 무료 — 쓰는 법·예시, 한글·PDF·워드 저장",
-   "uses": [
-    "회사에 사고·지연·실수 경위를 보고해야 할 때",
-    "경위서와 시말서의 차이가 궁금할 때",
-    "원인과 대책을 정리한 경위서를 낼 때"
-   ],
-   "kw": [
-    "경위서",
-    "경위서 양식",
-    "경위서 쓰는법",
-    "경위서 작성법",
-    "경위서 예시",
-    "시말서",
-    "시말서 양식",
-    "사고 경위서"
-   ],
-   "rel": [
-    "written-apology",
-    "leave-request",
-    "resignation-letter"
-   ]
-  },
-  "employment-certificate": {
-   "title": "재직증명서 양식 무료 — 직인 넣어 바로 발급, 한글·PDF·워드 저장",
-   "uses": [
-    "직원이 은행·관공서에 낼 재직증명서를 요청할 때",
-    "작은 회사라 증명서 양식이 따로 없을 때",
-    "재직 기간을 자동으로 계산해 넣고 싶을 때"
-   ],
-   "kw": [
-    "재직증명서",
-    "재직증명서 양식",
-    "재직증명서 발급",
-    "재직증명서 양식 무료",
-    "재직증명서 워드",
-    "재직증명서 직인",
-    "재직증명서 양식 다운로드"
-   ],
-   "rel": [
-    "career-certificate",
-    "business-nameplate",
-    "dojang"
-   ]
-  },
-  "career-certificate": {
-   "title": "경력증명서 양식 무료 — 근무 기간 자동 계산, 직인·한글·PDF·워드",
-   "uses": [
-    "퇴사한 직원이 경력증명서를 요청할 때",
-    "이직 서류로 경력증명서가 필요할 때",
-    "담당 업무를 자세히 적은 증명서를 낼 때"
-   ],
-   "kw": [
-    "경력증명서",
-    "경력증명서 양식",
-    "경력증명서 발급",
-    "경력증명서 양식 무료",
-    "경력증명서 워드",
-    "경력증명서 담당업무"
-   ],
-   "rel": [
-    "employment-certificate",
-    "resignation-letter",
-    "business-nameplate"
-   ]
-  },
-  "loan-agreement": {
-   "title": "차용증 양식 무료 — 쓰는 법, 이자·변제기일 조항 자동 정리, 한글·PDF·워드",
-   "uses": [
-    "지인·가족에게 돈을 빌려주거나 빌릴 때",
-    "갚을 날과 이자를 문서로 남기고 싶을 때",
-    "금액을 한글로 적은 차용증이 필요할 때"
-   ],
-   "kw": [
-    "차용증",
-    "차용증 양식",
-    "차용증 쓰는법",
-    "차용증 작성법",
-    "차용증 양식 무료",
-    "차용증 양식 다운로드",
-    "금전차용증서",
-    "개인 차용증"
-   ],
-   "rel": [
-    "power-of-attorney",
-    "dojang",
-    "pdf-sign"
-   ]
-  },
-  "power-of-attorney": {
-   "title": "위임장 양식 무료 — 대리인 위임장 작성, 한글·PDF·워드 저장",
-   "uses": [
-    "관공서·은행 일을 가족이나 직원이 대신 볼 때",
-    "위임 내용을 정확히 적은 위임장이 필요할 때",
-    "위임장을 출력해 도장을 찍어 낼 때"
-   ],
-   "kw": [
-    "위임장",
-    "위임장 양식",
-    "위임장 양식 무료",
-    "위임장 쓰는법",
-    "위임장 작성법",
-    "대리인 위임장",
-    "위임장 양식 다운로드"
-   ],
-   "rel": [
-    "loan-agreement",
-    "dojang",
-    "sign"
-   ]
-  },
-  "written-apology": {
-   "title": "시말서 양식 무료 — 쓰는 법·예시, PDF·한글·워드·엑셀 저장",
-   "uses": [
-    "회사에서 시말서 제출을 요구받았을 때",
-    "경위서와 시말서의 차이가 궁금할 때",
-    "잘못과 재발 방지 약속을 정리해 낼 때"
-   ],
-   "kw": [
-    "시말서",
-    "시말서 양식",
-    "시말서 쓰는법",
-    "시말서 작성법",
-    "시말서 예시",
-    "시말서 양식 다운로드",
-    "시말서 한글"
-   ],
-   "rel": [
-    "incident-report",
-    "resignation-letter",
-    "leave-request"
-   ]
-  },
-  "certified-letter": {
-   "title": "내용증명 양식 무료 — 쓰는 법·보내는 법, PDF·한글·워드 저장",
-   "uses": [
-    "빌려준 돈·보증금을 돌려 달라고 공식적으로 요구할 때",
-    "계약 해지·이행 요구를 서면으로 남길 때",
-    "우체국에 낼 내용증명 3부를 바로 만들 때"
-   ],
-   "kw": [
-    "내용증명",
-    "내용증명 양식",
-    "내용증명 쓰는법",
-    "내용증명 작성법",
-    "내용증명 보내는법",
-    "내용증명 양식 다운로드",
-    "내용증명 예시"
-   ],
-   "rel": [
-    "loan-agreement",
-    "power-of-attorney",
-    "written-apology"
-   ]
-  },
-  "ledger": {
-   "title": "무료 장부 프로그램 · 웹 ERP — 거래처·재고·미수금 관리, 구글 시트 저장",
-   "uses": [
-    "엑셀로 하던 거래처·매출·미수금 관리를 한 화면으로 옮길 때",
-    "견적서를 거래명세서로 바꾸고 받을 돈·연체를 자동으로 계산할 때",
-    "재고 수량과 안전재고 부족을 휴대폰에서도 확인할 때"
-   ],
-   "kw": [
-    "무료 장부 프로그램",
-    "무료 ERP",
-    "웹 ERP",
-    "소상공인 장부",
-    "거래처 관리 프로그램",
-    "미수금 관리",
-    "재고관리 프로그램 무료",
-    "매출 장부"
-   ],
-   "rel": [
-    "quotation",
-    "transaction-statement",
-    "purchase-order",
-    "business-nameplate"
-   ]
-  },
-  "severance-pay": {
-   "title": "퇴직금 계산기 2026 — 평균임금·퇴직소득세 실수령액",
-   "uses": [
-    "퇴사 전에 받을 퇴직금을 미리 확인할 때",
-    "회사가 계산한 퇴직금이 맞는지 검증할 때",
-    "상여금·연차수당이 퇴직금에 얼마나 반영되는지 볼 때"
-   ],
-   "kw": [
-    "퇴직금",
-    "퇴직금계산기",
-    "평균임금",
-    "퇴직금계산",
-    "퇴직소득세"
-   ],
-   "rel": [
-    "construction-severance",
-    "parttime-severance",
-    "freelancer-severance",
-    "retirement-tax"
-   ]
-  },
-  "construction-severance": {
-   "title": "건설 일용직 퇴직금 계산기 — 퇴직공제금 8,700원·252일",
-   "uses": [
-    "건설 현장 일용직 퇴직공제금이 얼마인지 볼 때",
-    "252일을 채웠는지, 언제 청구할 수 있는지 확인할 때",
-    "같은 회사에 1년 넘게 일해 퇴직금 대상인지 볼 때"
-   ],
-   "kw": [
-    "건설일용직퇴직금",
-    "퇴직공제금",
-    "건설근로자공제회",
-    "건설공제조합퇴직금",
-    "일용직퇴직금"
-   ],
-   "rel": [
-    "severance-pay",
-    "parttime-severance",
-    "freelancer-severance",
-    "retirement-tax"
-   ]
-  },
-  "parttime-severance": {
-   "title": "알바 퇴직금 계산기 — 주휴수당 포함·15시간 조건",
-   "uses": [
-    "편의점·카페 알바를 1년 넘게 하고 그만둘 때",
-    "주 15시간 조건을 채웠는지 확인할 때",
-    "사장님이 퇴직금이 없다고 할 때"
-   ],
-   "kw": [
-    "알바퇴직금",
-    "아르바이트퇴직금",
-    "알바퇴직금계산",
-    "단시간근로자퇴직금"
-   ],
-   "rel": [
-    "severance-pay",
-    "construction-severance",
-    "freelancer-severance",
-    "retirement-tax"
-   ]
-  },
-  "freelancer-severance": {
-   "title": "프리랜서 퇴직금 계산기 — 3.3% 근로자성 체크",
-   "uses": [
-    "3.3% 떼고 일했는데 퇴직금을 받을 수 있는지 볼 때",
-    "학원 강사·디자이너·작가가 근로자성을 확인할 때",
-    "노동청 진정 전에 금액을 가늠할 때"
-   ],
-   "kw": [
-    "프리랜서퇴직금",
-    "3.3%퇴직금",
-    "근로자성",
-    "위장프리랜서",
-    "학원강사퇴직금"
-   ],
-   "rel": [
-    "severance-pay",
-    "construction-severance",
-    "parttime-severance",
-    "retirement-tax"
-   ]
-  },
-  "retirement-tax": {
-   "title": "퇴직소득세 계산기 2026 — 근속연수공제·환산급여 단계별",
-   "uses": [
-    "퇴직금에서 세금이 얼마나 빠지는지 볼 때",
-    "IRP로 받으면 얼마나 아끼는지 비교할 때",
-    "원천징수영수증을 검증할 때"
-   ],
-   "kw": [
-    "퇴직소득세",
-    "퇴직소득세계산기",
-    "퇴직금세금",
-    "근속연수공제",
-    "환산급여"
-   ],
-   "rel": [
-    "severance-pay",
-    "construction-severance",
-    "parttime-severance",
-    "freelancer-severance"
-   ]
-  },
-  "unemployment-benefit": {
-   "title": "실업급여 계산기 2026 — 상한 68,100원·받는 기간",
-   "uses": [
-    "퇴사 후 실업급여를 얼마나 받을지 볼 때",
-    "받을 수 있는 기간(120~270일)을 확인할 때",
-    "단시간 근로자의 하한액을 확인할 때"
-   ],
-   "kw": [
-    "실업급여",
-    "실업급여계산기",
-    "구직급여",
-    "실업급여조건",
-    "실업급여상한액"
-   ],
-   "rel": [
-    "severance-pay",
-    "construction-severance",
-    "parttime-severance",
-    "freelancer-severance"
-   ]
-  },
-  "weekly-holiday-pay": {
-   "title": "주휴수당 계산기 2026·2027 — 주급·월급 환산",
-   "uses": [
-    "알바 주휴수당이 맞게 들어왔는지 확인할 때",
-    "근무시간을 정할 때 인건비를 미리 볼 때",
-    "2027년 최저임금 기준 월급을 볼 때"
-   ],
-   "kw": [
-    "주휴수당",
-    "주휴수당계산기",
-    "주휴수당조건",
-    "알바비",
-    "시급계산"
-   ],
-   "rel": [
-    "severance-pay",
-    "construction-severance",
-    "parttime-severance",
-    "freelancer-severance"
-   ]
-  },
-  "four-insurance": {
-   "title": "4대보험 계산기 2026 — 근로자·회사 부담 요율",
-   "uses": [
-    "월급에서 4대보험이 얼마나 빠지는지 볼 때",
-    "직원 채용 전 회사 부담 인건비를 계산할 때",
-    "급여명세서 공제액을 검증할 때"
-   ],
-   "kw": [
-    "4대보험",
-    "4대보험계산기",
-    "사대보험",
-    "국민연금",
-    "건강보험료",
-    "4대보험요율"
-   ],
-   "rel": [
-    "severance-pay",
-    "construction-severance",
-    "parttime-severance",
-    "freelancer-severance"
-   ]
-  },
-  "tax-33": {
-   "title": "3.3% 계산기 — 세전↔실수령 양방향·8.8% 기타소득",
-   "uses": [
-    "프리랜서 계약 금액에서 실수령액을 볼 때",
-    "통장에 들어온 금액으로 원래 금액을 알고 싶을 때",
-    "강연료·원고료 8.8%를 계산할 때"
-   ],
-   "kw": [
-    "3.3%계산기",
-    "3.3%",
-    "프리랜서세금",
-    "원천징수",
-    "8.8%"
-   ],
-   "rel": [
-    "severance-pay",
-    "construction-severance",
-    "parttime-severance",
-    "freelancer-severance"
-   ]
-  },
-  "annual-leave": {
-   "title": "연차 계산기 — 입사일 기준 연차 일수·연차수당",
-   "uses": [
-    "입사 후 연차가 며칠인지 확인할 때",
-    "퇴사 전 남은 연차를 돈으로 받을 때",
-    "1년 계약직 연차를 확인할 때"
-   ],
-   "kw": [
-    "연차",
-    "연차계산기",
-    "연차개수",
-    "연차수당",
-    "연차수당계산"
-   ],
-   "rel": [
-    "severance-pay",
-    "construction-severance",
-    "parttime-severance",
-    "freelancer-severance"
-   ]
-  },
-  "hourly-wage": {
-   "title": "시급 계산기 — 월급·연봉 환산, 2026·2027 최저임금",
-   "uses": [
-    "알바 시급으로 한 달 월급을 계산할 때",
-    "월급이 최저임금 이상인지 확인할 때",
-    "2027년 최저임금 월급을 볼 때"
-   ],
-   "kw": [
-    "시급계산기",
-    "시급",
-    "최저시급",
-    "월급계산",
-    "알바비계산기"
-   ],
-   "rel": [
-    "vat-calculator",
-    "percent-calculator",
-    "discount-calculator",
-    "date-calculator"
-   ]
-  },
-  "vat-calculator": {
-   "title": "부가세 계산기 — 공급가액·부가세 10% 역산",
-   "uses": [
-    "견적서 금액에 부가세를 붙일 때",
-    "부가세 포함 금액에서 공급가액을 뺄 때",
-    "세금계산서 금액을 맞출 때"
-   ],
-   "kw": [
-    "부가세계산기",
-    "부가세",
-    "공급가액계산기",
-    "부가세계산"
-   ],
-   "rel": [
-    "hourly-wage",
-    "percent-calculator",
-    "discount-calculator",
-    "date-calculator"
-   ]
-  },
-  "percent-calculator": {
-   "title": "퍼센트 계산기 — 비율·증감률·% 올리기 내리기",
-   "uses": [
-    "몇 퍼센트인지 비율을 구할 때",
-    "작년 대비 증가율을 계산할 때",
-    "가격을 몇 % 올리거나 내릴 때"
-   ],
-   "kw": [
-    "퍼센트계산기",
-    "%계산기",
-    "증감률",
-    "비율계산",
-    "퍼센트계산"
-   ],
-   "rel": [
-    "hourly-wage",
-    "vat-calculator",
-    "discount-calculator",
-    "date-calculator"
-   ]
-  },
-  "discount-calculator": {
-   "title": "할인율 계산기 — 할인가·중복 할인 실제 할인율",
-   "uses": [
-    "세일 가격이 몇 % 할인인지 볼 때",
-    "쿠폰을 겹쳐 쓸 때 최종가를 볼 때",
-    "셀러가 할인 전 정가를 정할 때"
-   ],
-   "kw": [
-    "할인율계산기",
-    "할인율",
-    "할인가계산",
-    "할인계산기"
-   ],
-   "rel": [
-    "hourly-wage",
-    "vat-calculator",
-    "percent-calculator",
-    "date-calculator"
-   ]
-  },
-  "date-calculator": {
-   "title": "날짜 계산기 — 두 날짜 사이 일수, 며칠 뒤 날짜",
-   "uses": [
-    "계약 기간이 며칠인지 셀 때",
-    "오늘부터 100일 뒤가 언제인지 볼 때",
-    "근무일수를 셀 때"
-   ],
-   "kw": [
-    "날짜계산기",
-    "날짜계산",
-    "일수계산",
-    "며칠",
-    "날짜차이"
-   ],
-   "rel": [
-    "hourly-wage",
-    "vat-calculator",
-    "percent-calculator",
-    "discount-calculator"
-   ]
-  },
-  "dday-calculator": {
-   "title": "디데이 계산기 — D-day, 100일·1000일 기념일",
-   "uses": [
-    "시험·결혼식까지 남은 날을 볼 때",
-    "사귄 지 며칠인지 셀 때",
-    "100일·1000일 날짜를 미리 볼 때"
-   ],
-   "kw": [
-    "디데이계산기",
-    "디데이",
-    "D-day",
-    "100일계산",
-    "기념일계산"
-   ],
-   "rel": [
-    "hourly-wage",
-    "vat-calculator",
-    "percent-calculator",
-    "discount-calculator"
-   ]
-  },
-  "age-calculator": {
-   "title": "만 나이 계산기 — 만 나이·연 나이·세는 나이",
-   "uses": [
-    "서류에 쓸 만 나이를 확인할 때",
-    "병역·청소년보호법 연 나이를 볼 때",
-    "다음 생일까지 며칠인지 볼 때"
-   ],
-   "kw": [
-    "나이계산기",
-    "만나이계산기",
-    "만나이",
-    "연나이",
-    "나이계산"
-   ],
-   "rel": [
-    "hourly-wage",
-    "vat-calculator",
-    "percent-calculator",
-    "discount-calculator"
-   ]
-  },
-  "loan-interest": {
-   "title": "대출이자 계산기 — 원리금균등·원금균등·만기일시 상환표",
-   "uses": [
-    "주택담보대출 월 상환액을 볼 때",
-    "상환 방식별 총이자를 비교할 때",
-    "신용대출 이자를 계산할 때"
-   ],
-   "kw": [
-    "대출이자계산기",
-    "대출계산기",
-    "원리금균등",
-    "원금균등",
-    "대출이자"
-   ],
-   "rel": [
-    "hourly-wage",
-    "vat-calculator",
-    "percent-calculator",
-    "discount-calculator"
-   ]
-  },
-  "savings-interest": {
-   "title": "예적금 이자 계산기 — 적금·예금 세후 이자 15.4%",
-   "uses": [
-    "적금 만기에 얼마 받는지 볼 때",
-    "예금 이자에서 세금을 뺄 때",
-    "비과세·세금우대 차이를 볼 때"
-   ],
-   "kw": [
-    "이자계산기",
-    "적금계산기",
-    "예금이자계산기",
-    "적금이자",
-    "예금이자"
-   ],
-   "rel": [
-    "hourly-wage",
-    "vat-calculator",
-    "percent-calculator",
-    "discount-calculator"
-   ]
-  },
-  "pyeong-calculator": {
-   "title": "평수 계산기 — ㎡ 평 변환, 84㎡는 몇 평",
-   "uses": [
-    "아파트 전용면적이 몇 평인지 볼 때",
-    "평을 ㎡로 바꿀 때",
-    "전용·공급면적 차이를 확인할 때"
-   ],
-   "kw": [
-    "평수계산기",
-    "평수",
-    "제곱미터평",
-    "평계산",
-    "면적계산"
-   ],
-   "rel": [
-    "hourly-wage",
-    "vat-calculator",
-    "percent-calculator",
-    "discount-calculator"
-   ]
-  },
-  "photo-sheet": {
-   "title": "사진대지 만들기 무료 — 공사 현장 사진 목록·A4 PDF",
-   "uses": [
-    "공사 현장 사진을 날짜순으로 정리해 사진대지로 낼 때",
-    "공종·위치·내용을 적은 시공 전·후 사진대지가 필요할 때",
-    "휴대폰으로 찍은 현장 사진을 한 번에 A4 PDF로 묶을 때"
-   ],
-   "kw": [
-    "사진대지",
-    "사진대지 양식",
-    "공사 사진대지",
-    "현장 사진 정리",
-    "사진대지 엑셀"
-   ],
-   "rel": [
-    "image-compress",
-    "pdf-merge",
-    "quotation"
-   ]
-  },
-  "labor-contract": {
-   "rel": [
-    "dojang",
-    "pdf-sign",
-    "weekly-holiday-pay",
-    "hourly-wage"
-   ]
-  }
- },
- "pages": {
-  "contact": {
-   "title": "문의",
-   "desc": "도구박스 오류 신고, 도구 제안, 개인정보 요청은 이메일로 보내 주세요. 전화와 주소는 받지 않으며, 이 페이지는 내용을 서버로 보내지 않습니다.",
-   "kw": ["문의", "연락처", "오류 신고", "도구 제안", "개인정보"]
-  }
- },
- "popular": [
-  "pdf-merge",
-  "pdf-compress",
-  "hwp-to-pdf",
-  "pdf-to-excel",
-  "stamp-transparent",
-  "dojang",
-  "image-compress",
-  "heic-to-jpg"
- ]
+    "heic-to-jpg"
+  ]
 }
