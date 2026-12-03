@@ -1,0 +1,281 @@
+<style>
+.bc-wrap{max-width:760px;margin:0 auto;background:#fff;border:1px solid #e3e6ea;border-radius:16px;padding:18px}
+.bc-drop{border:2px dashed #cfd6df;border-radius:12px;padding:28px 16px;text-align:center;cursor:pointer;background:#fafbfc;transition:border-color .15s,background .15s}
+.bc-drop.drag{border-color:#d0281c;background:#fff5f4}
+.bc-drop input{display:none}
+.bc-drop b{display:block;font-size:16px;margin-bottom:4px}
+.bc-drop span{font-size:13px;color:#5d6570}
+.bc-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+.bc-btn{border:1px solid #d5dbe3;background:#fff;color:#1f2328;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.bc-btn.on{background:#111827;color:#fff;border-color:#111827}
+.bc-btn.primary{background:#d0281c;color:#fff;border-color:#d0281c}
+.bc-btn:disabled{opacity:.45;cursor:not-allowed}
+.bc-ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0 14px;padding:12px;background:#f7f8fa;border-radius:12px;font-size:13px}
+.bc-ctrl label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.bc-ctrl input[type=range]{width:100%}
+.bc-stage{position:relative;overflow:auto;max-height:540px;border:1px solid #e3e6ea;border-radius:12px;text-align:center;background-image:linear-gradient(45deg,#eee 25%,transparent 25%),linear-gradient(-45deg,#eee 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eee 75%),linear-gradient(-45deg,transparent 75%,#eee 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.bc-stage canvas{max-width:100%;height:auto;display:inline-block;touch-action:none;cursor:crosshair}
+.bc-bg-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bc-chip{width:26px;height:26px;border-radius:50%;border:2px solid #d5dbe3;cursor:pointer;padding:0}
+.bc-chip.on{border-color:#d0281c;box-shadow:0 0 0 2px rgba(208,40,28,.2)}
+.bc-msg{font-size:13px;color:#5d6570;margin:8px 0 0}
+</style>
+
+<div class="bc-wrap" id="bc-app">
+  <label class="bc-drop" id="bc-drop">
+    <input type="file" id="bc-file" accept="image/*">
+    <b>사진을 끌어다 놓거나 눌러서 선택하세요</b>
+    <span>JPG · PNG · WebP 지원 · 사진은 서버로 전송되지 않습니다</span>
+  </label>
+
+  <div id="bc-work" hidden>
+    <div class="bc-bar">
+      <button type="button" class="bc-btn primary" id="bc-auto">✨ 자동 누끼 따기</button>
+      <button type="button" class="bc-btn on" data-mode="magic">마술봉 제거</button>
+      <button type="button" class="bc-btn" data-mode="erase">지우개 붓</button>
+      <button type="button" class="bc-btn" data-mode="restore">복원 붓</button>
+      <button type="button" class="bc-btn" id="bc-undo" disabled>↩ 되돌리기</button>
+      <button type="button" class="bc-btn" id="bc-reset">원본으로</button>
+    </div>
+
+    <div class="bc-ctrl">
+      <label>색상 허용 범위 (<span id="bc-tol-v">34</span>)
+        <input type="range" id="bc-tol" min="5" max="110" value="34">
+      </label>
+      <label>붓 크기 (<span id="bc-brush-v">24</span>px)
+        <input type="range" id="bc-brush" min="4" max="80" value="24">
+      </label>
+      <label>가장자리 부드럽게 (<span id="bc-feather-v">1</span>px)
+        <input type="range" id="bc-feather" min="0" max="3" value="1">
+      </label>
+      <div>
+        <div style="font-weight:600;margin-bottom:6px">배경 미리보기</div>
+        <div class="bc-bg-row">
+          <button type="button" class="bc-chip on" data-bg="transparent" title="투명 배경" style="background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 50%/12px 12px"></button>
+          <button type="button" class="bc-chip" data-bg="#ffffff" title="흰색" style="background:#ffffff"></button>
+          <button type="button" class="bc-chip" data-bg="#f3f4f6" title="연회색" style="background:#f3f4f6"></button>
+          <button type="button" class="bc-chip" data-bg="#111827" title="검정" style="background:#111827"></button>
+          <input type="color" id="bc-color" value="#ffffff" title="직접 색 고르기">
+        </div>
+      </div>
+    </div>
+
+    <div class="bc-stage" id="bc-stage">
+      <canvas id="bc-cv"></canvas>
+    </div>
+
+    <div class="bc-bar" style="justify-content:space-between;margin-top:14px">
+      <button type="button" class="bc-btn" id="bc-other">다른 사진 고르기</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="bc-btn" id="bc-dl-jpg">JPG 저장</button>
+        <button type="button" class="bc-btn primary" id="bc-dl-png">투명 PNG 저장</button>
+      </div>
+    </div>
+    <p class="bc-msg" id="bc-msg">상단 [자동 누끼 따기]를 누르거나 지우고 싶은 배경을 클릭·문질러 보세요.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('bc-cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
+  var origData = null, mask = null, hist = [], mode = 'magic', bg = 'transparent', drawing = false, fileName = 'cutout';
+  var tolEl = $('bc-tol'), brushEl = $('bc-brush'), featherEl = $('bc-feather');
+
+  function updateLabels() {
+    $('bc-tol-v').textContent = tolEl.value;
+    $('bc-brush-v').textContent = brushEl.value;
+    $('bc-feather-v').textContent = featherEl.value;
+  }
+  [tolEl, brushEl, featherEl].forEach(function (el) { el.addEventListener('input', updateLabels); });
+
+  function pushHist() {
+    if (!mask) return;
+    hist.push(new Uint8ClampedArray(mask));
+    if (hist.length > 15) hist.shift();
+    $('bc-undo').disabled = !hist.length;
+  }
+
+  function render() {
+    if (!origData || !mask) return;
+    var w = cv.width, h = cv.height, out = new ImageData(new Uint8ClampedArray(origData.data), w, h);
+    var d = out.data, f = Number(featherEl.value || 0);
+    for (var i = 0; i < w * h; i++) {
+      var a = mask[i];
+      if (f > 0 && a > 0 && a < 255) a = Math.round(a * 0.85);
+      d[i * 4 + 3] = Math.min(d[i * 4 + 3], a);
+    }
+    ctx.putImageData(out, 0, 0);
+  }
+
+  function loadImg(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    fileName = (file.name || 'cutout').replace(/\.[^.]+$/, '');
+    var rd = new FileReader();
+    rd.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.width, h = img.height;
+        if (Math.max(w, h) > max) {
+          var s = max / Math.max(w, h);
+          w = Math.round(w * s); h = Math.round(h * s);
+        }
+        cv.width = w; cv.height = h;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        origData = ctx.getImageData(0, 0, w, h);
+        mask = new Uint8ClampedArray(w * h);
+        mask.fill(255);
+        hist = [];
+        $('bc-undo').disabled = true;
+        $('bc-drop').hidden = true;
+        $('bc-work').hidden = false;
+        render();
+      };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+
+  function floodRemove(sx, sy, tol) {
+    var w = cv.width, h = cv.height, d = origData.data;
+    var idx0 = (sy * w + sx) * 4;
+    var sr = d[idx0], sg = d[idx0 + 1], sb = d[idx0 + 2];
+    var vis = new Uint8Array(w * h);
+    var q = [sx + sy * w], head = 0;
+    vis[q[0]] = 1;
+    var maxDist = tol * tol * 3;
+    while (head < q.length) {
+      var p = q[head++], px = p % w, py = (p - px) / w;
+      var k = p * 4, dr = d[k] - sr, dg = d[k + 1] - sg, db = d[k + 2] - sb;
+      var dist = dr * dr + dg * dg + db * db;
+      if (dist <= maxDist) {
+        mask[p] = dist > maxDist * 0.65 ? Math.min(mask[p], 90) : 0;
+        if (px > 0 && !vis[p - 1]) { vis[p - 1] = 1; q.push(p - 1); }
+        if (px + 1 < w && !vis[p + 1]) { vis[p + 1] = 1; q.push(p + 1); }
+        if (py > 0 && !vis[p - w]) { vis[p - w] = 1; q.push(p - w); }
+        if (py + 1 < h && !vis[p + w]) { vis[p + w] = 1; q.push(p + w); }
+      }
+    }
+  }
+
+  $('bc-auto').addEventListener('click', function () {
+    if (!origData) return;
+    pushHist();
+    var w = cv.width, h = cv.height, tol = Number(tolEl.value);
+    [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1], [Math.floor(w / 2), 0], [Math.floor(w / 2), h - 1]].forEach(function (pt) {
+      if (mask[pt[1] * w + pt[0]] > 0) floodRemove(pt[0], pt[1], tol);
+    });
+    render();
+    $('bc-msg').textContent = '자동 누끼를 적용했습니다. 남은 부분은 마술봉이나 지우개 붓으로 다듬어 주세요.';
+  });
+
+  function ptOf(e) {
+    var r = cv.getBoundingClientRect();
+    var cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    var cy = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+    return [Math.max(0, Math.min(cv.width - 1, Math.round(cx * cv.width / r.width))),
+            Math.max(0, Math.min(cv.height - 1, Math.round(cy * cv.height / r.height)))];
+  }
+
+  function applyBrush(x, y) {
+    var w = cv.width, h = cv.height, rad = Number(brushEl.value), r2 = rad * rad;
+    var val = mode === 'restore' ? 255 : 0;
+    for (var dy = -rad; dy <= rad; dy++) {
+      var ny = y + dy; if (ny < 0 || ny >= h) continue;
+      for (var dx = -rad; dx <= rad; dx++) {
+        var nx = x + dx; if (nx < 0 || nx >= w) continue;
+        if (dx * dx + dy * dy <= r2) mask[ny * w + nx] = val;
+      }
+    }
+  }
+
+  function onDown(e) {
+    if (!origData) return;
+    e.preventDefault();
+    var p = ptOf(e);
+    pushHist();
+    if (mode === 'magic') {
+      floodRemove(p[0], p[1], Number(tolEl.value));
+      render();
+      return;
+    }
+    drawing = true;
+    applyBrush(p[0], p[1]);
+    render();
+  }
+  function onMove(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    var p = ptOf(e);
+    applyBrush(p[0], p[1]);
+    render();
+  }
+  function onUp() { drawing = false; }
+
+  cv.addEventListener('mousedown', onDown);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+  cv.addEventListener('touchstart', onDown, { passive: false });
+  cv.addEventListener('touchmove', onMove, { passive: false });
+  window.addEventListener('touchend', onUp);
+
+  document.querySelectorAll('[data-mode]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      mode = b.getAttribute('data-mode');
+      document.querySelectorAll('[data-mode]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    });
+  });
+
+  document.querySelectorAll('.bc-chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      bg = c.getAttribute('data-bg');
+      document.querySelectorAll('.bc-chip').forEach(function (x) { x.classList.toggle('on', x === c); });
+      $('bc-stage').style.background = bg === 'transparent' ? '' : bg;
+    });
+  });
+  $('bc-color').addEventListener('input', function (e) {
+    bg = e.target.value;
+    document.querySelectorAll('.bc-chip').forEach(function (x) { x.classList.remove('on'); });
+    $('bc-stage').style.background = bg;
+  });
+
+  $('bc-undo').addEventListener('click', function () {
+    if (!hist.length) return;
+    mask = hist.pop();
+    $('bc-undo').disabled = !hist.length;
+    render();
+  });
+  $('bc-reset').addEventListener('click', function () {
+    if (!origData) return;
+    pushHist();
+    mask.fill(255);
+    render();
+  });
+  $('bc-other').addEventListener('click', function () { $('bc-file').click(); });
+
+  function exportImg(ext) {
+    if (!origData) return;
+    var tmp = document.createElement('canvas');
+    tmp.width = cv.width; tmp.height = cv.height;
+    var tc = tmp.getContext('2d');
+    if (ext === 'jpg' || bg !== 'transparent') {
+      tc.fillStyle = bg === 'transparent' ? '#ffffff' : bg;
+      tc.fillRect(0, 0, tmp.width, tmp.height);
+    }
+    tc.drawImage(cv, 0, 0);
+    var a = document.createElement('a');
+    a.download = fileName + '-cutout.' + ext;
+    a.href = tmp.toDataURL(ext === 'jpg' ? 'image/jpeg' : 'image/png', 0.94);
+    a.click();
+  }
+  $('bc-dl-png').addEventListener('click', function () { exportImg('png'); });
+  $('bc-dl-jpg').addEventListener('click', function () { exportImg('jpg'); });
+
+  var drop = $('bc-drop');
+  $('bc-file').addEventListener('change', function (e) { loadImg(e.target.files[0]); });
+  drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('drag'); });
+  drop.addEventListener('dragleave', function () { drop.classList.remove('drag'); });
+  drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('drag'); loadImg(e.dataTransfer.files[0]); });
+})();
+</script>
