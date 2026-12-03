@@ -1762,6 +1762,62 @@
 "새 도구"
 ]
 },
+"232": {
+"files": 3,
+"merged": "2026-12-03",
+"n": 232,
+"new": [
+"/bg-cutout/"
+],
+"owner": "gemini",
+"pages": [
+"/bg-cutout/"
+],
+"title": "[도구박스] 브라우저 누끼 제거(배경 제거·브러시 보정) 도구 추가",
+"types": [
+"새 도구"
+]
+},
+"233": {
+"files": 3,
+"merged": "2026-12-03",
+"n": 233,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "[도구박스] 누끼 따기(bg-cutout) tools.json·seo.json 등록",
+"types": [
+"SEO"
+]
+},
+"235": {
+"files": 1,
+"merged": "2026-12-04",
+"n": 235,
+"new": [],
+"owner": "claude",
+"pages": [
+"*"
+],
+"title": "feat: add GA4 (G-FD5SMHZZT3), AdSense, and ads.txt",
+"types": [
+"기타"
+]
+},
+"236": {
+"files": 1,
+"merged": "2026-12-04",
+"n": 236,
+"new": [],
+"owner": "claude",
+"pages": [
+"*"
+],
+"title": "fix: remove literal newline in ads.txt response",
+"types": [
+"수정"
+]
+},
 "24": {
 "files": 5,
 "merged": "2026-11-02",
