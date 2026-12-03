@@ -106,6 +106,7 @@
         "image-resize",
         "image-crop",
         "remove-background-color",
+        "bg-cutout",
         "stamp-transparent",
         "image-convert",
         "heic-to-jpg",
@@ -1723,6 +1724,28 @@
         "tax-33",
         "severance-pay",
         "hourly-wage"
+      ]
+    },
+    "bg-cutout": {
+      "title": "사진 누끼 따기 무료 — 자동 배경 제거·브러시 보정 투명 PNG",
+      "uses": [
+        "상품 사진이나 인물 사진의 배경을 깔끔하게 지워 투명 PNG로 만들 때",
+        "자동 누끼 후 남은 자투리를 지우개·복원 붓으로 세밀하게 다듬을 때",
+        "투명 배경 대신 흰색·단색 배경을 채워 쇼핑몰·블로그에 올릴 때"
+      ],
+      "kw": [
+        "누끼 따기",
+        "배경 제거",
+        "사진 누끼",
+        "투명 PNG",
+        "배경 지우기",
+        "누끼 무료"
+      ],
+      "rel": [
+        "remove-background-color",
+        "stamp-transparent",
+        "image-crop",
+        "image-convert"
       ]
     }
   },
