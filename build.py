@@ -192,6 +192,14 @@ def ld_dump(obj):
     return json.dumps(obj, ensure_ascii=False).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
 
 
+HEAD_ANALYTICS = (
+    '<script async src="https://www.googletagmanager.com/gtag/js?id=G-FD5SMHZZT3"></script>'
+    '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
+    'gtag("js",new Date());gtag("config","G-FD5SMHZZT3");</script>'
+    '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5028864970655759" crossorigin="anonymous"></script>'
+)
+
+
 def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None, wide=False):
     t = html.escape(title)
     d = html.escape(desc)
@@ -224,6 +232,7 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
 <meta property="og:image" content="{OG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 {ld_html}
 <style>{CSS}{NAV_CSS}{SEARCH_CSS}{LANG_CSS}{TOOL_ICON_CSS}</style>
+{HEAD_ANALYTICS}
 </head><body{' class="pg-home"' if kind == 'home' else ''}>
 <header class="yh-top"><div class="in"><a class="yh-logo" href="/">{LOGO_SVG}{html.escape(site['name'])}</a>{SEARCH_FORM}<button type="button" class="yh-sbtn" aria-label="검색 열기" aria-controls="yh-sf" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button><nav aria-label="주 메뉴">{main_nav(path)}</nav>{lang_menu(path)}</div></header>
 <main{' class="wide"' if wide or kind == 'home' else ''}>
@@ -1149,6 +1158,7 @@ const ROUTER = {
     if (p === '/blog' || p.startsWith('/blog/')) return handleBlog(request, env || {}, url);
     const idxKeyBody = indexnowKeyBody(env || {}, p);
     if (idxKeyBody) return new Response(idxKeyBody, {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store'}});
+    if (p === '/ads.txt') return new Response('google.com, pub-5028864970655759, DIRECT, f08c47fec0942fa0\n', {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600'}});
     if (p === '/llms.txt') return new Response(LLMS_TXT, {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600'}});
     if (p === '/llms-full.txt') return new Response(LLMS_FULL, {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600'}});
     if (ASSETS[p]) return new Response(ASSETS[p][1], {headers: {'content-type': ASSETS[p][0], 'cache-control': 'public, max-age=604800', 'x-content-type-options': 'nosniff'}});
