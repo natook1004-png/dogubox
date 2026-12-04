@@ -1632,9 +1632,9 @@
 "views28": {
 "after": 71.2,
 "before": 0,
-"lift": 59.403,
+"lift": 59.333,
 "sample": 71.25,
-"site": 0.196
+"site": 0.198
 },
 "views3": {
 "after": 233.3,
@@ -5582,9 +5582,9 @@
 "views7": {
 "after": 1.0,
 "before": 0,
-"lift": 0.714,
+"lift": 0.7,
 "sample": 1.0,
-"site": 0.167
+"site": 0.176
 }
 },
 {
@@ -5778,9 +5778,9 @@
 "views3": {
 "after": 0.0,
 "before": 4,
-"lift": -0.775,
+"lift": -0.78,
 "sample": 4.0,
-"site": -0.112
+"site": -0.089
 },
 "views7": null
 },
@@ -5829,6 +5829,32 @@
 "title": "[도구박스] 브라우저 누끼 제거(배경 제거·브러시 보정) 도구 추가",
 "types": [
 "새 도구"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-04",
+"new": true,
+"page": "/qr-generator/",
+"pr": 239,
+"prs": [
+239
+],
+"title": "[도구박스] QR코드 생성기(qr-generator) seo.json F",
+"types": [
+"SEO",
+"수정"
 ],
 "verdict": "측정 대기",
 "views28": null,

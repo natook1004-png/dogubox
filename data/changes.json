@@ -1818,6 +1818,23 @@
 "수정"
 ]
 },
+"239": {
+"files": 5,
+"merged": "2026-12-04",
+"n": 239,
+"new": [
+"/qr-generator/"
+],
+"owner": "gemini",
+"pages": [
+"/qr-generator/"
+],
+"title": "[도구박스] QR코드 생성기(qr-generator) seo.json FAQ 형식 수정 및 재배포",
+"types": [
+"SEO",
+"수정"
+]
+},
 "24": {
 "files": 5,
 "merged": "2026-11-02",
