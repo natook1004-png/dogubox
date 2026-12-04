@@ -1,0 +1,577 @@
+<style>
+.qr-wrap{max-width:760px;margin:0 auto;background:#fff;border:1px solid #e3e6ea;border-radius:16px;padding:18px}
+.qr-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.qr-tab{border:1px solid #d5dbe3;background:#f8fafc;color:#1f2328;border-radius:10px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer}
+.qr-tab.on{background:#111827;color:#fff;border-color:#111827}
+.qr-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+@media(max-width:680px){.qr-grid{grid-template-columns:1fr}}
+.qr-field{margin-bottom:12px}
+.qr-field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px;color:#1f2328}
+.qr-in,.qr-sel{width:100%;box-sizing:border-box;border:1px solid #cfd6df;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;background:#fff;color:#1f2328}
+.qr-in:focus,.qr-sel:focus{outline:none;border-color:#d0281c;box-shadow:0 0 0 2px rgba(208,40,28,.12)}
+textarea.qr-in{min-height:92px;resize:vertical;line-height:1.5}
+.qr-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;background:#f7f8fa;border-radius:12px;margin-top:8px}
+.qr-opt{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#374151}
+.qr-color-row{display:flex;align-items:center;gap:8px}
+.qr-color-row input[type=color]{width:34px;height:30px;border:1px solid #cfd6df;border-radius:6px;padding:1px;background:#fff;cursor:pointer}
+.qr-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fafc;border:1px solid #e3e6ea;border-radius:14px;padding:16px;text-align:center}
+.qr-preview canvas{max-width:240px;width:100%;height:auto;border-radius:8px;background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+.qr-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;width:100%}
+.qr-btn{border:1px solid #d5dbe3;background:#fff;color:#1f2328;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer}
+.qr-btn.primary{background:#d0281c;color:#fff;border-color:#d0281c}
+.qr-btn:disabled{opacity:.45;cursor:not-allowed}
+.qr-msg{font-size:12px;color:#5d6570;margin-top:8px;min-height:18px}
+.qr-err{color:#b91c1c;font-weight:600}
+</style>
+
+<div class="qr-wrap" id="qr-app">
+  <div class="qr-tabs" role="tablist" aria-label="QR 유형">
+    <button type="button" class="qr-tab on" data-kind="text" role="tab" aria-selected="true">URL · 텍스트</button>
+    <button type="button" class="qr-tab" data-kind="wifi" role="tab" aria-selected="false">Wi-Fi 접속</button>
+    <button type="button" class="qr-tab" data-kind="tel" role="tab" aria-selected="false">전화 · 이메일</button>
+  </div>
+
+  <div class="qr-grid">
+    <div>
+      <div id="qr-pane-text">
+        <div class="qr-field">
+          <label for="qr-text">링크(URL) 또는 텍스트</label>
+          <textarea id="qr-text" class="qr-in" placeholder="https://dogubox.kr">https://dogubox.kr</textarea>
+        </div>
+      </div>
+
+      <div id="qr-pane-wifi" hidden>
+        <div class="qr-field">
+          <label for="qr-ssid">와이파이 이름 (SSID)</label>
+          <input type="text" id="qr-ssid" class="qr-in" placeholder="예: Dogubox_Guest">
+        </div>
+        <div class="qr-field">
+          <label for="qr-wpw">비밀번호</label>
+          <input type="text" id="qr-wpw" class="qr-in" placeholder="비밀번호 없으면 비워두세요">
+        </div>
+        <div class="qr-field">
+          <label for="qr-wenc">보안 방식</label>
+          <select id="qr-wenc" class="qr-sel">
+            <option value="WPA">WPA / WPA2 / WPA3</option>
+            <option value="WEP">WEP</option>
+            <option value="nopass">암호 없음</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="qr-pane-tel" hidden>
+        <div class="qr-field">
+          <label for="qr-ct-type">종류</label>
+          <select id="qr-ct-type" class="qr-sel">
+            <option value="tel">전화번호 (tel:)</option>
+            <option value="mailto">이메일 (mailto:)</option>
+          </select>
+        </div>
+        <div class="qr-field">
+          <label for="qr-ct-val">번호 또는 이메일 주소</label>
+          <input type="text" id="qr-ct-val" class="qr-in" placeholder="예: 010-1234-5678 또는 name@example.com">
+        </div>
+      </div>
+
+      <div class="qr-opts">
+        <label class="qr-opt">저장 크기 (PNG)
+          <select id="qr-size" class="qr-sel">
+            <option value="256">256 × 256 px</option>
+            <option value="512" selected>512 × 512 px (추천)</option>
+            <option value="1024">1024 × 1024 px (고해상도)</option>
+          </select>
+        </label>
+        <label class="qr-opt">오류 복원율
+          <select id="qr-ecl" class="qr-sel">
+            <option value="L">L (7% · 단순한 모양)</option>
+            <option value="M" selected>M (15% · 표준)</option>
+            <option value="Q">Q (25% · 높음)</option>
+            <option value="H">H (30% · 최대 복원)</option>
+          </select>
+        </label>
+        <div class="qr-opt">QR 색상
+          <div class="qr-color-row">
+            <input type="color" id="qr-fg" value="#111827" aria-label="QR 색상">
+            <span id="qr-fg-hex">#111827</span>
+          </div>
+        </div>
+        <div class="qr-opt">배경 색상
+          <div class="qr-color-row">
+            <input type="color" id="qr-bg" value="#ffffff" aria-label="배경 색상">
+            <span id="qr-bg-hex">#ffffff</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="qr-preview">
+      <canvas id="qr-cv" width="512" height="512" aria-label="생성된 QR코드 미리보기"></canvas>
+      <div class="qr-actions">
+        <button type="button" class="qr-btn primary" id="qr-dl-png">PNG 저장</button>
+        <button type="button" class="qr-btn" id="qr-dl-svg">SVG 저장</button>
+        <button type="button" class="qr-btn" id="qr-copy">이미지 복사</button>
+      </div>
+      <div class="qr-msg" id="qr-msg">입력하는 즉시 브라우저 안에서 생성됩니다.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---- Pure-JS QR Code Encoder (Byte mode, Versions 1..14, L/M/Q/H) ----
+  var GF_EXP = new Uint8Array(512);
+  var GF_LOG = new Uint8Array(256);
+  (function initGF() {
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      GF_EXP[i] = x;
+      GF_LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (var j = 255; j < 512; j++) GF_EXP[j] = GF_EXP[j - 255];
+  })();
+  function gfMul(a, b) {
+    return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+  }
+  function polyMul(p, q) {
+    var r = new Uint8Array(p.length + q.length - 1);
+    for (var i = 0; i < p.length; i++) {
+      for (var j = 0; j < q.length; j++) r[i + j] ^= gfMul(p[i], q[j]);
+    }
+    return r;
+  }
+  function rsGenPoly(deg) {
+    var g = new Uint8Array([1]);
+    for (var i = 0; i < deg; i++) g = polyMul(g, new Uint8Array([1, GF_EXP[i]]));
+    return g;
+  }
+  function rsEncode(data, ecLen) {
+    var gen = rsGenPoly(ecLen);
+    var res = new Uint8Array(data.length + ecLen);
+    res.set(data, 0);
+    for (var i = 0; i < data.length; i++) {
+      var coef = res[i];
+      if (coef !== 0) {
+        for (var j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], coef);
+      }
+    }
+    return res.slice(data.length);
+  }
+
+  // [totalCodewords, ecPerBlock, [[numBlocks, dataCwPerBlock], ...]] for versions 1..14
+  // Format: ECL index L=0, M=1, Q=2, H=3
+  var RS_TABLE = {
+    1:  [[26,7,[[1,19]]],[26,10,[[1,16]]],[26,13,[[1,13]]],[26,17,[[1,9]]]],
+    2:  [[44,10,[[1,34]]],[44,16,[[1,28]]],[44,22,[[1,22]]],[44,28,[[1,16]]]],
+    3:  [[70,15,[[1,55]]],[70,26,[[1,44]]],[70,18,[[2,17]]],[70,22,[[2,13]]]],
+    4:  [[100,20,[[1,80]]],[100,18,[[2,32]]],[100,26,[[2,24]]],[100,16,[[4,9]]]],
+    5:  [[134,26,[[1,108]]],[134,24,[[2,43]]],[134,18,[[2,15],[2,16]]],[134,22,[[2,11],[2,12]]]],
+    6:  [[172,18,[[2,68]]],[172,16,[[4,27]]],[172,24,[[4,19]]],[172,28,[[4,15]]]],
+    7:  [[196,20,[[2,78]]],[196,18,[[4,31]]],[196,18,[[2,14],[4,15]]],[196,26,[[4,13],[1,14]]]],
+    8:  [[242,24,[[2,97]]],[242,22,[[2,38],[2,39]]],[242,22,[[4,18],[2,19]]],[242,26,[[4,14],[2,15]]]],
+    9:  [[292,30,[[2,116]]],[292,22,[[3,36],[2,37]]],[292,20,[[4,16],[4,17]]],[292,24,[[4,12],[4,13]]]],
+    10: [[346,18,[[2,68],[2,69]]],[346,26,[[4,43],[1,44]]],[346,24,[[6,19],[2,20]]],[346,28,[[6,15],[2,16]]]],
+    11: [[404,20,[[4,81]]],[404,30,[[1,50],[4,51]]],[404,28,[[4,22],[4,23]]],[404,24,[[3,12],[8,13]]]],
+    12: [[466,24,[[2,92],[2,93]]],[466,22,[[6,36],[2,37]]],[466,26,[[4,20],[6,21]]],[466,28,[[7,14],[4,15]]]],
+    13: [[532,26,[[4,107]]],[532,22,[[8,37],[1,38]]],[532,24,[[8,20],[4,21]]],[532,22,[[12,11],[4,12]]]],
+    14: [[581,30,[[3,115],[1,116]]],[581,24,[[4,40],[5,41]]],[581,20,[[11,16],[5,17]]],[581,24,[[11,12],[5,13]]]]
+  };
+  var ALIGN_POS = {
+    1:[], 2:[6,18], 3:[6,22], 4:[6,26], 5:[6,30], 6:[6,34],
+    7:[6,22,38], 8:[6,24,42], 9:[6,26,46], 10:[6,28,50],
+    11:[6,30,54], 12:[6,32,58], 13:[6,34,62], 14:[6,26,46,66]
+  };
+  var ECL_IDX = { L: 0, M: 1, Q: 2, H: 3 };
+  var ECL_FMT_BITS = { L: 1, M: 0, Q: 3, H: 2 };
+
+  function toUtf8Bytes(str) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 128) out.push(c);
+      else if (c < 2048) out.push(192 | (c >> 6), 128 | (c & 63));
+      else out.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63));
+    }
+    return new Uint8Array(out);
+  }
+
+  function makeBitBuf() {
+    var bits = [];
+    return {
+      push: function (val, len) {
+        for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+      },
+      bits: bits
+    };
+  }
+
+  function encodeQR(text, eclChar) {
+    var bytes = toUtf8Bytes(text);
+    var ei = ECL_IDX[eclChar] !== undefined ? ECL_IDX[eclChar] : 1;
+    var ver = 0, spec = null, totalDataCw = 0;
+    for (var v = 1; v <= 14; v++) {
+      var sp = RS_TABLE[v][ei];
+      var dcw = 0;
+      for (var g = 0; g < sp[2].length; g++) dcw += sp[2][g][0] * sp[2][g][1];
+      var hdrBits = 4 + (v >= 10 ? 16 : 8);
+      if (hdrBits + bytes.length * 8 <= dcw * 8) {
+        ver = v; spec = sp; totalDataCw = dcw; break;
+      }
+    }
+    if (!ver) throw new Error('입력 내용이 너무 깁니다(최대 약 420바이트).');
+
+    var bb = makeBitBuf();
+    bb.push(4, 4); // Byte mode
+    bb.push(bytes.length, ver >= 10 ? 16 : 8);
+    for (var i = 0; i < bytes.length; i++) bb.push(bytes[i], 8);
+    var maxBits = totalDataCw * 8;
+    var term = Math.min(4, maxBits - bb.bits.length);
+    bb.push(0, term);
+    while (bb.bits.length % 8 !== 0) bb.bits.push(0);
+    var padIdx = 0;
+    while (bb.bits.length < maxBits) {
+      bb.push(padIdx % 2 === 0 ? 0xec : 0x11, 8);
+      padIdx++;
+    }
+
+    var dataCw = new Uint8Array(totalDataCw);
+    for (var b = 0; b < totalDataCw; b++) {
+      var val = 0;
+      for (var k = 0; k < 8; k++) val = (val << 1) | bb.bits[b * 8 + k];
+      dataCw[b] = val;
+    }
+
+    var ecPerBlk = spec[1];
+    var groups = spec[2];
+    var blocks = [], ecBlocks = [], offset = 0, maxD = 0;
+    for (var gi = 0; gi < groups.length; gi++) {
+      var cnt = groups[gi][0], dlen = groups[gi][1];
+      if (dlen > maxD) maxD = dlen;
+      for (var bi = 0; bi < cnt; bi++) {
+        var blk = dataCw.slice(offset, offset + dlen);
+        offset += dlen;
+        blocks.push(blk);
+        ecBlocks.push(rsEncode(blk, ecPerBlk));
+      }
+    }
+
+    var stream = [];
+    for (var c = 0; c < maxD; c++) {
+      for (var r = 0; r < blocks.length; r++) {
+        if (c < blocks[r].length) stream.push(blocks[r][c]);
+      }
+    }
+    for (var ec = 0; ec < ecPerBlk; ec++) {
+      for (var r2 = 0; r2 < ecBlocks.length; r2++) stream.push(ecBlocks[r2][ec]);
+    }
+    var streamBits = [];
+    for (var si = 0; si < stream.length; si++) {
+      for (var sb = 7; sb >= 0; sb--) streamBits.push((stream[si] >>> sb) & 1);
+    }
+
+    var size = ver * 4 + 17;
+    var mat = [], fixed = [];
+    for (var y = 0; y < size; y++) {
+      mat.push(new Int8Array(size));
+      fixed.push(new Uint8Array(size));
+    }
+
+    function setFixed(r, c, v) {
+      if (r >= 0 && r < size && c >= 0 && c < size) {
+        mat[r][c] = v ? 1 : 0;
+        fixed[r][c] = 1;
+      }
+    }
+    function placeFinder(r0, c0) {
+      for (var dr = -1; dr <= 7; dr++) {
+        for (var dc = -1; dc <= 7; dc++) {
+          var rr = r0 + dr, cc = c0 + dc;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          var inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+          var dark = inBox && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          setFixed(rr, cc, dark ? 1 : 0);
+        }
+      }
+    }
+    placeFinder(0, 0);
+    placeFinder(0, size - 7);
+    placeFinder(size - 7, 0);
+
+    for (var t = 8; t < size - 8; t++) {
+      setFixed(6, t, t % 2 === 0 ? 1 : 0);
+      setFixed(t, 6, t % 2 === 0 ? 1 : 0);
+    }
+    setFixed(size - 8, 8, 1);
+
+    var ap = ALIGN_POS[ver];
+    for (var ai = 0; ai < ap.length; ai++) {
+      for (var aj = 0; aj < ap.length; aj++) {
+        var ar = ap[ai], ac = ap[aj];
+        if (fixed[ar][ac]) continue;
+        for (var dr2 = -2; dr2 <= 2; dr2++) {
+          for (var dc2 = -2; dc2 <= 2; dc2++) {
+            var d2 = Math.max(Math.abs(dr2), Math.abs(dc2)) !== 1;
+            setFixed(ar + dr2, ac + dc2, d2 ? 1 : 0);
+          }
+        }
+      }
+    }
+
+    // Reserve format info cells
+    for (var fi = 0; fi < 9; fi++) {
+      if (fi !== 6) { fixed[8][fi] = 1; fixed[fi][8] = 1; }
+    }
+    for (var fi2 = 0; fi2 < 8; fi2++) {
+      fixed[8][size - 1 - fi2] = 1;
+      if (fi2 < 7) fixed[size - 1 - fi2][8] = 1;
+    }
+
+    // Version info for ver >= 7
+    if (ver >= 7) {
+      var vInfo = ver << 12;
+      var vRem = vInfo;
+      for (var vb = 17; vb >= 12; vb--) {
+        if ((vRem >>> vb) & 1) vRem ^= (0x1f25 << (vb - 12));
+      }
+      var vBits = vInfo | vRem;
+      for (var vi = 0; vi < 18; vi++) {
+        var bit = (vBits >>> vi) & 1;
+        var vr = Math.floor(vi / 3), vc = size - 11 + (vi % 3);
+        setFixed(vr, vc, bit);
+        setFixed(vc, vr, bit);
+      }
+    }
+
+    // Place data bits
+    var bitIdx = 0, dir = -1, col = size - 1;
+    while (col > 0) {
+      if (col === 6) col--;
+      for (var step = 0; step < size; step++) {
+        var row = dir === -1 ? size - 1 - step : step;
+        for (var dx = 0; dx < 2; dx++) {
+          var cc2 = col - dx;
+          if (!fixed[row][cc2]) {
+            mat[row][cc2] = bitIdx < streamBits.length ? streamBits[bitIdx++] : 0;
+          }
+        }
+      }
+      dir = -dir;
+      col -= 2;
+    }
+
+    function applyMaskAndFormat(maskId) {
+      var m = mat.map(function (rowArr) { return new Int8Array(rowArr); });
+      for (var r = 0; r < size; r++) {
+        for (var c = 0; c < size; c++) {
+          if (fixed[r][c]) continue;
+          var flip = false;
+          if (maskId === 0) flip = (r + c) % 2 === 0;
+          else if (maskId === 1) flip = r % 2 === 0;
+          else if (maskId === 2) flip = c % 3 === 0;
+          else if (maskId === 3) flip = (r + c) % 3 === 0;
+          else if (maskId === 4) flip = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+          else if (maskId === 5) flip = ((r * c) % 2) + ((r * c) % 3) === 0;
+          else if (maskId === 6) flip = (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+          else flip = (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+          if (flip) m[r][c] ^= 1;
+        }
+      }
+      var fData = (ECL_FMT_BITS[eclChar] << 3) | maskId;
+      var fRem = fData << 10;
+      for (var fb = 14; fb >= 10; fb--) {
+        if ((fRem >>> fb) & 1) fRem ^= (0x537 << (fb - 10));
+      }
+      var fBits = ((fData << 10) | fRem) ^ 0x5412;
+      for (var k = 0; k < 15; k++) {
+        var b = (fBits >>> k) & 1;
+        if (k < 6) m[k][8] = b;
+        else if (k < 8) m[k + 1][8] = b;
+        else m[size - 15 + k][8] = b;
+
+        if (k < 8) m[8][size - 1 - k] = b;
+        else if (k < 9) m[8][15 - k] = b;
+        else m[8][14 - k] = b;
+      }
+      return m;
+    }
+
+    function penalty(m) {
+      var p = 0;
+      for (var r = 0; r < size; r++) {
+        var run = 1;
+        for (var c = 1; c < size; c++) {
+          if (m[r][c] === m[r][c - 1]) { run++; if (run === 5) p += 3; else if (run > 5) p += 1; }
+          else run = 1;
+        }
+      }
+      for (var c2 = 0; c2 < size; c2++) {
+        var run2 = 1;
+        for (var r2 = 1; r2 < size; r2++) {
+          if (m[r2][c2] === m[r2 - 1][c2]) { run2++; if (run2 === 5) p += 3; else if (run2 > 5) p += 1; }
+          else run2 = 1;
+        }
+      }
+      for (var r3 = 0; r3 < size - 1; r3++) {
+        for (var c3 = 0; c3 < size - 1; c3++) {
+          var s = m[r3][c3] + m[r3][c3 + 1] + m[r3 + 1][c3] + m[r3 + 1][c3 + 1];
+          if (s === 0 || s === 4) p += 3;
+        }
+      }
+      return p;
+    }
+
+    var bestM = null, bestP = 1e9;
+    for (var mid = 0; mid < 8; mid++) {
+      var cand = applyMaskAndFormat(mid);
+      var pen = penalty(cand);
+      if (pen < bestP) { bestP = pen; bestM = cand; }
+    }
+    return { size: size, modules: bestM };
+  }
+
+  // Expose for automated verification if needed
+  window.__doguboxEncodeQR = encodeQR;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var kind = 'text', lastQR = null;
+
+  function escWifi(s) {
+    return String(s || '').replace(/([\\;,:"])/g, '\\$1');
+  }
+  function getPayload() {
+    if (kind === 'text') return $('qr-text').value.trim();
+    if (kind === 'wifi') {
+      var ssid = $('qr-ssid').value.trim();
+      if (!ssid) return '';
+      var enc = $('qr-wenc').value;
+      var pw = $('qr-wpw').value;
+      return 'WIFI:T:' + enc + ';S:' + escWifi(ssid) + ';P:' + (enc === 'nopass' ? '' : escWifi(pw)) + ';;';
+    }
+    var tp = $('qr-ct-type').value;
+    var val = $('qr-ct-val').value.trim();
+    return val ? (tp + ':' + val) : '';
+  }
+
+  function render() {
+    var txt = getPayload();
+    var cv = $('qr-cv');
+    var ctx = cv.getContext('2d');
+    var msg = $('qr-msg');
+    var px = Number($('qr-size').value) || 512;
+    var fg = $('qr-fg').value || '#111827';
+    var bg = $('qr-bg').value || '#ffffff';
+    $('qr-fg-hex').textContent = fg;
+    $('qr-bg-hex').textContent = bg;
+
+    cv.width = px; cv.height = px;
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, px, px);
+
+    if (!txt) {
+      lastQR = null;
+      msg.textContent = '내용을 입력하면 QR코드가 바로 만들어집니다.';
+      msg.className = 'qr-msg';
+      $('qr-dl-png').disabled = true;
+      $('qr-dl-svg').disabled = true;
+      $('qr-copy').disabled = true;
+      return;
+    }
+
+    try {
+      var qr = encodeQR(txt, $('qr-ecl').value || 'M');
+      lastQR = { qr: qr, fg: fg, bg: bg, px: px };
+      var quiet = 4;
+      var total = qr.size + quiet * 2;
+      var cell = px / total;
+      ctx.fillStyle = fg;
+      for (var r = 0; r < qr.size; r++) {
+        for (var c = 0; c < qr.size; c++) {
+          if (qr.modules[r][c]) {
+            ctx.fillRect(Math.floor((c + quiet) * cell), Math.floor((r + quiet) * cell), Math.ceil(cell), Math.ceil(cell));
+          }
+        }
+      }
+      msg.textContent = '생성 완료 (' + qr.size + '×' + qr.size + ' 모듈 · 서버 전송 없음)';
+      msg.className = 'qr-msg';
+      $('qr-dl-png').disabled = false;
+      $('qr-dl-svg').disabled = false;
+      $('qr-copy').disabled = false;
+    } catch (e) {
+      lastQR = null;
+      msg.textContent = e.message || 'QR코드를 만들 수 없습니다.';
+      msg.className = 'qr-msg qr-err';
+      $('qr-dl-png').disabled = true;
+      $('qr-dl-svg').disabled = true;
+      $('qr-copy').disabled = true;
+    }
+  }
+
+  document.querySelectorAll('.qr-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      kind = btn.getAttribute('data-kind');
+      document.querySelectorAll('.qr-tab').forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      $('qr-pane-text').hidden = kind !== 'text';
+      $('qr-pane-wifi').hidden = kind !== 'wifi';
+      $('qr-pane-tel').hidden = kind !== 'tel';
+      render();
+    });
+  });
+
+  ['qr-text', 'qr-ssid', 'qr-wpw', 'qr-wenc', 'qr-ct-type', 'qr-ct-val', 'qr-size', 'qr-ecl', 'qr-fg', 'qr-bg'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('input', render);
+    if (el) el.addEventListener('change', render);
+  });
+
+  $('qr-dl-png').addEventListener('click', function () {
+    if (!lastQR) return;
+    var a = document.createElement('a');
+    a.href = $('qr-cv').toDataURL('image/png');
+    a.download = 'dogubox-qr.png';
+    a.click();
+  });
+
+  $('qr-dl-svg').addEventListener('click', function () {
+    if (!lastQR) return;
+    var q = lastQR.qr, quiet = 4, total = q.size + quiet * 2;
+    var rects = [];
+    for (var r = 0; r < q.size; r++) {
+      for (var c = 0; c < q.size; c++) {
+        if (q.modules[r][c]) rects.push('<rect x="' + (c + quiet) + '" y="' + (r + quiet) + '" width="1" height="1"/>');
+      }
+    }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + total + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="' + lastQR.bg + '"/><g fill="' + lastQR.fg + '">' + rects.join('') + '</g></svg>';
+    var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    var u = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = u; a.download = 'dogubox-qr.svg'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+  });
+
+  $('qr-copy').addEventListener('click', function () {
+    var cv = $('qr-cv');
+    if (!navigator.clipboard || !window.ClipboardItem) {
+      $('qr-msg').textContent = '이 브라우저는 이미지 복사를 지원하지 않아 PNG 저장을 이용해 주세요.';
+      return;
+    }
+    cv.toBlob(function (blob) {
+      if (!blob) return;
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
+        $('qr-msg').textContent = 'QR코드 이미지를 클립보드에 복사했습니다.';
+      }).catch(function () {
+        $('qr-msg').textContent = '복사 권한이 없어 PNG 저장을 이용해 주세요.';
+      });
+    }, 'image/png');
+  });
+
+  render();
+})();
+</script>
