@@ -1701,7 +1701,13 @@
 "장부"
 ],
 "verdict": "효과 있음",
-"views28": null,
+"views28": {
+"after": 46.2,
+"before": 40,
+"lift": 0.421,
+"sample": 86.25,
+"site": -0.189
+},
 "views3": {
 "after": 210.0,
 "before": 40,
@@ -5448,7 +5454,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -5458,7 +5470,13 @@
 "sample": 0.0,
 "site": 4.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.875,
+"sample": 0.0,
+"site": 7.0
+},
 "merged": "2026-11-25",
 "new": false,
 "page": "/blog/",
@@ -5498,7 +5516,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -5508,7 +5532,13 @@
 "sample": 0.0,
 "site": 4.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.875,
+"sample": 0.0,
+"site": 7.0
+},
 "merged": "2026-11-25",
 "new": false,
 "page": "/qna/",
@@ -5619,7 +5649,7 @@
 "types": [
 "기타"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 9.3,
@@ -5628,7 +5658,13 @@
 "sample": 12.333333333333334,
 "site": 0.344
 },
-"views7": null
+"views7": {
+"after": 9.0,
+"before": 3,
+"lift": 1.743,
+"sample": 12.0,
+"site": -0.089
+}
 },
 {
 "basis": "CF",
@@ -5662,7 +5698,7 @@
 "types": [
 "기타"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 2.3,
@@ -5671,7 +5707,13 @@
 "sample": 4.333333333333334,
 "site": 0.389
 },
-"views7": null
+"views7": {
+"after": 1.0,
+"before": 2,
+"lift": -0.311,
+"sample": 3.0,
+"site": -0.032
+}
 },
 {
 "basis": "CF",
@@ -5722,11 +5764,23 @@
 {
 "basis": "CF",
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "미측정(표본 적음)",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.684,
+"sample": 0.0,
+"site": 2.167
+},
 "imp7": null,
 "merged": "2026-11-29",
 "new": false,
