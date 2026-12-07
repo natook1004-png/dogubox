@@ -1665,7 +1665,13 @@
 },
 {
 "basis": "CF",
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": 1.0,
+"sample": 0.0,
+"site": -0.5
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -1681,7 +1687,13 @@
 "site": -0.5
 },
 "early": "효과 있음",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": 0.2,
+"sample": 0.0,
+"site": -0.167
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -5651,7 +5663,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -5661,7 +5679,13 @@
 "sample": 0.0,
 "site": 7.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.778,
+"sample": 0.0,
+"site": 3.5
+},
 "merged": "2026-11-27",
 "new": false,
 "page": "/dojang/",
@@ -5700,7 +5724,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -5710,7 +5740,13 @@
 "sample": 0.0,
 "site": 7.667
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.778,
+"sample": 0.0,
+"site": 3.5
+},
 "merged": "2026-11-27",
 "new": false,
 "page": "/labor-contract/",
@@ -5826,7 +5862,7 @@
 "types": [
 "블로그"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 7.0,
@@ -5835,7 +5871,13 @@
 "sample": 11.0,
 "site": -0.013
 },
-"views7": null
+"views7": {
+"after": 3.0,
+"before": 4,
+"lift": 0.351,
+"sample": 7.0,
+"site": -0.408
+}
 },
 {
 "basis": "CF",
@@ -5917,7 +5959,7 @@
 "clk28": null,
 "clk3": null,
 "clk7": null,
-"early": "측정 대기",
+"early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": null,
 "imp7": null,
@@ -5934,7 +5976,13 @@
 ],
 "verdict": "측정 대기",
 "views28": null,
-"views3": null,
+"views3": {
+"after": 0.0,
+"before": 0,
+"lift": 2.488,
+"sample": 0.0,
+"site": -0.713
+},
 "views7": null
 },
 {
