@@ -36,7 +36,9 @@
   function ZIP() { return load('zip').then(function () { return window.JSZip; }); }
   function openJs(buf) {
     return PJ().then(function (p) {
-      return p.getDocument({ data: new Uint8Array(buf.slice(0)), cMapUrl: CDN.cmaps, cMapPacked: true, standardFontDataUrl: CDN.fonts, isEvalSupported: false }).promise;
+      // CMap·표준 글꼴은 pdf.js 3.11.174 와 같은 판. 끝 슬래시가 없으면 Adobe-Korea1·UniKS 같은 CID 한글이 깨진다.
+      function slash(u) { return u && u.charAt(u.length - 1) === '/' ? u : u + '/'; }
+      return p.getDocument({ data: new Uint8Array(buf.slice(0)), cMapUrl: slash(CDN.cmaps), cMapPacked: true, standardFontDataUrl: slash(CDN.fonts), useWorkerFetch: true, isEvalSupported: false, disableAutoFetch: false }).promise;
     });
   }
   function openLib(buf) {
@@ -1226,7 +1228,8 @@
         var st = tc.styles && tc.styles[it.fontName];
         items.push({ s: it.str, x: t[4], y: t[5], w: it.width * (size / (Math.hypot(it.transform[2], it.transform[3]) || size)), size: size, bold: /bold|black|heavy/i.test(it.fontName + ' ' + (st && st.fontFamily || '')) });
       });
-      items.sort(function (a, b) { return Math.abs(a.y - b.y) > Math.min(a.size, b.size) * 0.45 ? a.y - b.y : a.x - b.x; });
+      if (typeof p2xDedupe === 'function') items = p2xDedupe(items);
+      items.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
       var lines = [];
       items.forEach(function (it) {
         var l = lines[lines.length - 1];
@@ -1503,6 +1506,49 @@
   }
 
   // 2) 글자 조각 (위치·크기·굵기·색·글꼴)
+  // 굵게 보이려고 같은 글자를 조금 옮겨 두 번 그린 PDF, 그림자·윤곽선 레이어는 같은 자리에 같은 문자열이 겹친다.
+  function p2xNormText(s) { return String(s || '').normalize('NFC').replace(/[ \t\u00a0]+/g, ' ').trim(); }
+  function p2xBadText(s) {
+    var t = p2xNormText(s);
+    if (!t) return true;
+    if (/\uFFFD|\(cid:\d+\)/i.test(t)) return true;
+    var bad = 0;
+    for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); if (c < 32 || (c >= 0xE000 && c <= 0xF8FF)) bad++; }
+    return bad > 0 && bad >= t.length * 0.5;
+  }
+  function p2xSpanW(it) {
+    var size = it.size || 10, n = Math.max(1, p2xNormText(it.s).length);
+    return Math.max(it.w || 0, n * size * 0.45);
+  }
+  function p2xOverlap(a, b) {
+    var size = Math.min(a.size || 10, b.size || 10);
+    if (Math.abs(a.y - b.y) > Math.max(0.8, size * 0.35)) return false;
+    var aw = p2xSpanW(a), bw = p2xSpanW(b);
+    var ov = Math.min(a.x + aw, b.x + bw) - Math.max(a.x, b.x);
+    if (ov >= Math.min(aw, bw) * 0.5) return true;
+    return Math.abs(a.x - b.x) <= Math.max(1.2, size * 0.35) && Math.abs(aw - bw) <= Math.max(aw, bw) * 0.45;
+  }
+  function p2xDedupe(items) {
+    var kept = [];
+    (items || []).forEach(function (it) {
+      if (!it || p2xNormText(it.s) === '') return;
+      var key = p2xNormText(it.s), drop = false;
+      for (var i = 0; i < kept.length; i++) {
+        var o = kept[i];
+        if (!p2xOverlap(o, it)) continue;
+        var ok = p2xNormText(o.s), obad = p2xBadText(o.s), ibad = p2xBadText(it.s);
+        if (ok !== key && !(obad || ibad)) continue;
+        if (ok !== key && obad && !ibad) { kept[i] = it; drop = true; break; }
+        if (ok !== key && ibad && !obad) { drop = true; break; }
+        if (ok !== key) continue;
+        var better = (it.bold && !o.bold) || ((it.w || 0) > (o.w || 0) + 0.4 && !o.bold);
+        if (better) kept[i] = it;
+        drop = true; break;
+      }
+      if (!drop) kept.push(it);
+    });
+    return kept;
+  }
   var P2X_FONTS = ['Malgun Gothic', 'Gulim', 'Dotum', 'Batang', 'Gungsuh', 'NanumGothic', 'NanumMyeongjo', 'NanumBarunGothic', 'Arial', 'Calibri', 'Cambria', 'Times New Roman', 'Tahoma', 'Verdana', 'Courier New', 'Georgia', 'Segoe UI'];
   function p2xFont(raw) {
     var n = String(raw || '').replace(/^[A-Z]{6}\+/, '');
@@ -1541,7 +1587,7 @@
         font: p2xFont(raw), rot: Math.abs(t[1]) > size * 0.2 || Math.abs(t[2]) > size * 0.2
       });
     });
-    return out;
+    return p2xDedupe(out);
   }
 
   // 3) 값 형식: 숫자·통화·퍼센트·음수괄호·날짜 → 엑셀 값 + 표시 형식
@@ -1577,7 +1623,7 @@
   function p2xPage(pg) {
     var P = window.pdfjsLib, O = P.OPS, Ut = P.Util, vp = pg.getViewport({ scale: 1 });
     return pg.getOperatorList().then(function (ol) {
-      return pg.getTextContent().then(function (tc) {
+      return pg.getTextContent({ includeMarkedContent: false, disableNormalization: false }).then(function (tc) {
         var g = p2xVectors(ol, vp, O, Ut), items = p2xItems(tc, vp, Ut, g.marks, pg), turned = 0;
         // 글자 대부분이 세로로 누워 있으면(가로 표를 돌려 넣은 페이지) 화면을 돌려서 다시 계산
         var cnt = {}; items.forEach(function (it) { var a = (Math.round(it.ang / 90) * 90 + 360) % 360; cnt[a] = (cnt[a] || 0) + 1; });
@@ -1720,6 +1766,7 @@
   }
 
   function p2xLayout(items, g, vp) {
+    items = p2xDedupe(items);
     var tol = 2.5;
     // 선분 정리: 같은 줄 조각(raw)과 이어 붙인 선(merged)
     var raw = [], merged = [];
@@ -1884,17 +1931,32 @@
   }
 
   function p2xLines(items) {
-    var s = items.slice().sort(function (a, b) { return Math.abs(a.y - b.y) > Math.min(a.size, b.size) * 0.45 ? a.y - b.y : a.x - b.x; });
-    var lines = [];
-    s.forEach(function (it) {
-      var l = lines[lines.length - 1];
-      if (l && Math.abs(l.y - it.y) <= Math.min(l.size, it.size) * 0.45) {
-        var gap = it.x - l.end; if (gap > it.size * 0.2 && !/\s$/.test(l.text) && !/^\s/.test(it.s)) l.text += ' ';
-        l.text += it.s; l.end = Math.max(l.end, it.x + it.w); l.items.push(it); l.size = Math.max(l.size, it.size);
-      } else lines.push({ y: it.y, end: it.x + it.w, text: it.s, size: it.size, items: [it] });
+    var list = p2xDedupe(items || []);
+    if (!list.length) return [];
+    var sizes = list.map(function (it) { return it.size || 10; }).sort(function (a, b) { return a - b; });
+    var med = sizes[Math.floor(sizes.length / 2)] || 10;
+    var tol = Math.max(1.6, Math.min(4.2, med * 0.42));
+    var ys = p2xClus(list.map(function (it) { return it.y; }), tol);
+    var rows = ys.map(function (y) { return { y: y, items: [] }; });
+    list.forEach(function (it) {
+      var best = 0, bd = 1e9, i;
+      for (i = 0; i < rows.length; i++) { var d = Math.abs(rows[i].y - it.y); if (d < bd) { bd = d; best = i; } }
+      if (bd > tol * 1.35) rows.push({ y: it.y, items: [it] });
+      else rows[best].items.push(it);
     });
-    lines.forEach(function (l) { l.text = l.text.replace(/\s+$/, ''); });
-    return lines;
+    rows.sort(function (a, b) { return a.y - b.y; });
+    return rows.filter(function (row) { return row.items.length; }).map(function (row) {
+      var s = row.items.slice().sort(function (a, b) { return a.x - b.x || a.y - b.y; });
+      var text = '', end = -1e9, size = 0, y = 0;
+      s.forEach(function (it) {
+        if (end > -1e8) {
+          var gap = it.x - end;
+          if (gap > (it.size || med) * 0.2 && !/\s$/.test(text) && !/^\s/.test(it.s)) text += ' ';
+        }
+        text += it.s; end = Math.max(end, it.x + (it.w || 0)); size = Math.max(size, it.size || 0); y += it.y;
+      });
+      return { y: y / s.length, end: end, text: text.replace(/\s+$/, ''), size: size || med, items: s };
+    });
   }
 
   // 5) 페이지 모델 → 시트 모델 (여러 페이지를 한 시트에 이어 붙일 수 있음)
@@ -2213,7 +2275,26 @@
   }
 
   // 6) XLSX 작성기 (JSZip) — 병합·테두리·채우기·글꼴·표시 형식·열 너비·행 높이
-  function p2xEsc(s) { return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function p2xEsc(s) { return String(s == null ? '' : s).normalize('NFC').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function p2xCsvCell(s) {
+    s = String(s == null ? '' : s).normalize('NFC').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function p2xCsv(sh) {
+    var lines = [], r, c, row, cell, s;
+    var maxR = sh && sh.maxR >= 0 ? sh.maxR : -1, maxC = sh && sh.maxC >= 0 ? sh.maxC : -1;
+    for (r = 0; r <= maxR; r++) {
+      row = [];
+      for (c = 0; c <= maxC; c++) {
+        cell = sh.cells[r + ':' + c];
+        s = cell ? (cell.d != null && String(cell.d) !== '' ? cell.d : cell.v) : '';
+        row.push(p2xCsvCell(s));
+      }
+      lines.push(row.join(','));
+    }
+    return '\uFEFF' + lines.join('\r\n');
+  }
   function p2xCol(c) { var s = ''; c++; while (c > 0) { var m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; }
   function p2xXlsx(sheets, meta) {
     return ZIP().then(function (Z) {
@@ -2379,7 +2460,7 @@
       }
     });
   };
-  if (typeof window !== 'undefined') window.__dgbP2x = { layout: p2xLayout, append: p2xAppend, sheet: p2xSheet, preview: p2xPreview, xlsx: p2xXlsx, judge: p2xJudge, place: p2xPlace, docx: p2xDocxPieces, page: p2xPage, labels: P2X_QN, order: P2X_Q };
+  if (typeof window !== 'undefined') window.__dgbP2x = { layout: p2xLayout, append: p2xAppend, sheet: p2xSheet, preview: p2xPreview, xlsx: p2xXlsx, csv: p2xCsv, dedupe: p2xDedupe, lines: p2xLines, judge: p2xJudge, place: p2xPlace, docx: p2xDocxPieces, page: p2xPage, labels: P2X_QN, order: P2X_Q };
   var css3 = '#yh-pdf .yp-x2{border-collapse:collapse;font-size:13px;margin-top:6px;table-layout:fixed}#yh-pdf .yp-x2 td{padding:3px 7px;white-space:pre-wrap;vertical-align:middle;word-break:break-all}';
   document.head.appendChild(h('style', { text: css3 }));
 

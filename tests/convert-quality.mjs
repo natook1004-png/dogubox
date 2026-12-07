@@ -199,6 +199,60 @@ test('거래내역서: 제목 전체 병합, 공급자 구조, 글자 분할 없
   });
 });
 
+test('겹친 같은 글자는 한 번만 남긴다', function () {
+  const base = item('거래처', 40, 80, 48, 12);
+  const dup = item('거래처', 40.4, 80.2, 48, 12);
+  const next = item('김하늘', 40, 104, 48, 12);
+  const kept = api.dedupe([base, dup, next, item('거래처', 200, 80, 48, 12)]);
+  assert.equal(kept.length, 3);
+  const pm = api.layout([base, dup, next], {segs: [], fills: [], marks: [], images: 0}, {width: 595, height: 842});
+  const sh = api.sheet('겹침');
+  api.append(sh, pm);
+  const cells = cellText(sh).map(function (c) { return c.d; });
+  assert.equal(cells.filter(function (d) { return d.indexOf('거래처') >= 0; }).length, 1);
+  assert.ok(cells.some(function (d) { return d === '거래처' || d.replace(/\s/g, '') === '거래처'; }));
+  assert.equal(cells.join('\n').split('거래처').length - 1, 1);
+});
+
+test('같은 줄의 들쭉날쭉한 기준선은 한 줄로 모인다', function () {
+  const items = [];
+  const word = '품명수량';
+  word.split('').forEach(function (ch, i) {
+    items.push(item(ch, 40 + i * 16, 100 + (i % 2 ? 1.4 : -0.8), 14, 11));
+  });
+  items.push(item('사과', 40, 126, 30, 11));
+  const lines = api.lines(items);
+  assert.equal(lines.length, 2);
+  assert.equal(lines[0].text.replace(/\s/g, ''), '품명수량');
+  assert.equal(lines[1].text.replace(/\s/g, ''), '사과');
+});
+
+test('여러 열 한글 표는 칸마다 한 번씩이다', function () {
+  const xs = [40, 160, 280, 400], ys = [80, 110, 140], segs = [], items = [];
+  ys.forEach(function (y) { segs.push(H(y, xs[0], xs[3])); });
+  xs.forEach(function (x) { segs.push(V(x, ys[0], ys[2])); });
+  const grid = [['품명', '수량', '금액'], ['사과', '3', '1200']];
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+    const word = grid[r][c];
+    items.push(item(word, xs[c] + 6, ys[r] + 22, 40, 11));
+    items.push(item(word, xs[c] + 6.3, ys[r] + 22.2, 40, 11));
+  }
+  const pm = api.layout(items, {segs, fills: [], marks: [], images: 0}, {width: 595, height: 842});
+  const sh = api.sheet('표');
+  api.append(sh, pm);
+  const cells = cellText(sh);
+  grid.flat().forEach(function (word) {
+    const hit = cells.filter(function (c) { return c.d.replace(/\s/g, '').indexOf(word) >= 0; });
+    assert.equal(hit.length, 1, word);
+    assert.equal(hit[0].d.replace(/\s/g, '').split(word).length - 1, 1, word);
+  });
+  const csv = api.csv(sh);
+  assert.equal(csv.charCodeAt(0), 0xFEFF);
+  assert.ok(csv.includes('품명'));
+  assert.ok(csv.includes('사과'));
+  assert.equal(Buffer.from(csv, 'utf8')[0], 0xEF);
+});
+
 test('자간이 넓은 제목도 표 너비로 합친다', function () {
   const segs = [], items = [];
   const xs = [40, 160, 280, 400], ys = [80, 110, 140];
