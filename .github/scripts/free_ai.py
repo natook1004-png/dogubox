@@ -23,19 +23,21 @@ CF_MODEL = (os.environ.get("CF_AI_MODEL") or "@cf/google/gemma-4-26b-a4b-it").st
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "")
 CF_ACCOUNT = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
 CF_TOKEN = os.environ.get("CLOUDFLARE_AI_TOKEN", "")
+GH_MODELS_KEY = os.environ.get("GITHUB_MODELS_TOKEN", "") or os.environ.get("GITHUB_TOKEN", "")
+GH_MODELS_MODEL = (os.environ.get("GH_MODELS_MODEL") or "openai/gpt-4o-mini").strip() or "openai/gpt-4o-mini"
 GROQ_MAX = 24_000   # 무료 등급 분당 토큰 한도 안
 CF_MAX = 20_000     # 문맥 길이 안
 CUT_NOTE = "\n\n[무료 대체 모델 입력 한도 때문에 여기서 잘림. 잘린 부분은 '확인 필요'로 적을 것]"
 
 
 def has_fallback():
-    return bool(GROQ_KEY or (CF_ACCOUNT and CF_TOKEN))
+    return bool(GROQ_KEY or (CF_ACCOUNT and CF_TOKEN) or GH_MODELS_KEY)
 
 
 def scrub(text, extra=""):
     """오류 글에 비밀값이 섞이면 지운다. 짧은 시험용 값은 본문을 망가뜨리지 않게 둔다."""
     out = str(text)
-    for secret in (GROQ_KEY, CF_TOKEN, CF_ACCOUNT, extra, os.environ.get("GEMINI_API_KEY", "")):
+    for secret in (GROQ_KEY, CF_TOKEN, CF_ACCOUNT, GH_MODELS_KEY, extra, os.environ.get("GEMINI_API_KEY", "")):
         if secret and len(secret) >= 12:
             out = out.replace(secret, "[redacted]")
     return out
@@ -91,6 +93,15 @@ def cf_ai(prompt):
     return text
 
 
+def github_models(prompt):
+    j = _post("https://models.github.ai/inference/chat/completions", {"Authorization": "Bearer " + GH_MODELS_KEY},
+              {"model": GH_MODELS_MODEL, "temperature": 0.2, "max_tokens": 2048, "messages": [{"role": "user", "content": _cut(prompt, GROQ_MAX)}]})
+    text = (((j.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+    if not text:
+        raise RuntimeError("빈 응답")
+    return text
+
+
 def _step(name, fn, prompt, redact):
     try:
         text = (fn(prompt) or "").strip()
@@ -133,4 +144,11 @@ def review_chain(prompt, gemini_fn, gemini_key, primary, redact=lambda s: s):
     else:
         miss = [n for n, v in (("CLOUDFLARE_ACCOUNT_ID", CF_ACCOUNT), ("CLOUDFLARE_AI_TOKEN", CF_TOKEN)) if not v]
         errors.append(f"Cloudflare Workers AI: 비밀값 없음({', '.join(miss)}) — 저장소 Settings > Secrets and variables > Actions > Repository secrets 에 이 이름으로")
+    if GH_MODELS_KEY:
+        text, err = _step(f"GitHub Models {GH_MODELS_MODEL}", github_models, prompt, redact)
+        if text:
+            return text, f"GitHub Models {GH_MODELS_MODEL}", errors
+        errors.append(err)
+    else:
+        errors.append("GitHub Models: GITHUB_TOKEN 없음")
     return None, None, errors
