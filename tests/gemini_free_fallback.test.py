@@ -67,3 +67,10 @@ _t, _u = _g2.call_gemini_retry("k", "m", "p", json_mode=True)
 assert _u == "github-models:y" and _t.startswith("{"), (_u, _t)
 assert _g2._json_ok("```json\n{\"a\":1}\n```") and not _g2._json_ok("{a:1}")
 print("bad json skip ok")
+
+# PR 계획(json_mode)은 Gemini 부터(순환 예외)
+_g2._RR_CALLS = 2
+_g2._call_gemini_retry_only = lambda k, m, p, j=False: ('{"title":"g"}', "gemini")
+_g2.free_fallbacks = lambda: [("groq:x", lambda p: '{"title":"q"}')]
+assert _g2.call_gemini_retry("k", "m", "p", json_mode=True)[1] == "gemini"
+print("json gemini-first ok")

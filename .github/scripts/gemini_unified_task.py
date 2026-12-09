@@ -257,7 +257,8 @@ def call_gemini_retry(api_key: str, model: str, prompt: str, json_mode: bool = F
         providers.append((name, lambda p, _f=fn, _n=name: (_f(p), _n)))
     if not providers:
         raise RuntimeError("무료 AI 키가 하나도 없음")
-    k = rr_start() % len(providers)
+    # 2026-12-09: PR 계획(json_mode, 큰 요청)은 다른 무료 AI 가 실패·깨진 JSON 을 내서(#555·#560) Gemini 부터 시작. 그 밖은 순환.
+    k = 0 if (json_mode and api_key) else rr_start() % len(providers)
     last = None
     for name, fn in providers[k:] + providers[:k]:
         try:
