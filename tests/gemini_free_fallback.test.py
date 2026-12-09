@@ -1,0 +1,51 @@
+"""Gemini 가 막히면 무료 대체 AI(Groq → Workers AI → GitHub Models)로 넘어가는지. 네트워크 없이 함수만 바꿔 시험."""
+import os, sys, importlib
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", ".github", "scripts"))
+for k in ("GROQ_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_AI_TOKEN", "GITHUB_TOKEN", "GITHUB_MODELS_TOKEN"):
+    os.environ.pop(k, None)
+
+import gemini_unified_task as g
+
+
+def reload_with(env):
+    for k, v in env.items():
+        os.environ[k] = v
+    import free_ai
+    importlib.reload(free_ai)
+    return free_ai
+
+
+def test_order_and_skip_missing_keys():
+    reload_with({})
+    assert g.free_fallbacks() == []
+    reload_with({"GROQ_API_KEY": "x" * 10, "CLOUDFLARE_ACCOUNT_ID": "acc", "CLOUDFLARE_AI_TOKEN": "y" * 10, "GITHUB_TOKEN": "z" * 10})
+    names = [n.split(":")[0] for n, _ in g.free_fallbacks()]
+    assert names == ["groq", "workers-ai", "github-models"], names
+
+
+def test_gemini_fail_then_groq():
+    free_ai = reload_with({"GROQ_API_KEY": "x" * 10})
+    g._call_gemini_retry_only = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("HTTP 429 quota"))
+    free_ai.groq = lambda prompt: '{"branch":"gemini/x"}'
+    text, used = g.call_gemini_retry("key", "m", "p", json_mode=True)
+    assert used.startswith("groq:") and "gemini/x" in text
+
+
+def test_all_fail_message_has_no_key():
+    for k in ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_AI_TOKEN", "GITHUB_TOKEN"):
+        os.environ.pop(k, None)
+    free_ai = reload_with({"GROQ_API_KEY": "secret-groq-key-123"})
+    g._call_gemini_retry_only = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("HTTP 503"))
+    free_ai.groq = lambda prompt: (_ for _ in ()).throw(RuntimeError("HTTP 429"))
+    os.environ.pop("GITHUB_TOKEN", None)
+    try:
+        g.call_gemini_retry("key", "m", "p")
+        assert False
+    except RuntimeError as e:
+        assert "모두 실패" in str(e) and "secret-groq-key-123" not in str(e)
+
+
+if __name__ == "__main__":
+    test_order_and_skip_missing_keys(); test_gemini_fail_then_groq(); test_all_fail_message_has_no_key()
+    print("ok - gemini free fallback")

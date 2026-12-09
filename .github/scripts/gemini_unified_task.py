@@ -216,6 +216,61 @@ def fallback_models(api_key: str, primary: str) -> list:
 
 
 def call_gemini_retry(api_key: str, model: str, prompt: str, json_mode: bool = False) -> tuple:
+    """Gemini(재시도·다른 flash) → 막히면 무료 대체: Groq → Cloudflare Workers AI → GitHub Models. (응답, 쓴 모델)
+    2026-12-09 사장님: GitHub 자동 작업도 Gemini 외 무료 AI 를 쓰게. 키가 없는 단계는 건너뛴다. 유료 호출 없음."""
+    last = None
+    if api_key:
+        try:
+            return _call_gemini_retry_only(api_key, model, prompt, json_mode)
+        except Exception as exc:  # 429·503·모델 없음 등
+            last = exc
+    for name, fn in free_fallbacks():
+        try:
+            txt = fn(prompt)
+            if txt and txt.strip():
+                print(f"provider={name} status=ok (Gemini 대체)", flush=True)
+                return txt.strip(), name
+        except Exception as exc:
+            last = exc
+            print(f"provider={name} status=fail", flush=True)
+    raise RuntimeError(f"Gemini·무료 대체 AI 모두 실패: {str(last)[:300]}")
+
+
+def free_fallbacks() -> list:
+    """키가 있는 무료 대체 AI 목록 [(이름, 함수)]. 키 값은 로그에 남기지 않는다."""
+    import sys as _sys
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    out = []
+    try:
+        import free_ai
+    except Exception:
+        free_ai = None
+    if free_ai is not None and getattr(free_ai, "GROQ_KEY", ""):
+        out.append(("groq:" + free_ai.GROQ_MODEL, free_ai.groq))
+    if free_ai is not None and getattr(free_ai, "CF_ACCOUNT", "") and getattr(free_ai, "CF_TOKEN", ""):
+        out.append(("workers-ai:" + free_ai.CF_MODEL, free_ai.cf_ai))
+    gh = (os.environ.get("GITHUB_MODELS_TOKEN", "") or os.environ.get("GITHUB_TOKEN", "")).strip()
+    if gh:
+        model = os.environ.get("GITHUB_MODELS_MODEL", "openai/gpt-4o-mini").strip() or "openai/gpt-4o-mini"
+        out.append(("github-models:" + model, lambda prompt, _t=gh, _m=model: github_models_chat(_t, _m, prompt)))
+    return out
+
+
+def github_models_chat(token: str, model: str, prompt: str) -> str:
+    """GitHub Models(무료 한도, 워크플로 권한 models: read). 2026-11-30 결정: 무료 GPT 허용·유료 금지."""
+    payload = {"model": model, "temperature": 0.2, "max_tokens": 4096, "messages": [{"role": "user", "content": prompt[:24000]}]}
+    req = urllib.request.Request(
+        "https://models.github.ai/inference/chat/completions", data=json.dumps(payload).encode("utf-8"), method="POST",
+        headers={"Content-Type": "application/json", "Accept": "application/json", "Authorization": f"Bearer {token}", "User-Agent": "younghak-ai-task/1.0 (+github-actions)"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"GitHub Models HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:200]}")
+    return (((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+
+
+def _call_gemini_retry_only(api_key: str, model: str, prompt: str, json_mode: bool = False) -> tuple:
     """과부하·일시 오류(429·500·503)면 같은 모델로 두 번 더(5초·15초 뒤), 그래도 안 되면 다른 무료 flash 모델로. (응답, 쓴 모델)"""
     import time
     last = None
