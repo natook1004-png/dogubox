@@ -209,7 +209,8 @@
         "loan-interest",
         "savings-interest",
         "pyeong-calculator",
-        "salary-calculator"
+        "salary-calculator",
+        "bmi-calorie"
       ],
       "tips": [
         [
@@ -1786,6 +1787,27 @@
           "q": "와이파이 QR코드는 어떻게 쓰나요?",
           "a": "와이파이 접속 탭에 SSID와 비밀번호를 입력해 생성한 뒤 출력해 두면, 방문자가 스마트폰 카메라로 스캔해 비밀번호 입력 없이 바로 연결할 수 있습니다."
         }
+      ]
+    },
+    "bmi-calorie": {
+      "title": "BMI·하루 칼로리 계산기 — 비만도·기초대사량·권장 칼로리",
+      "uses": [
+        "내 BMI 비만도를 확인할 때",
+        "기초대사량(BMR)을 알고 싶을 때",
+        "하루 권장 칼로리(TDEE)를 볼 때"
+      ],
+      "kw": [
+        "BMI계산기",
+        "비만도계산기",
+        "기초대사량계산기",
+        "칼로리계산기",
+        "하루권장칼로리"
+      ],
+      "rel": [
+        "age-calculator",
+        "percent-calculator",
+        "date-calculator",
+        "dday-calculator"
       ]
     }
   },
