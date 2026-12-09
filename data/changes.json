@@ -1875,6 +1875,42 @@
 "기타"
 ]
 },
+"244": {
+"files": 3,
+"merged": "2026-12-09",
+"n": 244,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "feat(ci): /gemini-pr 무료 AI 대체(Groq·Workers AI·GitHub Models)",
+"types": [
+"기타"
+]
+},
+"248": {
+"files": 2,
+"merged": "2026-12-09",
+"n": 248,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "gemini-pr: 기존 파일을 잘라 덮어쓰는 PR 막기 (#247 재발 방지)",
+"types": [
+"기타"
+]
+},
+"249": {
+"files": 2,
+"merged": "2026-12-09",
+"n": 249,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "gemini-pr: tools.json은 새 도구 항목만 붙이기",
+"types": [
+"새 도구"
+]
+},
 "25": {
 "files": 10,
 "merged": "2026-11-03",
@@ -1893,6 +1929,22 @@
 "title": "4대 메뉴 개편 + 업무 서식 센터 + 거래명세서·발주서",
 "types": [
 "장부"
+]
+},
+"251": {
+"files": 4,
+"merged": "2026-12-09",
+"n": 251,
+"new": [
+"/bmi-calorie/"
+],
+"owner": "gemini",
+"pages": [
+"/bmi-calorie/"
+],
+"title": "[도구박스] BMI·하루 칼로리 계산기(bmi-calorie) 추가",
+"types": [
+"계산기"
 ]
 },
 "26": {
