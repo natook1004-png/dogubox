@@ -156,7 +156,7 @@ async function qView(env, id) {
 
 async function qAi(env, id) {
   try {
-    if (!env.GEMINI_API_KEY || !(await qAiOn(env))) return 'OFF';
+    if (!(env.GEMINI_API_KEY || env.GROQ_API_KEY || env.OPENROUTER_API_KEY || env.GITHUB_MODELS_TOKEN) || !(await qAiOn(env))) return 'OFF';
     const db = await qDb(env);
     const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), since = Date.parse(day + 'T00:00:00+09:00');
     const n = (await db.prepare('SELECT COUNT(*) AS n FROM c WHERE ai = 1 AND created >= ?').bind(since).first()).n;
@@ -166,7 +166,7 @@ async function qAi(env, id) {
     const tools = (typeof BLOG_TOOLS !== 'undefined' ? BLOG_TOOLS : []).map(t => t.slug + ': ' + t.short).join('\n');
     const prompt = '너는 무료 웹도구 사이트 "도구박스(dogubox.kr)"의 Q&A 도우미다. 아래 질문에 한국어로 답하라.\n규칙:\n- 쉬운 말, 300~700자, 단계가 있으면 1. 2. 3. 번호로.\n- 확실하지 않은 사실(제도·요금·법)은 단정하지 말고 공식 출처 확인을 권하라. 모르면 모른다고 하라.\n- 도구박스 도구가 실제로 도움이 될 때만 tool에 slug 하나를 넣어라(아니면 null). 다른 사이트 주소·전화번호·이메일을 쓰지 마라.\n- 질문이 광고·불법·개인정보 요청이면 answer를 빈 문자열로 하라.\n도구 목록(slug: 이름):\n' + tools
       + '\n\n질문 분류: ' + (QNA_CAT[q.cat] || '기타') + '\n제목: ' + q.title + '\n내용: ' + qPlain(q.body) + '\n\n출력은 JSON 하나: {"answer": "...", "tool": "slug 또는 null"}';
-    const models = (await bModels(env)).slice(0, 2);
+    const models = env.GEMINI_API_KEY ? (await bModels(env)).slice(0, 2) : [];
     let out = null, last = '';
     for (const m of models) {
       const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 22000);
@@ -177,6 +177,11 @@ async function qAi(env, id) {
         const j = await r.json(), t = (((((j.candidates || [])[0] || {}).content || {}).parts || [])[0] || {}).text || '';
         out = JSON.parse(t.replace(/^```json\s*|```$/g, '')); break;
       } catch (e) { last = m + ' ' + (e.name === 'AbortError' ? '시간 초과' : String(e).slice(0, 60)); } finally { clearTimeout(timer); }
+    }
+    if (!out && typeof freeOaiChat === 'function') {   // Gemini 실패 → Groq → OpenRouter → GitHub Models (2026-12-09)
+      const log = [], o = await freeOaiChat(env, 'JSON 하나만 출력한다.', prompt, 2048, log, 22000);
+      if (o) { try { out = JSON.parse(String(o.text).replace(/^\s*```(?:json)?\s*|```\s*$/g, '')); } catch (e) { last += ' / ' + o.model + ' JSON 오류'; } }
+      else if (log.length) last += ' / ' + log.join(', ');
     }
     if (!out) return 'FAIL ' + last;
     let a = qClean(out.answer, 1500);
