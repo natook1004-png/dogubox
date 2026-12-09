@@ -1,0 +1,76 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-uc">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f full"><span class="lb">변환 종류</span>
+<div class="cx-seg" id="uc-cat">
+<label><input type="radio" name="uc-c" value="length" checked>길이</label>
+<label><input type="radio" name="uc-c" value="area">넓이</label>
+<label><input type="radio" name="uc-c" value="mass">무게</label>
+<label><input type="radio" name="uc-c" value="volume">부피</label>
+<label><input type="radio" name="uc-c" value="temp">온도</label>
+</div></div>
+<div class="cx-f"><label for="uc-v">입력 값</label><div class="cx-u"><input type="number" id="uc-v" value="1" step="any" inputmode="decimal"></div></div>
+<div class="cx-f"><label for="uc-u1">기준 단위</label><div class="cx-u"><select id="uc-u1"></select></div></div>
+</div></div>
+<div class="cx-res" id="uc-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/pyeong-calculator/">평수</a><a href="/unit-converter/">단위 변환</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다.</p></div>
+</div>
+<script>
+(function(){
+var C=window.DGC,$=C.$;
+var UNITS={
+  length:{name:'길이',units:{cm:{n:'센티미터 (cm)',r:0.01},m:{n:'미터 (m)',r:1},km:{n:'킬로미터 (km)',r:1000},in:{n:'인치 (in)',r:0.0254},ft:{n:'피트 (ft)',r:0.3048},yd:{n:'야드 (yd)',r:0.9144}}},
+  area:{name:'넓이',units:{m2:{n:'제곱미터 (㎡)',r:1},pyeong:{n:'평',r:3.305785},ha:{n:'헥타르 (ha)',r:10000},ft2:{n:'제곱피트 (ft²)',r:0.092903}}},
+  mass:{name:'무게',units:{g:{n:'그램 (g)',r:0.001},kg:{n:'킬로그램 (kg)',r:1},lb:{n:'파운드 (lb)',r:0.453592},oz:{n:'온스 (oz)',r:0.0283495}}},
+  volume:{name:'부피',units:{ml:{n:'밀리리터 (mL)',r:0.001},l:{n:'리터 (L)',r:1},m3:{n:'세제곱미터 (㎥)',r:1000},gal:{n:'갤런 (gal)',r:3.78541}}},
+  temp:{name:'온도',units:{c:{n:'섭씨 (℃)'},f:{n:'화씨 (℉)'},k:{n:'켈빈 (K)'}}}
+};
+defunction convertTemp(v, f, t){
+  var baseC = f === 'c' ? v : f === 'f' ? (v - 32) * 5 / 9 : v - 273.15;
+  if(t === 'c') return baseC;
+  if(t === 'f') return baseC * 9 / 5 + 32;
+  if(t === 'k') return baseC + 273.15;
+}
+defunction updateUnits(){
+  var cat = document.querySelector('input[name="uc-c"]:checked').value;
+  var u1 = $('uc-u1');
+  if(!u1) return;
+  u1.innerHTML = '';
+  var keys = Object.keys(UNITS[cat].units);
+  keys.forEach(function(k){
+    var opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = UNITS[cat].units[k].n;
+    u1.appendChild(opt);
+  });
+  run();
+}
+defunction run(){
+  var val = parseFloat($('uc-v').value);
+  var box = $('uc-o');
+  if(isNaN(val)){ box.innerHTML = C.note('숫자를 입력해 주세요.', 'bad'); return; }
+  var cat = document.querySelector('input[name="uc-c"]:checked').value;
+  var fromKey = $('uc-u1').value;
+  var uGroup = UNITS[cat].units;
+  if(!uGroup[fromKey]) return;
+  var rows = [];
+  Object.keys(uGroup).forEach(function(k){
+    var res;
+    if(cat === 'temp'){ res = convertTemp(val, fromKey, k); }
+    else { res = (val * uGroup[fromKey].r) / uGroup[k].r; }
+    var formatted = Number.isInteger(res) ? res.toString() : parseFloat(res.toFixed(6)).toString();
+    rows.push([uGroup[k].n, formatted + ' ' + k, k === fromKey]);
+  });
+  var mainRow = rows.find(function(r){ return r[2]; }) || rows[0];
+  var h = '<div class="cx-bigs">' + C.big('변환 결과', mainRow[1], uGroup[fromKey].n + ' ' + val) + '</div>';
+  h += C.table(rows.map(function(r){ return [r[0], r[1], r[2]]; }));
+  box.innerHTML = h;
+}
+$('uc-cat').addEventListener('change', updateUnits);
+C.bindHash(['uc-v', 'uc-u1'], run);
+updateUnits();
+})();
+</script>
