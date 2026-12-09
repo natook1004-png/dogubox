@@ -306,11 +306,38 @@ def check_tis_owner_words(plan: dict, base_dir: str = ".") -> None:
 def _git(args, cwd):
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
 
+# 기존 파일을 통째로 다시 쓰다 잘린 내용으로 덮어쓰는 사고 막기 (dogubox #247: tools.json 도구 73→6, 2026-12-09)
+SHRINK_MIN_LINES = 40
+SHRINK_KEEP_RATIO = 0.7
+
+
+def check_no_big_shrink(plan: dict, base_dir: str = ".") -> None:
+    root = os.path.realpath(base_dir)
+    for entry in plan["files"]:
+        target = os.path.realpath(os.path.join(root, entry["path"]))
+        if not os.path.isfile(target):
+            continue
+        with open(target, encoding="utf-8", errors="replace") as f:
+            old = f.read()
+        old_n = len(old.splitlines())
+        new_n = len(entry["content"].splitlines())
+        if old_n >= SHRINK_MIN_LINES and new_n < old_n * SHRINK_KEEP_RATIO:
+            raise ValueError(f"existing file would shrink {old_n}→{new_n} lines: {entry['path']} (기존 내용을 잘라 덮어쓴 것으로 보여 PR을 만들지 않음. 기존 줄은 그대로 두고 필요한 부분만 추가할 것)")
+        if entry["path"] == "tools.json":
+            try:
+                old_t = len(json.loads(old).get("tools", []))
+                new_t = len(json.loads(entry["content"]).get("tools", []))
+            except ValueError as exc:
+                raise ValueError(f"tools.json is not valid JSON: {exc}") from exc
+            if new_t < old_t:
+                raise ValueError(f"tools.json tools would drop {old_t}→{new_t} (도구 항목 삭제 금지)")
+
 
 def create_pr_from_plan(plan: dict, repo_full_name: str, token: str, base_dir: str = ".", base: str = "main") -> dict:
     p = validate_pr_plan(plan, repo_full_name=repo_full_name)
     if repo_full_name.lower().endswith("/tis"):
         check_tis_owner_words(p, base_dir)
+    check_no_big_shrink(p, base_dir)
     branch = p["branch"]
     if _git(["ls-remote", "--heads", "origin", branch], base_dir).strip():
         raise ValueError(f"branch already exists: {branch}")
