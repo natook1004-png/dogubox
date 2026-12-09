@@ -123,8 +123,15 @@ const FREE_OAI = [
   ['openrouter', 'OPENROUTER_API_KEY', 'https://openrouter.ai/api/v1/chat/completions', 'meta-llama/llama-3.3-70b-instruct:free'],
   ['github-models', 'GITHUB_MODELS_TOKEN', 'https://models.github.ai/inference/chat/completions', 'openai/gpt-4o-mini'],
 ];
-async function freeOaiChat(env, system, prompt, maxTokens, log, timeoutMs) {
+// 2026-12-09 사장님: 무료 AI 는 쓸 때마다 시작 AI 가 1→2→3… 순환. 카운터는 BLOG KV 'free_ai_rr'(없으면 0 = Gemini 부터).
+async function freeAiRR(env) {
+  try { const kv = env && env.BLOG; if (!kv) return 0; const n = parseInt((await kv.get('free_ai_rr')) || '0', 10) || 0; await kv.put('free_ai_rr', String(n + 1)); return n; }
+  catch (e) { return 0; }
+}
+function rrOrder(list, n) { if (!list.length) return []; const k = ((n % list.length) + list.length) % list.length; return list.slice(k).concat(list.slice(0, k)); }
+async function freeOaiChat(env, system, prompt, maxTokens, log, timeoutMs, only) {
   for (const [name, keyName, url, model] of FREE_OAI) {
+    if (only && name !== only) continue;
     const key = env && env[keyName];
     if (!key) continue;
     const ac = new AbortController(), timer = setTimeout(() => ac.abort(), timeoutMs || 90000);
@@ -140,7 +147,7 @@ async function freeOaiChat(env, system, prompt, maxTokens, log, timeoutMs) {
   }
   return null;
 }
-async function bGemini(env, prompt, log) {
+async function bGeminiOnly(env, prompt, log) {
   const models = (await bModels(env)).slice(0, 3);
   let last = '', gwOff = false;
   models: for (let i = 0; i < models.length; i++) {
@@ -168,20 +175,25 @@ async function bGemini(env, prompt, log) {
       log.push('재시도: ' + last);
     }
   }
-  const oai = await freeOaiChat(env, '너는 한국어 편집자다. 사용자가 요청한 형식의 JSON 하나만 출력한다. 설명 문장이나 코드 블록 표시는 쓰지 않는다.', prompt, 4096, log);
-  if (oai) return oai;
-  // Gemini가 모두 실패하면 Workers AI(무료 하루 1만 뉴런, 무료 요금제라 넘으면 오류만·과금 없음)로 한 번 더. 끄려면 WAI_FALLBACK="0".
-  // 품질은 Gemini보다 낮을 수 있어 글 검수(점수·숫자 검증)를 그대로 통과해야만 공개된다.
+  throw new Error('Gemini ' + last);
+}
+const B_SYS = '너는 한국어 편집자다. 사용자가 요청한 형식의 JSON 하나만 출력한다. 설명 문장이나 코드 블록 표시는 쓰지 않는다.';
+async function bGemini(env, prompt, log) {
+  // 무료 AI 순환: Gemini · Groq · OpenRouter · GitHub Models · Workers AI 중 시작 AI 가 쓸 때마다 한 칸씩, 실패하면 다음.
+  // 품질은 AI 마다 다를 수 있어 글 검수(점수·숫자 검증)를 그대로 통과해야만 공개된다.
+  const steps = [];
+  if (env.GEMINI_API_KEY) steps.push(['gemini', () => bGeminiOnly(env, prompt, log)]);
+  for (const [name, keyName] of FREE_OAI) if (env[keyName]) steps.push([name, async () => { const o = await freeOaiChat(env, B_SYS, prompt, 4096, log, undefined, name); if (!o) throw new Error(name + ' 실패'); return o; }]);
   if (env.WAI_FALLBACK !== '0' && env.AI && typeof env.AI.run === 'function' && typeof iaiRun === 'function') {
-    try {
-      const w = await iaiRun(env, 'draft', [
-        {role: 'system', content: '너는 한국어 편집자다. 사용자가 요청한 형식의 JSON 하나만 출력한다. 설명 문장이나 코드 블록 표시는 쓰지 않는다.'},
-        {role: 'user', content: prompt}], 4096);
-      log.push('Gemini 실패 → Workers AI ' + w.model);
-      return {text: w.text, model: 'workers-ai:' + w.model};
-    } catch (e) { last += ' / Workers AI ' + ((e && (e.code || e.message)) || 'ERR'); }
+    steps.push(['workers-ai', async () => { const w = await iaiRun(env, 'draft', [{role: 'system', content: B_SYS}, {role: 'user', content: prompt}], 4096); return {text: w.text, model: 'workers-ai:' + w.model}; }]);
   }
-  throw new Error('Gemini 모두 실패: ' + last);
+  const n = await freeAiRR(env);
+  let last = '';
+  for (const [name, run] of rrOrder(steps, n)) {
+    try { const r = await run(); log.push('무료 AI 순환 ' + name); return r; }
+    catch (e) { last += (last ? ' / ' : '') + String((e && (e.code || e.message)) || e).slice(0, 120); }
+  }
+  throw new Error('무료 AI 모두 실패: ' + last);
 }
 const bParseJSON = t => JSON.parse(String(t).replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, ''));
 
