@@ -1,4 +1,5 @@
 """Gemini 가 막히면 무료 대체 AI(Groq → Workers AI → GitHub Models)로 넘어가는지. 네트워크 없이 함수만 바꿔 시험."""
+import os as _os_rr; _os_rr.environ.pop("GITHUB_RUN_NUMBER", None)  # 순환 시작점을 0으로 고정(GitHub Actions 실행 번호 영향 제거)
 import os, sys, importlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", ".github", "scripts"))

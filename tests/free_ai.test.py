@@ -1,4 +1,5 @@
 # python3 tests/free_ai.test.py — 무료 AI 3단 Fallback 순서 시험(네트워크 없이)
+import os as _os_rr; _os_rr.environ.pop("GITHUB_RUN_NUMBER", None)  # 순환 시작점을 0으로 고정(GitHub Actions 실행 번호 영향 제거)
 import os, sys, importlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
