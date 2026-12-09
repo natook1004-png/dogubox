@@ -1,0 +1,84 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-fs">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f full"><label for="fs-v">파일 크기 값 입력</label><div class="cx-u"><input type="number" id="fs-v" min="0" step="any" value="1" inputmode="decimal"></div></div>
+<div class="cx-f"><label for="fs-u">입력 단위</label><div class="cx-u"><select id="fs-u">
+<option value="B">바이트 (B)</option>
+<option value="KB">킬로바이트 (KB / 1000 B)</option>
+<option value="MB" selected>메가바이트 (MB / 1000 KB)</option>
+<option value="GB">기가바이트 (GB / 1000 MB)</option>
+<option value="TB">테라바이트 (TB / 1000 GB)</option>
+<option value="KiB">키비바이트 (KiB / 1024 B)</option>
+<option value="MiB">메비바이트 (MiB / 1024 KiB)</option>
+<option value="GiB">기비바이트 (GiB / 1024 MiB)</option>
+<option value="TiB">테비바이트 (TiB / 1024 GiB)</option>
+</select></div></div>
+<div class="cx-f"><label for="fs-b">주요 표기 기준</label><div class="cx-u"><select id="fs-b">
+<option value="1000" selected>SI 표준 (1 KB = 1,000 Byte)</option>
+<option value="1024">IEC/이진 표준 (1 KiB = 1,024 Byte)</option>
+</select></div></div>
+</div></div>
+<div class="cx-res" id="fs-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 변환기·계산기</h2><nav class="cx-rel" aria-label="변환기 도구">
+<a href="/char-count/">글자수 세기</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/pyeong-calculator/">평수</a><a href="/file-size-calculator/">파일 크기 변환기</a>
+</nav><p class="cx-src">입력한 값은 브라우저 안에서 즉시 변환되며 서버로 전송되지 않습니다.</p></div>
+</div>
+<script>
+(function(){
+var C=window.DGC,$=C.$;
+function fmt(num){
+  if(num === 0) return '0';
+  if(num < 0.000001 || num >= 1e15) return num.toExponential(4);
+  return num.toLocaleString('ko-KR', {maximumFractionDigits: 6});
+}
+function run(){
+  var val = parseFloat($('fs-v').value);
+  var unit = $('fs-u').value;
+  var base = parseInt($('fs-b').value, 10);
+  var box = $('fs-o');
+  if(isNaN(val) || val < 0){
+    box.innerHTML = C.note('올바른 파일 크기 숫자를 입력해 주세요.', 'bad');
+    return;
+  }
+  var bytes = 0;
+  switch(unit){
+    case 'B': bytes = val; break;
+    case 'KB': bytes = val * 1000; break;
+    case 'MB': bytes = val * 1000 * 1000; break;
+    case 'GB': bytes = val * 1000 * 1000 * 1000; break;
+    case 'TB': bytes = val * 1000 * 1000 * 1000 * 1000; break;
+    case 'KiB': bytes = val * 1024; break;
+    case 'MiB': bytes = val * 1024 * 1024; break;
+    case 'GiB': bytes = val * 1024 * 1024 * 1024; break;
+    case 'TiB': bytes = val * 1024 * 1024 * 1024 * 1024; break;
+  }
+  var kb1000 = bytes / 1000;
+  var mb1000 = kb1000 / 1000;
+  var gb1000 = mb1000 / 1000;
+  var tb1000 = gb1000 / 1000;
+  var kib1024 = bytes / 1024;
+  var mib1024 = kib1024 / 1024;
+  var gib1024 = mib1024 / 1024;
+  var tib1024 = gib1024 / 1024;
+  var mainText = base === 1000 ? (fmt(mb1000) + ' MB') : (fmt(mib1024) + ' MiB');
+  var subText = fmt(bytes) + ' Bytes (' + fmt(base === 1000 ? kb1000 : kib1024) + (base === 1000 ? ' KB' : ' KiB') + ')';
+  var h = '<div class="cx-bigs">' + C.big('변환 결과', mainText, subText) + '</div>';
+  var tableData = [
+    ['Bytes (B)', fmt(bytes) + ' B', unit==='B'],
+    ['Kilobytes (KB - 1000 B)', fmt(kb1000) + ' KB', unit==='KB'],
+    ['Megabytes (MB - 1000 KB)', fmt(mb1000) + ' MB', unit==='MB'],
+    ['Gigabytes (GB - 1000 MB)', fmt(gb1000) + ' GB', unit==='GB'],
+    ['Terabytes (TB - 1000 GB)', fmt(tb1000) + ' TB', unit==='TB'],
+    ['Kibibytes (KiB - 1024 B)', fmt(kib1024) + ' KiB', unit==='KiB'],
+    ['Mebibytes (MiB - 1024 KiB)', fmt(mib1024) + ' MiB', unit==='MiB'],
+    ['Gibibytes (GiB - 1024 MiB)', fmt(gib1024) + ' GiB', unit==='GiB'],
+    ['Tebibytes (TiB - 1024 GiB)', fmt(tib1024) + ' TiB', unit==='TiB']
+  ];
+  h += C.table(tableData);
+  h += C.note('SI 표준 단위(KB=1000B)와 이진 단위(KiB=1024B)를 모두 표시합니다. 저장장치 제조사와 운영체제(Windows/Mac) 간의 표기 차이를 쉽게 비교할 수 있습니다.');
+  box.innerHTML = h;
+}
+C.bindHash(['fs-v','fs-u','fs-b'], run);
+})();
+</script>
