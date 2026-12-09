@@ -49,3 +49,12 @@ def test_all_fail_message_has_no_key():
 if __name__ == "__main__":
     test_order_and_skip_missing_keys(); test_gemini_fail_then_groq(); test_all_fail_message_has_no_key()
     print("ok - gemini free fallback")
+
+# 순환: 부를 때마다 시작 AI 가 한 칸씩
+import gemini_unified_task as _g2
+_g2._RR_CALLS = 0
+_g2._call_gemini_retry_only = lambda k, m, p, j=False: ("gem", "gemini")
+_g2.free_fallbacks = lambda: [("groq:x", lambda p: "groq"), ("github-models:y", lambda p: "gh")]
+_order = [_g2.call_gemini_retry("k", "m", "p")[1] for _ in range(4)]
+assert _order == ["gemini", "groq:x", "github-models:y", "gemini"], _order
+print("rr ok")
