@@ -311,6 +311,29 @@ SHRINK_MIN_LINES = 40
 SHRINK_KEEP_RATIO = 0.7
 
 
+def merge_tools_json(plan: dict, base_dir: str = ".") -> None:
+    """tools.json은 AI가 전체를 볼 수 없으므로(800줄), 계획 안의 새 slug 항목만 기존 파일 끝에 붙인다.
+    기존 항목은 그대로 둔다(#247: 잘린 tools.json으로 덮어써 도구 67개 삭제)."""
+    target = os.path.join(base_dir, "tools.json")
+    if not os.path.isfile(target):
+        return
+    for entry in plan["files"]:
+        if entry["path"] != "tools.json":
+            continue
+        try:
+            proposed = json.loads(entry["content"])
+        except ValueError as exc:
+            raise ValueError(f"tools.json is not valid JSON: {exc}") from exc
+        with open(target, encoding="utf-8") as f:
+            current = json.load(f)
+        have = {t.get("slug") for t in current.get("tools", [])}
+        new = [t for t in (proposed.get("tools") or []) if isinstance(t, dict) and t.get("slug") and t["slug"] not in have]
+        if not new:
+            raise ValueError("tools.json: 새 도구 항목이 없음(기존 slug만 있음)")
+        current["tools"].extend(new)
+        entry["content"] = json.dumps(current, ensure_ascii=False, indent=2) + "\n"
+
+
 def check_no_big_shrink(plan: dict, base_dir: str = ".") -> None:
     root = os.path.realpath(base_dir)
     for entry in plan["files"]:
@@ -337,6 +360,7 @@ def create_pr_from_plan(plan: dict, repo_full_name: str, token: str, base_dir: s
     p = validate_pr_plan(plan, repo_full_name=repo_full_name)
     if repo_full_name.lower().endswith("/tis"):
         check_tis_owner_words(p, base_dir)
+    merge_tools_json(p, base_dir)
     check_no_big_shrink(p, base_dir)
     branch = p["branch"]
     if _git(["ls-remote", "--heads", "origin", branch], base_dir).strip():

@@ -173,3 +173,20 @@ with tempfile.TemporaryDirectory() as d:
         cut = json.loads(real.stdout); cut["tools"] = cut["tools"][:6]
         shrink_bad([{"path": "tools.json", "content": json.dumps(cut, ensure_ascii=False, indent=2)}])
 print("shrink guard ok")
+
+# tools.json은 새 slug만 기존 파일 끝에 붙임 (#247 같은 잘린 계획도 안전하게)
+with tempfile.TemporaryDirectory() as d:
+    base = {"site": {"a": 1}, "tools": [{"slug": f"t{i}"} for i in range(5)]}
+    open(os.path.join(d, "tools.json"), "w", encoding="utf-8").write(json.dumps(base, ensure_ascii=False, indent=2) + "\n")
+    plan = {"files": [{"path": "tools.json", "content": json.dumps({"tools": [{"slug": "new"}, {"slug": "t0", "title": "바뀜"}]})}]}
+    g.merge_tools_json(plan, d)
+    got = json.loads(plan["files"][0]["content"])
+    assert [t["slug"] for t in got["tools"]] == ["t0", "t1", "t2", "t3", "t4", "new"], got
+    assert got["site"] == {"a": 1} and "title" not in got["tools"][0]
+    g.check_no_big_shrink(plan, d)
+    try:
+        g.merge_tools_json({"files": [{"path": "tools.json", "content": json.dumps({"tools": [{"slug": "t1"}]})}]}, d)
+        raise AssertionError("새 항목 없으면 거절")
+    except ValueError:
+        pass
+print("tools merge ok")
