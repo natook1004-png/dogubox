@@ -59,3 +59,11 @@ _g2.free_fallbacks = lambda: [("groq:x", lambda p: "groq"), ("github-models:y", 
 _order = [_g2.call_gemini_retry("k", "m", "p")[1] for _ in range(4)]
 assert _order == ["gemini", "groq:x", "github-models:y", "gemini"], _order
 print("rr ok")
+
+# 순환으로 다른 AI 가 깨진 JSON 을 주면(json_mode) 다음 AI 로 넘어감 (2026-12-09 #555)
+_g2._RR_CALLS = 1   # groq 부터 시작
+_g2.free_fallbacks = lambda: [("groq:x", lambda p: "{plan: 깨짐}"), ("github-models:y", lambda p: '{"title":"ok","files":[]}')]
+_t, _u = _g2.call_gemini_retry("k", "m", "p", json_mode=True)
+assert _u == "github-models:y" and _t.startswith("{"), (_u, _t)
+assert _g2._json_ok("```json\n{\"a\":1}\n```") and not _g2._json_ok("{a:1}")
+print("bad json skip ok")
