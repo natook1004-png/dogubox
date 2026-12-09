@@ -10,13 +10,15 @@
 </div></div>
 <div class="cx-res" id="ln-o" aria-live="polite"></div>
 <div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
-<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/savings-interest/">예적금 이자</a><a href="/pyeong-calculator/">평수</a><a href="/calculators/">계산기 전체 →</a>
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/savings-interest/">예적금 이자</a><a href="/pyeong-calculator/">평수</a><a href="/unit-converter/">단위 변환</a><a href="/calculators/">계산기 전체 →</a>
 </nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 금융회사·기관 산정이 기준입니다. 기준일 2026년 11월.</p></div>
 
 </div>
 <script>
-(function(){var C=window.DGC,$=C.$;C.moneyInputs($('cx-ln'));
-function run(){var mt=$('ln-k2').checked?'equalPrincipal':$('ln-k3').checked?'bullet':'equal';var P=C.n($('ln-p').value),box=$('ln-o');if(!P){box.innerHTML=C.note('대출 금액을 넣어 주세요.','bad');return;}
+(function(){
+var C=window.DGC,$=C.$;C.moneyInputs($('cx-ln'));
+function run(){
+var mt=$('ln-k2').checked?'equalPrincipal':$('ln-k3').checked?'bullet':'equal';var P=C.n($('ln-p').value),box=$('ln-o');if(!P){box.innerHTML=C.note('대출 금액을 넣어 주세요.','bad');return;}
 var others={equal:C.loan({principal:P,rate:$('ln-r').value,months:$('ln-m').value,method:'equal',grace:$('ln-g').value}),equalPrincipal:C.loan({principal:P,rate:$('ln-r').value,months:$('ln-m').value,method:'equalPrincipal',grace:$('ln-g').value}),bullet:C.loan({principal:P,rate:$('ln-r').value,months:$('ln-m').value,method:'bullet',grace:$('ln-g').value})};
 var L=others[mt],fg=L.firstAfterGrace,h='<div class="cx-bigs">'+C.big(mt==='equal'?'매달 내는 돈':mt==='bullet'?'매달 이자':'첫 달 내는 돈',C.won(mt==='bullet'?L.first.interest:fg.pay),mt==='equalPrincipal'?'마지막 달 '+C.won(L.last.pay)+'(점점 줄어듦)':mt==='bullet'?'마지막 달 원금 '+C.won(P)+' 함께':'')+C.big('총 이자',C.won(L.totalInterest),'총 상환액 '+C.won(L.totalPay))+'</div>';
 h+=C.table([['원리금균등 총이자',C.won(others.equal.totalInterest),mt==='equal'],['원금균등 총이자',C.won(others.equalPrincipal.totalInterest),mt==='equalPrincipal'],['만기일시 총이자',C.won(others.bullet.totalInterest),mt==='bullet']]);
@@ -24,5 +26,6 @@ var rows=L.rows,show=rows.length<=24?rows:rows.slice(0,12).concat([null]).concat
 h+='<table class="cx-t" style="font-size:13px"><thead><tr><th style="width:auto">회차</th><td>원금</td><td>이자</td><td>낸 돈</td><td>남은 원금</td></tr></thead><tbody>'+show.map(function(x){return x?'<tr><th style="width:auto">'+x.k+'</th><td>'+x.principal.toLocaleString()+'</td><td>'+x.interest.toLocaleString()+'</td><td>'+x.pay.toLocaleString()+'</td><td>'+x.balance.toLocaleString()+'</td></tr>':'<tr><th style="width:auto">…</th><td colspan="4" style="text-align:center">중간 '+(rows.length-18)+'회 생략</td></tr>';}).join('')+'</tbody></table>';
 h+=C.note('같은 금리라면 총이자는 원금균등 < 원리금균등 < 만기일시 순입니다. 원금균등은 처음 부담이 크고 갈수록 줄며, 원리금균등은 매달 같은 금액이라 계획하기 쉽습니다. 실제 이자는 은행의 일할 계산·중도상환수수료에 따라 조금 다릅니다.');
 box.innerHTML=h;C.copyBtn('ln-o');}
-C.bindHash(['ln-p','ln-r','ln-m','ln-g','ln-k1','ln-k2','ln-k3'],run);})();
+C.bindHash(['ln-p','ln-r','ln-m','ln-g','ln-k1','ln-k2','ln-k3'],run);
+})();
 </script>
