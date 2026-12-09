@@ -31,3 +31,20 @@ calls.length = 0;
 assert.equal(await ctx.freeOaiChat({}, 's', 'p', 10, []), null);
 assert.equal(calls.length, 0, '키가 없으면 부르지 않음');
 console.log('free_oai_chain ok');
+
+// 무료 AI 순환(2026-12-09): 쓸 때마다 시작 AI 가 한 칸씩
+{
+  const src2 = fs.readFileSync(new URL('../src/blog/blog.js', import.meta.url), 'utf8');
+  const s = src2.indexOf('async function freeAiRR('), e = src2.indexOf('async function freeOaiChat(');
+  const c2 = {String, parseInt};
+  vm.createContext(c2);
+  vm.runInContext(src2.slice(s, e) + '\nthis.freeAiRR = freeAiRR; this.rrOrder = rrOrder;', c2);
+  const store = new Map();
+  const env = {BLOG: {get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); }}};
+  const names = ['gemini', 'groq', 'openrouter', 'github-models', 'workers-ai'];
+  const firsts = [];
+  for (let i = 0; i < 6; i++) firsts.push(c2.rrOrder(names, await c2.freeAiRR(env))[0]);
+  assert.deepEqual(firsts, ['gemini', 'groq', 'openrouter', 'github-models', 'workers-ai', 'gemini']);
+  assert.equal(await c2.freeAiRR({}), 0, 'KV 없으면 Gemini 부터');
+  console.log('round robin ok');
+}
