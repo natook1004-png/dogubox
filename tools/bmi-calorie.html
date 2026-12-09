@@ -1,0 +1,79 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-bmi">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f full"><span class="lb">성별</span><div class="cx-seg"><label><input type="radio" name="bmi-g" id="bmi-g-m" checked>남성</label><label><input type="radio" name="bmi-g" id="bmi-g-f">여성</label></div></div>
+<div class="cx-f"><label for="bmi-h">키</label><div class="cx-u"><input type="number" id="bmi-h" min="50" max="250" value="175" inputmode="decimal"><em>cm</em></div></div>
+<div class="cx-f"><label for="bmi-w">몸무게</label><div class="cx-u"><input type="number" id="bmi-w" min="10" max="300" value="70" inputmode="decimal"><em>kg</em></div></div>
+<div class="cx-f"><label for="bmi-a">나이</label><div class="cx-u"><input type="number" id="bmi-a" min="1" max="120" value="30" inputmode="numeric"><em>세</em></div></div>
+<div class="cx-f full"><label for="bmi-act">평소 활동량</label><select id="bmi-act" style="width:100%;padding:10px;border:1px solid #dde3ec;border-radius:8px;font-size:15px;background:#fff">
+<option value="1.2">주로 앉아서 생활 (운동 거의 안 함)</option>
+<option value="1.375" selected>가벼운 활동 (주 1~3회 가벼운 운동)</option>
+<option value="1.55">보통 활동 (주 3~5회 중간 정도 운동)</option>
+<option value="1.725">적극적인 활동 (주 6~7회 강한 운동)</option>
+<option value="1.9">매우 심한 활동 (선수 수준 / 육체 노동)</option>
+</select></div>
+</div></div>
+<div class="cx-res" id="bmi-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·건강 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/bmi-calorie/">BMI·칼로리</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. <strong>본 계산기 결과는 참고용이며 의학적 진단이나 처방을 대신할 수 없습니다.</strong> 정확한 건강 상태 및 식단 관리는 전문 의료진과 상담하세요.</p></div>
+</div>
+<script>
+(function(){
+var C=window.DGC||{};
+var $=function(id){return document.getElementById(id);};
+function run(){
+  var isMale=$('bmi-g-m').checked;
+  var h=parseFloat($('bmi-h').value);
+  var w=parseFloat($('bmi-w').value);
+  var a=parseInt($('bmi-a').value,10);
+  var act=parseFloat($('bmi-act').value);
+  var box=$('bmi-o');
+  if(!h||!w||!a||h<=0||w<=0||a<=0){
+    if(C.note) box.innerHTML=C.note('올바른 키, 몸무게, 나이를 입력해 주세요.','bad');
+    else box.innerHTML='<div class="cx-note bad">올바른 키, 몸무게, 나이를 입력해 주세요.</div>';
+    return;
+  }
+  var hm=h/100;
+  var bmi=w/(hm*hm);
+  var bmiStr=bmi.toFixed(1);
+  var bmiStatus='',bmiColor='#10b981';
+  if(bmi<18.5){bmiStatus='저체중';bmiColor='#3b82f6';}
+  else if(bmi<23){bmiStatus='정상';bmiColor='#10b981';}
+  else if(bmi<25){bmiStatus='비만전단계(과체중)';bmiColor='#f59e0b';}
+  else if(bmi<30){bmiStatus='1단계 비만';bmiColor='#ef4444';}
+  else if(bmi<35){bmiStatus='2단계 비만';bmiColor='#dc2626';}
+  else{bmiStatus='3단계 고도비만';bmiColor='#991b1b';}
+
+  var bmr=10*w + 6.25*h - 5*a + (isMale?5:-161);
+  var tdee=bmr*act;
+  var minW=(18.5*hm*hm).toFixed(1);
+  var maxW=(22.9*hm*hm).toFixed(1);
+
+  var hHtml='';
+  if(C.big){
+    hHtml='<div class="cx-bigs">'+
+      C.big('BMI (체질량지수)', bmiStr+' <small style="font-size:16px;color:'+bmiColor+'">('+bmiStatus+')</small>', '표준 체중 범위: '+minW+'kg ~ '+maxW+'kg')+
+      C.big('하루 권장 칼로리 (TDEE)', Math.round(tdee).toLocaleString()+' kcal', '기초대사량(BMR): '+Math.round(bmr).toLocaleString()+' kcal')+
+    '</div>';
+  } else {
+    hHtml='<div style="padding:16px;background:#fff;border-radius:12px;margin-bottom:12px">'+
+      '<h3>BMI: '+bmiStr+' ('+bmiStatus+')</h3>'+
+      '<p>기초대사량: '+Math.round(bmr).toLocaleString()+' kcal | 하루 권장 칼로리: '+Math.round(tdee).toLocaleString()+' kcal</p>'+
+    '</div>';
+  }
+  if(C.note){
+    hHtml+=C.note('대한비만학회 기준: BMI 18.5 미만 저체중, 18.5~22.9 정상, 23~24.9 과체중, 25 이상 비만입니다. 하루 권장 칼로리는 미플린-세인트 지어(Mifflin-St Jeor) 공식 기반입니다.');
+  }
+  box.innerHTML=hHtml;
+}
+var ids=['bmi-h','bmi-w','bmi-a','bmi-act','bmi-g-m','bmi-g-f'];
+if(C.bindHash){
+  C.bindHash(ids,run);
+}else{
+  ids.forEach(function(id){var el=$(id);if(el)el.addEventListener('input',run);});
+  run();
+}
+})();
+</script>
