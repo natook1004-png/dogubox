@@ -148,3 +148,28 @@ with tempfile.TemporaryDirectory() as tmp:
             pass
 
 print("gemini_pr_apply.test.py OK")
+
+# 기존 파일 잘라 덮어쓰기 막기 (#247: tools.json 73→6)
+with tempfile.TemporaryDirectory() as d:
+    big = "\n".join(f"line {i}" for i in range(100))
+    open(os.path.join(d, "a.html"), "w", encoding="utf-8").write(big)
+    tj = {"tools": [{"slug": f"t{i}"} for i in range(5)]}
+    open(os.path.join(d, "tools.json"), "w", encoding="utf-8").write(json.dumps(tj, indent=2))
+    def shrink_bad(files):
+        try:
+            g.check_no_big_shrink({"files": files}, d)
+        except ValueError:
+            return
+        raise AssertionError(f"막혀야 함: {[f['path'] for f in files]}")
+    shrink_bad([{"path": "a.html", "content": "\n".join(big.splitlines()[:30])}])
+    g.check_no_big_shrink({"files": [{"path": "a.html", "content": big + "\nmore"}]}, d)
+    g.check_no_big_shrink({"files": [{"path": "new.html", "content": "x"}]}, d)
+    shrink_bad([{"path": "tools.json", "content": json.dumps({"tools": tj["tools"][:4]})}])
+    g.check_no_big_shrink({"files": [{"path": "tools.json", "content": json.dumps({"tools": tj["tools"] + [{"slug": "n"}]})}]}, d)
+    # #247 실제 재현: main tools.json → 6개만 남긴 PR 파일
+    real = subprocess.run(["git", "show", "origin/main:tools.json"], capture_output=True, text=True, cwd=os.path.join(HERE, ".."))
+    if real.returncode == 0:
+        open(os.path.join(d, "tools.json"), "w", encoding="utf-8").write(real.stdout)
+        cut = json.loads(real.stdout); cut["tools"] = cut["tools"][:6]
+        shrink_bad([{"path": "tools.json", "content": json.dumps(cut, ensure_ascii=False, indent=2)}])
+print("shrink guard ok")
