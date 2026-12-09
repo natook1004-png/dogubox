@@ -116,6 +116,30 @@ function gmUrl(env, path, direct) {
   return (!direct && a && g) ? 'https://gateway.ai.cloudflare.com/v1/' + a + '/' + g + '/google-ai-studio/v1beta/' + path
     : 'https://generativelanguage.googleapis.com/v1beta/' + path;
 }
+// 무료 OpenAI 호환 AI 차례로(2026-12-09): Groq → OpenRouter(:free) → GitHub Models. 키가 있는 것만, 키는 헤더로만.
+// Gemini가 막혔을 때 Workers AI 전에 쓴다. 모두 실패하면 null.
+const FREE_OAI = [
+  ['groq', 'GROQ_API_KEY', 'https://api.groq.com/openai/v1/chat/completions', 'llama-3.3-70b-versatile'],
+  ['openrouter', 'OPENROUTER_API_KEY', 'https://openrouter.ai/api/v1/chat/completions', 'meta-llama/llama-3.3-70b-instruct:free'],
+  ['github-models', 'GITHUB_MODELS_TOKEN', 'https://models.github.ai/inference/chat/completions', 'openai/gpt-4o-mini'],
+];
+async function freeOaiChat(env, system, prompt, maxTokens, log, timeoutMs) {
+  for (const [name, keyName, url, model] of FREE_OAI) {
+    const key = env && env[keyName];
+    if (!key) continue;
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), timeoutMs || 90000);
+    try {
+      const r = await fetch(url, {method: 'POST', signal: ac.signal, headers: {'content-type': 'application/json', authorization: 'Bearer ' + key},
+        body: JSON.stringify({model, temperature: 0.5, max_tokens: maxTokens || 4096, messages: [{role: 'system', content: system}, {role: 'user', content: prompt}]})});
+      if (!r.ok) { if (log) log.push(name + ' HTTP ' + r.status); continue; }
+      const j = await r.json(), txt = ((((j.choices || [])[0] || {}).message || {}).content) || '';
+      if (txt) { if (log) log.push('Gemini 실패 → ' + name); return {text: txt, model: name + ':' + model}; }
+      if (log) log.push(name + ' 빈 응답');
+    } catch (e) { if (log) log.push(name + ' ' + (e.name === 'AbortError' ? '시간 초과' : String(e).slice(0, 60))); }
+    finally { clearTimeout(timer); }
+  }
+  return null;
+}
 async function bGemini(env, prompt, log) {
   const models = (await bModels(env)).slice(0, 3);
   let last = '', gwOff = false;
@@ -144,6 +168,8 @@ async function bGemini(env, prompt, log) {
       log.push('재시도: ' + last);
     }
   }
+  const oai = await freeOaiChat(env, '너는 한국어 편집자다. 사용자가 요청한 형식의 JSON 하나만 출력한다. 설명 문장이나 코드 블록 표시는 쓰지 않는다.', prompt, 4096, log);
+  if (oai) return oai;
   // Gemini가 모두 실패하면 Workers AI(무료 하루 1만 뉴런, 무료 요금제라 넘으면 오류만·과금 없음)로 한 번 더. 끄려면 WAI_FALLBACK="0".
   // 품질은 Gemini보다 낮을 수 있어 글 검수(점수·숫자 검증)를 그대로 통과해야만 공개된다.
   if (env.WAI_FALLBACK !== '0' && env.AI && typeof env.AI.run === 'function' && typeof iaiRun === 'function') {
