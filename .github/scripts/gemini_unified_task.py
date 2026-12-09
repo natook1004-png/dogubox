@@ -247,6 +247,8 @@ def free_fallbacks() -> list:
         free_ai = None
     if free_ai is not None and getattr(free_ai, "GROQ_KEY", ""):
         out.append(("groq:" + free_ai.GROQ_MODEL, free_ai.groq))
+    if free_ai is not None and getattr(free_ai, "OPENROUTER_KEY", ""):
+        out.append(("openrouter:" + free_ai.OPENROUTER_MODEL, free_ai.openrouter))
     if free_ai is not None and getattr(free_ai, "CF_ACCOUNT", "") and getattr(free_ai, "CF_TOKEN", ""):
         out.append(("workers-ai:" + free_ai.CF_MODEL, free_ai.cf_ai))
     gh = (os.environ.get("GITHUB_MODELS_TOKEN", "") or os.environ.get("GITHUB_TOKEN", "")).strip()
