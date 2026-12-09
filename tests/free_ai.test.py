@@ -121,3 +121,20 @@ import json
 pages = json.loads(seo)["pages"]["contact"]
 assert pages["title"] == "문의" and pages["desc"] and "전화" in pages["desc"]
 print("free_ai: OK")
+
+# OpenRouter(:free) 단계 — Groq 다음, Workers AI 앞 (2026-12-09)
+f.OPENROUTER_KEY = "or-key"
+f.OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct:free"
+def _bad(p): raise RuntimeError("HTTP 429: x")
+f.groq = _bad
+f.openrouter = lambda p: "openrouter 결과"
+text, used, errs = f.review_chain("p", gem_fail(503, []), "k", "gemini-flash-latest")
+assert used.startswith("OpenRouter") and text == "openrouter 결과", (used, errs)
+f.OPENROUTER_MODEL = "openai/gpt-4o"
+importlib.reload(f)
+f.OPENROUTER_MODEL = "openai/gpt-4o"
+try:
+    f.openrouter("p"); raise AssertionError("유료 모델은 막혀야 함")
+except RuntimeError as e:
+    assert ":free" in str(e)
+print("openrouter step ok")

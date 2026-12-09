@@ -21,6 +21,8 @@ if GEMINI_MODEL in BROKEN_GEMINI:
 GROQ_MODEL = (os.environ.get("GROQ_MODEL") or "qwen/qwen3.8-27b").strip() or "qwen/qwen3.8-27b"
 CF_MODEL = (os.environ.get("CF_AI_MODEL") or "@cf/google/gemma-4-26b-a4b-it").strip() or "@cf/google/gemma-4-26b-a4b-it"
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "")
+OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY", "")
+OPENROUTER_MODEL = (os.environ.get("OPENROUTER_MODEL") or "meta-llama/llama-3.3-70b-instruct:free").strip() or "meta-llama/llama-3.3-70b-instruct:free"
 CF_ACCOUNT = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
 CF_TOKEN = os.environ.get("CLOUDFLARE_AI_TOKEN", "")
 GH_MODELS_KEY = os.environ.get("GITHUB_MODELS_TOKEN", "") or os.environ.get("GITHUB_TOKEN", "")
@@ -31,13 +33,13 @@ CUT_NOTE = "\n\n[무료 대체 모델 입력 한도 때문에 여기서 잘림. 
 
 
 def has_fallback():
-    return bool(GROQ_KEY or (CF_ACCOUNT and CF_TOKEN) or GH_MODELS_KEY)
+    return bool(GROQ_KEY or OPENROUTER_KEY or (CF_ACCOUNT and CF_TOKEN) or GH_MODELS_KEY)
 
 
 def scrub(text, extra=""):
     """오류 글에 비밀값이 섞이면 지운다. 짧은 시험용 값은 본문을 망가뜨리지 않게 둔다."""
     out = str(text)
-    for secret in (GROQ_KEY, CF_TOKEN, CF_ACCOUNT, GH_MODELS_KEY, extra, os.environ.get("GEMINI_API_KEY", "")):
+    for secret in (GROQ_KEY, OPENROUTER_KEY, CF_TOKEN, CF_ACCOUNT, GH_MODELS_KEY, extra, os.environ.get("GEMINI_API_KEY", "")):
         if secret and len(secret) >= 12:
             out = out.replace(secret, "[redacted]")
     return out
@@ -62,6 +64,18 @@ def _cut(prompt, n):
 def groq(prompt):
     j = _post("https://api.groq.com/openai/v1/chat/completions", {"Authorization": "Bearer " + GROQ_KEY},
               {"model": GROQ_MODEL, "temperature": 0.2, "messages": [{"role": "user", "content": _cut(prompt, GROQ_MAX)}]})
+    text = (((j.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+    if not text:
+        raise RuntimeError("빈 응답")
+    return text
+
+
+def openrouter(prompt):
+    """OpenRouter 무료(:free) 모델. 2026-12-09 추가. 유료 모델 이름은 쓰지 않는다."""
+    if not OPENROUTER_MODEL.endswith(":free"):
+        raise RuntimeError("OpenRouter 유료 모델은 쓰지 않음(:free 만)")
+    j = _post("https://openrouter.ai/api/v1/chat/completions", {"Authorization": "Bearer " + OPENROUTER_KEY},
+              {"model": OPENROUTER_MODEL, "temperature": 0.2, "max_tokens": 2048, "messages": [{"role": "user", "content": _cut(prompt, GROQ_MAX)}]})
     text = (((j.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
     if not text:
         raise RuntimeError("빈 응답")
@@ -136,6 +150,13 @@ def review_chain(prompt, gemini_fn, gemini_key, primary, redact=lambda s: s):
         errors.append(err)
     else:
         errors.append("Groq: 비밀값 없음(GROQ_API_KEY) — 저장소 Settings > Secrets and variables > Actions > Repository secrets 에 이 이름으로")
+    if OPENROUTER_KEY:
+        text, err = _step(f"OpenRouter {OPENROUTER_MODEL}", openrouter, prompt, redact)
+        if text:
+            return text, f"OpenRouter {OPENROUTER_MODEL}", errors
+        errors.append(err)
+    else:
+        errors.append("OpenRouter: 비밀값 없음(OPENROUTER_API_KEY)")
     if CF_ACCOUNT and CF_TOKEN:
         text, err = _step(f"Cloudflare Workers AI {CF_MODEL}", cf_ai, prompt, redact)
         if text:
