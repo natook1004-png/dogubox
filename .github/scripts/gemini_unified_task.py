@@ -215,25 +215,41 @@ def fallback_models(api_key: str, primary: str) -> list:
     return cands[:3]
 
 
+_RR_CALLS = 0
+
+
+def rr_start() -> int:
+    """쓸 때마다 시작 AI 를 한 칸씩(2026-12-09 사장님 '1번 다음 2번 다음 3번 순환').
+    GitHub 실행 번호 + 이 실행 안에서 부른 횟수. 실행이 바뀌어도 이어서 돈다."""
+    global _RR_CALLS
+    base = int(os.environ.get("GITHUB_RUN_NUMBER", "0") or 0)
+    n = base + _RR_CALLS
+    _RR_CALLS += 1
+    return n
+
+
 def call_gemini_retry(api_key: str, model: str, prompt: str, json_mode: bool = False) -> tuple:
-    """Gemini(재시도·다른 flash) → 막히면 무료 대체: Groq → Cloudflare Workers AI → GitHub Models. (응답, 쓴 모델)
-    2026-12-09 사장님: GitHub 자동 작업도 Gemini 외 무료 AI 를 쓰게. 키가 없는 단계는 건너뛴다. 유료 호출 없음."""
-    last = None
+    """무료 AI 순환: Gemini · Groq · OpenRouter · Workers AI · GitHub Models 중 쓸 때마다 시작 AI 가 한 칸씩 돈다.
+    시작 AI 가 실패하면 다음 AI 로 넘어가 한 바퀴 다 시도. 키가 없는 단계는 건너뛴다. 유료 호출 없음. (응답, 쓴 모델)"""
+    providers = []
     if api_key:
+        providers.append(("gemini", lambda p: _call_gemini_retry_only(api_key, model, p, json_mode)))
+    for name, fn in free_fallbacks():
+        providers.append((name, lambda p, _f=fn, _n=name: (_f(p), _n)))
+    if not providers:
+        raise RuntimeError("무료 AI 키가 하나도 없음")
+    k = rr_start() % len(providers)
+    last = None
+    for name, fn in providers[k:] + providers[:k]:
         try:
-            return _call_gemini_retry_only(api_key, model, prompt, json_mode)
+            txt, used = fn(prompt)
+            if txt and str(txt).strip():
+                print(f"provider={name} status=ok (순환 시작 {k + 1}/{len(providers)})", flush=True)
+                return str(txt).strip(), used
         except Exception as exc:  # 429·503·모델 없음 등
             last = exc
-    for name, fn in free_fallbacks():
-        try:
-            txt = fn(prompt)
-            if txt and txt.strip():
-                print(f"provider={name} status=ok (Gemini 대체)", flush=True)
-                return txt.strip(), name
-        except Exception as exc:
-            last = exc
             print(f"provider={name} status=fail", flush=True)
-    raise RuntimeError(f"Gemini·무료 대체 AI 모두 실패: {str(last)[:300]}")
+    raise RuntimeError(f"무료 AI 모두 실패: {str(last)[:300]}")
 
 
 def free_fallbacks() -> list:

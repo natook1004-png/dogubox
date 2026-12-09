@@ -130,46 +130,28 @@ def _step(name, fn, prompt, redact):
 
 
 def review_chain(prompt, gemini_fn, gemini_key, primary, redact=lambda s: s):
-    """(글, '공급자 모델', 오류 목록). 셋 다 실패하면 글은 None."""
+    """(글, '공급자 모델', 오류 목록). 모두 실패하면 글은 None.
+    2026-12-09: 무료 AI 순환 — GitHub 실행 번호마다 시작 AI 가 한 칸씩, 실패하면 다음 AI(한 바퀴)."""
     errors = []
     model = (primary or GEMINI_MODEL).strip() or GEMINI_MODEL
     if model in BROKEN_GEMINI:
         print("gemini-2.5-flash-lite 는 폐기된 모델이라 gemini-flash-latest 로 바꿉니다.", flush=True)
         model = "gemini-flash-latest"
-    if gemini_key:
-        text, err = _step(f"Google AI Studio {model}", lambda p: gemini_fn(p, model), prompt, redact)
+    miss_cf = [n for n, v in (("CLOUDFLARE_ACCOUNT_ID", CF_ACCOUNT), ("CLOUDFLARE_AI_TOKEN", CF_TOKEN)) if not v]
+    steps = [
+        (bool(gemini_key), f"Google AI Studio {model}", lambda p: gemini_fn(p, model), "Google AI Studio: GEMINI_API_KEY 없음"),
+        (bool(GROQ_KEY), f"Groq {GROQ_MODEL}", groq, "Groq: 비밀값 없음(GROQ_API_KEY) — 저장소 Settings > Secrets and variables > Actions > Repository secrets 에 이 이름으로"),
+        (bool(OPENROUTER_KEY), f"OpenRouter {OPENROUTER_MODEL}", openrouter, "OpenRouter: 비밀값 없음(OPENROUTER_API_KEY)"),
+        (bool(CF_ACCOUNT and CF_TOKEN), f"Cloudflare Workers AI {CF_MODEL}", cf_ai, f"Cloudflare Workers AI: 비밀값 없음({', '.join(miss_cf)}) — 저장소 Settings > Secrets and variables > Actions > Repository secrets 에 이 이름으로"),
+        (bool(GH_MODELS_KEY), f"GitHub Models {GH_MODELS_MODEL}", github_models, "GitHub Models: GITHUB_TOKEN 없음"),
+    ]
+    k = int(os.environ.get("GITHUB_RUN_NUMBER", "0") or 0) % len(steps)
+    for ok, label, fn, missing in steps[k:] + steps[:k]:
+        if not ok:
+            errors.append(missing)
+            continue
+        text, err = _step(label, fn, prompt, redact)
         if text:
-            return text, f"Google AI Studio {model}", errors
+            return text, label, errors
         errors.append(err)
-    else:
-        errors.append("Google AI Studio: GEMINI_API_KEY 없음")
-    if GROQ_KEY:
-        text, err = _step(f"Groq {GROQ_MODEL}", groq, prompt, redact)
-        if text:
-            return text, f"Groq {GROQ_MODEL}", errors
-        errors.append(err)
-    else:
-        errors.append("Groq: 비밀값 없음(GROQ_API_KEY) — 저장소 Settings > Secrets and variables > Actions > Repository secrets 에 이 이름으로")
-    if OPENROUTER_KEY:
-        text, err = _step(f"OpenRouter {OPENROUTER_MODEL}", openrouter, prompt, redact)
-        if text:
-            return text, f"OpenRouter {OPENROUTER_MODEL}", errors
-        errors.append(err)
-    else:
-        errors.append("OpenRouter: 비밀값 없음(OPENROUTER_API_KEY)")
-    if CF_ACCOUNT and CF_TOKEN:
-        text, err = _step(f"Cloudflare Workers AI {CF_MODEL}", cf_ai, prompt, redact)
-        if text:
-            return text, f"Cloudflare Workers AI {CF_MODEL}", errors
-        errors.append(err)
-    else:
-        miss = [n for n, v in (("CLOUDFLARE_ACCOUNT_ID", CF_ACCOUNT), ("CLOUDFLARE_AI_TOKEN", CF_TOKEN)) if not v]
-        errors.append(f"Cloudflare Workers AI: 비밀값 없음({', '.join(miss)}) — 저장소 Settings > Secrets and variables > Actions > Repository secrets 에 이 이름으로")
-    if GH_MODELS_KEY:
-        text, err = _step(f"GitHub Models {GH_MODELS_MODEL}", github_models, prompt, redact)
-        if text:
-            return text, f"GitHub Models {GH_MODELS_MODEL}", errors
-        errors.append(err)
-    else:
-        errors.append("GitHub Models: GITHUB_TOKEN 없음")
     return None, None, errors

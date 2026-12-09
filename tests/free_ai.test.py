@@ -138,3 +138,18 @@ try:
 except RuntimeError as e:
     assert ":free" in str(e)
 print("openrouter step ok")
+
+# 무료 AI 순환(2026-12-09): 실행 번호마다 시작 AI 가 한 칸씩
+import os as _os
+f3 = importlib.reload(importlib.import_module("free_ai"))
+f3.GROQ_KEY, f3.OPENROUTER_KEY, f3.CF_ACCOUNT, f3.CF_TOKEN, f3.GH_MODELS_KEY = "q", "o", "a", "t", "g"
+f3.OPENROUTER_MODEL = "m:free"
+f3.groq = lambda p: "groq"; f3.openrouter = lambda p: "or"; f3.cf_ai = lambda p: "cf"; f3.github_models = lambda p: "gh"
+seen = []
+for run in range(0, 6):
+    _os.environ["GITHUB_RUN_NUMBER"] = str(run)
+    _t, used, _e = f3.review_chain("p", lambda p, m: "gem", "k", "gemini-flash-latest")
+    seen.append(used.split(" ")[0])
+_os.environ.pop("GITHUB_RUN_NUMBER", None)
+assert seen == ["Google", "Groq", "OpenRouter", "Cloudflare", "GitHub", "Google"], seen
+print("round robin ok")
