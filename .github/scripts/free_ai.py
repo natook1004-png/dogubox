@@ -33,13 +33,13 @@ CUT_NOTE = "\n\n[무료 대체 모델 입력 한도 때문에 여기서 잘림. 
 
 
 def has_fallback():
-    return bool(GROQ_KEY or OPENROUTER_KEY or (CF_ACCOUNT and CF_TOKEN) or GH_MODELS_KEY)
+    return bool(GROQ_KEY or OPENROUTER_KEY or (CF_ACCOUNT and CF_TOKEN) or GH_MODELS_KEY or os.environ.get("CEREBRAS_API_KEY", ""))
 
 
 def scrub(text, extra=""):
     """오류 글에 비밀값이 섞이면 지운다. 짧은 시험용 값은 본문을 망가뜨리지 않게 둔다."""
     out = str(text)
-    for secret in (GROQ_KEY, OPENROUTER_KEY, CF_TOKEN, CF_ACCOUNT, GH_MODELS_KEY, extra, os.environ.get("GEMINI_API_KEY", "")):
+    for secret in (GROQ_KEY, OPENROUTER_KEY, CF_TOKEN, CF_ACCOUNT, GH_MODELS_KEY, extra, os.environ.get("GEMINI_API_KEY", ""), os.environ.get("CEREBRAS_API_KEY", "")):
         if secret and len(secret) >= 12:
             out = out.replace(secret, "[redacted]")
     return out
@@ -138,6 +138,33 @@ def cf_ai(prompt):
     if not j.get("success", True):
         raise RuntimeError("Workers AI 오류: " + scrub(json.dumps(j.get("errors", []), ensure_ascii=False)[:300]))
     text = _cf_text(j.get("result"))
+    if not text:
+        raise RuntimeError("빈 응답")
+    return text
+
+
+CEREBRAS_KEY = os.environ.get("CEREBRAS_API_KEY", "")
+CEREBRAS_MODEL = os.environ.get("CEREBRAS_MODEL") or ""  # 비우면 계정에서 쓸 수 있는 모델 목록의 첫 번째(모델 이름이 자주 바뀜)
+
+
+def cerebras_model():
+    """2026-12-10: 영학AI와 같은 방식. 모델 이름은 계정 목록에서 고른다."""
+    if CEREBRAS_MODEL:
+        return CEREBRAS_MODEL
+    req = urllib.request.Request("https://api.cerebras.ai/v1/models", headers={"Authorization": "Bearer " + CEREBRAS_KEY, "User-Agent": "younghak-ai-review/1.0 (+github-actions)"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = json.loads(r.read()).get("data") or []
+    ids = [str(m.get("id") or "") for m in data if m.get("id")]
+    if not ids:
+        raise RuntimeError("Cerebras 모델 목록이 비어 있음")
+    return ids[0]
+
+
+def cerebras(prompt):
+    """Cerebras 무료(큰 입력 6만 자까지). 도구박스 /gemini-pr 큰 코드 계획용."""
+    j = _post("https://api.cerebras.ai/v1/chat/completions", {"Authorization": "Bearer " + CEREBRAS_KEY},
+              {"model": cerebras_model(), "temperature": 0.2, "max_tokens": 8192, "messages": [{"role": "user", "content": _cut(prompt, 60_000)}]})
+    text = (((j.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
     if not text:
         raise RuntimeError("빈 응답")
     return text

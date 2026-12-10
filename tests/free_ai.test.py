@@ -170,3 +170,24 @@ _f3._post = _or_post
 _f3.openrouter_free_models = lambda: ["big/model:free"]
 assert _f3.openrouter("x" * 50_000) == "ok" and _seen[-1] == "big/model:free"
 print("openrouter 404 fallback ok")
+
+
+def test_cerebras_in_fallbacks():
+    """2026-12-10: CEREBRAS_API_KEY 가 있으면 /gemini-pr 무료 대체 목록에 Cerebras 가 들어간다."""
+    import importlib, os as _os, sys as _sys
+    _os.environ["CEREBRAS_API_KEY"] = "test-cerebras-key-000000"
+    _os.environ["CEREBRAS_MODEL"] = "m-test"
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", ".github", "scripts"))
+    import free_ai as fa
+    importlib.reload(fa)
+    import gemini_unified_task as gu
+    names = [n for n, _ in gu.free_fallbacks()]
+    assert any(n.startswith("cerebras:m-test") for n in names), names
+    assert fa.has_fallback()
+    del _os.environ["CEREBRAS_API_KEY"], _os.environ["CEREBRAS_MODEL"]
+    importlib.reload(fa)
+
+
+if __name__ == "__main__":
+    test_cerebras_in_fallbacks()
+    print("ok - cerebras fallback")
