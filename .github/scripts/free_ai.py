@@ -205,6 +205,7 @@ def review_chain(prompt, gemini_fn, gemini_key, primary, redact=lambda s: s):
         (bool(gemini_key), f"Google AI Studio {model}", lambda p: gemini_fn(p, model), "Google AI Studio: GEMINI_API_KEY 없음"),
         (bool(GROQ_KEY), f"Groq {GROQ_MODEL}", groq, "Groq: 비밀값 없음(GROQ_API_KEY) — 저장소 Settings > Secrets and variables > Actions > Repository secrets 에 이 이름으로"),
         (bool(OPENROUTER_KEY), f"OpenRouter {OPENROUTER_MODEL}", openrouter, "OpenRouter: 비밀값 없음(OPENROUTER_API_KEY)"),
+        (bool(CEREBRAS_KEY), f"Cerebras {CEREBRAS_MODEL or 'auto'}", cerebras, "Cerebras: 비밀값 없음(CEREBRAS_API_KEY)"),  # 2026-12-10 검토도 /gemini-pr 와 같은 공급자
         (bool(CF_ACCOUNT and CF_TOKEN), f"Cloudflare Workers AI {CF_MODEL}", cf_ai, f"Cloudflare Workers AI: 비밀값 없음({', '.join(miss_cf)}) — 저장소 Settings > Secrets and variables > Actions > Repository secrets 에 이 이름으로"),
         (bool(GH_MODELS_KEY), f"GitHub Models {GH_MODELS_MODEL}", github_models, "GitHub Models: GITHUB_TOKEN 없음"),
     ]
