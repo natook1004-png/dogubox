@@ -1,0 +1,73 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-btc">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f"><label for="btc-qty">비트코인 수량 (BTC)</label><div class="cx-u"><input type="number" id="btc-qty" min="0" step="0.00000001" value="1" inputmode="decimal"><em>BTC</em></div></div>
+<div class="cx-f"><label for="btc-price">BTC 1개당 가격 (원)</label><div class="cx-u"><input type="text" id="btc-price" data-money value="130,000,000"><em>원</em></div></div>
+<div class="cx-f"><label for="btc-buy">매수가 (선택, 원)</label><div class="cx-u"><input type="text" id="btc-buy" data-money value="100,000,000"><em>원</em></div><small>수익률 및 평가손익 계산용</small></div>
+</div>
+<div style="margin-top:14px;text-align:right;">
+<button type="button" id="btc-fetch" style="padding:8px 16px;background:#d0281c;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;font-size:14px;">⚡ 업비트 실시간 시세 불러오기</button>
+</div>
+</div>
+<div class="cx-res" id="btc-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/bitcoin-calculator/">비트코인</a><a href="/pyeong-calculator/">평수</a><a href="/unit-converter/">단위 변환</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 브라우저에서만 계산하고 서버로 보내지 않습니다. 시세 조회 버튼 클릭 시 업비트 공개 API를 이용합니다.</p></div>
+</div>
+<script>
+(function(){
+var C=window.DGC,$=C.$;if(C&&C.moneyInputs)$('cx-btc')&&C.moneyInputs($('cx-btc'));
+function run(){
+  var qty=parseFloat($('btc-qty').value)||0;
+  var price=C.n($('btc-price').value);
+  var buyPrice=C.n($('btc-buy').value);
+  var box=$('btc-o');
+  if(!qty || !price){
+    box.innerHTML=C.note('BTC 수량과 현재 가격을 입력해 주세요.','bad');
+    return;
+  }
+  var totalVal = qty * price;
+  var h = '<div class="cx-bigs">' + C.big('총 원화 가치', C.won(totalVal), qty + ' BTC × ' + C.won(price));
+  if(buyPrice > 0){
+    var totalBuy = qty * buyPrice;
+    var diff = totalVal - totalBuy;
+    var rate = ((diff / totalBuy) * 100).toFixed(2);
+    var sign = diff > 0 ? '+' : '';
+    h += C.big('평가 손익', (diff > 0 ? '+' : '') + C.won(diff), '수익률 ' + sign + rate + '% (총 매수금액 ' + C.won(totalBuy) + ')');
+  }
+  h += '</div>';
+  box.innerHTML = h;
+  if(C.copyBtn) C.copyBtn('btc-o');
+}
+var btn = $('btc-fetch');
+if(btn){
+  btn.addEventListener('click', function(){
+    btn.disabled = true;
+    btn.textContent = '조회 중...';
+    fetch('https://api.upbit.com/v1/ticker?markets=KRW-BTC')
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if(data && data[0] && data[0].trade_price){
+          var p = data[0].trade_price;
+          $('btc-price').value = p.toLocaleString();
+          run();
+        }
+      })
+      .catch(function(){})
+      .finally(function(){
+        btn.disabled = false;
+        btn.textContent = '⚡ 업비트 실시간 시세 불러오기';
+      });
+  });
+}
+if(C && C.bindHash){
+  C.bindHash(['btc-qty','btc-price','btc-buy'], run);
+} else {
+  ['btc-qty','btc-price','btc-buy'].forEach(function(id){
+    var el=$(id); if(el) el.addEventListener('input', run);
+  });
+  run();
+}
+})();
+</script>
