@@ -1,0 +1,47 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<style>
+@media print {
+  header, footer, .yh-top, .yh-bc, .cx-card, .cx-rel, .cx-src, .lrp-actions { display: none !important; }
+  .cx-res { margin: 0; padding: 0; }
+  .cx-t { width: 100%; border-collapse: collapse; }
+  .cx-t th, .cx-t td { border: 1px solid #ccc; padding: 4px 6px; font-size: 11pt; }
+}
+.lrp-actions { margin-top: 12px; text-align: right; }
+.lrp-btn { padding: 8px 16px; background: #111827; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; }
+.lrp-btn:hover { background: #1f2937; }
+</style>
+<div class="cx" id="cx-lrp">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f"><label for="lrp-p">대출 금액</label><div class="cx-u"><input type="text" id="lrp-p" data-money value="100,000,000"><em>원</em></div></div>
+<div class="cx-f"><label for="lrp-r">연 이자율</label><div class="cx-u"><input type="number" id="lrp-r" min="0" max="30" step="0.01" value="4.5" inputmode="decimal"><em>%</em></div></div>
+<div class="cx-f"><label for="lrp-m">대출 기간</label><div class="cx-u"><input type="number" id="lrp-m" min="1" max="600" value="120" inputmode="numeric"><em>개월</em></div><small>10년 = 120개월</small></div>
+<div class="cx-f"><label for="lrp-g">거치 기간(선택)</label><div class="cx-u"><input type="number" id="lrp-g" min="0" max="120" value="0" inputmode="numeric"><em>개월</em></div><small>이자만 내는 기간</small></div>
+<div class="cx-f full"><span class="lb">상환 방식</span><div class="cx-seg"><label><input type="radio" name="lrp-k" id="lrp-k1" checked>원리금균등</label><label><input type="radio" name="lrp-k" id="lrp-k2">원금균등</label><label><input type="radio" name="lrp-k" id="lrp-k3">만기일시</label></div></div>
+</div></div>
+<div class="cx-res" id="lrp-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/loan-interest/">대출이자</a><a href="/loan-repayment-plan/">상환 계획</a><a href="/savings-interest/">예적금 이자</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 금융회사·기관 산정이 기준입니다.</p></div>
+</div>
+<script>
+(function(){
+var C=window.DGC,$=C.$;C.moneyInputs($('cx-lrp'));
+function run(){
+var mt=$('lrp-k2').checked?'equalPrincipal':$('lrp-k3').checked?'bullet':'equal';
+var P=C.n($('lrp-p').value),box=$('lrp-o');if(!P){box.innerHTML=C.note('대출 금액을 입력해 주세요.','bad');return;}
+var L=C.loan({principal:P,rate:$('lrp-r').value,months:$('lrp-m').value,method:mt,grace:$('lrp-g').value});
+var h='<div class="cx-bigs">'+C.big('총 원금',C.won(P))+C.big('총 이자',C.won(L.totalInterest))+C.big('총 상환금액',C.won(L.totalPay))+'</div>';
+h+='<div class="lrp-actions"><button type="button" class="lrp-btn" onclick="window.print()">📄 인쇄 / PDF 저장</button></div>';
+h+='<h3 style="margin:16px 0 8px">월별 상환 일정표</h3>';
+h+='<table class="cx-t" style="font-size:13px"><thead><tr><th style="width:auto">회차</th><td>상환 원금</td><td>이자</td><td>월 상환액</td><td>남은 잔액</td></tr></thead><tbody>';
+h+=L.rows.map(function(x){
+  return '<tr><th style="width:auto">'+x.k+'회차</th><td>'+x.principal.toLocaleString()+'원</td><td>'+x.interest.toLocaleString()+'원</td><td>'+x.pay.toLocaleString()+'원</td><td>'+x.balance.toLocaleString()+'원</td></tr>';
+}).join('');
+h+='</tbody></table>';
+h+=C.note('인쇄 버튼을 누르거나 Ctrl+P를 눌러 상환 계획표를 PDF로 저장하거나 즉시 인쇄할 수 있습니다.');
+box.innerHTML=h;C.copyBtn('lrp-o');
+}
+C.bindHash(['lrp-p','lrp-r','lrp-m','lrp-g','lrp-k1','lrp-k2','lrp-k3'],run);
+})();
+</script>
