@@ -70,16 +70,52 @@ def groq(prompt):
     return text
 
 
+OPENROUTER_MAX = 120_000  # 2026-12-10: 큰 코드 계획도 넣을 수 있게
+_OR_PICKED = []
+
+
+def openrouter_free_models():
+    """OpenRouter 목록에서 0원 :free 모델을 문맥 긴 순으로. 2026-12-10: 고정 모델(llama-3.3-70b:free)이 404로 사라짐."""
+    req = urllib.request.Request("https://openrouter.ai/api/v1/models", headers={"User-Agent": "younghak-ai-review/1.0 (+github-actions)"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = json.loads(r.read()).get("data") or []
+    out = []
+    for m in data:
+        mid = str(m.get("id") or "")
+        pr = m.get("pricing") or {}
+        if mid.endswith(":free") and str(pr.get("prompt", "1")) in ("0", "0.0") and str(pr.get("completion", "1")) in ("0", "0.0"):
+            out.append((int(m.get("context_length") or 0), mid))
+    return [mid for _, mid in sorted(out, reverse=True)]
+
+
 def openrouter(prompt):
-    """OpenRouter 무료(:free) 모델. 2026-12-09 추가. 유료 모델 이름은 쓰지 않는다."""
+    """OpenRouter 무료(:free) 모델. 2026-12-09 추가. 정한 모델이 없으면(404) 지금 있는 0원 무료 모델로 바꿔 다시."""
     if not OPENROUTER_MODEL.endswith(":free"):
         raise RuntimeError("OpenRouter 유료 모델은 쓰지 않음(:free 만)")
-    j = _post("https://openrouter.ai/api/v1/chat/completions", {"Authorization": "Bearer " + OPENROUTER_KEY},
-              {"model": OPENROUTER_MODEL, "temperature": 0.2, "max_tokens": 2048, "messages": [{"role": "user", "content": _cut(prompt, GROQ_MAX)}]})
-    text = (((j.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
-    if not text:
-        raise RuntimeError("빈 응답")
-    return text
+    models = [_OR_PICKED[0]] if _OR_PICKED else [OPENROUTER_MODEL]
+    last = None
+    for _ in range(3):
+        model = models[0]
+        try:
+            j = _post("https://openrouter.ai/api/v1/chat/completions", {"Authorization": "Bearer " + OPENROUTER_KEY},
+                      {"model": model, "temperature": 0.2, "max_tokens": 8192, "messages": [{"role": "user", "content": _cut(prompt, OPENROUTER_MAX)}]})
+            text = (((j.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+            if not text:
+                raise RuntimeError("빈 응답")
+            return text
+        except RuntimeError as e:
+            last = e
+            if "HTTP 404" not in str(e) and "HTTP 400" not in str(e):
+                raise
+            try:
+                free = [m for m in openrouter_free_models() if m != model]
+            except Exception:
+                raise e
+            if not free:
+                raise
+            _OR_PICKED[:] = [free[0]]
+            models = free
+    raise last
 
 
 def _cf_text(res):

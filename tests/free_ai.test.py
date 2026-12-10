@@ -154,3 +154,19 @@ for run in range(0, 6):
 _os.environ.pop("GITHUB_RUN_NUMBER", None)
 assert seen == ["Google", "Groq", "OpenRouter", "Cloudflare", "GitHub", "Google"], seen
 print("round robin ok")
+
+# 2026-12-10: OpenRouter 고정 무료 모델 404 → 0원 무료 모델로 바꿔 재시도, 큰 계획은 24,000자로 자르지 않음
+import importlib as _il, free_ai as _f3
+_il.reload(_f3)
+_f3.OPENROUTER_KEY = "o"
+_seen = []
+def _or_post(url, headers, payload, timeout=180):
+    _seen.append(payload["model"])
+    if payload["model"].startswith("meta-llama/llama-3.3"):
+        raise RuntimeError("HTTP 404: model not found")
+    assert len(payload["messages"][0]["content"]) > 24_000
+    return {"choices": [{"message": {"content": "ok"}}]}
+_f3._post = _or_post
+_f3.openrouter_free_models = lambda: ["big/model:free"]
+assert _f3.openrouter("x" * 50_000) == "ok" and _seen[-1] == "big/model:free"
+print("openrouter 404 fallback ok")
