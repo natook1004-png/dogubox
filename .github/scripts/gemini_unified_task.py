@@ -271,7 +271,9 @@ def call_gemini_retry(api_key: str, model: str, prompt: str, json_mode: bool = F
                 return str(txt).strip(), used
         except Exception as exc:  # 429·503·모델 없음 등
             last = exc
-            print(f"provider={name} status=fail", flush=True)
+            code = re.search(r"\b([45]\d\d)\b", str(exc))
+            # 원인만 남긴다(HTTP 코드·오류 종류). 메시지 본문은 키가 섞일 수 있어 찍지 않음
+            print(f"provider={name} status=fail reason={type(exc).__name__}{(' http=' + code.group(1)) if code else ''}", flush=True)
     raise RuntimeError(f"무료 AI 모두 실패: {str(last)[:300]}")
 
 
@@ -288,6 +290,8 @@ def free_fallbacks() -> list:
         out.append(("groq:" + free_ai.GROQ_MODEL, free_ai.groq))
     if free_ai is not None and getattr(free_ai, "OPENROUTER_KEY", ""):
         out.append(("openrouter:" + free_ai.OPENROUTER_MODEL, free_ai.openrouter))
+    if free_ai is not None and getattr(free_ai, "CEREBRAS_KEY", ""):
+        out.append(("cerebras:" + (free_ai.CEREBRAS_MODEL or "auto"), free_ai.cerebras))  # 2026-12-10 큰 입력용
     if free_ai is not None and getattr(free_ai, "CF_ACCOUNT", "") and getattr(free_ai, "CF_TOKEN", ""):
         out.append(("workers-ai:" + free_ai.CF_MODEL, free_ai.cf_ai))
     gh = (os.environ.get("GITHUB_MODELS_TOKEN", "") or os.environ.get("GITHUB_TOKEN", "")).strip()
