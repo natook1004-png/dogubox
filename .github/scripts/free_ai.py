@@ -12,7 +12,7 @@
    @cf/meta/llama-3.1-8b-instruct 와 -fast·fp8-fast 는 2026-11-30 기준으로 카탈로그에서 빠졌다.
    gemma-4-26b-a4b-it 는 카탈로그에 있고, 유료 플랜 전용 목록(2026-07-28)에 없다. 하루 10,000 뉴런 무료 한도 안에서만 쓴다.
 """
-import json, os, urllib.request, urllib.error
+import json, os, re, urllib.request, urllib.error
 
 BROKEN_GEMINI = {"gemini-2.5-flash-lite"}
 GEMINI_MODEL = (os.environ.get("GEMINI_MODEL") or "gemini-flash-latest").strip() or "gemini-flash-latest"
@@ -147,27 +147,51 @@ CEREBRAS_KEY = os.environ.get("CEREBRAS_API_KEY", "")
 CEREBRAS_MODEL = os.environ.get("CEREBRAS_MODEL") or ""  # 비우면 계정에서 쓸 수 있는 모델 목록의 첫 번째(모델 이름이 자주 바뀜)
 
 
-def cerebras_model():
-    """2026-12-10: 영학AI와 같은 방식. 모델 이름은 계정 목록에서 고른다."""
+def cerebras_models():
+    """모델 순서: 코드 > 큰 모델 > 기타 > 8b > 생각 모델(긴 입력에서 빈 답, 2026-12-10)."""
     if CEREBRAS_MODEL:
-        return CEREBRAS_MODEL
+        return [CEREBRAS_MODEL]
     req = urllib.request.Request("https://api.cerebras.ai/v1/models", headers={"Authorization": "Bearer " + CEREBRAS_KEY, "User-Agent": "younghak-ai-review/1.0 (+github-actions)"})
     with urllib.request.urlopen(req, timeout=30) as r:
         data = json.loads(r.read()).get("data") or []
     ids = [str(m.get("id") or "") for m in data if m.get("id")]
     if not ids:
         raise RuntimeError("Cerebras 모델 목록이 비어 있음")
-    return ids[0]
+
+    def rank(i):
+        if re.search(r"gpt-oss|thinking|reason|\br1\b", i, re.I):
+            return 4
+        if re.search(r"coder", i, re.I):
+            return 0
+        if re.search(r"70b|235b|480b|32b|scout|maverick", i, re.I):
+            return 1
+        if re.search(r"8b", i, re.I):
+            return 3
+        return 2
+    return sorted(ids, key=rank)
+
+
+def cerebras_model():
+    return cerebras_models()[0]
 
 
 def cerebras(prompt):
-    """Cerebras 무료(큰 입력 6만 자까지). 도구박스 /gemini-pr 큰 코드 계획용."""
-    j = _post("https://api.cerebras.ai/v1/chat/completions", {"Authorization": "Bearer " + CEREBRAS_KEY},
-              {"model": cerebras_model(), "temperature": 0.2, "max_tokens": 8192, "messages": [{"role": "user", "content": _cut(prompt, 60_000)}]})
-    text = (((j.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
-    if not text:
-        raise RuntimeError("빈 응답")
-    return text
+    """Cerebras 무료(큰 입력 6만 자). 최대 3개 모델 차례로 — 빈 답이면 다음. gpt-oss 는 reasoning_effort=low."""
+    last = None
+    for model in cerebras_models()[:3]:
+        payload = {"model": model, "temperature": 0.2, "max_tokens": 8192, "messages": [{"role": "user", "content": _cut(prompt, 60_000)}]}
+        if "gpt-oss" in model:
+            payload["reasoning_effort"] = "low"
+        try:
+            j = _post("https://api.cerebras.ai/v1/chat/completions", {"Authorization": "Bearer " + CEREBRAS_KEY}, payload)
+            text = (((j.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+            if not text:
+                raise RuntimeError("빈 응답")
+            return text
+        except Exception as exc:
+            last = exc
+            print(f"provider=cerebras model={model} status=retry reason={type(exc).__name__}", flush=True)
+    raise last or RuntimeError("Cerebras 빈 응답")
 
 
 def github_models(prompt):

@@ -191,3 +191,25 @@ def test_cerebras_in_fallbacks():
 if __name__ == "__main__":
     test_cerebras_in_fallbacks()
     print("ok - cerebras fallback")
+
+
+def test_cerebras_empty_next_model():
+    """2026-12-10: Cerebras 빈 답이면 다음 모델, gpt-oss 는 reasoning_effort=low."""
+    import importlib, os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", ".github", "scripts"))
+    import free_ai as fa
+    importlib.reload(fa)
+    fa.CEREBRAS_KEY = "c"
+    fa.cerebras_models = lambda: ["llama-x", "gpt-oss-x"]
+    calls = []
+    def p5(url, headers, payload, timeout=180):
+        calls.append((payload["model"], payload.get("reasoning_effort")))
+        return {"choices": [{"message": {"content": "" if payload["model"] == "llama-x" else "두번째"}}]}
+    fa._post = p5
+    assert fa.cerebras("x") == "두번째" and calls == [("llama-x", None), ("gpt-oss-x", "low")], calls
+    importlib.reload(fa)
+
+
+if __name__ == "__main__":
+    test_cerebras_empty_next_model()
+    print("ok - cerebras empty next model")
