@@ -247,6 +247,15 @@ def _json_ok(txt) -> bool:
         return False
 
 
+def _branch_prefix_for(used: str) -> str:
+    u = str(used or "").lower()
+    for p in ("groq", "openrouter", "github-models", "cerebras", "mistral", "ollama-cloud", "ollama", "workers-ai"):
+        if p in u:
+            return p
+    if "workers" in u or "@cf/" in u:
+        return "workers-ai"
+    return "gemini"
+
 def call_gemini_retry(api_key: str, model: str, prompt: str, json_mode: bool = False) -> tuple:
     """무료 AI 순환: Gemini · Groq · OpenRouter · Workers AI · GitHub Models 중 쓸 때마다 시작 AI 가 한 칸씩 돈다.
     시작 AI 가 실패하면 다음 AI 로 넘어가 한 바퀴 다 시도. 키가 없는 단계는 건너뛴다. 유료 호출 없음. (응답, 쓴 모델)"""
@@ -501,9 +510,17 @@ def run_gemini_pr(api_key, model, gh_token, repo_full_name, issue_number, issue_
         text, used = call_gemini_retry(api_key, model, prompt, json_mode=True)
         try:
             plan = parse_plan_text(text)
+            _pfx = _branch_prefix_for(used)
+            _br = str(plan.get('branch') or '')
+            if _pfx != 'gemini' and _br.startswith('gemini/'):
+                plan['branch'] = _pfx + '/' + _br[len('gemini/'):]
         except ValueError:  # 형식이 틀리면 한 번 더 받는다
             text, used = call_gemini_retry(api_key, model, prompt, json_mode=True)
             plan = parse_plan_text(text)
+            _pfx = _branch_prefix_for(used)
+            _br = str(plan.get('branch') or '')
+            if _pfx != 'gemini' and _br.startswith('gemini/'):
+                plan['branch'] = _pfx + '/' + _br[len('gemini/'):]
         prs = list_prs_for_dedup(gh_token, repo_full_name) or []
         action, msg = gate_new_pr(request_text, plan, prs, comments)
         if action == "stop":
