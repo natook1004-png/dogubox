@@ -1,0 +1,45 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-fsc">
+<div class="cx-card">
+<div class="cx-grid">
+<div class="cx-f full"><label for="fsc-v">파일 크기 값</label><div class="cx-u"><input type="number" id="fsc-v" value="1" min="0" step="any" inputmode="decimal"><em>입력</em></div></div>
+<div class="cx-f"><label for="fsc-u">입력 단위</label><select id="fsc-u" class="cx-s"><option value="B">Byte (B)</option><option value="KB" selected>Kilobyte (KB / KiB)</option><option value="MB">Megabyte (MB / MiB)</option><option value="GB">Gigabyte (GB / GiB)</option><option value="TB">Terabyte (TB / TiB)</option></select></div>
+<div class="cx-f"><label for="fsc-b">단위 기준</label><select id="fsc-b" class="cx-s"><option value="1024" selected>1024 기준 (binary: 1KB = 1024B)</option><option value="1000">1000 기준 (decimal: 1KB = 1000B)</option></select></div>
+</div>
+</div>
+<div class="cx-res" id="fsc-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기·변환기</h2><nav class="cx-rel" aria-label="변환기">
+<a href="/unit-converter/">단위 변환</a><a href="/pyeong-calculator/">평수 계산기</a><a href="/percent-calculator/">퍼센트 계산기</a><a href="/char-count/">글자수 세기</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 변환하고 서버로 보내지 않습니다.</p></div>
+</div>
+<script>
+(function(){
+var C=window.DGC,$=C.$;
+function run(){
+var val=parseFloat($('fsc-v').value);
+var unit=$('fsc-u').value;
+var base=parseInt($('fsc-b').value,10);
+var box=$('fsc-o');
+if(isNaN(val)||val<0){
+box.innerHTML=C.note('올바른 파일 크기 숫자를 입력해 주세요.','bad');
+return;
+}
+var units=['B','KB','MB','GB','TB','PB'];
+var idx=units.indexOf(unit);
+if(idx===-1) idx=1;
+var bytes=val*Math.pow(base,idx);
+var rows=units.map(function(u,i){
+var res=bytes/Math.pow(base,i);
+var formatted=res>=1000000?res.toLocaleString('ko-KR',{maximumFractionDigits:2}):res.toLocaleString('ko-KR',{maximumFractionDigits:6});
+var isSelf=(u===unit);
+return [u+(base===1024&&i>0?' ('+u.replace('B','iB')+')':''),formatted+' '+u,isSelf];
+});
+var h='<div class="cx-bigs">'+C.big('입력 값',val.toLocaleString('ko-KR')+' '+unit,(base===1024?'2진법 (1024 기준)':'10진법 (1000 기준)'))+'</div>';
+h+=C.table(rows);
+box.innerHTML=h;
+C.copyBtn('fsc-o');
+}
+C.bindHash(['fsc-v','fsc-u','fsc-b'],run);
+})();
+</script>
