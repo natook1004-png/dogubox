@@ -1,0 +1,72 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-tc">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f full"><label for="tc-in">입력 텍스트</label><textarea id="tc-in" style="width:100%;height:140px;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-family:inherit;font-size:14px;resize:vertical;" placeholder="변환할 텍스트를 입력하세요 (예: Hello World, hello_world, hello-world)"></textarea></div>
+<div class="cx-f full"><span class="lb">변환 방식</span><div class="cx-seg" style="flex-wrap:wrap;gap:6px;">
+<label><input type="radio" name="tc-m" id="tc-m1" value="upper" checked>대문자 (UPPERCASE)</label>
+<label><input type="radio" name="tc-m" id="tc-m2" value="lower">소문자 (lowercase)</label>
+<label><input type="radio" name="tc-m" id="tc-m3" value="title">첫 글자 대문자 (Title Case)</label>
+<label><input type="radio" name="tc-m" id="tc-m4" value="camel">카멜 케이스 (camelCase)</label>
+<label><input type="radio" name="tc-m" id="tc-m5" value="snake">스네이크 케이스 (snake_case)</label>
+<label><input type="radio" name="tc-m" id="tc-m6" value="kebab">케밥 케이스 (kebab-case)</label>
+</div></div>
+</div></div>
+<div class="cx-res" id="tc-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 글쓰기·변환 도구</h2><nav class="cx-rel" aria-label="글쓰기·변환 도구">
+<a href="/char-count/">글자수 세기</a><a href="/text-converter/">텍스트 변환기</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 텍스트는 이 브라우저에서만 변환되며 서버로 전송되지 않습니다.</p></div>
+</div>
+<script>
+(function(){
+var C=window.DGC,$=C.$;
+function toTitleCase(str){
+  return str.replace(/\w\S*/g, function(txt){ return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase(); });
+}
+function toWords(str){
+  return str.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim().split(/\s+/);
+}
+function toCamelCase(str){
+  var words = toWords(str);
+  if(!words.length || !words[0]) return '';
+  return words[0].toLowerCase() + words.slice(1).map(function(w){
+    return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  }).join('');
+}
+function toSnakeCase(str){
+  var words = toWords(str);
+  return words.map(function(w){ return w.toLowerCase(); }).join('_');
+}
+function toKebabCase(str){
+  var words = toWords(str);
+  return words.map(function(w){ return w.toLowerCase(); }).join('-');
+}
+function run(){
+  var val = ($('tc-in').value || '');
+  var box = $('tc-o');
+  if(!val.trim()){
+    box.innerHTML = C.note('변환할 텍스트를 입력해 주세요.', 'bad');
+    return;
+  }
+  var mode = 'upper';
+  if($('tc-m2').checked) mode = 'lower';
+  else if($('tc-m3').checked) mode = 'title';
+  else if($('tc-m4').checked) mode = 'camel';
+  else if($('tc-m5').checked) mode = 'snake';
+  else if($('tc-m6').checked) mode = 'kebab';
+
+  var res = '';
+  if(mode === 'upper') res = val.toUpperCase();
+  else if(mode === 'lower') res = val.toLowerCase();
+  else if(mode === 'title') res = toTitleCase(val);
+  else if(mode === 'camel') res = toCamelCase(val);
+  else if(mode === 'snake') res = toSnakeCase(val);
+  else if(mode === 'kebab') res = toKebabCase(val);
+
+  var h = '<div class="cx-bigs">' + C.big('변환 결과', C.esc(res).replace(/\n/g, '<br>')) + '</div>';
+  box.innerHTML = h;
+  C.copyBtn('tc-o');
+}
+C.bindHash(['tc-in', 'tc-m1', 'tc-m2', 'tc-m3', 'tc-m4', 'tc-m5', 'tc-m6'], run);
+})();
+</script>
