@@ -1,0 +1,73 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<div class="cx" id="cx-qr">
+<div class="cx-card">
+  <div class="cx-grid">
+    <div class="cx-f full">
+      <label for="qr-file">QR 코드 이미지 선택 또는 카메라 촬영</label>
+      <div class="cx-u">
+        <input type="file" id="qr-file" accept="image/*" capture="environment" style="padding:8px;">
+      </div>
+      <small>카메라로 QR 코드를 촬영하거나 저장된 이미지 파일을 선택해 주세요.</small>
+    </div>
+  </div>
+</div>
+<div class="cx-res" id="qr-o" aria-live="polite"></div>
+<div class="cx-card">
+  <h2>함께 쓰는 도구</h2>
+  <nav class="cx-rel" aria-label="문서·이미지 도구">
+    <a href="/sign/">전자서명</a>
+    <a href="/dojang/">무료 도장</a>
+    <a href="/char-count/">글자수 세기</a>
+    <a href="/pdf-organize/">PDF 편집</a>
+  </nav>
+  <p class="cx-src">업로드하거나 촬영한 이미지는 서버로 전송되지 않고 브라우저 내부에서만 처리됩니다. 인식 결과는 참고용입니다.</p>
+</div>
+</div>
+<script>
+(function(){
+  var input = document.getElementById('qr-file');
+  var output = document.getElementById('qr-o');
+  if (!input || !output) return;
+
+  function renderResult(text) {
+    var isUrl = /^https?:\/\//i.test(text.trim());
+    var html = '<div class="cx-bigs">';
+    if (isUrl) {
+      html += '<div class="cx-b"><em>스캔 결과 (URL)</em><strong><a href="' + text + '" target="_blank" rel="noopener noreferrer" style="word-break:break-all;color:#1d4ed8;text-decoration:underline;">' + text + '</a></strong><span>링크를 클릭하면 해당 페이지로 이동합니다.</span></div>';
+    } else {
+      html += '<div class="cx-b"><em>스캔 결과 (텍스트)</em><strong style="word-break:break-all;font-size:1.1rem;">' + text + '</strong></div>';
+    }
+    html += '</div>';
+    output.innerHTML = html;
+  }
+
+  function decodeImage(img) {
+    if ('BarcodeDetector' in window) {
+      var detector = new BarcodeDetector({formats: ['qr_code']});
+      detector.detect(img).then(function(barcodes){
+        if (barcodes && barcodes.length > 0) {
+          renderResult(barcodes[0].rawValue);
+        } else {
+          output.innerHTML = '<div class="cx-note bad">이미지에서 QR 코드를 인식하지 못했습니다. 다른 사진을 시도해 보세요.</div>';
+        }
+      }).catch(function(err){
+        output.innerHTML = '<div class="cx-note bad">QR 코드 인식 중 오류가 발생했습니다: ' + (err.message || err) + '</div>';
+      });
+    } else {
+      output.innerHTML = '<div class="cx-note bad">현재 브라우저 환경에서는 자동 QR 스캔(BarcodeDetector)을 지원하지 않습니다. Chrome 또는 최신 모바일 브라우저를 권장합니다.</div>';
+    }
+  }
+
+  input.addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt) {
+      var img = new Image();
+      img.onload = function() { decodeImage(img); };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+})();
+</script>
