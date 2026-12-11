@@ -34,7 +34,7 @@ const ROUTER = {
     if (p.startsWith('/auth/') || p.startsWith('/api/user/')) return handleUser(request, env || {}, url);
     if (p.startsWith('/api/esign/')) return handleEsign(request, env || {}, url);
     if (p.startsWith('/api/att/')) return handleAttend(request, env || {}, url);
-    if (p === '/api/ev') return handleEv(request, env || {});
+    if (p === '/api/ev') return handleEv(request, env || {}, ctx);
     if (p === '/api/kw') return handleKw(request, env || {}, url);
     if (p === '/api/kw-week') return handleKwWeek(request, env || {}, url);
     if (p === '/api/kw-recent') return handleKwRecent(request, env || {}, url);
@@ -80,7 +80,20 @@ const ROUTER = {
     }
     if (p === '/favicon.svg' || p === '/favicon.ico') return new Response(FAV, {headers: {'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400'}});
     if (p === '/') { let hb = ''; try { hb = await blogHomeSection(env || {}); } catch (e) {} return new Response(PAGES['/'].replace('<!--BLOG_LATEST-->', () => hb), {headers: H}); }
-    if (PAGES[p]) return new Response(PAGES[p], {headers: H});
+    if (PAGES[p]) {
+      if (env && env.YH && ctx && request.method === 'GET') {
+        const ua = request.headers.get('user-agent') || '';
+        const slug = p.replace(/^\/|\/$/g, '');
+        if (slug && !slug.includes('/') && !/bot|crawl|spider|headless|lighthouse|pingdom|uptime/i.test(ua)) {
+          let optOut = false;
+          try { optOut = decideAnalyticsOptOut({cookieHeader: request.headers.get('cookie'), search: url.searchParams, ip: request.headers.get('cf-connecting-ip'), excludeIps: env.ANALYTICS_EXCLUDE_IPS}).suppress; } catch (x) {}
+          if (!optOut) {
+            ctx.waitUntil(env.YH.fetch('https://internal/internal/dogubox-usage', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({slug, event: 'view'})}).catch(() => null));
+          }
+        }
+      }
+      return new Response(PAGES[p], {headers: H});
+    }
     if (PAGES[p + '/']) return Response.redirect(o + p + '/', 301);
     return new Response(PAGES['/'].replace(/<main[^>]*>/, '$&<p style="max-width:960px;margin:0 auto 12px;color:#b42318">찾는 페이지가 없어 전체 도구 목록을 보여드립니다.</p>'), {status: 404, headers: {...H, 'cache-control': 'no-store'}});
   },
