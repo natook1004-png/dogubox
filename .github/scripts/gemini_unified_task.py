@@ -351,7 +351,7 @@ PR_PROMPT = (
     "명령: /gemini-pr\n"
     "이슈 요청을 실제 파일 변경으로 만드세요. 결과는 아래 형식의 JSON 하나만 출력합니다(설명 문장 금지).\n"
     '{"branch":"gemini/<짧은-영문-이름>","title":"<PR 제목>","body":"owner: gemini\\n\\n<무엇·왜·시험 방법·위험>",'
-    '"files":[{"path":"<저장소 기준 경로>","content":"<파일 전체 내용>"}]}\n'
+    '"files":[{"path":"<저장소 기준 경로>","content":"<파일 전체 내용>"} 또는 {"path":"<기존 파일 경로>","edits":[{"old":"<파일에 정확히 한 번 나오는 기존 문자열>","new":"<바꿀 문자열>"}]}]}\n'
     "규칙: 파일은 최대 10개, 각 파일은 '전체 내용'(일부 아님). 아래 [현재 파일]에 있는 파일을 고칠 때는 그 내용을 바탕으로 바꿀 부분만 바꾸세요. "
     ".github/·wrangler 설정·비밀값·키 파일은 건드리지 마세요(자동으로 거절됨). tis의 주문 경로·위험 한도는 금지. "
     "파일 경로·시험 결과를 지어내지 마세요. 실제 코드·기능 구현 없이 질문·확인 요청·'구현 안 함'만 적은 문서 PR은 절대 만들지 마세요. 구현할 수 없으면 files를 빈 배열([])로 두고 중단하세요.\n\n"
@@ -491,7 +491,7 @@ def run_gemini_pr(api_key, model, gh_token, repo_full_name, issue_number, issue_
     """/gemini-pr: 이슈 요청 → Gemini 계획(JSON) → 검사 → gemini/* 브랜치·PR. Merge는 하지 않는다."""
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from gemini_pr_apply import create_pr_from_plan, gate_new_pr, parse_plan_text, preflight_github_request
+    from gemini_pr_apply import create_pr_from_plan, expand_edits, gate_new_pr, parse_plan_text, preflight_github_request
 
     if is_pr:
         post_github_comment(gh_token, repo_full_name, issue_number,
@@ -522,6 +522,7 @@ def run_gemini_pr(api_key, model, gh_token, repo_full_name, issue_number, issue_
             if _pfx != 'gemini' and _br.startswith('gemini/'):
                 plan['branch'] = _pfx + '/' + _br[len('gemini/'):]
         prs = list_prs_for_dedup(gh_token, repo_full_name) or []
+        plan = expand_edits(plan)
         action, msg = gate_new_pr(request_text, plan, prs, comments)
         if action == "stop":
             if msg:
