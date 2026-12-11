@@ -17,3 +17,9 @@
 
 ## 공통 스킬 (2026-11-23)
 작업 전에 `.claude/skills/INDEX.md`에서 맞는 스킬을 찾아 읽습니다. AI끼리 일을 주고받을 때는 `.claude/skills/agent-handoff/SKILL.md` 형식을 씁니다. 원본은 younghak-ai 저장소 `skills/`이고 여기는 복사본입니다(여기서 고치지 말고 원본을 고친 뒤 다시 복사).
+
+## 큰 파일 규칙 (공통, 2026-12-11)
+- 90 KB(90,000 B) 넘는 파일에는 새 기능을 덧붙이지 않습니다. 새 기능·함수·상수는 새 모듈(`build_<영역>.py`(예: `build_kw.py`·`build_home.py`))에 만들고 큰 파일에는 import와 호출만 넣습니다.
+- `/gemini-pr` 계획이 90 KB 넘는 파일을 더 키우면 PR을 만들지 않습니다(`.github/scripts/large_file_guard.py`, 세 저장소 같은 사본 — 원본 younghak-ai).
+- 저장소 시험 `tests/test_large_files.py`이 모든 PR에서 크기를 잽니다. 90 KB를 넘는 파일, 이미 큰 파일은 `large-files.json` 상한(caps)을 넘으면 실패합니다. 상한은 이유 없이 올리지 않습니다.
+- 큰 파일 분리(모듈 나누기)는 Claude 담당입니다. 분리 전후 빌드·시험 결과가 같아야 합니다. 영학AI 큰 파일 신호도 Gemini가 아니라 Claude 업무로 갑니다.

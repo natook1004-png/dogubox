@@ -17,6 +17,7 @@ ERP_ONLY = {'attend'}
 TOOLS_ALL = tools
 tools = [t for t in tools if t['slug'] not in ERP_ONLY]
 C = site['color']
+from build_runtime import WORKER_TPL, HOME_KX_JS  # 2026-12-11 큰 파일 규칙: 런타임 JS 템플릿은 build_runtime.py
 from build_templates import (  # 2026-12-09 100KB 이하 유지: 변하지 않는 HTML·CSS·SVG 상수는 build_templates.py
     FAV, LOGO_SVG, CSS_TMPL, TOOL_FOOT, NAV_CSS, SEARCH_CSS,
     SEARCH_FORM, LEGAL, HEAD_ANALYTICS, _DOC, _IMG, _LOCK,
@@ -310,31 +311,6 @@ home_body = (HOME_CSS + '<link rel="stylesheet" href="__KXCSS__"><div class="hm"
     f'<div id="all"><h2 class="yh-cat" style="margin-top:0">카테고리별 전체 도구 <small>{len(tools)}개</small></h2><div class="yh-cards kx-cattiles">{CAT_TILES}</div>{sections}</div>'
     '</div></div>')
 home_body = kxsub(home_body)
-HOME_KX_JS = ('<script src="__KXJS__"></script><script>(function(){'
-  'var K=window.KX;if(!K)return;'
-  'var SK=new Array(6).join("<li class=hm-rsk aria-hidden=true></li>");'
-  'function sk(el){el.innerHTML=SK;}function err(el){el.innerHTML="<li class=hm-rerr>순위를 가져오지 못했습니다</li>";}'
-  'function empty(el){el.innerHTML="<li class=hm-rerr>집계된 키워드가 없습니다</li>";}'
-  'function mv(r){if(r.prevRank!=null&&r.prevRank===r.rank)return "순위 유지";return K.move(r);}'
-  'function mvy(r){return r.prevRank===undefined?"<span class=kx-flat title=\\"비교 기록 없음\\">·</span>":K.move(r);}'
-  'function rows(el,href,list,mf){if(!list.length){empty(el);return;}el.innerHTML=list.map(function(r){return "<li><a href=\\""+href(r)+"\\"><span class=n>"+r.rank+"</span><span class=kw>"+K.esc(r.kw)+"</span><span class=mv>"+mf(r)+"</span></a></li>";}).join("");}'
-  'var shC=document.getElementById("sh-c"),shO=document.getElementById("sh-o"),shM=document.getElementById("sh-m"),RC={},rp="d";'
-  'function drawSh(){var j=RC[shC.value];if(!j)return;var list=(j[K.PER[rp][0]]||[]).slice(0,5);rows(shO,function(r){return "/keyword/rank/?view=kw&q="+encodeURIComponent(r.kw);},list,mv);'
-  'shM.textContent=j.name+" · "+K.PER[rp][1]+" · 기준일 "+j.asOf;document.getElementById("sh-more").href="/keyword/rank/?cid="+shC.value+"&p="+rp;}'
-  'function loadSh(){if(RC[shC.value])return drawSh();sk(shO);fetch("/api/rank?cid="+encodeURIComponent(shC.value)).then(function(r){return r.json()}).then(function(j){if(j.state!=="OK"){err(shO);return;}RC[j.cid]=j;drawSh();}).catch(function(){err(shO);});}'
-  'shC.onchange=loadSh;[].forEach.call(document.querySelectorAll("#sh-p [data-r]"),function(b){b.onclick=function(){rp=b.getAttribute("data-r");[].forEach.call(document.querySelectorAll("#sh-p [data-r]"),function(x){x.setAttribute("aria-selected",x===b);});drawSh();};});'
-  'var ytC=document.getElementById("yt-c"),ytO=document.getElementById("yt-o"),ytM=document.getElementById("yt-m"),YC={};'
-  'function drawYt(){var j=YC[ytC.value];if(!j)return;var list=((j.all||{}).daily||[]).slice(0,5);rows(ytO,function(r){return "/realtime/youtube/?tab=kw&q="+encodeURIComponent(r.kw);},list,mvy);'
-  'ytM.textContent=j.name+" · 오늘 · 전체 · 기준 "+j.asOf;document.getElementById("yt-more").href="/realtime/youtube/?cat="+encodeURIComponent(ytC.value);}'
-  'function loadYt(){if(YC[ytC.value])return drawYt();sk(ytO);fetch("/api/yt-rank?cat="+encodeURIComponent(ytC.value)).then(function(r){return r.json()}).then(function(j){if(j.state!=="OK"){err(ytO);return;}YC[j.cat||ytC.value]=j;drawYt();}).catch(function(){err(ytO);});}'
-  'ytC.onchange=loadYt;'
-  'var blC=document.getElementById("bl-c"),blO=document.getElementById("bl-o"),blM=document.getElementById("bl-m"),BC={};'
-  'function drawBl(){var j=BC[blC.value];if(!j)return;var list=j.rows.slice(0,5);rows(blO,function(r){return "/keyword/?q="+encodeURIComponent(r.kw);},list,mv);'
-  'blM.textContent=j.name+" · 기회순 · 기준일 "+j.asOf+(j.prevAsOf?" (변동: "+j.prevAsOf+" 대비)":"");document.getElementById("bl-more").href="/keyword/blog-rank/?cat="+encodeURIComponent(blC.value);}'
-  'function loadBl(){if(BC[blC.value])return drawBl();sk(blO);fetch("/api/blog-rank?cat="+encodeURIComponent(blC.value)).then(function(r){return r.json()}).then(function(j){if(j.state!=="OK"){err(blO);return;}BC[j.cat]=j;drawBl();}).catch(function(){err(blO);});}'
-  'blC.onchange=loadBl;loadSh();loadYt();loadBl();'
-  'var a=K.cmp();document.getElementById("hc-n").textContent=a.length;if(a.length){document.getElementById("hc-box").hidden=false;document.getElementById("hc-l").innerHTML=a.map(function(k){return \'<span class="kx-chip"><a style="text-decoration:none;color:inherit" href="/keyword/?q=\'+encodeURIComponent(k)+\'">\'+K.esc(k)+"</a></span>"}).join("");}'
-  '})();</script>')
 HOME_KX_JS = kxsub(HOME_KX_JS)
 pages['/'] = page(H['title'], H['desc'], home_body, '/', kind='home', tail=HOME_JS + HOME_KX_JS)
 
@@ -737,100 +713,7 @@ for _ko in L10N_PATHS:
 SITEMAP_LANGS = [c for c, *_rest in LANGS]
 
 # worker.js
-worker = """// %s — 정적 페이지 Worker. 공개 페이지는 저장·로그 없음. 외부 호출은 /api/kw·cmp·img·rank(NAVER API HUB·검색광고 API, 캐시), /admin/(운영자 로그인 후 Cloudflare 통계), 블로그(cron·운영자 요청 때 Gemini·IndexNow, 글은 KV BLOG)뿐. build.py로 생성됨. 직접 수정하지 말 것.
-const PAGES = %s;
-const FAV = %s;
-const PRIMARY = %s;
-const ALIAS = %s;
-const VERIFY = %s;
-const ASSETS = %s;
-const BIN = %s;
-const LASTMOD = %s;
-const PAGE_LASTMOD = %s;
-const SITEMAP_ALT = %s;
-const SITEMAP_LANGS = %s;
-const LLMS_TXT = %s;
-const LLMS_FULL = %s;
-const REDIR = %s;
-const H = {'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin'};
-const ROUTER = {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    if (ALIAS.includes(url.hostname)) return Response.redirect('https://' + PRIMARY + url.pathname + url.search, 301);
-    const o = url.origin, p = url.pathname;
-    if (p === '/admin/ai' || p.startsWith('/admin/ai/')) return handleInternalAi(request, env || {}, url);
-    if (p === '/api/admin/ai' || p.startsWith('/api/admin/ai/')) return handleInternalAi(request, env || {}, url);
-    if (p === '/admin/qna' || p.startsWith('/admin/qna/')) return handleQnaAdmin(request, env || {}, url);
-    if (p === '/qna' || p.startsWith('/qna/')) return handleQna(request, env || {}, url, ctx);
-    if (p === '/admin' || p.startsWith('/admin/')) return handleAdmin(request, env || {}, url);
-    if (p.startsWith('/auth/') || p.startsWith('/api/user/')) return handleUser(request, env || {}, url);
-    if (p.startsWith('/api/esign/')) return handleEsign(request, env || {}, url);
-    if (p.startsWith('/api/att/')) return handleAttend(request, env || {}, url);
-    if (p === '/api/ev') return handleEv(request, env || {});
-    if (p === '/api/kw') return handleKw(request, env || {}, url);
-    if (p === '/api/kw-week') return handleKwWeek(request, env || {}, url);
-    if (p === '/api/kw-recent') return handleKwRecent(request, env || {}, url);
-    if (p === '/api/shop') return handleShop(request, env || {}, url);
-    if (p === '/api/cmp') return handleCmp(request, env || {}, url);
-    if (p === '/api/img') return handleImg(request, env || {}, url);
-    if (p === '/api/rank') return handleRank(request, env || {}, url);
-    if (p === '/api/blog-rank') return handleBlogRank(request, env || {}, url);
-    if (p === '/api/yt-rank') return handleYtRank(request, env || {}, url);
-    if (p === '/api/yt-kw') return handleYtKw(request, env || {}, url);
-    if (p === '/keyword-channels/' || p === '/keyword-channels') return Response.redirect('https://dogubox.kr/keyword/compare/', 301);
-    if (p === '/keyword/' || p === '/keyword' || p === '/realtime/keyword/' || p === '/realtime/shopping/') {
-      const q = url.searchParams.get('q'), shop = p === '/realtime/shopping/' || url.searchParams.get('m') === 'shop';
-      return Response.redirect('https://dogubox.kr' + (shop ? '/keyword/rank/' : '/keyword/blog-rank/') + '?view=kw' + (q ? '&q=' + encodeURIComponent(q) : '') + (url.searchParams.get('tab') ? '&tab=' + encodeURIComponent(url.searchParams.get('tab')) : ''), 301);
-    }
-    if (p === '/api/blog/ingest') return handleBlogIngest(request, env || {});
-    if (p === '/blog' || p.startsWith('/blog/')) return handleBlog(request, env || {}, url);
-    const idxKeyBody = indexnowKeyBody(env || {}, p);
-    if (idxKeyBody) return new Response(idxKeyBody, {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store'}});
-    if (p === '/ads.txt') return new Response('google.com, pub-5028864970655759, DIRECT, f08c47fec0942fa0', {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600'}});
-    if (p === '/llms.txt') return new Response(LLMS_TXT, {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600'}});
-    if (p === '/llms-full.txt') return new Response(LLMS_FULL, {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600'}});
-    if (ASSETS[p]) return new Response(ASSETS[p][1], {headers: {'content-type': ASSETS[p][0], 'cache-control': 'public, max-age=604800', 'x-content-type-options': 'nosniff'}});
-    if (REDIR[p]) return Response.redirect(o + REDIR[p][0], REDIR[p][1]);
-    if (BIN[p]) return new Response(Uint8Array.from(atob(BIN[p][1]), c => c.charCodeAt(0)), {headers: {'content-type': BIN[p][0], 'cache-control': 'public, max-age=86400'}});
-    if (VERIFY[p]) return new Response(VERIFY[p], {headers: {'content-type': 'text/html; charset=utf-8'}});
-    if (p === '/robots.txt') return new Response(robotsTxt('https://' + (PRIMARY || 'dogubox.kr')), {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600'}});
-    if (p === '/sitemap.xml' || /^\\/sitemap-\\d+\\.xml$/.test(p)) {
-      const entries = await collectIndexEntries(env || {});
-      const canon = 'https://' + (PRIMARY || 'dogubox.kr');
-      const doc = sitemapDocument(canon, entries);
-      let xml = '';
-      if (!doc.index) {
-        if (p !== '/sitemap.xml') return new Response('not found', {status: 404, headers: {'content-type': 'text/plain; charset=utf-8'}});
-        xml = doc.xml;
-      } else if (p === '/sitemap.xml') xml = doc.xml;
-      else {
-        const n = Number(p.slice(9, -4)) - 1;
-        xml = (doc.parts && doc.parts[n]) || '';
-        if (!xml) return new Response('not found', {status: 404, headers: {'content-type': 'text/plain; charset=utf-8'}});
-      }
-      return new Response(xml, {headers: {'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=300'}});
-    }
-    if (p === '/favicon.svg' || p === '/favicon.ico') return new Response(FAV, {headers: {'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400'}});
-    if (p === '/') { let hb = ''; try { hb = await blogHomeSection(env || {}); } catch (e) {} return new Response(PAGES['/'].replace('<!--BLOG_LATEST-->', () => hb), {headers: H}); }
-    if (PAGES[p]) return new Response(PAGES[p], {headers: H});
-    if (PAGES[p + '/']) return Response.redirect(o + p + '/', 301);
-    return new Response(PAGES['/'].replace(/<main[^>]*>/, '$&<p style="max-width:960px;margin:0 auto 12px;color:#b42318">찾는 페이지가 없어 전체 도구 목록을 보여드립니다.</p>'), {status: 404, headers: {...H, 'cache-control': 'no-store'}});
-  },
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil((async () => { if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 8) { try { await seoDaily(env || {}); } catch (e) {} } const r = await blogRun(env || {}, {}); try { const bg = await bgRun(env || {}, {}); if (bg && bg.state !== 'OFF') console.log('blogger', JSON.stringify(bg).slice(0, 300)); } catch (e) { console.log('blogger', String(e).slice(0, 160)); } try { const ix = await indexnowRun(env || {}, {cron: true}); console.log(ix && ix.text); } catch (e) { console.log('indexnow', String(e).slice(0, 160)); } try { await ytCron(env || {}); } catch (e) {} try { await qnaCron(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_CRON || '') === '1') await iaiScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_AI_HEALTH_CRON || '') === '1') await iaiHealthScheduled(env || {}); } catch (e) {} try { if (String((env || {}).ADMIN_WORKFLOWS || '') === '1') await iaiWorkflowsScheduled(env || {}); } catch (e) {} return r; })());
-  }
-};
-// workers.dev(미리보기·기본 주소)는 검색에 안 나오게: 모든 응답에 noindex
-export default {
-  async fetch(request, env, ctx) {
-    const res = await ROUTER.fetch(request, env, ctx);
-    const out = await applyAnalyticsOptOut(request, env, res);
-    if (!new URL(request.url).hostname.endsWith('.workers.dev')) return out;
-    const r = new Response(out.body, out); r.headers.set('x-robots-tag', 'noindex, nofollow'); return r;
-  },
-  scheduled(event, env, ctx) { return ROUTER.scheduled(event, env, ctx); }
-};
-""" % (site['name'], json.dumps(pages, ensure_ascii=False), json.dumps(FAV, ensure_ascii=False), json.dumps(site.get('primaryHost', '')), json.dumps(site.get('aliasHosts', [])), json.dumps(site.get('verifyFiles', {}), ensure_ascii=False), json.dumps(ASSETS, ensure_ascii=False), json.dumps(BIN), json.dumps(LASTMOD), json.dumps(PAGE_LASTMOD, ensure_ascii=False), json.dumps(SITEMAP_ALT, ensure_ascii=False), json.dumps(SITEMAP_LANGS, ensure_ascii=False), json.dumps(LLMS_TXT, ensure_ascii=False), json.dumps(LLMS_FULL, ensure_ascii=False), json.dumps(site.get('redirects', {})))
+worker = WORKER_TPL % (site['name'], json.dumps(pages, ensure_ascii=False), json.dumps(FAV, ensure_ascii=False), json.dumps(site.get('primaryHost', '')), json.dumps(site.get('aliasHosts', [])), json.dumps(site.get('verifyFiles', {}), ensure_ascii=False), json.dumps(ASSETS, ensure_ascii=False), json.dumps(BIN), json.dumps(LASTMOD), json.dumps(PAGE_LASTMOD, ensure_ascii=False), json.dumps(SITEMAP_ALT, ensure_ascii=False), json.dumps(SITEMAP_LANGS, ensure_ascii=False), json.dumps(LLMS_TXT, ensure_ascii=False), json.dumps(LLMS_FULL, ensure_ascii=False), json.dumps(site.get('redirects', {})))
 # 블로그(/blog/) 런타임 템플릿·도구 목록 (글은 Worker KV BLOG, 화면은 blog.js가 채움)
 BLOG_SHELL = page('@@T@@', '@@D@@', '@@B@@', '/blog/', kind='guide')
 QNA_SHELL = page('@@T@@', '@@D@@', '<link rel="stylesheet" href="' + KXCSS + '">@@B@@', '/qna/', kind='doc')

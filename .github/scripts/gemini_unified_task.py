@@ -5,6 +5,14 @@ import subprocess
 import urllib.error
 import urllib.request
 
+try:  # 큰 파일 공통 규칙 (large_file_guard.py, 세 저장소 같은 사본)
+    from large_file_guard import PROMPT_RULE as _LF_RULE, SPLIT_REQUEST_COMMENT as _LF_SPLIT_COMMENT
+    from large_file_guard import check_plan_sizes as _lf_check, is_split_request as _lf_is_split
+except Exception:  # 모듈이 없어도 기존 흐름은 그대로
+    _LF_RULE, _LF_SPLIT_COMMENT = "", ""
+    def _lf_check(plan, *a, **k): return None
+    def _lf_is_split(*a, **k): return False
+
 MAX_CONTEXT_CHARS = 24000
 
 
@@ -373,7 +381,7 @@ def build_pr_prompt(issue_number: int, issue_title: str, issue_body: str, guides
         + (f"[추가 지시]\n{extra[:1500]}\n" if extra else "")
         + ("\n[현재 파일]\n" + "\n\n".join(files_block) if files_block else "\n[현재 파일]\n(본문에서 찾은 기존 파일 없음)")
     )
-    return PR_PROMPT + ctx[:60000]
+    return PR_PROMPT + _LF_RULE + ctx[:60000]
 
 
 def post_github_comment(token: str, repo_full_name: str, issue_number: int, body: str) -> None:
@@ -497,6 +505,9 @@ def run_gemini_pr(api_key, model, gh_token, repo_full_name, issue_number, issue_
         post_github_comment(gh_token, repo_full_name, issue_number,
                             "`/gemini-pr` 은 이슈 댓글에서만 씁니다(PR 위에 또 PR을 만들지 않음). 이슈를 만들고 그 이슈에 댓글로 달아 주세요.")
         return
+    if _lf_is_split(issue_title, issue_body):  # 큰 파일 분리는 Claude 담당 (2026-12-11)
+        post_github_comment(gh_token, repo_full_name, issue_number, _LF_SPLIT_COMMENT)
+        return
     request_text = "\n".join([issue_title or "", issue_body or "", extra or ""])
     comments = list_issue_comments(gh_token, repo_full_name, issue_number) or []
     action, msg = preflight_github_request(request_text, comments)
@@ -529,6 +540,7 @@ def run_gemini_pr(api_key, model, gh_token, repo_full_name, issue_number, issue_
                 post_github_comment(gh_token, repo_full_name, issue_number, msg)
             print("건너뜀: 중복 PR 또는 .github 질문 PR", flush=True)
             return
+        _lf_check(expand_edits(plan))  # 90 KB 넘는 파일을 더 키우면 PR 안 만듦
         pr = create_pr_from_plan(plan, repo_full_name, gh_token)
         files = ", ".join(f.get("path", "") for f in (plan.get("files") or [])[:10])
         reply = (
