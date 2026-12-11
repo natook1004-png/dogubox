@@ -1,0 +1,180 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<style>
+.tx-type-btns{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tx-btn{flex:1;min-width:100px;padding:10px 12px;font-size:15px;font-weight:600;border:1px solid #d1d5db;border-radius:8px;background:#f9fafb;cursor:pointer;color:#374151;transition:all .15s}
+.tx-btn.active{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 1px 3px rgba(37,99,235,.3)}
+.tx-actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.tx-act-btn{padding:8px 14px;font-size:13px;font-weight:600;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer;color:#374151}
+.tx-act-btn:hover{background:#f3f4f6}
+@media print{
+  .yh-top,footer,.yh-bc,.yh-after,.cx-card:has(.cx-rel),.tx-actions,.tx-type-btns{display:none!important}
+  .cx-card{border:none!important;box-shadow:none!important;padding:0!important}
+  body{background:#fff;color:#000}
+}
+</style>
+<div class="cx" id="cx-tx">
+<div class="cx-card">
+  <div class="tx-type-btns" role="tablist" aria-label="세금 유형 선택">
+    <button type="button" class="tx-btn active" id="tab-income" onclick="setTaxType('income')">종합소득세</button>
+    <button type="button" class="tx-btn" id="tab-vat" onclick="setTaxType('vat')">부가가치세</button>
+    <button type="button" class="tx-btn" id="tab-corp" onclick="setTaxType('corp')">법인세</button>
+  </div>
+
+  <div class="cx-grid" id="form-income">
+    <div class="cx-f full"><label for="tx-inc-base">과세표준 (소득금액 - 소득공제)</label><div class="cx-u"><input type="text" id="tx-inc-base" data-money value="50,000,000"><em>원</em></div><small>총수입에서 필요경비와 각종 소득공제를 뺀 금액</small></div>
+  </div>
+
+  <div class="cx-grid" id="form-vat" style="display:none">
+    <div class="cx-f full"><span class="lb">입력 기준</span>
+      <div class="cx-seg">
+        <label><input type="radio" name="vat-mode" id="vat-m-supply" checked onchange="calcTax()">공급가액 (부가세 별도)</label>
+        <label><input type="radio" name="vat-mode" id="vat-m-total" onchange="calcTax()">공급대가 (부가세 포함 합계)</label>
+      </div>
+    </div>
+    <div class="cx-f full"><label for="tx-vat-amount">금액</label><div class="cx-u"><input type="text" id="tx-vat-amount" data-money value="10,000,000"><em>원</em></div></div>
+    <div class="cx-f"><label for="tx-vat-rate">부가가치세율</label><div class="cx-u"><input type="number" id="tx-vat-rate" value="10" min="0" max="100" step="1"><em>%</em></div><small>일반과세자 기준 10%</small></div>
+  </div>
+
+  <div class="cx-grid" id="form-corp" style="display:none">
+    <div class="cx-f full"><label for="tx-corp-base">과세표준 (사업연도 소득금액)</label><div class="cx-u"><input type="text" id="tx-corp-base" data-money value="200,000,000"><em>원</em></div><small>익금총액에서 손금총액 및 이월결손금 등을 뺀 과세표준</small></div>
+  </div>
+
+  <div class="tx-actions">
+    <button type="button" class="tx-act-btn" onclick="window.print()">🖨️ 결과 인쇄 / PDF 저장</button>
+  </div>
+</div>
+
+<div class="cx-res" id="tx-o" aria-live="polite"></div>
+
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/tax-calculator/">세금</a><a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/loan-interest/">대출이자</a><a href="/loan-repayment-plan/">상환 계획</a><a href="/savings-interest/">예적금 이자</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 브라우저에서만 계산되며 서버로 전송되지 않습니다. 세액공제·감면 및 개별 세법 규정에 따라 실제 납부세액과 다를 수 있으므로 참고용으로 활용하세요. 기준일 2026년.</p></div>
+</div>
+
+<script>
+var currentTaxType = 'income';
+function setTaxType(type){
+  currentTaxType = type;
+  document.getElementById('tab-income').classList.toggle('active', type === 'income');
+  document.getElementById('tab-vat').classList.toggle('active', type === 'vat');
+  document.getElementById('tab-corp').classList.toggle('active', type === 'corp');
+  document.getElementById('form-income').style.display = type === 'income' ? 'grid' : 'none';
+  document.getElementById('form-vat').style.display = type === 'vat' ? 'grid' : 'none';
+  document.getElementById('form-corp').style.display = type === 'corp' ? 'grid' : 'none';
+  calcTax();
+}
+
+function calcTax(){
+  var C = window.DGC, $ = C.$;
+  var box = $('tx-o');
+  if(!box) return;
+
+  if(currentTaxType === 'income'){
+    var base = C.n($('tx-inc-base').value);
+    if(!base){
+      box.innerHTML = C.note('과세표준 금액을 입력해 주세요.', 'bad');
+      return;
+    }
+    var rate = 0, prog = 0;
+    if(base <= 14000000){ rate = 6; prog = 0; }
+    else if(base <= 50000000){ rate = 15; prog = 1260000; }
+    else if(base <= 88000000){ rate = 24; prog = 5760000; }
+    else if(base <= 150000000){ rate = 35; prog = 15440000; }
+    else if(base <= 300000000){ rate = 38; prog = 19940000; }
+    else if(base <= 500000000){ rate = 40; prog = 25940000; }
+    else if(base <= 1000000000){ rate = 42; prog = 35940000; }
+    else { rate = 45; prog = 65940000; }
+
+    var calcTaxAmount = Math.max(0, Math.floor(base * (rate / 100) - prog));
+    var localTax = Math.floor(calcTaxAmount * 0.1);
+    var totalTax = calcTaxAmount + localTax;
+    var effectiveRate = base > 0 ? ((totalTax / base) * 100).toFixed(2) : '0.00';
+
+    var h = '<div class="cx-bigs">' +
+      C.big('총 세부담액(지방소득세 포함)', C.won(totalTax), '실효세율 약 ' + effectiveRate + '%') +
+      C.big('산출세액(소득세)', C.won(calcTaxAmount), '세율 ' + rate + '% (누진공제 ' + prog.toLocaleString() + '원)') +
+      '</div>';
+    h += C.table([
+      ['과세표준', C.won(base)],
+      ['적용 기본세율', rate + '%'],
+      ['누진공제액', C.won(prog)],
+      ['소득세 산출세액', C.won(calcTaxAmount)],
+      ['지방소득세 (10%)', C.won(localTax)],
+      ['최종 납부예상세액', C.won(totalTax), true]
+    ]);
+    h += C.note('소득세법 제55조 누진세율 기준입니다. 세액공제(근로소득세액공제·자녀세액공제 등) 및 세액감면은 반영되지 않은 산출세액입니다.');
+    box.innerHTML = h;
+    C.copyBtn('tx-o');
+  } else if(currentTaxType === 'vat'){
+    var amt = C.n($('tx-vat-amount').value);
+    var vrate = parseFloat($('tx-vat-rate').value) || 10;
+    if(!amt){
+      box.innerHTML = C.note('금액을 입력해 주세요.', 'bad');
+      return;
+    }
+    var isTotal = $('vat-m-total').checked;
+    var supply = 0, vat = 0, total = 0;
+    if(isTotal){
+      total = amt;
+      supply = Math.round(total / (1 + (vrate / 100)));
+      vat = total - supply;
+    } else {
+      supply = amt;
+      vat = Math.round(supply * (vrate / 100));
+      total = supply + vat;
+    }
+    var h = '<div class="cx-bigs">' +
+      C.big('부가가치세액', C.won(vat), '세율 ' + vrate + '%') +
+      C.big('합계금액(공급대가)', C.won(total), '공급가액 ' + C.won(supply)) +
+      '</div>';
+    h += C.table([
+      ['공급가액 (공급가)', C.won(supply)],
+      ['부가가치세 (VAT)', C.won(vat), true],
+      ['공급대가 (합계금액)', C.won(total), true]
+    ]);
+    h += C.note('부가가치세 일반과세자 기본 10% 기준 계산 결과입니다. 간이과세자는 업종별 부가가치율에 따라 달라질 수 있습니다.');
+    box.innerHTML = h;
+    C.copyBtn('tx-o');
+  } else if(currentTaxType === 'corp'){
+    var cbase = C.n($('tx-corp-base').value);
+    if(!cbase){
+      box.innerHTML = C.note('과세표준 금액을 입력해 주세요.', 'bad');
+      return;
+    }
+    var crate = 0, cprog = 0;
+    if(cbase <= 200000000){ crate = 9; cprog = 0; }
+    else if(cbase <= 20000000000){ crate = 19; cprog = 20000000; }
+    else if(cbase <= 300000000000){ crate = 21; cprog = 420000000; }
+    else { crate = 24; cprog = 9420000000; }
+
+    var corpTax = Math.max(0, Math.floor(cbase * (crate / 100) - cprog));
+    var corpLocalTax = Math.floor(corpTax * 0.1);
+    var totalCorpTax = corpTax + corpLocalTax;
+    var effCorpRate = cbase > 0 ? ((totalCorpTax / cbase) * 100).toFixed(2) : '0.00';
+
+    var h = '<div class="cx-bigs">' +
+      C.big('총 법인세 부담액', C.won(totalCorpTax), '실효세율 약 ' + effCorpRate + '%') +
+      C.big('산출세액(법인세)', C.won(corpTax), '세율 ' + crate + '% (누진공제 ' + cprog.toLocaleString() + '원)') +
+      '</div>';
+    h += C.table([
+      ['법인세 과세표준', C.won(cbase)],
+      ['적용 세율', crate + '%'],
+      ['누진공제액', C.won(cprog)],
+      ['법인세 산출세액', C.won(corpTax)],
+      ['법인지방소득세 (10%)', C.won(corpLocalTax)],
+      ['총 납부세액', C.won(totalCorpTax), true]
+    ]);
+    h += C.note('법인세법 기본 누진세율(2억 이하 9%, 200억 이하 19%, 3000억 이하 21%, 초과 24%) 기준입니다.');
+    box.innerHTML = h;
+    C.copyBtn('tx-o');
+  }
+}
+
+(function(){
+  var C = window.DGC, $ = C.$;
+  C.moneyInputs($('cx-tx'));
+  C.bindHash(['tx-inc-base','tx-vat-amount','tx-vat-rate','tx-corp-base'], calcTax);
+  calcTax();
+})();
+</script>
