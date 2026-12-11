@@ -1,0 +1,112 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-cd">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f full"><label for="cd-p">예치 금액</label><div class="cx-u"><input type="text" id="cd-p" data-money value="10,000,000"><em>원</em></div></div>
+<div class="cx-f full"><span class="lb">과세 구분</span><div class="cx-seg"><label><input type="radio" name="cd-tax" id="cd-t1" checked>일반과세 (15.4%)</label><label><input type="radio" name="cd-tax" id="cd-t2">비과세 (0%)</label><label><input type="radio" name="cd-tax" id="cd-t3">세금우대 (9.5%)</label></div></div>
+</div></div>
+
+<div class="cx-card">
+<h2 style="font-size:16px;margin-bottom:12px">은행별 CD·예금 상품 등록</h2>
+<div id="cd-list"></div>
+<div style="margin-top:12px"><button type="button" class="cx-btn" id="cd-add">+ 은행 상품 추가</button></div>
+</div>
+
+<div class="cx-res" id="cd-o" aria-live="polite"></div>
+
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/tax-calculator/">세금</a><a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/loan-interest/">대출이자</a><a href="/savings-interest/">예적금 이자</a><a href="/cd-interest/">CD 예금 금리 비교</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 단리 기준으로 이자를 계산하며 세후 수령액은 실제 금융기관의 일할 계산 및 세법 기준에 따라 다를 수 있습니다.</p></div>
+</div>
+<script>
+(function(){
+var C=window.DGC,$=C me||C.$;
+C.moneyInputs($('cx-cd'));
+
+var items=[
+  {bank:'A은행 CD예금', months:6, rate:3.8},
+  {bank:'B은행 정기예금', months:12, rate:4.2},
+  {bank:'C은행 CD예금', months:12, rate:4.0}
+];
+
+function renderInputs(){
+  var box=$('cd-list');
+  box.innerHTML=items.map(function(it, idx){
+    return '<div class="cx-grid" style="align-items:center;padding:8px 0;border-bottom:1px solid #eee">'+
+      '<div class="cx-f"><label>은행/상품명</label><input type="text" data-idx="'+idx+'" class="cd-bank" value="'+C.esc(it.bank)+'"></div>'+
+      '<div class="cx-f"><label>예치 기간(개월)</label><div class="cx-u"><input type="number" min="1" max="120" data-idx="'+idx+'" class="cd-m" value="'+it.months+'"><em>개월</em></div></div>'+
+      '<div class="cx-f"><label>연 금리</label><div class="cx-u"><input type="number" min="0" max="30" step="0.01" data-idx="'+idx+'" class="cd-r" value="'+it.rate+'"><em>%</em></div></div>'+
+      '<div class="cx-f" style="display:flex;align-items:flex-end">'+(items.length>1?'<button type="button" class="cd-del" data-idx="'+idx+'" style="background:#fee2e2;color:#dc2626;border:none;padding:6px 12px;border-radius:4px;cursor:pointer">삭제</button>':'')+'</div>'+
+    '</div>';
+  }).join('');
+  bindEvents();
+  run();
+}
+
+function bindEvents(){
+  var banks=document.querySelectorAll('.cd-bank');
+  var ms=document.querySelectorAll('.cd-m');
+  var rs=document.querySelectorAll('.cd-r');
+  var dels=document.querySelectorAll('.cd-del');
+
+  banks.forEach(function(el){ el.oninput=function(e){ items[e.target.dataset.idx].bank=e.target.value; run(); }; });
+  ms.forEach(function(el){ el.oninput=function(e){ items[e.target.dataset.idx].months=parseFloat(e.target.value)||0; run(); }; });
+  rs.forEach(function(el){ el.oninput=function(e){ items[e.target.dataset.idx].rate=parseFloat(e.target.value)||0; run(); }; });
+  dels.forEach(function(el){ el.onclick=function(e){ items.splice(e.target.dataset.idx,1); renderInputs(); }; });
+}
+
+$('cd-add').onclick=function(){
+  items.push({bank:'새 은행 CD', months:12, rate:3.5});
+  renderInputs();
+};
+
+function run(){
+  var P=C.n($('cd-p').value), box=$('cd-o');
+  if(!P){box.innerHTML=C.note('예치 금액을 입력해 주세요.','bad');return;}
+  var taxRate=$('cd-t2').checked?0:$('cd-t3').checked?0.095:0.154;
+
+  var calcData=items.map(function(it){
+    var m=it.months||0, r=it.rate||0;
+    var preTaxInterest=Math.floor(P*(r/100)*(m/12));
+    var tax=Math.floor(preTaxInterest*taxRate);
+    var postTaxInterest=preTaxInterest-tax;
+    var finalAmount=P+postTaxInterest;
+    return {
+      bank: it.bank||'미정',
+      months: m,
+      rate: r,
+      preTax: preTaxInterest,
+      postTax: postTaxInterest,
+      finalAmount: finalAmount
+    };
+  });
+
+  var maxPostTax=-1;
+  calcData.forEach(function(d){ if(d.postTax>maxPostTax) maxPostTax=d.postTax; });
+
+  var rows=calcData.map(function(d){
+    var isBest=d.postTax===maxPostTax && maxPostTax>0;
+    var bestTag=isBest?' <span style="background:#dcfce7;color:#15803d;padding:2px 6px;border-radius:4px;font-size:12px;font-weight:bold">최고 수익</span>':'';
+    return [
+      d.bank + bestTag,
+      d.months+'개월',
+      d.rate+'%',
+      C.won(d.preTax),
+      C.won(d.postTax),
+      C.won(d.finalAmount)
+    ];
+  });
+
+  var h=C.table([['상품수', items.length+'개', false],['과세율', (taxRate*100).toFixed(1)+'%', false]]);
+  h+='<table class="cx-t" style="font-size:13px;margin-top:12px"><thead><tr><th>은행/상품</th><th>기간</th><th>금리</th><th>세전이율</th><th>세후이자</th><th>최종수령액</th></tr></thead><tbody>'+
+    rows.map(function(r){
+      return '<tr><th style="width:auto">'+r[0]+'</th><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td><b>'+r[4]+'</b></td><td>'+r[5]+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  h+=C.note('세후 이자가 가장 높은 상품이 녹색 태그로 표시됩니다.');
+  box.innerHTML=h;
+}
+
+C.bindHash(['cd-p','cd-t1','cd-t2','cd-t3'], run);
+renderInputs();
+})();
+</script>
