@@ -50,3 +50,9 @@ Gemini는 검토뿐 아니라 **구현**도 합니다. 아래 순서를 지킵�
 ## 블로그 초안 (2026-11-28)
 - 도구박스 블로그 글은 `docs/blog-drafts/YYYY-MM-DD-<slug>.json` 으로 씁니다(형식·통과 기준: `docs/blog-drafts/README.md`). HTML 초안은 꾸밈이 버려지고 검사에서 자주 떨어집니다.
 - Merge 되면 자동 등록되지만, 매일 AI 글과 같은 품질 검사(1,500자·섹션 4·FAQ 3·공식 출처·점수 80)를 통과해야 공개됩니다.
+
+## 큰 파일 규칙 (공통, 2026-12-11)
+- 90 KB(90,000 B) 넘는 파일에는 새 기능을 덧붙이지 않습니다. 새 기능·함수·상수는 새 모듈(`build_<영역>.py`(예: `build_kw.py`·`build_home.py`))에 만들고 큰 파일에는 import와 호출만 넣습니다.
+- `/gemini-pr` 계획이 90 KB 넘는 파일을 더 키우면 PR을 만들지 않습니다(`.github/scripts/large_file_guard.py`, 세 저장소 같은 사본 — 원본 younghak-ai).
+- 저장소 시험 `tests/test_large_files.py`이 모든 PR에서 크기를 잽니다. 90 KB를 넘는 파일, 이미 큰 파일은 `large-files.json` 상한(caps)을 넘으면 실패합니다. 상한은 이유 없이 올리지 않습니다.
+- 큰 파일 분리(모듈 나누기)는 Claude 담당입니다. 분리 전후 빌드·시험 결과가 같아야 합니다. 영학AI 큰 파일 신호도 Gemini가 아니라 Claude 업무로 갑니다.

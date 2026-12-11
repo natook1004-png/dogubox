@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/scripts/gemini_pr_apply.py'
       - '.github/scripts/gemini_unified_task.py'
+      - '.github/scripts/large_file_guard.py'
+      - 'tests/large_file_guard.test.py'
       - '.github/workflows/gemini-unified.yml'
       - 'tests/gemini_pr_apply.test.py'
 
@@ -22,3 +24,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 tests/gemini_pr_apply.test.py
+      - run: python3 tests/large_file_guard.test.py
