@@ -1,0 +1,37 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-tip">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f"><label for="tip-p">결제 금액</label><div class="cx-u"><input type="text" id="tip-p" data-money value="50,000"><em>원</em></div></div>
+<div class="cx-f"><label for="tip-r">팁 비율</label><div class="cx-u"><input type="number" id="tip-r" min="0" max="100" step="0.5" value="15" inputmode="decimal"><em>%</em></div></div>
+<div class="cx-f"><label for="tip-n">인원수 (더치페이)</label><div class="cx-u"><input type="number" id="tip-n" min="1" max="100" value="1" inputmode="numeric"><em>명</em></div></div>
+<div class="cx-f full"><span class="lb">자주 쓰는 팁 비율</span><div class="cx-seg"><label><input type="radio" name="tip-pr" id="tip-pr1" value="10">10%</label><label><input type="radio" name="tip-pr" id="tip-pr2" value="15" checked>15%</label><label><input type="radio" name="tip-pr" id="tip-pr3" value="18">18%</label><label><input type="radio" name="tip-pr" id="tip-pr4" value="20">20%</label></div></div>
+</div></div>
+<div class="cx-res" id="tip-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/tip-calculator/">팁 계산기</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용입니다.</p></div>
+</div>
+<script>
+(function(){
+var C=window.DGC,$=C.$;C.moneyInputs($('cx-tip'));
+function run(){
+var P=C.n($('tip-p').value),box=$('tip-o');if(!P){box.innerHTML=C.note('결제 금액을 넣어 주세요.','bad');return;}
+var r=parseFloat($('tip-r').value)||0;
+var n=parseInt($('tip-n').value,10)||1;if(n<1)n=1;
+var tipAmt=Math.round(P*(r/100));
+var totalAmt=P+tipAmt;
+var perPersonTotal=Math.round(totalAmt/n);
+var perPersonTip=Math.round(tipAmt/n);
+var h='<div class="cx-bigs">'+C.big('총 팁 금액',C.won(tipAmt),'비율 '+r+'%')+C.big('총 결제 금액',C.won(totalAmt),'원금 '+C.won(P)+' + 팁 '+C.won(tipAmt))+(n>1?C.big('1인당 부담금',C.won(perPersonTotal),'총 '+n+'명 분할'):'')+'</div>';
+var rows=[['기본 결제 금액',C.won(P)],['팁 비율',r+'%'],['팁 금액',C.won(tipAmt)],['총 합계 금액',C.won(totalAmt)]];
+if(n>1){rows.push(['1인당 결제 금액',C.won(perPersonTotal)]);rows.push(['1인당 팁 금액',C.won(perPersonTip)]);}
+h+=C.table(rows);
+h+=C.note('식당 이용 시 또는 해외 여행 중 팁 계산과 N분의 1 더치페이 금액을 계산할 때 활용하세요.');
+box.innerHTML=h;C.copyBtn('tip-o');}
+['tip-pr1','tip-pr2','tip-pr3','tip-pr4'].forEach(function(id){
+var el=$(id);if(el){el.addEventListener('change',function(){if(this.checked){$('tip-r').value=this.value;run();}});}
+});
+C.bindHash(['tip-p','tip-r','tip-n','tip-pr1','tip-pr2','tip-pr3','tip-pr4'],run);
+})();
+</script>
