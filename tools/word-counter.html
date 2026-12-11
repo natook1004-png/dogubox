@@ -1,0 +1,288 @@
+<style>
+.wc-wrap { max-width: 900px; margin: 0 auto; }
+.wc-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.wc-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wc-btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; font-size: 13px; font-weight: 500; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; color: #374151; cursor: pointer; transition: all .15s ease; text-decoration: none; }
+.wc-btn:hover { background: #f3f4f6; border-color: #9ca3af; }
+.wc-btn.primary { background: #d0281c; border-color: #d0281c; color: #fff; }
+.wc-btn.primary:hover { background: #b91c1c; border-color: #b91c1c; }
+.wc-file-label { position: relative; overflow: hidden; }
+.wc-file-label input[type="file"] { position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.wc-text-area { width: 100%; min-height: 240px; max-height: 600px; padding: 14px; font-size: 15px; line-height: 1.6; border: 1px solid #d1d5db; border-radius: 8px; resize: vertical; box-sizing: border-box; font-family: inherit; color: #111827; background: #fff; transition: border-color .15s; }
+.wc-text-area:focus { outline: none; border-color: #d0281c; box-shadow: 0 0 0 3px rgba(208, 40, 28, 0.1); }
+.wc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 16px 0; }
+.wc-stat { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 10px; text-align: center; }
+.wc-stat-val { font-size: 24px; font-weight: 700; color: #111827; line-height: 1.2; }
+.wc-stat-lbl { font-size: 12px; color: #6b7280; margin-top: 4px; }
+.wc-stat.highlight { background: #fef2f2; border-color: #fecaca; }
+.wc-stat.highlight .wc-stat-val { color: #d0281c; }
+.wc-subgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+@media (max-width: 640px) { .wc-subgrid { grid-template-columns: 1fr; } }
+.wc-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; }
+.wc-box h3 { font-size: 14px; font-weight: 600; margin: 0 0 10px 0; color: #374151; display: flex; justify-content: space-between; align-items: center; }
+.wc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.wc-table th, .wc-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid #f3f4f6; }
+.wc-table th { color: #6b7280; font-weight: 500; font-size: 12px; }
+.wc-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.wc-bar-wrap { display: flex; align-items: center; gap: 6px; }
+.wc-mini-bar { height: 6px; background: #e5e7eb; border-radius: 3px; flex: 1; overflow: hidden; }
+.wc-mini-fill { height: 100%; background: #d0281c; border-radius: 3px; }
+.wc-notice { font-size: 12px; color: #6b7280; margin-top: 10px; text-align: right; }
+</style>
+
+<div class="wc-wrap">
+  <div class="wc-bar">
+    <div class="wc-actions">
+      <label class="wc-btn wc-file-label">
+        <span>📁 파일 불러오기 (.txt, .md)</span>
+        <input type="file" id="wc-file" accept=".txt,.md,.text,.markdown,.json,.csv,.log">
+      </label>
+      <button type="button" class="wc-btn" id="wc-sample">예시 문장 넣기</button>
+      <button type="button" class="wc-btn" id="wc-copy">텍스트 복사</button>
+      <button type="button" class="wc-btn" id="wc-clear">지우기</button>
+    </div>
+    <div id="wc-msg" style="font-size:12px; color:#059669; font-weight:500;"></div>
+  </div>
+
+  <textarea id="wc-input" class="wc-text-area" placeholder="여기에 텍스트를 입력하거나 파일을 불러오세요..."></textarea>
+
+  <div class="wc-grid">
+    <div class="wc-stat highlight">
+      <div class="wc-stat-val" id="wc-words">0</div>
+      <div class="wc-stat-lbl">단어 수 (어절)</div>
+    </div>
+    <div class="wc-stat">
+      <div class="wc-stat-val" id="wc-chars-no-space">0</div>
+      <div class="wc-stat-lbl">글자 수 (공백 제외)</div>
+    </div>
+    <div class="wc-stat">
+      <div class="wc-stat-val" id="wc-chars-with-space">0</div>
+      <div class="wc-stat-lbl">글자 수 (공백 포함)</div>
+    </div>
+    <div class="wc-stat">
+      <div class="wc-stat-val" id="wc-sentences">0</div>
+      <div class="wc-stat-lbl">문장 수</div>
+    </div>
+    <div class="wc-stat">
+      <div class="wc-stat-val" id="wc-paragraphs">0</div>
+      <div class="wc-stat-lbl">문단 수</div>
+    </div>
+  </div>
+
+  <div class="wc-subgrid">
+    <div class="wc-box">
+      <h3>소요 시간 예상</h3>
+      <table class="wc-table">
+        <tbody>
+          <tr>
+            <td>묵독 (눈으로 읽기)</td>
+            <td class="num"><strong id="wc-reading-time">0초</strong> <span style="font-size:11px; color:#9ca3af;">(분당 200단어/500자)</span></td>
+          </tr>
+          <tr>
+            <td>낭독 (스피치·발표)</td>
+            <td class="num"><strong id="wc-speaking-time">0초</strong> <span style="font-size:11px; color:#9ca3af;">(분당 130단어/300자)</span></td>
+          </tr>
+          <tr>
+            <td>바이트 수 (UTF-8)</td>
+            <td class="num"><strong id="wc-bytes">0</strong> Byte</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="wc-box">
+      <h3>자주 쓰인 단어 TOP 5</h3>
+      <table class="wc-table" id="wc-density-table">
+        <thead>
+          <tr>
+            <th>단어</th>
+            <th style="width:100px;">비율</th>
+            <th class="num" style="width:50px;">빈도</th>
+          </tr>
+        </thead>
+        <tbody id="wc-density-body">
+          <tr><td colspan="3" style="text-align:center; color:#9ca3af;">입력된 단어가 없습니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="wc-notice">
+    * 모든 계산은 브라우저 안에서만 처리되며 입력한 텍스트나 파일은 서버로 전송되지 않습니다.
+  </div>
+</div>
+
+<script>
+(function(){
+  var ta = document.getElementById('wc-input');
+  var elWords = document.getElementById('wc-words');
+  var elCharsNo = document.getElementById('wc-chars-no-space');
+  var elCharsWith = document.getElementById('wc-chars-with-space');
+  var elSentences = document.getElementById('wc-sentences');
+  var elParagraphs = document.getElementById('wc-paragraphs');
+  var elReadTime = document.getElementById('wc-reading-time');
+  var elSpeakTime = document.getElementById('wc-speaking-time');
+  var elBytes = document.getElementById('wc-bytes');
+  var densityBody = document.getElementById('wc-density-body');
+  var fileInput = document.getElementById('wc-file');
+  var msgEl = document.getElementById('wc-msg');
+
+  function showMsg(text) {
+    msgEl.textContent = text;
+    setTimeout(function(){ if (msgEl.textContent === text) msgEl.textContent = ''; }, 2500);
+  }
+
+  function formatTime(seconds) {
+    if (seconds <= 0) return '0초';
+    var m = Math.floor(seconds / 60);
+    var s = Math.round(seconds % 60);
+    if (m === 0) return s + '초';
+    if (s === 0) return m + '분';
+    return m + '분 ' + s + '초';
+  }
+
+  function calcBytes(str) {
+    var bytes = 0;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c <= 0x7f) bytes += 1;
+      else if (c <= 0x7ff) bytes += 2;
+      else if (c >= 0xd800 && c <= 0xdbff) { bytes += 4; i++; }
+      else bytes += 3;
+    }
+    return bytes;
+  }
+
+  function analyze() {
+    var text = ta.value;
+    // 저장
+    try { localStorage.setItem('dg_word_counter_text', text); } catch(e){}
+
+    var charsWith = text.length;
+    var charsNo = text.replace(/\s/g, '').length;
+    elCharsWith.textContent = charsWith.toLocaleString();
+    elCharsNo.textContent = charsNo.toLocaleString();
+
+    // 단어 추출 (한글, 영숫자, 하이픈 등 연속된 어절/단어)
+    var wordMatches = text.trim().match(/[\w\uac00-\ud7a3\u4e00-\u9fa5'-]+/g) || [];
+    var wordCount = text.trim() === '' ? 0 : wordMatches.length;
+    elWords.textContent = wordCount.toLocaleString();
+
+    // 문장 수 (. ! ? 또는 개행 기준)
+    var sentMatches = text.trim().split(/[.!?]+[\s$]|\n+/).filter(function(s){ return s.trim().length > 0; });
+    var sentCount = text.trim() === '' ? 0 : sentMatches.length;
+    elSentences.textContent = sentCount.toLocaleString();
+
+    // 문단 수 (줄바꿈 1개 이상 기준)
+    var paraMatches = text.split(/\n+/).filter(function(p){ return p.trim().length > 0; });
+    var paraCount = text.trim() === '' ? 0 : paraMatches.length;
+    elParagraphs.textContent = paraCount.toLocaleString();
+
+    // 바이트 수
+    elBytes.textContent = calcBytes(text).toLocaleString();
+
+    // 소요 시간: 한국어(글자수 기반)와 영어(단어수 기반) 종합 추정
+    // 읽기: 약 200단어/분 (한국어 500자/분)
+    // 말하기: 약 130단어/분 (한국어 300자/분)
+    var readSec = charsNo > 0 ? Math.max((charsNo / 500) * 60, (wordCount / 200) * 60) : 0;
+    var speakSec = charsNo > 0 ? Math.max((charsNo / 300) * 60, (wordCount / 130) * 60) : 0;
+    elReadTime.textContent = formatTime(readSec);
+    elSpeakTime.textContent = formatTime(speakSec);
+
+    // 빈출 단어 TOP 5 (2글자 이상 단어)
+    if (wordCount === 0) {
+      densityBody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#9ca3af;">입력된 단어가 없습니다.</td></tr>';
+      return;
+    }
+
+    var freq = {};
+    for (var i = 0; i < wordMatches.length; i++) {
+      var w = wordMatches[i].toLowerCase();
+      if (w.length < 2) continue;
+      freq[w] = (freq[w] || 0) + 1;
+    }
+
+    var sorted = Object.keys(freq).map(function(k){ return { word: k, count: freq[k] }; });
+    sorted.sort(function(a, b){ return b.count - a.count; });
+    var top5 = sorted.slice(0, 5);
+
+    if (top5.length === 0) {
+      densityBody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#9ca3af;">2글자 이상의 단어가 없습니다.</td></tr>';
+      return;
+    }
+
+    var maxCount = top5[0].count;
+    var html = '';
+    for (var j = 0; j < top5.length; j++) {
+      var item = top5[j];
+      var pct = Math.round((item.count / wordCount) * 100);
+      var barPct = Math.round((item.count / maxCount) * 100);
+      var escWord = item.word.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      html += '<tr>' +
+        '<td><strong>' + escWord + '</strong></td>' +
+        '<td><div class="wc-bar-wrap"><div class="wc-mini-bar"><div class="wc-mini-fill" style="width:' + barPct + '%"></div></div><span style="font-size:11px; color:#6b7280; min-width:28px;">' + pct + '%</span></div></td>' +
+        '<td class="num">' + item.count + '</td>' +
+        '</tr>';
+    }
+    densityBody.innerHTML = html;
+  }
+
+  ta.addEventListener('input', analyze);
+
+  // 파일 읽기
+  fileInput.addEventListener('change', function(e){
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt){
+      ta.value = evt.target.result;
+      analyze();
+      showMsg('파일을 불러왔습니다.');
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  // 예시 문장
+  document.getElementById('wc-sample').addEventListener('click', function(){
+    ta.value = '도구박스는 가입 없이 브라우저에서 바로 사용하는 무료 웹 도구 모음입니다.\n' +
+      'PDF 합치기, 용량 줄이기, 이미지 변환, 전자서명 만들기 등 다양한 도구를 제공합니다.\n\n' +
+      '모든 파일과 입력한 데이터는 서버로 전송되지 않고 브라우저 안에서만 안전하게 처리됩니다.\n' +
+      '빠르고 간편하게 원하는 작업을 완료해 보세요!';
+    analyze();
+    showMsg('예시 문장을 입력했습니다.');
+  });
+
+  // 복사
+  document.getElementById('wc-copy').addEventListener('click', function(){
+    if (!ta.value) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(function(){
+        showMsg('텍스트가 복사되었습니다.');
+      });
+    } else {
+      ta.select();
+      document.execCommand('copy');
+      showMsg('텍스트가 복사되었습니다.');
+    }
+  });
+
+  // 지우기
+  document.getElementById('wc-clear').addEventListener('click', function(){
+    if (!ta.value || confirm('작성 중인 텍스트를 모두 지우시겠습니까?')) {
+      ta.value = '';
+      analyze();
+      try { localStorage.removeItem('dg_word_counter_text'); } catch(e){}
+      showMsg('내용을 모두 지웠습니다.');
+    }
+  });
+
+  // 복원
+  try {
+    var saved = localStorage.getItem('dg_word_counter_text');
+    if (saved) {
+      ta.value = saved;
+    }
+  } catch(e){}
+  analyze();
+})();
+</script>
