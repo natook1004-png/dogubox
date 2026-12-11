@@ -2181,6 +2181,34 @@
 "수정"
 ]
 },
+"278": {
+"files": 5,
+"merged": "2026-12-10",
+"n": 278,
+"new": [
+"/file-size-converter/"
+],
+"owner": "gemini",
+"pages": [
+"/file-size-converter/"
+],
+"title": "feat: 파일 크기 변환기 도구 추가 (#262)",
+"types": [
+"새 도구"
+]
+},
+"279": {
+"files": 1,
+"merged": "2026-12-10",
+"n": 279,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "docs: 대출 이자 계산기 중복 기능 확인 (구현 안 함)",
+"types": [
+"계산기"
+]
+},
 "28": {
 "files": 1,
 "merged": "2026-11-03",
@@ -2191,6 +2219,48 @@
 "*"
 ],
 "title": "실시간 분석: 뉴스 트렌드·스포츠 분석 삭제",
+"types": [
+"기타"
+]
+},
+"283": {
+"files": 2,
+"merged": "2026-12-10",
+"n": 283,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "[도구박스] /gemini-pr 실제 응답 AI별 브랜치 접두사 생성",
+"types": [
+"기타"
+]
+},
+"284": {
+"files": 5,
+"merged": "2026-12-10",
+"n": 284,
+"new": [
+"/bitcoin-calculator/"
+],
+"owner": "gemini",
+"pages": [
+"/bitcoin-calculator/",
+"/loan-interest/"
+],
+"title": "feat: 비트코인 계산기 도구 추가 (BTC 원화 변환 및 손익 계산)",
+"types": [
+"계산기",
+"새 도구"
+]
+},
+"285": {
+"files": 1,
+"merged": "2026-12-10",
+"n": 285,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "[도구박스] 자동머지용 tests.yml 워크플로 추가",
 "types": [
 "기타"
 ]
@@ -2207,6 +2277,58 @@
 "title": "파비콘 새로 만들기 + 홈 상단 축소(반응형)",
 "types": [
 "화면"
+]
+},
+"292": {
+"files": 2,
+"merged": "2026-12-11",
+"n": 292,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "[도구박스] 구현 없는 질문·미구현 PR 원천 차단",
+"types": [
+"기타"
+]
+},
+"293": {
+"files": 6,
+"merged": "2026-12-11",
+"n": 293,
+"new": [
+"/qr-scanner/"
+],
+"owner": "gemini",
+"pages": [
+"/qr-scanner/"
+],
+"title": "feat: QR 코드 스캐너 도구 추가 (카메라 및 이미지 파일 인식)",
+"types": [
+"새 도구"
+]
+},
+"295": {
+"files": 1,
+"merged": "2026-12-11",
+"n": 295,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "docs: 자동화된 PDF 문서 생성기 기능 중복 검토 및 질문 (이슈 #294)",
+"types": [
+"기타"
+]
+},
+"299": {
+"files": 1,
+"merged": "2026-12-11",
+"n": 299,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "질문: 복리 계산기 추가를 위한 tools.json 전체 내용 확인 필요",
+"types": [
+"계산기"
 ]
 },
 "3": {
@@ -2237,6 +2359,75 @@
 "기타"
 ]
 },
+"301": {
+"files": 1,
+"merged": "2026-12-11",
+"n": 301,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "비용 분담 계산기 구현 전 확인: tools.json 전체 내용 필요",
+"types": [
+"계산기"
+]
+},
+"302": {
+"files": 5,
+"merged": "2026-12-11",
+"n": 302,
+"new": [
+"/tip-calculator/"
+],
+"owner": "gemini",
+"pages": [
+"/loan-interest/",
+"/tip-calculator/"
+],
+"title": "feat: 팁 계산기 기능 추가 (#296)",
+"types": [
+"계산기"
+]
+},
+"305": {
+"files": 1,
+"merged": "2026-12-11",
+"n": 305,
+"new": [],
+"owner": "gemini",
+"pages": [],
+"title": "질문: #303 학점 평균 계산기 구현 전 tools.json 전체 내용 확인",
+"types": [
+"계산기"
+]
+},
+"306": {
+"files": 2,
+"merged": "2026-12-11",
+"n": 306,
+"new": [],
+"owner": "owner",
+"pages": [],
+"title": "fix(gemini-pr): tools.json 등 큰 파일 부분 수정(edits) 지원",
+"types": [
+"수정"
+]
+},
+"309": {
+"files": 6,
+"merged": "2026-12-11",
+"n": 309,
+"new": [
+"/word-counter/"
+],
+"owner": "gemini",
+"pages": [
+"/word-counter/"
+],
+"title": "단어 카운터 (단어 수 세기·텍스트 분석) 도구 추가",
+"types": [
+"새 도구"
+]
+},
 "31": {
 "files": 6,
 "merged": "2026-11-03",
@@ -2249,6 +2440,20 @@
 "title": "로고 6안(반짝 강조)으로 교체 — 흰 타일·남색 정자·빨간 반짝",
 "types": [
 "기타"
+]
+},
+"310": {
+"files": 10,
+"merged": "2026-12-11",
+"n": 310,
+"new": [],
+"owner": "claude",
+"pages": [
+"*"
+],
+"title": "큰 파일 공통 규칙: build.py 분리(빌드 결과 동일)·/gemini-pr 큰 파일 키우기 차단·크기 시험",
+"types": [
+"화면"
 ]
 },
 "32": {
