@@ -21,3 +21,14 @@ jobs:
           python3 build.py
           python3 -m pip install -q pytest
           python3 -m pytest tests/test_*.py
+      - name: Trigger HQ immediate sweep on CI success
+        if: success()
+        env:
+          DRAFTS_SWEEP_SECRET: ${{ secrets.DRAFTS_SWEEP_SECRET }}
+        run: |
+          if [ -n "$DRAFTS_SWEEP_SECRET" ]; then
+            curl -fsS -X POST "https://younghak-ai.map2017-eea.workers.dev/api/drafts/sweep" \
+              -H "x-sweep-secret: $DRAFTS_SWEEP_SECRET" \
+              -H "content-type: application/json" \
+              -d '{"source":"github-actions-ci","repo":"dogubox"}' || echo "::warning::HQ immediate sweep failed"
+          fi
