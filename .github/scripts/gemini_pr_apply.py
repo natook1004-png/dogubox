@@ -209,12 +209,32 @@ def preflight_github_request(request_text: str, comments):
     return ("stop", GITHUB_LOCAL_COMMENT)
 
 
+NOOP_QUESTION_TITLE_RE = re.compile(
+    r"^\s*(질문\s*:|구현\s*안\s*함\s*:)|(\(\s*구현\s*안\s*함\s*\)|구현\s*전\s*(확인|질문)|확인\s*질문|전체\s*내용\s*확인|시험\s*구조\s*확인\s*필요)",
+    re.I,
+)
+NOOP_BRANCH_RE = re.compile(r"-(question|clarification|skip)$", re.I)
+QUESTION_NOOP_COMMENT = "구현 코드 없이 질문·미구현 안내만 담은 PR 계획이라 생성을 중단합니다. 필요한 파일 경로나 스펙을 이슈 본문에 보강한 뒤 다시 실행해 주세요."
+
+
+def is_question_or_noop_plan(plan: dict) -> bool:
+    if not isinstance(plan, dict):
+        return False
+    title = str(plan.get("title") or "").strip()
+    branch = str(plan.get("branch") or "").strip()
+    return bool(NOOP_QUESTION_TITLE_RE.search(title) or NOOP_BRANCH_RE.search(branch))
+
+
 def gate_new_pr(request_text: str, plan: dict, prs, comments, now=None):
     """PR을 만들기 전에 거절·중복을 가른다. ('stop', 댓글|None) 또는 ('go', None)."""
     if should_refuse_github_plan(request_text, plan):
         if has_exact_comment(comments, GITHUB_LOCAL_COMMENT):
             return ("stop", None)
         return ("stop", GITHUB_LOCAL_COMMENT)
+    if is_question_or_noop_plan(plan):
+        if has_exact_comment(comments, QUESTION_NOOP_COMMENT):
+            return ("stop", None)
+        return ("stop", QUESTION_NOOP_COMMENT)
     first = str(request_text or "").split("\n", 1)[0]
     titles = [plan.get("title") if isinstance(plan, dict) else "", first]
     dup = find_duplicate_pr(prs, (plan or {}).get("branch") if isinstance(plan, dict) else "", titles, now=now)
