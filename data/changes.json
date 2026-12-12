@@ -2456,6 +2456,55 @@
 "화면"
 ]
 },
+"314": {
+"files": 6,
+"merged": "2026-12-12",
+"n": 314,
+"new": [
+"/tax-calculator/"
+],
+"owner": "gemini",
+"pages": [
+"/loan-interest/",
+"/tax-calculator/"
+],
+"title": "feat: 세금 계산기(종합소득세·부가세·법인세) 추가 및 인쇄·PDF 지원",
+"types": [
+"계산기"
+]
+},
+"315": {
+"files": 3,
+"merged": "2026-12-12",
+"n": 315,
+"new": [
+"/cd-interest/"
+],
+"owner": "gemini",
+"pages": [
+"/cd-interest/"
+],
+"title": "feat(tools): CD 예금 금리 비교 도구 추가",
+"types": [
+"새 도구"
+]
+},
+"319": {
+"files": 3,
+"merged": "2026-12-12",
+"n": 319,
+"new": [
+"/pokemon-sleep-score/"
+],
+"owner": "gemini",
+"pages": [
+"/pokemon-sleep-score/"
+],
+"title": "feat: 포켓몬 슬립 수면 점수 계산기 추가",
+"types": [
+"계산기"
+]
+},
 "32": {
 "files": 3,
 "merged": "2026-11-03",
@@ -2468,6 +2517,22 @@
 "title": "파비콘 전 페이지 적용 — 관리자·Q&A 관리·계정 안내 화면",
 "types": [
 "화면"
+]
+},
+"320": {
+"files": 4,
+"merged": "2026-12-12",
+"n": 320,
+"new": [
+"/resume-builder/"
+],
+"owner": "gemini",
+"pages": [
+"/resume-builder/"
+],
+"title": "feat: 무료 이력서·자기소개서 작성 도구 추가 (#316)",
+"types": [
+"새 도구"
 ]
 },
 "33": {
