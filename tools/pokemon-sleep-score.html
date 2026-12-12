@@ -1,0 +1,41 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-pks">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f"><label for="pks-h">수면 시간 (시간)</label><div class="cx-u"><input type="number" id="pks-h" min="0" max="24" value="7" inputmode="numeric"><em>시간</em></div></div>
+<div class="cx-f"><label for="pks-m">수면 시간 (분)</label><div class="cx-u"><input type="number" id="pks-m" min="0" max="59" value="30" inputmode="numeric"><em>분</em></div></div>
+<div class="cx-f"><label for="pks-d">깊은 수면 비율 (%)</label><div class="cx-u"><input type="number" id="pks-d" min="0" max="100" value="30" inputmode="numeric"><em>%</em></div><small>선택사항 (기본값 30%)</small></div>
+<div class="cx-f"><label for="pks-a">취침 연령 구분</label><div class="cx-u"><select id="pks-a"><option value="adult" selected>성인 (만 16세 이상, 8시간 30분 기준)</option><option value="child">소아/청소년 (만 15세 이하, 10시간 30분 기준)</option></select></div></div>
+</div></div>
+<div class="cx-res" id="pks-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/percent-calculator/">퍼센트</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">포켓몬 슬립 수면 점수 공식 기준: 성인(만 16세 이상) 8시간 30분(510분) 이상 수면 시 100점 만점, 소아/청소년(만 15세 이하) 10시간 30분(630분) 이상 수면 시 100점 만점입니다. 입력한 정보는 브라우저 내에서만 계산되며 서버로 송신되지 않습니다.</p></div>
+</div>
+<script>
+(function(){
+var C=window.DGC,$=C.$;
+function run(){
+var h=parseInt($('pks-h').value,10)||0;
+var m=parseInt($('pks-m').value,10)||0;
+var deep=parseInt($('pks-d').value,10)||0;
+var age=$('pks-a').value;
+var totalMin=h*60+m;
+var targetMin=(age==='child')?630:510;
+var score=Math.min(100,Math.floor((totalMin/targetMin)*100));
+var type='특징 없는 수면 타입';
+if(deep>=40){type='쿨쿨 타입 (깊은 수면 중심)';}
+else if(deep<=20){type='새싹 타입 (얕은 수면 중심)';}
+else{type='새로움 타입 (평균 수면)';}
+
+var box=$('pks-o');
+var resHtml='<div class="cx-bigs">'
++C.big('수면 점수',score+'점',score>=100?'목표 달성 (100점 만점)':(targetMin-totalMin)+'분 더 자면 100점')
++C.big('수면 타입',type,'깊은 수면 '+deep+'%')
++'</div>';
+resHtml+=C.note('포켓몬 슬립에서는 하루 최대 100점까지 수면 점수가 부여되며, 이 점수가 잠만보의 힘과 곱해져 수면 리서치 시 만날 수 있는 포켓몬 수와 희귀도가 결정됩니다.');
+box.innerHTML=resHtml;
+}
+C.bindHash(['pks-h','pks-m','pks-d','pks-a'],run);
+})();
+</script>
