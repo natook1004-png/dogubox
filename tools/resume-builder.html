@@ -1,0 +1,469 @@
+<style>
+.rb-wrap { max-width: 1200px; margin: 0 auto; }
+.rb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+@media (max-width: 900px) {
+  .rb-grid { grid-template-columns: 1fr; }
+}
+.rb-editor { background: #fff; border: 1px solid var(--line, #e5e7eb); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.rb-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; align-items: center; justify-content: space-between; }
+.rb-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rb-sec { margin-bottom: 24px; border-bottom: 1px solid #f0f0f0; padding-bottom: 18px; }
+.rb-sec:last-child { border-bottom: none; }
+.rb-sec h3 { font-size: 16px; font-weight: 700; margin: 0 0 12px; color: #111827; display: flex; justify-content: space-between; align-items: center; }
+.rb-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+.rb-form-row.full { grid-template-columns: 1fr; }
+.rb-f label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+.rb-f input, .rb-f textarea, .rb-f select {
+  width: 100%; box-sizing: border-box; padding: 8px 10px; font-size: 14px;
+  border: 1px solid #d1d5db; border-radius: 6px; outline: none; transition: border-color 0.2s;
+  background: #fff; font-family: inherit;
+}
+.rb-f input:focus, .rb-f textarea:focus, .rb-f select:focus { border-color: var(--primary, #d0281c); }
+.rb-item-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-bottom: 12px; position: relative; }
+.rb-btn-del { position: absolute; top: 10px; right: 10px; background: none; border: none; color: #ef4444; cursor: pointer; font-size: 13px; font-weight: 600; padding: 4px; }
+.rb-btn-del:hover { text-decoration: underline; }
+.rb-btn-add { background: #f3f4f6; border: 1px dashed #9ca3af; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 600; color: #374151; cursor: pointer; width: 100%; transition: background 0.2s; }
+.rb-btn-add:hover { background: #e5e7eb; }
+
+/* 미리보기 영역 */
+.rb-preview-pane { position: sticky; top: 16px; background: #fff; border: 1px solid var(--line, #e5e7eb); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.rb-preview-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; }
+.rb-preview-box {
+  width: 100%; min-height: 700px; background: #fff; border: 1px solid #d1d5db; border-radius: 4px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 40px;
+  box-sizing: border-box; font-size: 14px; line-height: 1.6; color: #1f2937;
+}
+.rb-pv-header { border-bottom: 2px solid #111827; padding-bottom: 16px; margin-bottom: 20px; }
+.rb-pv-name { font-size: 26px; font-weight: 800; color: #111827; margin: 0 0 4px; }
+.rb-pv-title { font-size: 15px; font-weight: 600; color: #4b5563; margin-bottom: 8px; }
+.rb-pv-contact { font-size: 13px; color: #6b7280; display: flex; flex-wrap: wrap; gap: 12px; }
+.rb-pv-sec { margin-bottom: 20px; }
+.rb-pv-sectitle { font-size: 16px; font-weight: 700; color: #111827; border-bottom: 1.5px solid #e5e7eb; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+.rb-pv-item { margin-bottom: 12px; }
+.rb-pv-item-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; color: #111827; }
+.rb-pv-item-sub { font-size: 13px; color: #4b5563; margin-bottom: 4px; }
+.rb-pv-item-desc { font-size: 13.5px; color: #374151; white-space: pre-line; }
+
+/* 템플릿 테마 */
+.theme-classic .rb-pv-header { border-bottom: 2px solid #1f2937; text-align: center; }
+.theme-classic .rb-pv-contact { justify-content: center; }
+.theme-classic .rb-pv-sectitle { border-bottom: 2px solid #374151; }
+.theme-modern .rb-pv-header { border-bottom: 3px solid #2563eb; }
+.theme-modern .rb-pv-name { color: #1e40af; }
+.theme-modern .rb-pv-sectitle { color: #2563eb; border-bottom: 2px solid #93c5fd; }
+.theme-simple .rb-pv-header { border-bottom: 1px solid #9ca3af; }
+.theme-simple .rb-pv-sectitle { border-bottom: 1px solid #d1d5db; }
+
+/* 인쇄 스타일 */
+@media print {
+  body * { visibility: hidden; }
+  .yh-top, footer, .rb-editor, .rb-preview-head, .rb-toolbar { display: none !important; }
+  .rb-preview-pane, .rb-preview-pane * { visibility: visible; }
+  .rb-preview-pane {
+    position: absolute; left: 0; top: 0; width: 100% !important; margin: 0; padding: 0; border: none; box-shadow: none;
+  }
+  .rb-preview-box {
+    border: none; box-shadow: none; padding: 20mm 15mm; width: 100%; min-height: auto;
+  }
+  @page { size: A4; margin: 0; }
+}
+</style>
+
+<div class="rb-wrap">
+  <div class="rb-toolbar">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <label for="rb-theme-sel" style="font-size:14px; font-weight:600;">디자인 템플릿:</label>
+      <select id="rb-theme-sel" style="padding:6px 12px; border-radius:6px; border:1px solid #d1d5db;">
+        <option value="theme-modern">모던 블루 (Modern Blue)</option>
+        <option value="theme-classic">클래식 (Classic)</option>
+        <option value="theme-simple">미니멀 (Minimal)</option>
+      </select>
+    </div>
+    <div class="rb-actions">
+      <button type="button" id="rb-btn-sample" class="btn s" style="background:#f3f4f6; color:#374151;">샘플 불러오기</button>
+      <button type="button" id="rb-btn-clear" class="btn s" style="background:#f3f4f6; color:#ef4444;">초기화</button>
+      <button type="button" id="rb-btn-print" class="btn primary" style="font-weight:700;">🖨️ PDF 다운로드 / 인쇄</button>
+    </div>
+  </div>
+
+  <div class="rb-grid">
+    <!-- 편집기 -->
+    <div class="rb-editor">
+      <!-- 기본 인적사항 -->
+      <div class="rb-sec">
+        <h3>인적사항 (기본 정보)</h3>
+        <div class="rb-form-row">
+          <div class="rb-f"><label for="rb-name">성명</label><input type="text" id="rb-name" placeholder="홍길동"></div>
+          <div class="rb-f"><label for="rb-title">지원 직무 / 한줄 소개</label><input type="text" id="rb-title" placeholder="프론트엔드 개발자"></div>
+        </div>
+        <div class="rb-form-row">
+          <div class="rb-f"><label for="rb-email">이메일</label><input type="email" id="rb-email" placeholder="example@domain.com"></div>
+          <div class="rb-f"><label for="rb-phone">연락처</label><input type="tel" id="rb-phone" placeholder="010-1234-5678"></div>
+        </div>
+        <div class="rb-form-row full">
+          <div class="rb-f"><label for="rb-links">링크 (포트폴리오, 깃허브, 블로그 등)</label><input type="text" id="rb-links" placeholder="github.com/myname, myportfolio.com"></div>
+        </div>
+      </div>
+
+      <!-- 자기소개 / 요약 -->
+      <div class="rb-sec">
+        <h3>직무 요약 / 자기소개 (커버레터)</h3>
+        <div class="rb-form-row full">
+          <div class="rb-f">
+            <textarea id="rb-summary" rows="4" placeholder="3년 차 웹 프론트엔드 개발자로 사용성 개선과 반응속도 최적화에 강점이 있습니다. 신규 서비스 구축 및 다양한 자동화 도구를 개발한 경험이 있습니다."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 경력 사항 -->
+      <div class="rb-sec">
+        <h3>경력 사항 (Career)</h3>
+        <div id="rb-exp-list"></div>
+        <button type="button" id="rb-exp-add" class="rb-btn-add">+ 경력 항목 추가</button>
+      </div>
+
+      <!-- 학력 사항 -->
+      <div class="rb-sec">
+        <h3>학력 사항 (Education)</h3>
+        <div id="rb-edu-list"></div>
+        <button type="button" id="rb-edu-add" class="rb-btn-add">+ 학력 항목 추가</button>
+      </div>
+
+      <!-- 스킬 / 자격증 / 어학 -->
+      <div class="rb-sec">
+        <h3>스킬 및 자격 (Skills &amp; Certifications)</h3>
+        <div id="rb-skill-list"></div>
+        <button type="button" id="rb-skill-add" class="rb-btn-add">+ 스킬/자격 항목 추가</button>
+      </div>
+    </div>
+
+    <!-- 실시간 미리보기 -->
+    <div class="rb-preview-pane">
+      <div class="rb-preview-head">
+        <span style="font-weight:700; font-size:15px; color:#111827;">A4 실시간 미리보기</span>
+        <small style="color:#6b7280;">인쇄 창에서 'PDF로 저장' 선택</small>
+      </div>
+      <div id="rb-preview" class="rb-preview-box theme-modern">
+        <div class="rb-pv-header">
+          <div class="rb-pv-name" id="pv-name">홍길동</div>
+          <div class="rb-pv-title" id="pv-title">지원 직무 / 한줄 소개</div>
+          <div class="rb-pv-contact" id="pv-contact"></div>
+        </div>
+        <div class="rb-pv-sec" id="pv-sec-summary">
+          <div class="rb-pv-sectitle">소개 (Summary)</div>
+          <div class="rb-pv-item-desc" id="pv-summary"></div>
+        </div>
+        <div class="rb-pv-sec" id="pv-sec-exp">
+          <div class="rb-pv-sectitle">경력 (Experience)</div>
+          <div id="pv-exp"></div>
+        </div>
+        <div class="rb-pv-sec" id="pv-sec-edu">
+          <div class="rb-pv-sectitle">학력 (Education)</div>
+          <div id="pv-edu"></div>
+        </div>
+        <div class="rb-pv-sec" id="pv-sec-skills">
+          <div class="rb-pv-sectitle">보유 스킬 및 자격 (Skills)</div>
+          <div id="pv-skills"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'dg_resume_data';
+
+  var state = {
+    theme: 'theme-modern',
+    info: { name: '', title: '', email: '', phone: '', links: '', summary: '' },
+    exp: [],
+    edu: [],
+    skills: []
+  };
+
+  var sampleData = {
+    theme: 'theme-modern',
+    info: {
+      name: '김도구',
+      title: '풀스택 웹 개발자',
+      email: 'dogu.kim@example.com',
+      phone: '010-9876-5432',
+      links: 'github.com/dogukim · dogubox.kr',
+      summary: '사용자 편의 중심의 경량 웹 서비스 개발에 열정을 가진 4년 차 풀스택 개발자입니다. 복잡한 비즈니스 로직을 단순화하고 클라이언트 중심의 브라우저 기반 생산성 도구를 설계·구현한 경험이 있습니다.'
+    },
+    exp: [
+      {
+        id: 'e1',
+        company: '(주)테크솔루션',
+        role: '웹 프론트엔드/백엔드 개발자',
+        period: '2023.01 - 현재',
+        desc: '• 반응형 웹 애플리케이션 프론트엔드 설계 및 성능 최적화\n• 브라우저 기반 PDF·이미지 처리 툴킷 개발로 서버 부하 80% 절감\n• 대시보드 데이터 시각화 및 직관적인 UI/UX 구축'
+      },
+      {
+        id: 'e2',
+        company: '스타트업랩',
+        role: '주니어 소프트웨어 엔지니어',
+        period: '2021.03 - 2022.12',
+        desc: '• 사내 업무 자동화 웹 포털 및 거래명세서 양식 생성기 개발\n• 사내 RESTful API 연동 및 테스트 자동화 스크립트 작성'
+      }
+    ],
+    edu: [
+      {
+        id: 'd1',
+        school: '한국대학교',
+        major: '컴퓨터공학과 학사',
+        period: '2017.03 - 2021.02',
+        desc: '학점: 3.8/4.5, 소프트웨어 캡스톤 디자인 우수상 수상'
+      }
+    ],
+    skills: [
+      {
+        id: 's1',
+        name: '프론트엔드 & 백엔드',
+        desc: 'JavaScript (ES6+), TypeScript, HTML5/CSS3, Python, Node.js'
+      },
+      {
+        id: 's2',
+        name: '자격증 / 언어',
+        desc: '정보처리기사 (2020), TOEIC 850점 (2021)'
+      }
+    ]
+  };
+
+  function loadState() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        state = JSON.parse(saved);
+        return;
+      }
+    } catch(e) {}
+    state = JSON.parse(JSON.stringify(sampleData));
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch(e) {}
+  }
+
+  function esc(s) {
+    if (!s) return '';
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderPreview() {
+    var p = document.getElementById('rb-preview');
+    p.className = 'rb-preview-box ' + (state.theme || 'theme-modern');
+
+    document.getElementById('pv-name').textContent = state.info.name || '성명';
+    document.getElementById('pv-title').textContent = state.info.title || '';
+    document.getElementById('pv-title').style.display = state.info.title ? 'block' : 'none';
+
+    var contactArr = [];
+    if (state.info.phone) contactArr.push(esc(state.info.phone));
+    if (state.info.email) contactArr.push(esc(state.info.email));
+    if (state.info.links) contactArr.push(esc(state.info.links));
+    document.getElementById('pv-contact').innerHTML = contactArr.join(' <span>|</span> ');
+
+    var sumSec = document.getElementById('pv-sec-summary');
+    if (state.info.summary) {
+      sumSec.style.display = 'block';
+      document.getElementById('pv-summary').textContent = state.info.summary;
+    } else {
+      sumSec.style.display = 'none';
+    }
+
+    var expSec = document.getElementById('pv-sec-exp');
+    if (state.exp && state.exp.length > 0) {
+      expSec.style.display = 'block';
+      var expHtml = state.exp.map(function(item) {
+        return '<div class="rb-pv-item">' +
+          '<div class="rb-pv-item-head"><span>' + esc(item.company) + '</span><span style="font-size:12.5px;color:#6b7280;">' + esc(item.period) + '</span></div>' +
+          (item.role ? '<div class="rb-pv-item-sub">' + esc(item.role) + '</div>' : '') +
+          (item.desc ? '<div class="rb-pv-item-desc">' + esc(item.desc) + '</div>' : '') +
+          '</div>';
+      }).join('');
+      document.getElementById('pv-exp').innerHTML = expHtml;
+    } else {
+      expSec.style.display = 'none';
+    }
+
+    var eduSec = document.getElementById('pv-sec-edu');
+    if (state.edu && state.edu.length > 0) {
+      eduSec.style.display = 'block';
+      var eduHtml = state.edu.map(function(item) {
+        return '<div class="rb-pv-item">' +
+          '<div class="rb-pv-item-head"><span>' + esc(item.school) + '</span><span style="font-size:12.5px;color:#6b7280;">' + esc(item.period) + '</span></div>' +
+          (item.major ? '<div class="rb-pv-item-sub">' + esc(item.major) + '</div>' : '') +
+          (item.desc ? '<div class="rb-pv-item-desc">' + esc(item.desc) + '</div>' : '') +
+          '</div>';
+      }).join('');
+      document.getElementById('pv-edu').innerHTML = eduHtml;
+    } else {
+      eduSec.style.display = 'none';
+    }
+
+    var skillSec = document.getElementById('pv-sec-skills');
+    if (state.skills && state.skills.length > 0) {
+      skillSec.style.display = 'block';
+      var skHtml = state.skills.map(function(item) {
+        return '<div class="rb-pv-item" style="margin-bottom:8px;">' +
+          (item.name ? '<strong style="color:#111827;font-size:13.5px;">' + esc(item.name) + ': </strong>' : '') +
+          '<span class="rb-pv-item-desc">' + esc(item.desc) + '</span>' +
+          '</div>';
+      }).join('');
+      document.getElementById('pv-skills').innerHTML = skHtml;
+    } else {
+      skillSec.style.display = 'none';
+    }
+  }
+
+  function renderEditor() {
+    document.getElementById('rb-theme-sel').value = state.theme || 'theme-modern';
+    document.getElementById('rb-name').value = state.info.name || '';
+    document.getElementById('rb-title').value = state.info.title || '';
+    document.getElementById('rb-email').value = state.info.email || '';
+    document.getElementById('rb-phone').value = state.info.phone || '';
+    document.getElementById('rb-links').value = state.info.links || '';
+    document.getElementById('rb-summary').value = state.info.summary || '';
+
+    renderDynamicList('rb-exp-list', state.exp, [
+      { key: 'company', label: '회사명 / 조직명', placeholder: '(주)회사명' },
+      { key: 'role', label: '직책 / 담당 업무', placeholder: '프론트엔드 개발자' },
+      { key: 'period', label: '근무 기간', placeholder: '2023.01 - 2024.12' },
+      { key: 'desc', label: '주요 성과 / 세부 업무 (줄바꿈 가능)', type: 'textarea', placeholder: '• 신규 기능 개발 및 안정화\n• 주요 지표 달성' }
+    ]);
+
+    renderDynamicList('rb-edu-list', state.edu, [
+      { key: 'school', label: '학교명', placeholder: 'OO대학교' },
+      { key: 'major', label: '전공 / 상태', placeholder: '경영학과 졸업' },
+      { key: 'period', label: '재학 기간', placeholder: '2018.03 - 2022.02' },
+      { key: 'desc', label: '기타 사항', placeholder: '학점, 논문, 수상 내역 등' }
+    ]);
+
+    renderDynamicList('rb-skill-list', state.skills, [
+      { key: 'name', label: '분류 / 항목명', placeholder: '프로그래밍 언어, 자격증' },
+      { key: 'desc', label: '상세 내용', placeholder: 'JavaScript, Python, 정보처리기사' }
+    ]);
+  }
+
+  function renderDynamicList(containerId, list, schema) {
+    var el = document.getElementById(containerId);
+    el.innerHTML = '';
+    list.forEach(function(item, idx) {
+      var card = document.createElement('div');
+      card.className = 'rb-item-card';
+      
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'rb-btn-del';
+      delBtn.textContent = '삭제';
+      delBtn.onclick = function() {
+        list.splice(idx, 1);
+        saveState();
+        renderEditor();
+        renderPreview();
+      };
+      card.appendChild(delBtn);
+
+      schema.forEach(function(f) {
+        var fDiv = document.createElement('div');
+        fDiv.className = 'rb-f';
+        fDiv.style.marginBottom = '8px';
+        var lbl = document.createElement('label');
+        lbl.textContent = f.label;
+        fDiv.appendChild(lbl);
+
+        var input = f.type === 'textarea' ? document.createElement('textarea') : document.createElement('input');
+        if (f.type === 'textarea') input.rows = 3;
+        input.value = item[f.key] || '';
+        input.placeholder = f.placeholder || '';
+        input.oninput = function(e) {
+          item[f.key] = e.target.value;
+          saveState();
+          renderPreview();
+        };
+        fDiv.appendChild(input);
+        card.appendChild(fDiv);
+      });
+
+      el.appendChild(card);
+    });
+  }
+
+  function bindEvents() {
+    document.getElementById('rb-theme-sel').onchange = function(e) {
+      state.theme = e.target.value;
+      saveState();
+      renderPreview();
+    };
+
+    var infoFields = ['name', 'title', 'email', 'phone', 'links', 'summary'];
+    infoFields.forEach(function(k) {
+      var elem = document.getElementById('rb-' + k);
+      if (elem) {
+        elem.oninput = function(e) {
+          state.info[k] = e.target.value;
+          saveState();
+          renderPreview();
+        };
+      }
+    });
+
+    document.getElementById('rb-exp-add').onclick = function() {
+      state.exp.push({ id: 'e_' + Date.now(), company: '', role: '', period: '', desc: '' });
+      saveState();
+      renderEditor();
+      renderPreview();
+    };
+
+    document.getElementById('rb-edu-add').onclick = function() {
+      state.edu.push({ id: 'd_' + Date.now(), school: '', major: '', period: '', desc: '' });
+      saveState();
+      renderEditor();
+      renderPreview();
+    };
+
+    document.getElementById('rb-skill-add').onclick = function() {
+      state.skills.push({ id: 's_' + Date.now(), name: '', desc: '' });
+      saveState();
+      renderEditor();
+      renderPreview();
+    };
+
+    document.getElementById('rb-btn-sample').onclick = function() {
+      if (confirm('샘플 데이터를 불러올까요? 현재 작성 중인 내용이 덮어씌워집니다.')) {
+        state = JSON.parse(JSON.stringify(sampleData));
+        saveState();
+        renderEditor();
+        renderPreview();
+      }
+    };
+
+    document.getElementById('rb-btn-clear').onclick = function() {
+      if (confirm('작성한 모든 내용을 초기화하시겠습니까?')) {
+        state = {
+          theme: 'theme-modern',
+          info: { name: '', title: '', email: '', phone: '', links: '', summary: '' },
+          exp: [],
+          edu: [],
+          skills: []
+        };
+        saveState();
+        renderEditor();
+        renderPreview();
+      }
+    };
+
+    document.getElementById('rb-btn-print').onclick = function() {
+      window.print();
+    };
+  }
+
+  loadState();
+  renderEditor();
+  renderPreview();
+  bindEvents();
+})();
+</script>
