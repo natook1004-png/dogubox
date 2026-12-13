@@ -4,7 +4,7 @@
 새 도구 추가 방법
   1) tools/<slug>.html 에 도구 본체(스타일+HTML+스크립트) 작성
   2) (선택) tools/<slug>.after.html 에 사용법·FAQ 작성
-  3) tools.json 의 tools 배열에 항목 추가 (slug, title, short, icon, category, desc, lead, card, added)
+  3) tools/<slug>.json 에 항목 추가 (slug, title, short, icon, category, desc, lead, card, added — tools.json 직접 수정 대신 개별 파일 권장)
   4) python3 build.py  → dist/ 미리보기, worker.js 배포본 생성
 """
 import json, html, os, re, pathlib
@@ -12,6 +12,18 @@ import json, html, os, re, pathlib
 ROOT = pathlib.Path(__file__).parent
 cfg = json.loads((ROOT / 'tools.json').read_text(encoding='utf-8'))
 site, tools = cfg['site'], cfg['tools']
+_by_slug = {t['slug']: i for i, t in enumerate(tools) if isinstance(t, dict) and t.get('slug')}
+for _mf in sorted((ROOT / 'tools').glob('*.json')):
+    _raw = json.loads(_mf.read_text(encoding='utf-8'))
+    for _t in (_raw if isinstance(_raw, list) else [_raw]):
+        if not isinstance(_t, dict) or not _t.get('slug'):
+            continue
+        _s = _t['slug']
+        if _s in _by_slug:
+            tools[_by_slug[_s]] = _t
+        else:
+            _by_slug[_s] = len(tools)
+            tools.append(_t)
 # 2026-11-19 장부 ERP 안에서만 쓰는 화면: 페이지는 만들되(근로자 링크·장부 안 창) 도구 목록·업무 서식·검색·사이트맵에는 넣지 않는다
 ERP_ONLY = {'attend'}
 TOOLS_ALL = tools
