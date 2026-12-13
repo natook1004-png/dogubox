@@ -131,7 +131,8 @@ document.querySelectorAll('input[name="qa-cat"]').forEach(function(r){ r.addEven
 // 공유 링크(#q=질문id): 질문 이름만 주소에 담는다. 사용자가 쓴 글은 주소에 넣지 않는다.
 function openFromHash(){
   var m=/^#q=([a-z0-9-]+)$/.exec(location.hash||''); if(!m) return;
-  var el=document.getElementById('q-'+m[1]); if(!el) return;
+  var el=document.getElementById('q-'+m[1]);
+  if(!el){ $('qa-kw').value=''; $('qa-c0').checked=true; render(); el=document.getElementById('q-'+m[1]); if(!el) return; }
   el.open=true; try{ el.scrollIntoView({block:'start'}); }catch(e){}
 }
 
@@ -152,6 +153,6 @@ $('qa-make').addEventListener('click',function(){
 
 render();
 openFromHash();
-window.addEventListener('hashchange',function(){ render(); openFromHash(); });
+window.addEventListener('hashchange',openFromHash);
 })();
 </script>
