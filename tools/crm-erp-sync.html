@@ -1,0 +1,450 @@
+<style>
+.ces-wrap { max-width: 900px; margin: 0 auto; }
+.ces-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+@media (max-width: 768px) { .ces-grid { grid-template-columns: 1fr; } }
+.ces-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.ces-card h2 { margin-top: 0; margin-bottom: 12px; font-size: 1.15rem; color: #111827; display: flex; align-items: center; justify-content: space-between; }
+.ces-card label { display: block; font-size: 0.875rem; font-weight: 600; color: #374151; margin-bottom: 6px; }
+.ces-select, .ces-input, .ces-textarea { width: 100%; box-sizing: border-box; border: 1px solid #d1d5db; border-radius: 6px; padding: 8px 12px; font-size: 0.9rem; font-family: inherit; }
+.ces-textarea { min-height: 180px; font-family: monospace; font-size: 0.85rem; resize: vertical; background: #f9fafb; }
+.ces-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.ces-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-size: 0.875rem; font-weight: 500; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; color: #374151; cursor: pointer; transition: all 0.15s ease; }
+.ces-btn:hover { background: #f3f4f6; border-color: #9ca3af; }
+.ces-btn-primary { background: #d0281c; border-color: #d0281c; color: #fff; font-weight: 600; }
+.ces-btn-primary:hover { background: #b91c1c; border-color: #b91c1c; }
+.ces-btn-sm { padding: 4px 8px; font-size: 0.75rem; }
+.ces-stat-bar { display: flex; gap: 16px; background: #f3f4f6; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.9rem; }
+.ces-stat-item b { color: #d0281c; font-size: 1.1rem; }
+.ces-tabs { display: flex; border-bottom: 2px solid #e5e7eb; margin-bottom: 16px; }
+.ces-tab { padding: 8px 16px; font-size: 0.9rem; font-weight: 600; color: #6b7280; border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.ces-tab.active { color: #d0281c; border-bottom-color: #d0281c; }
+.ces-table-wrap { overflow-x: auto; max-height: 320px; overflow-y: auto; }
+.ces-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+.ces-table th { background: #f9fafb; padding: 8px 10px; border-bottom: 1px solid #e5e7eb; color: #4b5563; position: sticky; top: 0; }
+.ces-table td { padding: 8px 10px; border-bottom: 1px solid #f3f4f6; color: #1f2937; }
+.ces-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+.ces-badge-deal { background: #e0f2fe; color: #0369a1; }
+.ces-badge-contact { background: #dcfce7; color: #15803d; }
+.ces-notice { font-size: 0.8rem; color: #6b7280; margin-top: 10px; line-height: 1.4; }
+</style>
+
+<div class="cx ces-wrap" id="ces-app">
+  <div class="ces-grid">
+    <!-- CRM Input Panel -->
+    <div class="ces-card">
+      <h2>
+        <span>1. CRM 리드 / 웹훅 데이터</span>
+        <span class="ces-badge ces-badge-contact" id="ces-crm-badge">HubSpot CRM</span>
+      </h2>
+      <div style="margin-bottom: 12px;">
+        <label for="ces-crm-type">CRM 시스템 선택</label>
+        <select id="ces-crm-type" class="ces-select">
+          <option value="hubspot">HubSpot (Contacts & Deals)</option>
+          <option value="zoho">Zoho CRM (Leads & Potentials)</option>
+          <option value="generic">표준 웹훅 / 커스텀 JSON (Generic)</option>
+        </select>
+      </div>
+      <div style="margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+        <label for="ces-json-input" style="margin-bottom: 0;">리드 JSON 페이로드 (POST 본문)</label>
+        <div class="ces-btn-row" style="margin-top: 0;">
+          <button type="button" class="ces-btn ces-btn-sm" id="ces-btn-sample">샘플 불러오기</button>
+          <button type="button" class="ces-btn ces-btn-sm" id="ces-btn-clear">비우기</button>
+        </div>
+      </div>
+      <textarea id="ces-json-input" class="ces-textarea" placeholder="외부 CRM에서 전송된 JSON 데이터를 붙여넣으세요..."></textarea>
+      <div class="ces-btn-row">
+        <button type="button" class="ces-btn ces-btn-primary" id="ces-btn-sync">⚡ ERP 데이터로 자동 변환</button>
+        <button type="button" class="ces-btn" id="ces-btn-mock-post">모의 Webhook POST 테스트</button>
+      </div>
+      <p class="ces-notice">* 입력한 모든 고객 리드 데이터는 브라우저 메모리 안에서만 처리되며 서버로 전송되지 않습니다.</p>
+    </div>
+
+    <!-- Sync Rules & Mapping -->
+    <div class="ces-card">
+      <h2>2. ERP 자동 매핑 규칙</h2>
+      <div style="margin-bottom: 12px;">
+        <label>연동 및 등록 옵션</label>
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.875rem;">
+          <label style="display: flex; align-items: center; gap: 6px; font-weight: normal;">
+            <input type="checkbox" id="ces-opt-clients" checked> 리드 연락처를 ERP 거래처로 자동 생성
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; font-weight: normal;">
+            <input type="checkbox" id="ces-opt-sales" checked> 계약/딜(Deal) 금액을 ERP 매출 전표로 자동 등록
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; font-weight: normal;">
+            <input type="checkbox" id="ces-opt-tax" checked> 부가세(10%) 자동 분리 계산 (공급가액 / 부가세)
+          </label>
+        </div>
+      </div>
+      <div style="background: #f9fafb; padding: 12px; border-radius: 6px; font-size: 0.85rem;">
+        <b style="display: block; margin-bottom: 6px; color: #374151;">필드 매핑 안내:</b>
+        <ul style="margin: 0; padding-left: 20px; color: #4b5563; line-height: 1.5;">
+          <li><b>거래처명:</b> companyName 또는 contactName</li>
+          <li><b>담당자/연락처:</b> email, phone</li>
+          <li><b>매출금액:</b> amount, deal_value, revenue</li>
+          <li><b>거래일자:</b> closeDate, created_at (미지정시 오늘 날짜)</li>
+        </ul>
+      </div>
+      <div style="margin-top: 14px;">
+        <label>ERP 연동 결과 내보내기</label>
+        <div class="ces-btn-row">
+          <button type="button" class="ces-btn" id="ces-btn-copy-json">장부 JSON 복사</button>
+          <button type="button" class="ces-btn" id="ces-btn-dl-csv">CSV 다운로드</button>
+          <a href="/ledger/" class="ces-btn" style="text-decoration: none; color: inherit;" target="_blank">장부(ERP) 열기 ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Output Preview -->
+  <div class="ces-card">
+    <h2>3. ERP 변환 결과 미리보기</h2>
+    <div class="ces-stat-bar">
+      <div class="ces-stat-item">연동된 거래처: <b id="ces-cnt-clients">0</b>곳</div>
+      <div class="ces-stat-item">생성된 매출 전표: <b id="ces-cnt-sales">0</b>건</div>
+      <div class="ces-stat-item">총 매출액: <b id="ces-sum-amount">0</b>원</div>
+    </div>
+
+    <div class="ces-tabs">
+      <button type="button" class="ces-tab active" data-tab="sales" id="ces-tab-sales">매출 전표 내역</button>
+      <button type="button" class="ces-tab" data-tab="clients" id="ces-tab-clients">거래처 목록</button>
+    </div>
+
+    <div id="ces-view-sales" class="ces-table-wrap">
+      <table class="ces-table">
+        <thead>
+          <tr>
+            <th>일자</th>
+            <th>거래처명</th>
+            <th>품목 / 적요</th>
+            <th style="text-align: right;">공급가액</th>
+            <th style="text-align: right;">부가세</th>
+            <th style="text-align: right;">합계금액</th>
+          </tr>
+        </thead>
+        <tbody id="ces-tbody-sales">
+          <tr><td colspan="6" style="text-align: center; color: #9ca3af; padding: 24px;">상단에서 CRM 데이터를 변환해 주세요.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="ces-view-clients" class="ces-table-wrap" style="display: none;">
+      <table class="ces-table">
+        <thead>
+          <tr>
+            <th>거래처명</th>
+            <th>담당자</th>
+            <th>이메일</th>
+            <th>연락처</th>
+            <th>등록일시</th>
+          </tr>
+        </thead>
+        <tbody id="ces-tbody-clients">
+          <tr><td colspan="5" style="text-align: center; color: #9ca3af; padding: 24px;">상단에서 CRM 데이터를 변환해 주세요.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var SAMPLES = {
+    hubspot: {
+      "event": "deal.creation",
+      "portalId": 10928374,
+      "leads": [
+        {
+          "dealName": "(주)알파솔루션 솔루션 도입 계약",
+          "company": "(주)알파솔루션",
+          "contactName": "김대표",
+          "email": "ceo@alpha-sol.com",
+          "phone": "010-1234-5678",
+          "amount": 5500000,
+          "closeDate": "2026-12-14",
+          "stage": "closedwon"
+        },
+        {
+          "dealName": "베타테크 연간 라이선스 유지보수",
+          "company": "베타테크",
+          "contactName": "이팀장",
+          "email": "lee@betatech.kr",
+          "phone": "02-987-6543",
+          "amount": 3300000,
+          "closeDate": "2026-12-15",
+          "stage": "closedwon"
+        }
+      ]
+    },
+    zoho: {
+      "crm_module": "Potentials",
+      "data": [
+        {
+          "Potential_Name": "감마엔지니어링 클라우드 전환 컨설팅",
+          "Account_Name": "감마엔지니어링",
+          "Contact_Name": "박상무",
+          "Email": "park@gamma-eng.com",
+          "Phone": "010-8888-9999",
+          "Amount": 11000000,
+          "Closing_Date": "2026-12-20",
+          "Stage": "Closed Won"
+        }
+      ]
+    },
+    generic: {
+      "leads": [
+        {
+          "company": "델타글로벌",
+          "manager": "정과장",
+          "email": "jung@deltaglobal.co.kr",
+          "phone": "010-5555-7777",
+          "deal_title": "하반기 하드웨어 납품",
+          "revenue": 8800000,
+          "date": "2026-12-16"
+        }
+      ]
+    }
+  };
+
+  var parsedClients = [];
+  var parsedSales = [];
+
+  function esc(s) {
+    if (s === null || s === undefined) return '';
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function fmtMoney(n) {
+    return (Number(n) || 0).toLocaleString();
+  }
+
+  function getToday() {
+    var d = new Date();
+    var m = (d.getMonth() + 1).toString().padStart(2, '0');
+    var day = d.getDate().toString().padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function loadSample(type) {
+    var sample = SAMPLES[type] || SAMPLES.hubspot;
+    document.getElementById('ces-json-input').value = JSON.stringify(sample, null, 2);
+    document.getElementById('ces-crm-badge').textContent = type === 'hubspot' ? 'HubSpot CRM' : (type === 'zoho' ? 'Zoho CRM' : 'Generic JSON');
+  }
+
+  function parsePayload(jsonStr, type, options) {
+    var data;
+    try {
+      data = JSON.parse(jsonStr);
+    } catch (e) {
+      alert('유효하지 않은 JSON 형식입니다: ' + e.message);
+      return null;
+    }
+
+    var rawList = [];
+    if (Array.isArray(data)) {
+      rawList = data;
+    } else if (data.leads && Array.isArray(data.leads)) {
+      rawList = data.leads;
+    } else if (data.data && Array.isArray(data.data)) {
+      rawList = data.data;
+    } else if (data.records && Array.isArray(data.records)) {
+      rawList = data.records;
+    } else {
+      rawList = [data];
+    }
+
+    var clientsMap = {};
+    var sales = [];
+
+    rawList.forEach(function(item) {
+      var comp = item.company || item.companyName || item.Account_Name || item.Account || item.client || item.organization || '고객사(미지정)';
+      var contact = item.contactName || item.Contact_Name || item.manager || item.name || '';
+      var email = item.email || item.Email || '';
+      var phone = item.phone || item.Phone || item.tel || '';
+      var dealTitle = item.dealName || item.Potential_Name || item.deal_title || item.title || (comp + ' 거래 건');
+      var totalAmt = Number(item.amount || item.Amount || item.revenue || item.deal_value || item.price || 0);
+      var date = item.closeDate || item.Closing_Date || item.date || item.created_at || getToday();
+
+      if (!clientsMap[comp]) {
+        clientsMap[comp] = {
+          company: comp,
+          contact: contact,
+          email: email,
+          phone: phone,
+          date: date
+        };
+      }
+
+      var supply = totalAmt;
+      var tax = 0;
+      if (options.splitTax) {
+        supply = Math.round(totalAmt / 1.1);
+        tax = totalAmt - supply;
+      }
+
+      sales.push({
+        date: date,
+        company: comp,
+        title: dealTitle,
+        supply: supply,
+        tax: tax,
+        total: totalAmt
+      });
+    });
+
+    var clients = Object.keys(clientsMap).map(function(k) { return clientsMap[k]; });
+    return { clients: clients, sales: sales };
+  }
+
+  function render() {
+    var cntClients = document.getElementById('ces-cnt-clients');
+    var cntSales = document.getElementById('ces-cnt-sales');
+    var sumAmount = document.getElementById('ces-sum-amount');
+    var tbodySales = document.getElementById('ces-tbody-sales');
+    var tbodyClients = document.getElementById('ces-tbody-clients');
+
+    cntClients.textContent = parsedClients.length;
+    cntSales.textContent = parsedSales.length;
+
+    var totalSum = 0;
+    parsedSales.forEach(function(s) { totalSum += s.total; });
+    sumAmount.textContent = fmtMoney(totalSum);
+
+    if (parsedSales.length === 0) {
+      tbodySales.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #9ca3af; padding: 24px;">표시할 매출 전표가 없습니다.</td></tr>';
+    } else {
+      tbodySales.innerHTML = parsedSales.map(function(s) {
+        return '<tr>' +
+          '<td>' + esc(s.date) + '</td>' +
+          '<td><b>' + esc(s.company) + '</b></td>' +
+          '<td>' + esc(s.title) + '</td>' +
+          '<td style="text-align: right;">' + fmtMoney(s.supply) + '원</td>' +
+          '<td style="text-align: right; color: #6b7280;">' + fmtMoney(s.tax) + '원</td>' +
+          '<td style="text-align: right; font-weight: 600; color: #d0281c;">' + fmtMoney(s.total) + '원</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    if (parsedClients.length === 0) {
+      tbodyClients.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #9ca3af; padding: 24px;">표시할 거래처가 없습니다.</td></tr>';
+    } else {
+      tbodyClients.innerHTML = parsedClients.map(function(c) {
+        return '<tr>' +
+          '<td><b>' + esc(c.company) + '</b></td>' +
+          '<td>' + esc(c.contact) + '</td>' +
+          '<td>' + esc(c.email) + '</td>' +
+          '<td>' + esc(c.phone) + '</td>' +
+          '<td>' + esc(c.date) + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+  }
+
+  function runSync() {
+    var val = document.getElementById('ces-json-input').value.trim();
+    if (!val) {
+      alert('CRM JSON 데이터를 입력해 주세요.');
+      return;
+    }
+    var type = document.getElementById('ces-crm-type').value;
+    var options = {
+      splitTax: document.getElementById('ces-opt-tax').checked,
+      includeClients: document.getElementById('ces-opt-clients').checked,
+      includeSales: document.getElementById('ces-opt-sales').checked
+    };
+
+    var res = parsePayload(val, type, options);
+    if (res) {
+      parsedClients = options.includeClients ? res.clients : [];
+      parsedSales = options.includeSales ? res.sales : [];
+      render();
+    }
+  }
+
+  // Init
+  document.getElementById('ces-crm-type').addEventListener('change', function() {
+    loadSample(this.value);
+  });
+
+  document.getElementById('ces-btn-sample').addEventListener('click', function() {
+    var type = document.getElementById('ces-crm-type').value;
+    loadSample(type);
+  });
+
+  document.getElementById('ces-btn-clear').addEventListener('click', function() {
+    document.getElementById('ces-json-input').value = '';
+    parsedClients = [];
+    parsedSales = [];
+    render();
+  });
+
+  document.getElementById('ces-btn-sync').addEventListener('click', runSync);
+
+  document.getElementById('ces-btn-mock-post').addEventListener('click', function() {
+    var type = document.getElementById('ces-crm-type').value;
+    loadSample(type);
+    runSync();
+    alert('✅ [모의 Webhook POST 시뮬레이션 성공]\n외부 CRM 엔드포인트(POST /api/crm-sync)에서 ' + parsedSales.length + '건의 리드 수신 및 ERP 데이터 매핑이 완료되었습니다.');
+  });
+
+  // Tabs
+  var tabSales = document.getElementById('ces-tab-sales');
+  var tabClients = document.getElementById('ces-tab-clients');
+  var viewSales = document.getElementById('ces-view-sales');
+  var viewClients = document.getElementById('ces-view-clients');
+
+  tabSales.addEventListener('click', function() {
+    tabSales.classList.add('active');
+    tabClients.classList.remove('active');
+    viewSales.style.display = 'block';
+    viewClients.style.display = 'none';
+  });
+
+  tabClients.addEventListener('click', function() {
+    tabClients.classList.add('active');
+    tabSales.classList.remove('active');
+    viewClients.style.display = 'block';
+    viewSales.style.display = 'none';
+  });
+
+  // Export
+  document.getElementById('ces-btn-copy-json').addEventListener('click', function() {
+    if (parsedSales.length === 0 && parsedClients.length === 0) {
+      alert('먼저 동기화할 데이터를 변환해 주세요.');
+      return;
+    }
+    var erpData = {
+      source: 'crm_sync',
+      syncedAt: new Date().toISOString(),
+      clients: parsedClients,
+      sales: parsedSales
+    };
+    navigator.clipboard.writeText(JSON.stringify(erpData, null, 2)).then(function() {
+      alert('ERP 장부 연동용 JSON이 클립보드에 복사되었습니다.');
+    }).catch(function() {
+      alert('클립보드 복사에 실패했습니다.');
+    });
+  });
+
+  document.getElementById('ces-btn-dl-csv').addEventListener('click', function() {
+    if (parsedSales.length === 0) {
+      alert('내보낼 매출 내역이 없습니다.');
+      return;
+    }
+    var rows = [['일자', '거래처명', '품목및적요', '공급가액', '부가세', '합계금액']];
+    parsedSales.forEach(function(s) {
+      rows.push([s.date, s.company, s.title, s.supply, s.tax, s.total]);
+    });
+    var csvContent = '\uFEFF' + rows.map(function(e) { return e.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+    var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'erp_sales_crm_sync_' + getToday() + '.csv';
+    link.click();
+  });
+
+  // Load initial sample
+  loadSample('hubspot');
+  runSync();
+})();
+</script>
