@@ -1,0 +1,30 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-cc">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f"><label for="cc-mat">원자재 비용</label><div class="cx-u"><input type="text" id="cc-mat" data-money value="0"><em>원</em></div></div>
+<div class="cx-f"><label for="cc-out">외주 비용</label><div class="cx-u"><input type="text" id="cc-out" data-money value="0"><em>원</em></div></div>
+<div class="cx-f"><label for="cc-lab">인건비</label><div class="cx-u"><input type="text" id="cc-lab" data-money value="0"><em>원</em></div></div>
+<div class="cx-f"><label for="cc-tax">부가세율</label><div class="cx-u"><input type="number" id="cc-tax" min="0" max="30" step="0.01" value="10" inputmode="decimal"><em>%</em></div></div>
+</div></div>
+<div class="cx-res" id="cc-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2>
+<nav class="cx-rel" aria-label="계산기 목록">
+<a href="/loan-interest/">대출이자</a><a href="/tax-calculator/">세금</a><a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/tip-calculator/">팁</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/pyeong-calculator/">평수</a><a href="/unit-converter/">단위 변환</a><a href="/bitcoin-calculator/">비트코인</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 사업 상황에 따라 달라집니다.</p></div>
+</div>
+<script>
+(function(){
+var C=window.DGC,$=C.$;C.moneyInputs($('cx-cc'));
+function run(){
+var mat=C.n($('cc-mat').value),out=C.n($('cc-out').value),lab=C.n($('cc-lab').value),taxRate=$('cc-tax').value;
+if(isNaN(mat)||isNaN(out)||isNaN(lab)||!taxRate){$('cc-o').innerHTML=C.note('숫자를 올바르게 입력해 주세요.','bad');return;}
+var subtotal=mat+out+lab;
+var tax=subtotal*taxRate/100;
+var total=subtotal+tax;
+var h='<div class="cx-bigs">'+C.big('소계',C.won(subtotal))+C.big('부가세('+taxRate+'%)',C.won(tax))+C.big('총 비용',C.won(total))+'</div>';
+$('cc-o').innerHTML=h;C.copyBtn('cc-o');
+}
+C.bindHash(['cc-mat','cc-out','cc-lab','cc-tax'],run);
+})();
+</script>
