@@ -1,0 +1,223 @@
+<div class="cml-wrap">
+<style>
+.cml-wrap{max-width:880px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1f2937;line-height:1.5}
+.cml-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.cml-card h2{margin:0 0 16px;font-size:18px;font-weight:700;color:#111827;display:flex;align-items:center;gap:8px}
+.cml-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:14px}
+.cml-f{display:flex;flex-direction:column;gap:6px}
+.cml-f.full{grid-column:1/-1}
+.cml-f label{font-size:13px;font-weight:600;color:#374151}
+.cml-f input,.cml-f select,.cml-f textarea{border:1px solid #d1d5db;border-radius:6px;padding:9px 12px;font-size:14px;outline:none;transition:border-color .15s}
+.cml-f input:focus,.cml-f select:focus,.cml-f textarea:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.cml-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.cml-btn{padding:9px 18px;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:background-color .15s}
+.cml-btn-primary{background:#2563eb;color:#fff}.cml-btn-primary:hover{background:#1d4ed8}
+.cml-btn-sub{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}.cml-btn-sub:hover{background:#e5e7eb}
+.cml-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #e5e7eb}
+.cml-tags{display:flex;gap:6px;flex-wrap:wrap}
+.cml-tag-btn{padding:4px 10px;border-radius:20px;font-size:12px;border:1px solid #d1d5db;background:#fff;cursor:pointer}
+.cml-tag-btn.active{background:#111827;color:#fff;border-color:#111827}
+.cml-list{display:flex;flex-direction:column;gap:10px}
+.cml-item{display:flex;justify-content:space-between;align-items:flex-start;padding:14px;border:1px solid #e5e7eb;border-radius:8px;background:#f9fafb;transition:all .15s}
+.cml-item:hover{border-color:#cbd5e1;background:#fff}
+.cml-item-main{display:flex;flex-direction:column;gap:4px;flex:1}
+.cml-item-hdr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cml-badge{padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;text-transform:uppercase}
+.cml-badge.merge{background:#dcfce7;color:#166534}
+.cml-badge.review{background:#fef3c7;color:#92400e}
+.cml-badge.wip{background:#dbeafe;color:#1e40af}
+.cml-badge.test{background:#f3e8ff;color:#6b21a8}
+.cml-badge.blocked{background:#fee2e2;color:#991b1b}
+.cml-item-title{font-size:15px;font-weight:600;color:#111827}
+.cml-item-meta{font-size:12px;color:#6b7280;display:flex;gap:12px;flex-wrap:wrap}
+.cml-item-memo{font-size:13px;color:#4b5563;margin-top:4px;white-space:pre-wrap}
+.cml-del-btn{background:none;border:none;color:#9ca3af;cursor:pointer;padding:4px 8px;font-size:16px;border-radius:4px}
+.cml-del-btn:hover{color:#ef4444;background:#fee2e2}
+.cml-empty{text-align:center;padding:36px;color:#9ca3af;font-size:14px}
+.cml-stats{font-size:13px;color:#6b7280}
+</style>
+
+<div class="cml-card">
+  <h2>작업·PR 등록 (Coordination Merge Ledger)</h2>
+  <form id="cml-form" onsubmit="return false;">
+    <div class="cml-grid">
+      <div class="cml-f">
+        <label for="cml-title">작업/PR 제목 *</label>
+        <input type="text" id="cml-title" placeholder="예: #329 협업 레저드 구현" required>
+      </div>
+      <div class="cml-f">
+        <label for="cml-author">담당자 *</label>
+        <input type="text" id="cml-author" placeholder="예: gemini / 홍길동" required>
+      </div>
+      <div class="cml-f">
+        <label for="cml-tag">상태 태그</label>
+        <select id="cml-tag">
+          <option value="merge">merge (머지 대기)</option>
+          <option value="review" selected>review (리뷰 중)</option>
+          <option value="wip">wip (작업 진행)</option>
+          <option value="test">test (시험/검증)</option>
+          <option value="blocked">blocked (충돌/대기)</option>
+        </select>
+      </div>
+      <div class="cml-f full">
+        <label for="cml-memo">관련 브랜치 / 변경 파일 / 메모</label>
+        <input type="text" id="cml-memo" placeholder="예: branch: gemini/collab-ledger | tools.json 충돌 주의">
+      </div>
+    </div>
+    <div class="cml-btns">
+      <button type="button" class="cml-btn cml-btn-sub" id="cml-export-btn">JSON 복사</button>
+      <button type="submit" class="cml-btn cml-btn-primary" id="cml-add-btn">레코드 추가</button>
+    </div>
+  </form>
+</div>
+
+<div class="cml-card">
+  <div class="cml-bar">
+    <div class="cml-tags" id="cml-filter-tags">
+      <button type="button" class="cml-tag-btn active" data-tag="all">전체 보기</button>
+      <button type="button" class="cml-tag-btn" data-tag="merge">merge</button>
+      <button type="button" class="cml-tag-btn" data-tag="review">review</button>
+      <button type="button" class="cml-tag-btn" data-tag="wip">wip</button>
+      <button type="button" class="cml-tag-btn" data-tag="test">test</button>
+      <button type="button" class="cml-tag-btn" data-tag="blocked">blocked</button>
+    </div>
+    <div class="cml-stats" id="cml-count-info">최근 0개 / 최대 20개</div>
+  </div>
+
+  <div class="cml-list" id="cml-records-list">
+    <div class="cml-empty">기록된 작업이 없습니다. 상단에서 새 작업을 등록해 보세요.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'dogubox_cml_records_v1';
+  var activeFilter = 'all';
+
+  function loadRecords(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){
+      return [];
+    }
+  }
+
+  function saveRecords(records){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records.slice(0, 20)));
+    }catch(e){}
+  }
+
+  function esc(s){
+    return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function render(){
+    var records = loadRecords();
+    var listEl = document.getElementById('cml-records-list');
+    var countEl = document.getElementById('cml-count-info');
+    
+    countEl.textContent = '최근 ' + records.length + '개 / 최대 20개';
+
+    var filtered = activeFilter === 'all' ? records : records.filter(function(r){ return r.tag === activeFilter; });
+
+    if(filtered.length === 0){
+      listEl.innerHTML = '<div class="cml-empty">' + (records.length === 0 ? '기록된 작업이 없습니다.' : '선택한 태그의 작업이 없습니다.') + '</div>';
+      return;
+    }
+
+    var html = '';
+    filtered.forEach(function(item){
+      var tagClass = 'cml-badge ' + (item.tag || 'wip');
+      html += '<div class="cml-item" data-id="' + esc(item.id) + '">';
+      html += '  <div class="cml-item-main">';
+      html += '    <div class="cml-item-hdr">';
+      html += '      <span class="' + tagClass + '">' + esc(item.tag) + '</span>';
+      html += '      <span class="cml-item-title">' + esc(item.title) + '</span>';
+      html += '    </div>';
+      html += '    <div class="cml-item-meta">';
+      html += '      <span>담당: <b>' + esc(item.author) + '</b></span>';
+      html += '      <span>등록: ' + esc(item.time) + '</span>';
+      html += '    </div>';
+      if(item.memo){
+        html += '    <div class="cml-item-memo">' + esc(item.memo) + '</div>';
+      }
+      html += '  </div>';
+      html += '  <button type="button" class="cml-del-btn" data-del="' + esc(item.id) + '" title="삭제">✕</button>';
+      html += '</div>';
+    });
+    listEl.innerHTML = html;
+
+    var delBtns = listEl.querySelectorAll('[data-del]');
+    delBtns.forEach(function(b){
+      b.addEventListener('click', function(){
+        deleteRecord(this.getAttribute('data-del'));
+      });
+    });
+  }
+
+  function addRecord(title, author, tag, memo){
+    var records = loadRecords();
+    var now = new Date();
+    var timeStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    var newRecord = {
+      id: 'cml_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+      title: title.trim(),
+      author: author.trim(),
+      tag: tag || 'review',
+      memo: (memo || '').trim(),
+      time: timeStr
+    };
+    records.unshift(newRecord);
+    saveRecords(records);
+    render();
+  }
+
+  function deleteRecord(id){
+    var records = loadRecords().filter(function(r){ return r.id !== id; });
+    saveRecords(records);
+    render();
+  }
+
+  var form = document.getElementById('cml-form');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var title = document.getElementById('cml-title').value;
+    var author = document.getElementById('cml-author').value;
+    var tag = document.getElementById('cml-tag').value;
+    var memo = document.getElementById('cml-memo').value;
+    if(!title || !author) return;
+    addRecord(title, author, tag, memo);
+    document.getElementById('cml-title').value = '';
+    document.getElementById('cml-memo').value = '';
+    document.getElementById('cml-title').focus();
+  });
+
+  var filterTags = document.getElementById('cml-filter-tags');
+  filterTags.addEventListener('click', function(e){
+    if(e.target.tagName === 'BUTTON'){
+      filterTags.querySelectorAll('button').forEach(function(btn){ btn.classList.remove('active'); });
+      e.target.classList.add('active');
+      activeFilter = e.target.getAttribute('data-tag');
+      render();
+    }
+  });
+
+  var exportBtn = document.getElementById('cml-export-btn');
+  exportBtn.addEventListener('click', function(){
+    var records = loadRecords();
+    var jsonStr = JSON.stringify(records, null, 2);
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(jsonStr).then(function(){
+        alert('최근 레코드 JSON 데이터가 클립보드에 복사되었습니다.');
+      });
+    }else{
+      prompt('레코드 데이터(JSON):', jsonStr);
+    }
+  });
+
+  render();
+})();
+</script>
+</div>
