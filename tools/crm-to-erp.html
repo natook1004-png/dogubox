@@ -1,0 +1,271 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<style>
+.crm-box{background:#fdfdfd;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin-bottom:16px}
+.crm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:768px){.crm-grid{grid-template-columns:1fr}}
+.crm-field label{display:block;font-weight:600;font-size:13px;margin-bottom:6px;color:#334155}
+.crm-field textarea{width:100%;height:180px;font-family:monospace;font-size:12px;padding:10px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;resize:vertical}
+.crm-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.crm-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.crm-table th,.crm-table td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left}
+.crm-table th{background:#f8fafc;color:#475569;font-weight:600}
+.crm-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600;background:#e0f2fe;color:#0369a1}
+.crm-badge.sales{background:#dcfce7;color:#15803d}
+</style>
+
+<div class="cx" id="cx-crm">
+<div class="cx-card">
+  <p style="font-size:14px;color:#475569;margin-top:0;">
+    HubSpot, Zoho, Salesforce 등 외부 CRM에서 추출된 리드(Lead) 또는 수주(Deal) JSON 데이터를 붙여넣으면, 도구박스 장부 ERP에 바로 등록할 수 있는 <b>거래처 및 매출 내역</b>으로 자동 매핑·변환합니다. 모든 데이터는 브라우저 안에서만 처리됩니다.
+  </p>
+
+  <div class="crm-bar">
+    <span style="font-weight:600;font-size:13px;">예제 데이터 불러오기:</span>
+    <button type="button" class="cx-b-sub" id="btn-sample-hubspot">HubSpot 샘플</button>
+    <button type="button" class="cx-b-sub" id="btn-sample-zoho">Zoho 샘플</button>
+    <button type="button" class="cx-b-sub" id="btn-sample-webhook">표준 Webhook 샘플</button>
+  </div>
+
+  <div class="crm-grid">
+    <div class="crm-field">
+      <label for="crm-in">CRM JSON 데이터 입력</label>
+      <textarea id="crm-in" placeholder="외부 CRM 리드 또는 딜(JSON 배열 또는 객체)을 붙여넣으세요."></textarea>
+    </div>
+    <div class="crm-field">
+      <label for="erp-out">장부 ERP 호환 변환 결과 (JSON)</label>
+      <textarea id="erp-out" readonly placeholder="변환 결과가 여기에 표시됩니다."></textarea>
+    </div>
+  </div>
+
+  <div class="crm-bar" style="margin-top:14px;">
+    <button type="button" class="cx-b" id="btn-convert">ERP 데이터로 변환</button>
+    <button type="button" class="cx-b-sub" id="btn-copy-json">변환 JSON 복사</button>
+    <button type="button" class="cx-b-sub" id="btn-copy-csv">매출 CSV 복사</button>
+    <a href="/ledger/" class="cx-b-sub" style="text-decoration:none;display:inline-flex;align-items:center;">장부 ERP 바로가기 →</a>
+  </div>
+</div>
+
+<div class="cx-card" id="crm-preview-card" style="display:none;">
+  <h3>변환 미리보기</h3>
+  <div style="overflow-x:auto;">
+    <table class="crm-table">
+      <thead>
+        <tr>
+          <th>유형</th>
+          <th>일자</th>
+          <th>거래처명</th>
+          <th>품목 / 딜명</th>
+          <th>금액(공급가액)</th>
+          <th>부가세</th>
+          <th>상태 / 비고</th>
+        </tr>
+      </thead>
+      <tbody id="crm-preview-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="cx-card">
+  <h2>함께 쓰는 장부 및 업무 서식</h2>
+  <nav class="cx-rel" aria-label="장부 및 업무 서식">
+    <a href="/ledger/">장부 ERP</a>
+    <a href="/quotation/">견적서 작성</a>
+    <a href="/transaction-statement/">거래명세서</a>
+    <a href="/business-nameplate/">사업자 명판</a>
+    <a href="/vat-calculator/">부가세 계산기</a>
+    <a href="/tax-calculator/">세금 계산기</a>
+  </nav>
+  <p class="cx-src">입력한 CRM 데이터는 브라우저 내부 메모리에서만 변환되며 외부 서버로 전송되지 않습니다.</p>
+</div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+
+  var sampleHubSpot = [
+    {
+      "dealname": "(주)알파소프트 CRM 솔루션 도입 건",
+      "amount": 5000000,
+      "dealstage": "closedwon",
+      "closedate": "2026-12-10",
+      "company": "(주)알파소프트",
+      "contact_email": "contact@alphasoft.co.kr"
+    },
+    {
+      "dealname": "베타커머스 연간 유지보수 계약",
+      "amount": 1200000,
+      "dealstage": "closedwon",
+      "closedate": "2026-12-11",
+      "company": "베타커머스",
+      "contact_email": "billing@betacommerce.kr"
+    }
+  ];
+
+  var sampleZoho = [
+    {
+      "Account_Name": "감마엔지니어링",
+      "Deal_Name": "하드웨어 납품 계약",
+      "Amount": 8500000,
+      "Closing_Date": "2026-12-09",
+      "Stage": "Closed Won",
+      "Description": "담당자: 김철수 팀장"
+    }
+  ];
+
+  var sampleWebhook = {
+    "event": "lead.converted",
+    "timestamp": "2026-12-11T10:00:00Z",
+    "leads": [
+      {
+        "lead_id": "LD-9021",
+        "client_name": "델타디자인",
+        "contract_amount": 3300000,
+        "vat_included": true,
+        "date": "2026-12-11",
+        "memo": "홈페이지 UI 개편 수주 건"
+      }
+    ]
+  };
+
+  $('btn-sample-hubspot').addEventListener('click', function(){
+    $('crm-in').value = JSON.stringify(sampleHubSpot, null, 2);
+    convert();
+  });
+
+  $('btn-sample-zoho').addEventListener('click', function(){
+    $('crm-in').value = JSON.stringify(sampleZoho, null, 2);
+    convert();
+  });
+
+  $('btn-sample-webhook').addEventListener('click', function(){
+    $('crm-in').value = JSON.stringify(sampleWebhook, null, 2);
+    convert();
+  });
+
+  function normalizeCrmData(raw) {
+    var items = [];
+    if (Array.isArray(raw)) {
+      items = raw;
+    } else if (raw && typeof raw === 'object') {
+      if (Array.isArray(raw.leads)) items = raw.leads;
+      else if (Array.isArray(raw.deals)) items = raw.deals;
+      else if (Array.isArray(raw.data)) items = raw.data;
+      else items = [raw];
+    }
+
+    var result = {
+      partners: [],
+      sales: []
+    };
+    var partnerSet = {};
+
+    var today = new Date().toISOString().slice(0, 10);
+
+    items.forEach(function(item, idx){
+      if (!item || typeof item !== 'object') return;
+
+      var partnerName = item.company || item.Account_Name || item.client_name || item.customer || item.company_name || ('거래처_' + (idx + 1));
+      var dealName = item.dealname || item.Deal_Name || item.title || item.memo || '용역 및 상품 매출';
+      var date = (item.closedate || item.Closing_Date || item.date || item.created_at || today).slice(0, 10);
+      var rawAmt = item.amount || item.Amount || item.contract_amount || item.total || 0;
+      var amount = parseInt(rawAmt, 10) || 0;
+      var isVatInc = !!item.vat_included;
+      var supply = isVatInc ? Math.round(amount / 1.1) : amount;
+      var vat = isVatInc ? (amount - supply) : Math.round(supply * 0.1);
+      var memo = item.Description || item.contact_email || item.memo || item.stage || item.dealstage || '';
+
+      if (!partnerSet[partnerName]) {
+        partnerSet[partnerName] = true;
+        result.partners.push({
+          name: partnerName,
+          type: '매출처',
+          contact: item.contact_email || '',
+          memo: 'CRM 연동 등록'
+        });
+      }
+
+      result.sales.push({
+        type: '매출',
+        date: date,
+        partner: partnerName,
+        item: dealName,
+        supply: supply,
+        vat: vat,
+        total: supply + vat,
+        memo: memo
+      });
+    });
+
+    return result;
+  }
+
+  function convert() {
+    var txt = $('crm-in').value.trim();
+    if (!txt) {
+      $('erp-out').value = '';
+      $('crm-preview-card').style.display = 'none';
+      return;
+    }
+    try {
+      var parsed = JSON.parse(txt);
+      var erpData = normalizeCrmData(parsed);
+      $('erp-out').value = JSON.stringify(erpData, null, 2);
+      renderPreview(erpData.sales);
+    } catch (e) {
+      $('erp-out').value = 'JSON 파싱 오류: 올바른 JSON 형식이 아닙니다.\n' + e.message;
+      $('crm-preview-card').style.display = 'none';
+    }
+  }
+
+  function renderPreview(sales) {
+    var tbody = $('crm-preview-body');
+    tbody.innerHTML = '';
+    if (!sales || !sales.length) {
+      $('crm-preview-card').style.display = 'none';
+      return;
+    }
+    sales.forEach(function(s){
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td><span class="crm-badge sales">' + s.type + '</span></td>' +
+        '<td>' + (s.date || '') + '</td>' +
+        '<td><strong>' + (s.partner || '') + '</strong></td>' +
+        '<td>' + (s.item || '') + '</td>' +
+        '<td style="text-align:right">' + (s.supply ? s.supply.toLocaleString() + '원' : '0원') + '</td>' +
+        '<td style="text-align:right">' + (s.vat ? s.vat.toLocaleString() + '원' : '0원') + '</td>' +
+        '<td>' + (s.memo || '') + '</td>';
+      tbody.appendChild(tr);
+    });
+    $('crm-preview-card').style.display = 'block';
+  }
+
+  $('btn-convert').addEventListener('click', convert);
+
+  $('btn-copy-json').addEventListener('click', function(){
+    var val = $('erp-out').value;
+    if (!val) return alert('복사할 변환 데이터가 없습니다.');
+    navigator.clipboard.writeText(val).then(function(){
+      alert('장부 ERP 호환 JSON이 클립보드에 복사되었습니다.');
+    });
+  });
+
+  $('btn-copy-csv').addEventListener('click', function(){
+    var txt = $('erp-out').value;
+    if (!txt) return alert('먼저 데이터를 변환해 주세요.');
+    try {
+      var data = JSON.parse(txt);
+      if (!data.sales || !data.sales.length) return alert('매출 내역이 없습니다.');
+      var header = ['구분', '일자', '거래처', '품목', '공급가액', '부가세', '합계', '비고'];
+      var rows = data.sales.map(function(s){
+        return [s.type, s.date, '"' + s.partner.replace(/"/g, '""') + '"', '"' + s.item.replace(/"/g, '""') + '"', s.supply, s.vat, s.total, '"' + (s.memo||'').replace(/"/g, '""') + '"'].join(',');
+      });
+      var csv = '\uFEFF' + header.join(',') + '\n' + rows.join('\n');
+      navigator.clipboard.writeText(csv).then(function(){
+        alert('장부 ERP용 매출 CSV가 클립보드에 복사되었습니다.');
+      });
+    } catch(e) {
+      alert('CSV 복사 실패: ' + e.message);
+    }
+  });
+})();
+</script>
