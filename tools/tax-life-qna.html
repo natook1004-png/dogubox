@@ -1,0 +1,336 @@
+<div class="cx" id="cx-qna">
+<style>
+#cx-qna{max-width:880px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1e293b}
+#cx-qna .qna-header{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+#cx-qna .qna-controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#cx-qna .qna-search{flex:1;min-width:260px;position:relative}
+#cx-qna .qna-search input{width:100%;box-sizing:border-box;padding:12px 16px 12px 40px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:15px;outline:none;transition:border-color .15s}
+#cx-qna .qna-search input:focus{border-color:#d0281c}
+#cx-qna .qna-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#94a3b8}
+#cx-qna .qna-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px}
+#cx-qna .qna-tab{padding:8px 14px;border-radius:20px;border:1px solid #e2e8f0;background:#f8fafc;font-size:13.5px;font-weight:600;color:#64748b;cursor:pointer;white-space:nowrap;transition:all .15s}
+#cx-qna .qna-tab.active{background:#d0281c;color:#fff;border-color:#d0281c}
+#cx-qna .qna-action-bar{display:flex;justify:space-between;align-items:center;margin-bottom:16px}
+#cx-qna .btn-primary{background:#d0281c;color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s;display:inline-flex;align-items:center;gap:6px}
+#cx-qna .btn-primary:hover{background:#b91c1c}
+#cx-qna .qna-list{display:flex;flex-direction:column;gap:14px}
+#cx-qna .qna-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.03);transition:border-color .15s}
+#cx-qna .qna-card:hover{border-color:#cbd5e1}
+#cx-qna .qna-meta{display:flex;gap:8px;align-items:center;font-size:12.5px;margin-bottom:8px}
+#cx-qna .qna-tag{background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:4px;font-weight:700}
+#cx-qna .qna-tag.custom{background:#e0f2fe;color:#0369a1}
+#cx-qna .qna-date{color:#94a3b8}
+#cx-qna .qna-title{font-size:17px;font-weight:700;margin:0 0 10px;color:#0f172a;line-height:1.4}
+#cx-qna .qna-body{font-size:14.5px;color:#334155;line-height:1.65;background:#f8fafc;padding:14px 16px;border-radius:8px;border-left:3px solid #d0281c;margin:0 0 12px;white-space:pre-wrap}
+#cx-qna .qna-footer{display:flex;justify:flex-end;gap:8px}
+#cx-qna .btn-sub{padding:6px 12px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;color:#475569;cursor:pointer}
+#cx-qna .btn-sub:hover{background:#e2e8f0}
+#cx-qna .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;padding:16px}
+#cx-qna .modal.show{display:flex}
+#cx-qna .modal-box{background:#fff;border-radius:14px;max-width:540px;width:100%;padding:24px;box-shadow:0 10px 25px rgba(0,0,0,0.15)}
+#cx-qna .modal-title{font-size:18px;font-weight:700;margin:0 0 16px}
+#cx-qna .form-group{margin-bottom:14px}
+#cx-qna .form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#475569}
+#cx-qna .form-group input,#cx-qna .form-group select,#cx-qna .form-group textarea{width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:8px;padding:10px;font-size:14px;font-family:inherit;outline:none}
+#cx-qna .form-group textarea{resize:vertical;min-height:90px}
+#cx-qna .modal-btns{display:flex;justify:flex-end;gap:10px;margin-top:20px}
+#cx-qna .btn-cancel{background:#f1f5f9;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:600;color:#64748b}
+#cx-qna .empty-state{text-align:center;padding:40px 20px;color:#94a3b8;font-size:15px;background:#fff;border-radius:12px;border:1px dashed #cbd5e1}
+</style>
+
+<div class="qna-header">
+  <div class="qna-controls">
+    <div class="qna-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="qna-kw" placeholder="세무·생활 질문 검색 (예: 종소세, 부가세, 연말정산, 양도세, 전세...)">
+    </div>
+  </div>
+  <div class="qna-tabs" id="qna-tabs">
+    <button type="button" class="qna-tab active" data-cat="all">전체 보기</button>
+    <button type="button" class="qna-tab" data-cat="종합소득세">종합소득세</button>
+    <button type="button" class="qna-tab" data-cat="부가가치세">부가가치세</button>
+    <button type="button" class="qna-tab" data-cat="부동산·양도">부동산·양도</button>
+    <button type="button" class="qna-tab" data-cat="연말정산·생활">연말정산·생활</button>
+    <button type="button" class="qna-tab" data-cat="내질문">내가 작성한 문답</button>
+  </div>
+  <div class="qna-action-bar">
+    <span id="qna-count" style="font-size:13.5px;color:#64748b">총 0건</span>
+    <button type="button" class="btn-primary" id="btn-open-modal">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      새 세무 문답 작성
+    </button>
+  </div>
+</div>
+
+<div class="qna-list" id="qna-items"></div>
+
+<div class="modal" id="qna-modal">
+  <div class="modal-box">
+    <h3 class="modal-title">새 생활·세무 문답 기록</h3>
+    <form id="qna-form">
+      <div class="form-group">
+        <label for="m-cat">분야 (세목)</label>
+        <select id="m-cat" required>
+          <option value="종합소득세">종합소득세</option>
+          <option value="부가가치세">부가가치세</option>
+          <option value="부동산·양도">부동산·양도</option>
+          <option value="연말정산·생활">연말정산·생활</option>
+          <option value="기타세무">기타세무</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="m-title">질문 제목</label>
+        <input type="text" id="m-title" placeholder="예: 프리랜서 3.3% 환급액 기준이 어떻게 되나요?" required>
+      </div>
+      <div class="form-group">
+        <label for="m-ans">해설 및 답변 메모</label>
+        <textarea id="m-ans" placeholder="관련 세법 규정, 세무사 상담 내용, 공제 팁 등을 기록하세요." required></textarea>
+      </div>
+      <div class="modal-btns">
+        <button type="button" class="btn-cancel" id="btn-close-modal">취소</button>
+        <button type="submit" class="btn-primary">저장하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="cx-card" style="margin-top:24px;">
+  <h2>함께 활용하는 세무·금융 도구</h2>
+  <nav class="cx-rel" aria-label="세무·회계 도구">
+    <a href="/tax-calculator/">세금 계산기</a>
+    <a href="/vat-calculator/">부가세 계산기</a>
+    <a href="/ledger/">장부 ERP</a>
+    <a href="/hourly-wage/">시급·주휴수당 계산기</a>
+    <a href="/loan-agreement/">차용증 작성</a>
+    <a href="/certified-letter/">내용증명 작성</a>
+  </nav>
+  <p class="cx-src">입력된 질문과 답변은 브라우저의 로컬 저장소(localStorage)에만 저장되며 외부 서버로 전송되지 않습니다. 세법 개정이나 특수 상황에 따라 해석이 달라질 수 있으므로 실제 신고 시 관할 세무서나 세무전문가의 확인을 권장합니다.</p>
+</div>
+</div>
+
+<script>
+(function(){
+  var DEFAULT_POSTS = [
+    {
+      id: 'tax-1',
+      cat: '종합소득세',
+      title: '프리랜서 원천징수 3.3% 뗀 소득, 5월에 꼭 종합소득세 신고해야 하나요?',
+      answer: '네, 3.3% 원천징수된 사업소득은 매년 5월 종합소득세 신고를 통해 실제 소득공제 및 필요경비를 반영해 최종 세액을 정산해야 합니다.\n\n소득금액과 경비율에 따라 이미 납부한 3.3% 세금 중 상당 부분을 환급받거나 추가 납부할 수 있습니다. 무신고 시 무신고가산세(20%)와 납부지연가산세가 부과될 수 있습니다.',
+      date: '2026-11-20',
+      builtin: true
+    },
+    {
+      id: 'tax-2',
+      cat: '부가가치세',
+      title: '간이과세자와 일반과세자의 기준 매출액과 부가세 차이는 무엇인가요?',
+      answer: '연간 공급대가(매출액) 1억 400만 원 미만인 개인사업자는 간이과세자 적용이 가능합니다(부동산임대·과세유흥장소는 4,800만 원).\n\n- 일반과세자: 매출세액 10% - 매입세액 공제 전액\n- 간이과세자: 업종별 부가가치율(15~40%) × 10% 세액 적용으로 세부담이 낮으나, 연 매출 4,800만 원 미만은 세금계산서 발급 의무가 면제되고 납부의무도 면제됩니다.',
+      date: '2026-11-15',
+      builtin: true
+    },
+    {
+      id: 'tax-3',
+      cat: '부동산·양도',
+      title: '1세대 1주택 비과세 요건과 고가주택 기준은?',
+      answer: '1세대가 양도일 현재 1주택을 보유하고 보유기간이 2년 이상(취득 당시 조정대상지역인 경우 보유기간 중 거주기간 2년 이상)이어야 비과세됩니다.\n\n양도가액 12억 원 이하분까지 비과세가 적용되며, 12억 원을 초과하는 고가주택 분에 대해서는 장기보유특별공제(최대 80%, 거주기간 40%+보유기간 40%)를 적용받아 초과분만 양도소득세가 과세됩니다.',
+      date: '2026-11-05',
+      builtin: true
+    },
+    {
+      id: 'tax-4',
+      cat: '연말정산·생활',
+      title: '월세 세액공제 vs 주택임차차입금 원리금 상환공제 중복 적용되나요?',
+      answer: '동일 주택에 대해 같은 기간 월세 세액공제와 보증금 대출 원리금 상환공제를 중복 적용받을 수는 없습니다.\n\n- 월세 세액공제: 총급여 7천만 원 이하 무주택 세대주 대상 (연 1,000만 원 한도, 15~17% 공제)\n- 전세대출 원리금 상환공제: 주택청약종합저축 납입액과 합산하여 연 400만 원 한도(40% 소득공제)\n일반적으로 월세 세액공제가 세금 감면 효과가 더 큽니다.',
+      date: '2026-10-28',
+      builtin: true
+    },
+    {
+      id: 'tax-5',
+      cat: '종합소득세',
+      title: '사업용 신용카드 국세청 홈택스 등록은 필수인가요?',
+      answer: '사업자 본인 명의 카드를 국세청 홈택스(손택스)에 사업용 신용카드로 등록해두면 매입세액공제 및 종합소득세 필요경비 인정 자료가 전산으로 자동 수집됩니다.\n\n등록하지 않아도 카드 영수증을 직접 모아 경비처리할 수 있으나, 누락 방지와 간편한 세무 처리를 위해 사업 개시 직후 등록하는 것이 유리합니다.',
+      date: '2026-10-12',
+      builtin: true
+    }
+  ];
+
+  var STORAGE_KEY = 'dogubox_tax_qna_custom';
+
+  function getCustomPosts(){
+    try{
+      var s = localStorage.getItem(STORAGE_KEY);
+      return s ? JSON.parse(s) : [];
+    }catch(e){
+      return [];
+    }
+  }
+
+  function saveCustomPosts(list){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }catch(e){}
+  }
+
+  function esc(s){
+    if(!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  var currentCat = 'all';
+  var currentKw = '';
+
+  var elList = document.getElementById('qna-items');
+  var elCount = document.getElementById('qna-count');
+  var elKw = document.getElementById('qna-kw');
+  var elTabs = document.getElementById('qna-tabs');
+  var elModal = document.getElementById('qna-modal');
+  var elForm = document.getElementById('qna-form');
+
+  function render(){
+    var customs = getCustomPosts();
+    var all = customs.concat(DEFAULT_POSTS);
+    var kw = currentKw.trim().toLowerCase();
+
+    var filtered = all.filter(function(item){
+      if(currentCat === '내질문'){
+        if(item.builtin) return false;
+      } else if(currentCat !== 'all' && item.cat !== currentCat){
+        return false;
+      }
+      if(kw){
+        var inTitle = item.title && item.title.toLowerCase().indexOf(kw) !== -1;
+        var inAns = item.answer && item.answer.toLowerCase().indexOf(kw) !== -1;
+        var inCat = item.cat && item.cat.toLowerCase().indexOf(kw) !== -1;
+        return inTitle || inAns || inCat;
+      }
+      return true;
+    });
+
+    elCount.textContent = '총 ' + filtered.length + '건';
+
+    if(filtered.length === 0){
+      elList.innerHTML = '<div class="empty-state">검색 조건에 맞는 질문과 답변이 없습니다.<br><small style="margin-top:6px;display:inline-block">상단의 "새 세무 문답 작성" 버튼으로 나만의 세무 지식을 기록해보세요.</small></div>';
+      return;
+    }
+
+    var html = '';
+    filtered.forEach(function(item){
+      var tagClass = item.builtin ? 'qna-tag' : 'qna-tag custom';
+      var tagLabel = item.builtin ? item.cat : (item.cat + ' · 사용자');
+      html += '<div class="qna-card" id="card-' + esc(item.id) + '">';
+      html += '  <div class="qna-meta"><span class="' + tagClass + '">' + esc(tagLabel) + '</span><span class="qna-date">' + esc(item.date) + '</span></div>';
+      html += '  <h3 class="qna-title">' + esc(item.title) + '</h3>';
+      html += '  <div class="qna-body">' + esc(item.answer) + '</div>';
+      html += '  <div class="qna-footer">';
+      html += '    <button type="button" class="btn-sub btn-copy" data-id="' + esc(item.id) + '">내용 복사</button>';
+      html += '    <button type="button" class="btn-sub btn-share" data-id="' + esc(item.id) + '">공유 링크</button>';
+      if(!item.builtin){
+        html += '    <button type="button" class="btn-sub btn-del" style="color:#ef4444" data-id="' + esc(item.id) + '">삭제</button>';
+      }
+      html += '  </div>';
+      html += '</div>';
+    });
+    elList.innerHTML = html;
+  }
+
+  elTabs.addEventListener('click', function(e){
+    var tab = e.target.closest('.qna-tab');
+    if(!tab) return;
+    document.querySelectorAll('.qna-tab').forEach(function(t){t.classList.remove('active');});
+    tab.classList.add('active');
+    currentCat = tab.getAttribute('data-cat');
+    render();
+  });
+
+  elKw.addEventListener('input', function(){
+    currentKw = elKw.value;
+    render();
+  });
+
+  document.getElementById('btn-open-modal').addEventListener('click', function(){
+    elModal.classList.add('show');
+    document.getElementById('m-title').focus();
+  });
+
+  document.getElementById('btn-close-modal').addEventListener('click', function(){
+    elModal.classList.remove('show');
+  });
+
+  elForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var cat = document.getElementById('m-cat').value;
+    var title = document.getElementById('m-title').value.trim();
+    var ans = document.getElementById('m-ans').value.trim();
+    if(!title || !ans) return;
+
+    var now = new Date();
+    var dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+    var newItem = {
+      id: 'custom-' + Date.now(),
+      cat: cat,
+      title: title,
+      answer: ans,
+      date: dateStr,
+      builtin: false
+    };
+
+    var list = getCustomPosts();
+    list.unshift(newItem);
+    saveCustomPosts(list);
+
+    elForm.reset();
+    elModal.classList.remove('show');
+    render();
+  });
+
+  elList.addEventListener('click', function(e){
+    var btnCopy = e.target.closest('.btn-copy');
+    if(btnCopy){
+      var id = btnCopy.getAttribute('data-id');
+      var all = getCustomPosts().concat(DEFAULT_POSTS);
+      var found = all.find(function(x){return x.id === id;});
+      if(found){
+        var text = '[' + found.cat + '] ' + found.title + '\n\n' + found.answer;
+        navigator.clipboard.writeText(text).then(function(){
+          alert('문답 내용이 클립보드에 복사되었습니다.');
+        });
+      }
+      return;
+    }
+
+    var btnShare = e.target.closest('.btn-share');
+    if(btnShare){
+      var id = btnShare.getAttribute('data-id');
+      var shareUrl = location.protocol + '//' + location.host + location.pathname + '#post=' + encodeURIComponent(id);
+      navigator.clipboard.writeText(shareUrl).then(function(){
+        alert('공유 링크가 클립보드에 복사되었습니다.\n' + shareUrl);
+      });
+      return;
+    }
+
+    var btnDel = e.target.closest('.btn-del');
+    if(btnDel){
+      if(!confirm('이 문답을 삭제하시겠습니까?')) return;
+      var id = btnDel.getAttribute('data-id');
+      var list = getCustomPosts().filter(function(x){return x.id !== id;});
+      saveCustomPosts(list);
+      render();
+      return;
+    }
+  });
+
+  // Check for shared anchor
+  function checkHash(){
+    if(location.hash && location.hash.indexOf('#post=') === 0){
+      var targetId = decodeURIComponent(location.hash.slice(6));
+      var card = document.getElementById('card-' + targetId);
+      if(card){
+        card.scrollIntoView({behavior:'smooth'});
+        card.style.borderColor = '#d0281c';
+      }
+    }
+  }
+
+  render();
+  checkHash();
+})();
+</script>
