@@ -1,0 +1,229 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<style>
+.bl-wrap { max-width: 900px; margin: 0 auto; }
+.bl-table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 14px; }
+.bl-table th, .bl-table td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: right; }
+.bl-table th { background: #f9fafb; font-weight: 600; text-align: center; }
+.bl-table td:first-child { text-align: left; }
+.bl-table input { width: 100%; box-sizing: border-box; padding: 4px 6px; border: 1px solid #d1d5db; border-radius: 4px; text-align: right; }
+.bl-table input.txt { text-align: left; }
+.bl-actions { display: flex; gap: 8px; margin-top: 10px; }
+.bl-btn { padding: 6px 12px; font-size: 13px; border-radius: 4px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; }
+.bl-btn-primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+.bl-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 1.5rem; }
+.bl-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; }
+.bl-card b { display: block; font-size: 12px; color: #64748b; margin-bottom: 4px; }
+.bl-card span { font-size: 18px; font-weight: 700; color: #0f172a; }
+.bl-export { margin-top: 1.5rem; background: #f3f4f6; border-radius: 8px; padding: 12px; }
+.bl-export textarea { width: 100%; height: 80px; font-family: monospace; font-size: 12px; margin-top: 6px; box-sizing: border-box; }
+</style>
+<div class="cx bl-wrap" id="cx-branch">
+  <div class="cx-card">
+    <h2>지점·프로젝트(Operational Branch) 재무 배부 설정</h2>
+    <div class="cx-grid">
+      <div class="cx-f"><label for="bl-shared-cost">공통 간접비용 (본사 경비/임차료 등)</label><div class="cx-u"><input type="text" id="bl-shared-cost" data-money value="10,000,000"><em>원</em></div></div>
+      <div class="cx-f full"><span class="lb">공통비 배부 기준</span>
+        <div class="cx-seg">
+          <label><input type="radio" name="bl-method" id="bl-m-rev" value="revenue" checked>매출액 비례</label>
+          <label><input type="radio" name="bl-method" id="bl-m-emp" value="headcount">인원수 비례</label>
+          <label><input type="radio" name="bl-method" id="bl-m-eq" value="equal">지점별 균등</label>
+        </div>
+      </div>
+    </div>
+    <table class="bl-table" id="bl-branch-table">
+      <thead>
+        <tr>
+          <th style="width:22%">지점·프로젝트명</th>
+          <th style="width:15%">인원(명)</th>
+          <th style="width:23%">매출액(원)</th>
+          <th style="width:23%">직접비용(원)</th>
+          <th style="width:17%">삭제</th>
+        </tr>
+      </thead>
+      <tbody id="bl-branch-tbody">
+        <tr>
+          <td><input type="text" class="txt bl-name" value="본점 (강남)"></td>
+          <td><input type="number" class="bl-emp" value="8" min="1"></td>
+          <td><input type="text" class="bl-rev" data-money value="50,000,000"></td>
+          <td><input type="text" class="bl-cost" data-money value="25,000,000"></td>
+          <td style="text-align:center"><button type="button" class="bl-btn bl-del-btn">삭제</button></td>
+        </tr>
+        <tr>
+          <td><input type="text" class="txt bl-name" value="지점A (판교)"></td>
+          <td><input type="number" class="bl-emp" value="4" min="1"></td>
+          <td><input type="text" class="bl-rev" data-money value="30,000,000"></td>
+          <td><input type="text" class="bl-cost" data-money value="15,000,000"></td>
+          <td style="text-align:center"><button type="button" class="bl-btn bl-del-btn">삭제</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="bl-actions">
+      <button type="button" class="bl-btn" id="bl-add-btn">+ 사업장/프로젝트 추가</button>
+      <button type="button" class="bl-btn bl-btn-primary" id="bl-calc-btn">손익 재계산</button>
+    </div>
+  </div>
+
+  <div class="cx-res" id="bl-res-box" aria-live="polite"></div>
+
+  <div class="bl-export">
+    <h3>웹 장부 ERP 연동 전표 (JSON)</h3>
+    <p style="font-size:12px; color:#4b5563;">배부 완료된 지점별 손익 전표 데이터를 복사하여 웹 장부 ERP(/ledger/) 또는 외부 시스템에 반영할 수 있습니다.</p>
+    <textarea id="bl-json-out" readonly></textarea>
+    <div class="bl-actions">
+      <button type="button" class="bl-btn" id="bl-copy-json">전표 JSON 복사</button>
+      <a href="/ledger/" class="bl-btn bl-btn-primary" style="text-decoration:none; display:inline-block;">웹 장부 ERP 열기 →</a>
+    </div>
+  </div>
+
+  <div class="cx-card" style="margin-top:1.5rem;">
+    <h2>함께 쓰는 도구 및 안내</h2>
+    <nav class="cx-rel">
+      <a href="/ledger/">웹 장부 ERP</a>
+      <a href="/tax-calculator/">세금 계산기</a>
+      <a href="/vat-calculator/">부가세 계산기</a>
+      <a href="/quotation/">견적서 작성</a>
+      <a href="/transaction-statement/">거래명세서</a>
+    </nav>
+    <p class="cx-src">입력된 모든 재무 데이터는 사용자 브라우저 내부에서만 연산되며 외부 서버로 전송되지 않습니다. 기준일 2026년 12월.</p>
+  </div>
+</div>
+<script>
+(function(){
+  function parseN(val){ if(!val) return 0; return parseFloat(String(val).replace(/,/g,'')) || 0; }
+  function fmtW(n){ return (Math.round(n)||0).toLocaleString() + '원'; }
+
+  var tbody = document.getElementById('bl-branch-tbody');
+  var sharedCostEl = document.getElementById('bl-shared-cost');
+  var resBox = document.getElementById('bl-res-box');
+  var jsonOut = document.getElementById('bl-json-out');
+
+  function bindMoney(el){
+    el.addEventListener('input', function(){
+      var pos = this.selectionStart;
+      var raw = this.value.replace(/[^0-9]/g, '');
+      this.value = raw ? Number(raw).toLocaleString() : '';
+    });
+  }
+  document.querySelectorAll('#cx-branch [data-money]').forEach(bindMoney);
+
+  function getMethod(){
+    var m = document.querySelector('input[name="bl-method"]:checked');
+    return m ? m.value : 'revenue';
+  }
+
+  function compute(){
+    var shared = parseN(sharedCostEl.value);
+    var method = getMethod();
+    var rows = tbody.querySelectorAll('tr');
+    var branches = [];
+    var totalRev = 0, totalEmp = 0, totalDirect = 0;
+
+    rows.forEach(function(r){
+      var name = r.querySelector('.bl-name').value.trim() || '지점';
+      var emp = parseN(r.querySelector('.bl-emp').value) || 1;
+      var rev = parseN(r.querySelector('.bl-rev').value) || 0;
+      var cost = parseN(r.querySelector('.bl-cost').value) || 0;
+      branches.push({ name: name, emp: emp, rev: rev, cost: cost });
+      totalRev += rev;
+      totalEmp += emp;
+      totalDirect += cost;
+    });
+
+    if(branches.length === 0){
+      resBox.innerHTML = '<p class="bad">최소 1개 이상의 지점이 필요합니다.</p>';
+      return;
+    }
+
+    var out = [];
+    var count = branches.length;
+    branches.forEach(function(b){
+      var allocated = 0;
+      if(method === 'revenue'){
+        allocated = totalRev > 0 ? (b.rev / totalRev) * shared : shared / count;
+      } else if(method === 'headcount'){
+        allocated = totalEmp > 0 ? (b.emp / totalEmp) * shared : shared / count;
+      } else {
+        allocated = shared / count;
+      }
+      var totalCost = b.cost + allocated;
+      var profit = b.rev - totalCost;
+      var margin = b.rev > 0 ? (profit / b.rev) * 100 : 0;
+      out.push({
+        name: b.name,
+        rev: b.rev,
+        directCost: b.cost,
+        allocated: allocated,
+        totalCost: totalCost,
+        profit: profit,
+        margin: margin
+      });
+    });
+
+    var totalProfit = totalRev - (totalDirect + shared);
+    var overallMargin = totalRev > 0 ? (totalProfit / totalRev) * 100 : 0;
+
+    var html = '<div class="bl-summary">';
+    html += '<div class="bl-card"><b>전체 매출</b><span>' + fmtW(totalRev) + '</span></div>';
+    html += '<div class="bl-card"><b>총 비용 (직접+공통)</b><span>' + fmtW(totalDirect + shared) + '</span></div>';
+    html += '<div class="bl-card"><b>합산 영업이익</b><span style="color:' + (totalProfit >= 0 ? '#16a34a' : '#dc2626') + '">' + fmtW(totalProfit) + '</span></div>';
+    html += '<div class="bl-card"><b>평균 영업이익률</b><span>' + overallMargin.toFixed(1) + '%</span></div>';
+    html += '</div>';
+
+    html += '<table class="bl-table" style="margin-top:1.5rem">';
+    html += '<thead><tr><th>지점·프로젝트</th><th>매출액</th><th>직접비</th><th>배부 공통비</th><th>총비용</th><th>영업이익</th><th>이익률</th></tr></thead><tbody>';
+    out.forEach(function(item){
+      var pColor = item.profit >= 0 ? '#16a34a' : '#dc2626';
+      html += '<tr><td>' + item.name + '</td><td>' + fmtW(item.rev) + '</td><td>' + fmtW(item.directCost) + '</td><td>' + fmtW(item.allocated) + '</td><td>' + fmtW(item.totalCost) + '</td><td style="color:' + pColor + ';font-weight:700;">' + fmtW(item.profit) + '</td><td>' + item.margin.toFixed(1) + '%</td></tr>';
+    });
+    html += '</tbody></table>';
+    resBox.innerHTML = html;
+
+    var erpExport = {
+      version: 'dogubox-erp-branch-v1',
+      date: new Date().toISOString().slice(0, 10),
+      method: method,
+      sharedCostTotal: shared,
+      branches: out
+    };
+    jsonOut.value = JSON.stringify(erpExport, null, 2);
+  }
+
+  document.getElementById('bl-add-btn').addEventListener('click', function(){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td><input type="text" class="txt bl-name" value="신규 프로젝트"></td>' +
+      '<td><input type="number" class="bl-emp" value="2" min="1"></td>' +
+      '<td><input type="text" class="bl-rev" data-money value="10,000,000"></td>' +
+      '<td><input type="text" class="bl-cost" data-money value="5,000,000"></td>' +
+      '<td style="text-align:center"><button type="button" class="bl-btn bl-del-btn">삭제</button></td>';
+    tbody.appendChild(tr);
+    tr.querySelectorAll('[data-money]').forEach(bindMoney);
+    compute();
+  });
+
+  tbody.addEventListener('click', function(e){
+    if(e.target.classList.contains('bl-del-btn')){
+      var row = e.target.closest('tr');
+      if(tbody.querySelectorAll('tr').length <= 1){
+        alert('최소 1개의 사업장은 유지되어야 합니다.');
+        return;
+      }
+      row.remove();
+      compute();
+    }
+  });
+
+  document.getElementById('bl-calc-btn').addEventListener('click', compute);
+  document.querySelectorAll('input[name="bl-method"]').forEach(function(r){
+    r.addEventListener('change', compute);
+  });
+
+  document.getElementById('bl-copy-json').addEventListener('click', function(){
+    if(!jsonOut.value) compute();
+    navigator.clipboard.writeText(jsonOut.value).then(function(){
+      alert('장부 전표 JSON이 클립보드에 복사되었습니다.');
+    });
+  });
+
+  compute();
+})();
+</script>
