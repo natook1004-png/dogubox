@@ -18,6 +18,7 @@ TOOLS_ALL = tools
 tools = [t for t in tools if t['slug'] not in ERP_ONLY]
 C = site['color']
 from build_runtime import WORKER_TPL, HOME_KX_JS  # 2026-12-11 큰 파일 규칙: 런타임 JS 템플릿은 build_runtime.py
+from build_branch import BRANCH_CSS, branch_menu  # 2026-12-11 브랜치(사업부) 컨텍스트 UI
 from build_templates import (  # 2026-12-09 100KB 이하 유지: 변하지 않는 HTML·CSS·SVG 상수는 build_templates.py
     FAV, LOGO_SVG, CSS_TMPL, TOOL_FOOT, NAV_CSS, SEARCH_CSS,
     SEARCH_FORM, LEGAL, HEAD_ANALYTICS, _DOC, _IMG, _LOCK,
@@ -99,16 +100,16 @@ def page(title, desc, body, path, kind='tool', extra_ld=None, tail='', foot=None
 {hreflang_links(path)}
 <meta property="og:image" content="{OG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 {ld_html}
-<style>{CSS}{NAV_CSS}{SEARCH_CSS}{LANG_CSS}{TOOL_ICON_CSS}</style>
+<style>{CSS}{NAV_CSS}{SEARCH_CSS}{LANG_CSS}{TOOL_ICON_CSS}{BRANCH_CSS}</style>
 {HEAD_ANALYTICS}
 </head><body{' class="pg-home"' if kind == 'home' else ''}>
-<header class="yh-top"><div class="in"><a class="yh-logo" href="/">{LOGO_SVG}{html.escape(site['name'])}</a>{SEARCH_FORM}<button type="button" class="yh-sbtn" aria-label="검색 열기" aria-controls="yh-sf" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button><nav aria-label="주 메뉴">{main_nav(path)}</nav>{lang_menu(path)}</div></header>
+<header class="yh-top"><div class="in"><a class="yh-logo" href="/">{LOGO_SVG}{html.escape(site['name'])}</a>{SEARCH_FORM}<button type="button" class="yh-sbtn" aria-label="검색 열기" aria-controls="yh-sf" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button><nav aria-label="주 메뉴">{main_nav(path)}</nav>{branch_menu(path)}{lang_menu(path)}</div></header>
 <main{' class="wide"' if wide or kind == 'home' else ''}>
 {body}
 </main>
 <footer><div class="in">{foot or FOOT_DEFAULT} · {html.escape(site['name'])} · 운영 {html.escape(site.get('operator', ''))}
 <nav><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/blog/">블로그</a><a href="/qna/">Q&amp;A</a><a href="/privacy/"><b>개인정보처리방침</b></a><a href="/terms/">이용약관</a><a href="/licenses/">오픈소스 고지</a></nav></div></footer>
-<script src="/assets/search.js?v={ASSET_VER['search.js']}" defer></script><script>(function(){{var h=document.querySelector('.yh-top'),d=document.documentElement;function s(){{if(h)d.style.scrollPaddingTop=(h.offsetHeight+8)+'px'}}s();addEventListener('resize',s);var id=location.hash.slice(1);if(id&&/^[\w-]+$/.test(id)){{var t=document.getElementById(id);if(t)t.scrollIntoView()}}}})()</script>{tail}{LANG_JS}</body></html>
+<script src="/assets/search.js?v={ASSET_VER['search.js']}" defer></script><script src="/assets/branch-context.js?v={ASSET_VER['branch-context.js']}" defer></script><script>(function(){{var h=document.querySelector('.yh-top'),d=document.documentElement;function s(){{if(h)d.style.scrollPaddingTop=(h.offsetHeight+8)+'px'}}s();addEventListener('resize',s);var id=location.hash.slice(1);if(id&&/^[\w-]+$/.test(id)){{var t=document.getElementById(id);if(t)t.scrollIntoView()}}}})()</script>{tail}{LANG_JS}</body></html>
 """
 
 
