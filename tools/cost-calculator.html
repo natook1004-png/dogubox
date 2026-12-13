@@ -1,0 +1,28 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-cc">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f"><label for="cc-mat">원자재 비용</label><div class="cx-u"><input type="text" id="cc-mat" data-money value="0"><em>원</em></div></div>
+<div class="cx-f"><label for="cc-lab">인건비</label><div class="cx-u"><input type="text" id="cc-lab" data-money value="0"><em>원</em></div></div>
+<div class="cx-f"><label for="cc-out">외주 비용</label><div class="cx-u"><input type="text" id="cc-out" data-money value="0"><em>원</em></div></div>
+<div class="cx-f"><label for="cc-tax">부가세율</label><div class="cx-u"><input type="number" id="cc-tax" min="0" max="30" step="0.01" value="10" inputmode="decimal"><em>%</em></div></div>
+</div></div>
+<div class="cx-res" id="cc-o" aria-live="polite"></div>
+<div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="계산기">
+<a href="/loan-interest/">대출이자</a><a href="/cost-calculator/">생산 원가</a></nav></div>
+</div>
+<script>
+(function(){
+var C=window.DGC,$=C.$;C.moneyInputs($('#cx-cc'));
+function run(){
+var mat=C.n($('#cc-mat').value),lab=C.n($('#cc-lab').value),out=C.n($('#cc-out').value),taxRate=$('#cc-tax').value;
+if(isNaN(mat)||isNaN(lab)||isNaN(out)||taxRate===''){$('#cc-o').innerHTML=C.note('값을 모두 입력해 주세요.','bad');return;}
+var subtotal=mat+lab+out;
+var tax=subtotal*taxRate/100;
+var total=subtotal+tax;
+$('#cc-o').innerHTML=C.big('총 원가',C.won(total),"부가세 포함");
+C.copyBtn('cc-o');
+}
+C.bindHash(['cc-mat','cc-lab','cc-out','cc-tax'],run);
+})();
+</script>
