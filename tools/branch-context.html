@@ -1,0 +1,430 @@
+<div class="bc-wrap">
+  <style>
+    .bc-wrap { max-width: 960px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1f2937; line-height: 1.5; }
+    .bc-header-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #1e293b; color: #fff; padding: 14px 20px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .bc-header-left { display: flex; align-items: center; gap: 12px; }
+    .bc-badge { background: #3b82f6; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .bc-title-grp { display: flex; flex-direction: column; }
+    .bc-title-grp h2 { margin: 0; font-size: 17px; font-weight: 700; color: #f8fafc; }
+    .bc-url-hint { font-size: 11px; color: #94a3b8; font-family: monospace; }
+    .bc-header-right { display: flex; align-items: center; gap: 8px; }
+    .bc-select-label { font-size: 13px; color: #cbd5e1; font-weight: 500; }
+    .bc-select { background: #0f172a; color: #f8fafc; border: 1px solid #475569; padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; outline: none; transition: border-color .15s; }
+    .bc-select:focus { border-color: #38bdf8; }
+    .bc-btn { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+    .bc-btn-secondary { background: #334155; color: #f1f5f9; }
+    .bc-btn-secondary:hover { background: #475569; }
+    .bc-btn-primary { background: #2563eb; color: #fff; }
+    .bc-btn-primary:hover { background: #1d4ed8; }
+    .bc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .bc-stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .bc-stat-label { font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; margin-bottom: 4px; }
+    .bc-stat-val { font-size: 22px; font-weight: 700; color: #0f172a; }
+    .bc-stat-sub { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+    .bc-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .bc-panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px; }
+    .bc-panel-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: #1e293b; }
+    .bc-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+    .bc-form-grp { display: flex; flex-direction: column; gap: 4px; }
+    .bc-form-grp label { font-size: 12px; font-weight: 600; color: #475569; }
+    .bc-form-grp input, .bc-form-grp select { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; font-size: 13px; outline: none; }
+    .bc-form-grp input:focus, .bc-form-grp select:focus { border-color: #2563eb; ring: 2px #bfdbfe; }
+    .bc-table-wrap { overflow-x: auto; }
+    .bc-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    .bc-table th { background: #f8fafc; color: #475569; font-weight: 600; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+    .bc-table td { padding: 12px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+    .bc-table tr:hover { background: #f8fafc; }
+    .bc-type-in { color: #16a34a; font-weight: 600; }
+    .bc-type-out { color: #dc2626; font-weight: 600; }
+    .bc-empty { text-align: center; color: #94a3b8; padding: 32px 0; font-size: 14px; }
+    .bc-tag { display: inline-block; padding: 2px 6px; font-size: 11px; border-radius: 4px; background: #e0e7ff; color: #3730a3; font-weight: 600; }
+    .bc-del-btn { background: none; border: none; color: #94a3b8; cursor: pointer; padding: 4px; font-size: 12px; }
+    .bc-del-btn:hover { color: #ef4444; }
+    .bc-tip-card { background: #eff6ff; border: 1px solid #dbeafe; border-radius: 12px; padding: 16px; font-size: 13px; color: #1e40af; }
+    .bc-tip-card b { color: #1d4ed8; }
+  </style>
+
+  <!-- 상단 브랜치 컨텍스트 헤더 컴포넌트 -->
+  <header class="bc-header-bar" id="branch-context-bar">
+    <div class="bc-header-left">
+      <span class="bc-badge">ERP CONTEXT</span>
+      <div class="bc-title-grp">
+        <h2 id="current-branch-label">사업부: 본점 (HQ)</h2>
+        <span class="bc-url-hint" id="branch-param-indicator">URL: ?branch=main</span>
+      </div>
+    </div>
+    <div class="bc-header-right">
+      <label for="branch-select" class="bc-select-label">사업부 전환:</label>
+      <select id="branch-select" class="bc-select" aria-label="사업부(브랜치) 선택">
+        <option value="main">본점 (HQ)</option>
+        <option value="gangnam">강남지점</option>
+        <option value="busan">부산지점</option>
+        <option value="online">온라인사업부</option>
+      </select>
+      <button type="button" class="bc-btn bc-btn-secondary" id="btn-add-branch" title="새 지점 추가">+ 지점 등록</button>
+    </div>
+  </header>
+
+  <!-- 지점별 격리 요약 통계 -->
+  <section class="bc-stats" aria-label="브랜치 통계 요약">
+    <div class="bc-stat-card">
+      <div class="bc-stat-label">현재 지점 매출 합계</div>
+      <div class="bc-stat-val" id="stat-income">0원</div>
+      <div class="bc-stat-sub" id="stat-branch-tag">main 기준</div>
+    </div>
+    <div class="bc-stat-card">
+      <div class="bc-stat-label">현재 지점 지출 합계</div>
+      <div class="bc-stat-val" id="stat-expense">0원</div>
+      <div class="bc-stat-sub">부가세 포함 실지출</div>
+    </div>
+    <div class="bc-stat-card">
+      <div class="bc-stat-label">현재 지점 순수익</div>
+      <div class="bc-stat-val" id="stat-net">0원</div>
+      <div class="bc-stat-sub">매출 - 지출 손익</div>
+    </div>
+    <div class="bc-stat-card">
+      <div class="bc-stat-label">등록 전표 수</div>
+      <div class="bc-stat-val" id="stat-count">0건</div>
+      <div class="bc-stat-sub">해당 브랜치 격리 전표</div>
+    </div>
+  </section>
+
+  <!-- 전표 신규 입력 폼 -->
+  <section class="bc-panel">
+    <div class="bc-panel-head">
+      <h3><span id="form-branch-name">본점</span> 전표 신규 입력</h3>
+      <span class="bc-tag" id="form-branch-code">branch: main</span>
+    </div>
+    <form id="bc-tx-form">
+      <div class="bc-form-grid">
+        <div class="bc-form-grp">
+          <label for="tx-date">일자</label>
+          <input type="date" id="tx-date" required>
+        </div>
+        <div class="bc-form-grp">
+          <label for="tx-type">구분</label>
+          <select id="tx-type">
+            <option value="in">매출 (입금)</option>
+            <option value="out">지출 (출금)</option>
+          </select>
+        </div>
+        <div class="bc-form-grp">
+          <label for="tx-account">계정과목</label>
+          <input type="text" id="tx-account" placeholder="예: 상품매출, 식대, 임차료" required>
+        </div>
+        <div class="bc-form-grp">
+          <label for="tx-amount">금액(원)</label>
+          <input type="number" id="tx-amount" min="1" step="1" placeholder="예: 500000" required>
+        </div>
+        <div class="bc-form-grp">
+          <label for="tx-desc">적요(비고)</label>
+          <input type="text" id="tx-desc" placeholder="거래처 및 상세 내용">
+        </div>
+        <div class="bc-form-grp">
+          <button type="submit" class="bc-btn bc-btn-primary" style="height: 38px;">전표 등록</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- 지점 전표 목록 (데이터 범위 제한) -->
+  <section class="bc-panel">
+    <div class="bc-panel-head">
+      <h3>전표 내역 (<span id="list-branch-title">본점</span>)</h3>
+      <div>
+        <button type="button" class="bc-btn bc-btn-secondary" id="btn-export-csv" style="font-size: 12px; padding: 6px 10px;">CSV 내보내기</button>
+        <button type="button" class="bc-btn bc-btn-secondary" id="btn-reset-demo" style="font-size: 12px; padding: 6px 10px; margin-left: 4px;">초기 데이터 복원</button>
+      </div>
+    </div>
+    <div class="bc-table-wrap">
+      <table class="bc-table" id="tx-table">
+        <thead>
+          <tr>
+            <th>일자</th>
+            <th>사업부</th>
+            <th>구분</th>
+            <th>계정과목</th>
+            <th>적요</th>
+            <th style="text-align: right;">금액</th>
+            <th style="text-align: center;">관리</th>
+          </tr>
+        </thead>
+        <tbody id="tx-tbody">
+          <!-- JS 동적 렌더링 -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="bc-tip-card">
+    <b>💡 브랜치 컨텍스트(Branch-Aware UX)란?</b><br>
+    상단 헤더의 드롭다운을 변경하면 브라우저 주소창의 <code>?branch=</code> 파라미터가 즉시 갱신되며, 모든 장부·전표 데이터가 선택된 사업부 단위로 엄격히 분리 조회됩니다. 즐겨찾기 또는 링크 공유 시에도 동일한 지점 컨텍스트가 유지됩니다.
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var STORAGE_KEY = 'dogubox_branch_tx_v1';
+  var BRANCHES_KEY = 'dogubox_branches_v1';
+
+  var DEFAULT_BRANCHES = {
+    main: '본점 (HQ)',
+    gangnam: '강남지점',
+    busan: '부산지점',
+    online: '온라인사업부'
+  };
+
+  var DEMO_DATA = [
+    { id: '1', branch: 'main', date: '2026-12-01', type: 'in', account: '컨설팅매출', amount: 3500000, desc: '본사 직접 계약' },
+    { id: '2', branch: 'main', date: '2026-12-05', type: 'out', account: '본사임차료', amount: 1800000, desc: '12월 임대료' },
+    { id: '3', branch: 'gangnam', date: '2026-12-03', type: 'in', account: '매장매출', amount: 1420000, desc: '강남점 POS 매출' },
+    { id: '4', branch: 'gangnam', date: '2026-12-04', type: 'out', account: '소모품비', amount: 120000, desc: '매장 비품 구입' },
+    { id: '5', branch: 'busan', date: '2026-12-02', type: 'in', account: '지점매출', amount: 980000, desc: '영남영업소 수주' },
+    { id: '6', branch: 'online', date: '2026-12-06', type: 'in', account: '스마트스토어', amount: 2450000, desc: '온라인 주문 정산' }
+  ];
+
+  var currentBranch = 'main';
+  var branchList = {};
+  var transactions = [];
+
+  function loadBranches() {
+    try {
+      var raw = localStorage.getItem(BRANCHES_KEY);
+      branchList = raw ? JSON.parse(raw) : Object.assign({}, DEFAULT_BRANCHES);
+    } catch(e) {
+      branchList = Object.assign({}, DEFAULT_BRANCHES);
+    }
+    syncBranchOptions();
+  }
+
+  function syncBranchOptions() {
+    var sel = document.getElementById('branch-select');
+    sel.innerHTML = '';
+    Object.keys(branchList).forEach(function(code) {
+      var opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = branchList[code];
+      sel.appendChild(opt);
+    });
+  }
+
+  function loadTransactions() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      transactions = raw ? JSON.parse(raw) : DEMO_DATA.slice();
+    } catch(e) {
+      transactions = DEMO_DATA.slice();
+    }
+  }
+
+  function saveTransactions() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    } catch(e) {}
+  }
+
+  function getBranchFromUrl() {
+    var params = new URLSearchParams(window.location.search);
+    var b = params.get('branch');
+    if (b && branchList[b]) {
+      return b;
+    }
+    return 'main';
+  }
+
+  function setBranch(branchCode, updateHistory) {
+    if (!branchList[branchCode]) branchCode = 'main';
+    currentBranch = branchCode;
+
+    var sel = document.getElementById('branch-select');
+    sel.value = currentBranch;
+
+    var bName = branchList[currentBranch] || currentBranch;
+    document.getElementById('current-branch-label').textContent = '사업부: ' + bName;
+    document.getElementById('branch-param-indicator').textContent = 'URL: ?branch=' + currentBranch;
+    document.getElementById('stat-branch-tag').textContent = currentBranch + ' 기준';
+    document.getElementById('form-branch-name').textContent = bName;
+    document.getElementById('form-branch-code').textContent = 'branch: ' + currentBranch;
+    document.getElementById('list-branch-title').textContent = bName;
+
+    if (updateHistory) {
+      var url = new URL(window.location.href);
+      url.searchParams.set('branch', currentBranch);
+      window.history.replaceState({ branch: currentBranch }, '', url.toString());
+    }
+
+    renderFilteredData();
+  }
+
+  function renderFilteredData() {
+    // 브랜치 필터링: 현재 브랜치로 데이터 범위 제한
+    var filtered = transactions.filter(function(tx) {
+      return tx.branch === currentBranch;
+    });
+
+    var totalIn = 0, totalOut = 0;
+    filtered.forEach(function(t) {
+      if (t.type === 'in') totalIn += Number(t.amount) || 0;
+      else totalOut += Number(t.amount) || 0;
+    });
+
+    var net = totalIn - totalOut;
+    document.getElementById('stat-income').textContent = totalIn.toLocaleString() + '원';
+    document.getElementById('stat-expense').textContent = totalOut.toLocaleString() + '원';
+    var netEl = document.getElementById('stat-net');
+    netEl.textContent = (net >= 0 ? '+' : '') + net.toLocaleString() + '원';
+    netEl.style.color = net >= 0 ? '#16a34a' : '#dc2626';
+    document.getElementById('stat-count').textContent = filtered.length + '건';
+
+    var tbody = document.getElementById('tx-tbody');
+    tbody.innerHTML = '';
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="bc-empty">선택한 지점(' + (branchList[currentBranch] || currentBranch) + ')에 등록된 전표가 없습니다. 위 폼에서 등록해 보세요.</td></tr>';
+      return;
+    }
+
+    filtered.sort(function(a, b) { return b.date.localeCompare(a.date); });
+
+    filtered.forEach(function(tx) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = [
+        '<td>' + escapeHtml(tx.date) + '</td>',
+        '<td><span class="bc-tag">' + escapeHtml(branchList[tx.branch] || tx.branch) + '</span></td>',
+        '<td><span class="' + (tx.type === 'in' ? 'bc-type-in' : 'bc-type-out') + '">' + (tx.type === 'in' ? '매출' : '지출') + '</span></td>',
+        '<td><b>' + escapeHtml(tx.account) + '</b></td>',
+        '<td>' + escapeHtml(tx.desc || '-') + '</td>',
+        '<td style="text-align: right; font-weight: 700;">' + Number(tx.amount).toLocaleString() + '원</td>',
+        '<td style="text-align: center;"><button type="button" class="bc-del-btn" data-id="' + tx.id + '" title="삭제">✕</button></td>'
+      ].join('');
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function init() {
+    loadBranches();
+    loadTransactions();
+
+    // 오늘 날짜 기본 지정
+    var today = new Date().toISOString().split('T')[0];
+    var dateInput = document.getElementById('tx-date');
+    if (dateInput) dateInput.value = today;
+
+    // URL ?branch= 파라미터 읽어 브랜치 초기화
+    var initB = getBranchFromUrl();
+    setBranch(initB, false);
+
+    // 드롭다운 변경 이벤트: URL 업데이트 및 데이터 리로드
+    document.getElementById('branch-select').addEventListener('change', function(e) {
+      setBranch(e.target.value, true);
+    });
+
+    // 브라우저 뒤로가기/앞으로가기 popstate 처리
+    window.addEventListener('popstate', function() {
+      var b = getBranchFromUrl();
+      setBranch(b, false);
+    });
+
+    // 지점 등록 버튼
+    document.getElementById('btn-add-branch').addEventListener('click', function() {
+      var code = prompt('새 사업부/지점 영문 코드 (예: jeju, daegu):');
+      if (!code) return;
+      code = code.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!code) { alert('유효한 영문 코드를 입력해주세요.'); return; }
+      if (branchList[code]) { alert('이미 존재하는 코드입니다.'); return; }
+      var name = prompt('사업부/지점 한글 표시명 (예: 제주영업소):');
+      if (!name) return;
+      branchList[code] = name.trim();
+      try {
+        localStorage.setItem(BRANCHES_KEY, JSON.stringify(branchList));
+      } catch(e) {}
+      syncBranchOptions();
+      setBranch(code, true);
+    });
+
+    // 전표 등록 폼
+    document.getElementById('bc-tx-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var date = document.getElementById('tx-date').value;
+      var type = document.getElementById('tx-type').value;
+      var account = document.getElementById('tx-account').value.trim();
+      var amount = parseInt(document.getElementById('tx-amount').value, 10);
+      var desc = document.getElementById('tx-desc').value.trim();
+
+      if (!amount || amount <= 0) {
+        alert('올바른 금액을 입력하세요.');
+        return;
+      }
+
+      var newTx = {
+        id: Date.now().toString(),
+        branch: currentBranch,
+        date: date,
+        type: type,
+        account: account,
+        amount: amount,
+        desc: desc
+      };
+
+      transactions.unshift(newTx);
+      saveTransactions();
+      renderFilteredData();
+
+      document.getElementById('tx-account').value = '';
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('tx-desc').value = '';
+    });
+
+    // 삭제 위임
+    document.getElementById('tx-tbody').addEventListener('click', function(e) {
+      var btn = e.target.closest('.bc-del-btn');
+      if (!btn) return;
+      var id = btn.getAttribute('data-id');
+      if (!confirm('이 전표를 삭제하시겠습니까?')) return;
+      transactions = transactions.filter(function(t) { return t.id !== id; });
+      saveTransactions();
+      renderFilteredData();
+    });
+
+    // CSV 내보내기
+    document.getElementById('btn-export-csv').addEventListener('click', function() {
+      var filtered = transactions.filter(function(t) { return t.branch === currentBranch; });
+      if (filtered.length === 0) { alert('내보낼 데이터가 없습니다.'); return; }
+      var csv = '\uFEFF일자,지점코드,지점명,구분,계정과목,적요,금액\n';
+      filtered.forEach(function(t) {
+        csv += [t.date, t.branch, '"' + (branchList[t.branch] || t.branch) + '"', t.type === 'in' ? '매출' : '지출', '"' + t.account + '"', '"' + (t.desc || '') + '"', t.amount].join(',') + '\n';
+      });
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = '전표내역_' + currentBranch + '_' + today + '.csv';
+      link.click();
+    });
+
+    // 데모 리셋
+    document.getElementById('btn-reset-demo').addEventListener('click', function() {
+      if (!confirm('초기 데모 데이터로 복원하시겠습니까?')) return;
+      transactions = DEMO_DATA.slice();
+      saveTransactions();
+      renderFilteredData();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
