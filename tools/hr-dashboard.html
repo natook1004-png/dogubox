@@ -1,0 +1,189 @@
+<style>
+.hr-wrap{max-width:960px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1f2937}
+.hr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:20px}
+.hr-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.hr-card h2{margin:0 0 12px;font-size:1.1rem;color:#111827;display:flex;justify-content:space-between;align-items:center}
+.hr-btn-group{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.hr-btn{padding:10px 16px;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:0.9rem;transition:all .2s}
+.hr-btn-primary{background:#2563eb;color:#fff}.hr-btn-primary:hover{background:#1d4ed8}
+.hr-btn-success{background:#10b981;color:#fff}.hr-btn-success:hover{background:#059669}
+.hr-btn-warning{background:#f59e0b;color:#fff}.hr-btn-warning:hover{background:#d97706}
+.hr-btn-danger{background:#ef4444;color:#fff}.hr-btn-danger:hover{background:#dc2626}
+.hr-form{display:grid;gap:10px}
+.hr-form label{font-size:0.85rem;color:#4b5563;font-weight:500}
+.hr-form input,.hr-form select{width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px;box-sizing:border-box}
+.hr-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:0.875rem}
+.hr-table th,.hr-table td{padding:10px;text-align:left;border-bottom:1px solid #e5e7eb}
+.hr-table th{background:#f9fafb;color:#374151;font-weight:600}
+.hr-badge{display:inline-block;padding:2px 8px;border-radius:9999px;font-size:0.75rem;font-weight:600}
+.hr-badge-work{background:#dbeafe;color:#1e40af}
+.hr-badge-break{background:#fef3c7;color:#92400e}
+.hr-badge-off{background:#f3f4f6;color:#374151}
+.hr-alert{padding:12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;margin-bottom:16px;font-size:0.875rem}
+.hr-stat-val{font-size:1.75rem;font-weight:700;color:#111827}
+</style>
+
+<div class="hr-wrap">
+  <div class="hr-grid">
+    <div class="hr-card">
+      <h2>⏱️ 모바일 출퇴근 / 휴식 시계</h2>
+      <div class="hr-form">
+        <div>
+          <label for="hr-emp-select">직원 선택</label>
+          <select id="hr-emp-select">
+            <option value="emp1">홍길동 (개발팀)</option>
+            <option value="emp2">김철수 (영업팀)</option>
+            <option value="emp3">이영희 (인사팀)</option>
+          </select>
+        </div>
+        <div>
+          <label for="hr-loc-select">근무 위치 선택</label>
+          <select id="hr-loc-select">
+            <option value="본사">🏢 본사</option>
+            <option value="현장A">🏗️ 현장 A</option>
+            <option value="현장B">🏗️ 현장 B</option>
+            <option value="재택">🏠 재택근무</option>
+          </select>
+        </div>
+        <div>
+          <label for="hr-hourly-rate">시급 (원)</label>
+          <input type="number" id="hr-hourly-rate" value="10030" min="0" step="100">
+        </div>
+      </div>
+      <div class="hr-btn-group">
+        <button type="button" class="hr-btn hr-btn-primary" id="btn-clock-in">출근하기</button>
+        <button type="button" class="hr-btn hr-btn-warning" id="btn-break">휴식 시작/종료</button>
+        <button type="button" class="hr-btn hr-btn-danger" id="btn-clock-out">퇴근하기</button>
+      </div>
+    </div>
+
+    <div class="hr-card">
+      <h2>📊 이번 주 근무 요약</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px">
+        <div>
+          <div style="font-size:0.8rem;color:#6b7280">누적 근무시간</div>
+          <div class="hr-stat-val" id="stat-total-hours">0.0 시간</div>
+        </div>
+        <div>
+          <div style="font-size:0.8rem;color:#6b7280">예상 지급 급여</div>
+          <div class="hr-stat-val" id="stat-est-pay" style="color:#059669">0 원</div>
+        </div>
+      </div>
+      <div id="hr-overtime-alert" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="hr-card">
+    <h2>📋 직원별 실시간 근태 및 급여 대시보드</h2>
+    <div style="overflow-x:auto">
+      <table class="hr-table">
+        <thead>
+          <tr>
+            <th>직원명</th>
+            <th>근무 위치</th>
+            <th>상태</th>
+            <th>오늘 근무시간</th>
+            <th>주간 누적</th>
+            <th>주휴/초과 수당</th>
+            <th>총 예상 급여</th>
+          </tr>
+        </thead>
+        <tbody id="hr-log-tbody">
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var employees = {
+    emp1: { name: "홍길동", dept: "개발팀", status: "퇴근", startTime: null, breakTime: 0, isOnBreak: false, totalHours: 38.5, hourlyRate: 12000, location: "본사" },
+    emp2: { name: "김철수", dept: "영업팀", status: "퇴근", startTime: null, breakTime: 0, isOnBreak: false, totalHours: 44.0, hourlyRate: 10030, location: "현장A" },
+    emp3: { name: "이영희", dept: "인사팀", status: "퇴근", startTime: null, breakTime: 0, isOnBreak: false, totalHours: 25.0, hourlyRate: 11000, location: "본사" }
+  };
+
+  function calculatePay(hours, rate) {
+    var basePay = hours * rate;
+    var overtimeHours = Math.max(0, hours - 40);
+    var overtimePay = overtimeHours * rate * 0.5;
+    var weeklyRestPay = hours >= 15 ? 8 * rate : 0;
+    return {
+      basePay: Math.round(basePay),
+      overtimePay: Math.round(overtimePay),
+      weeklyRestPay: Math.round(weeklyRestPay),
+      totalPay: Math.round(basePay + overtimePay + weeklyRestPay)
+    };
+  }
+
+  function render() {
+    var empId = document.getElementById('hr-emp-select').value;
+    var emp = employees[empId];
+    emp.hourlyRate = parseFloat(document.getElementById('hr-hourly-rate').value) || 10030;
+
+    document.getElementById('stat-total-hours').innerText = emp.totalHours.toFixed(1) + " 시간";
+    var payInfo = calculatePay(emp.totalHours, emp.hourlyRate);
+    document.getElementById('stat-est-pay').innerText = payInfo.totalPay.toLocaleString() + " 원";
+
+    var alertBox = document.getElementById('hr-overtime-alert');
+    if (emp.totalHours > 40) {
+      alertBox.innerHTML = '<div class="hr-alert">⚠️ 주 40시간 초과 근무 중 (' + (emp.totalHours - 40).toFixed(1) + '시간 초과). 연장수당이 적용됩니다.</div>';
+    } else if (emp.totalHours < 15) {
+      alertBox.innerHTML = '<div style="padding:8px;background:#f3f4f6;border-radius:6px;font-size:0.8rem;color:#4b5563">ℹ️ 주 15시간 미만 근무 (주휴수당 미적용)</div>';
+    } else {
+      alertBox.innerHTML = '';
+    }
+
+    var tbody = document.getElementById('hr-log-tbody');
+    tbody.innerHTML = Object.keys(employees).map(function(id) {
+      var e = employees[id];
+      var p = calculatePay(e.totalHours, e.hourlyRate);
+      var badgeClass = e.status === '근무 중' ? 'hr-badge-work' : e.status === '휴식 중' ? 'hr-badge-break' : 'hr-badge-off';
+      return '<tr>' +
+        '<td><b>' + e.name + '</b> (' + e.dept + ')</td>' +
+        '<td>' + e.location + '</td>' +
+        '<td><span class="hr-badge ' + badgeClass + '">' + e.status + '</span></td>' +
+        '<td>' + (e.status !== '퇴근' ? '진행 중' : '0 시간') + '</td>' +
+        '<td>' + e.totalHours.toFixed(1) + ' 시간</td>' +
+        '<td>' + (p.overtimePay + p.weeklyRestPay).toLocaleString() + ' 원</td>' +
+        '<td><b>' + p.totalPay.toLocaleString() + ' 원</b></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  document.getElementById('btn-clock-in').addEventListener('click', function() {
+    var empId = document.getElementById('hr-emp-select').value;
+    var loc = document.getElementById('hr-loc-select').value;
+    employees[empId].status = "근무 중";
+    employees[empId].location = loc;
+    employees[empId].startTime = new Date();
+    render();
+  });
+
+  document.getElementById('btn-break').addEventListener('click', function() {
+    var empId = document.getElementById('hr-emp-select').value;
+    var e = employees[empId];
+    if (e.status === "근무 중") {
+      e.status = "휴식 중";
+    } else if (e.status === "휴식 중") {
+      e.status = "근무 중";
+    }
+    render();
+  });
+
+  document.getElementById('btn-clock-out').addEventListener('click', function() {
+    var empId = document.getElementById('hr-emp-select').value;
+    var e = employees[empId];
+    if (e.status !== "퇴근") {
+      e.status = "퇴근";
+      e.totalHours += 8.0;
+    }
+    render();
+  });
+
+  document.getElementById('hr-emp-select').addEventListener('change', render);
+  document.getElementById('hr-hourly-rate').addEventListener('input', render);
+
+  render();
+})();
+</script>
