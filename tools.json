@@ -989,6 +989,17 @@
       "lead": "인적사항·경력·학력·자기소개서를 작성하고 실시간 미리보기 후 A4 PDF로 인쇄·저장하세요.",
       "added": "2026-12-11",
       "card": "이력서·자기소개서 작성 및 PDF 인쇄"
+    },
+    {
+      "slug": "slack-webhook",
+      "title": "Slack 웹훅 알림 자동 전송 (리드·문의 알림)",
+      "short": "Slack 알림 전송",
+      "icon": "訊",
+      "category": "문서",
+      "desc": "신규 리드 접수, 견적 요청, 고객 문의 발생 시 Slack 채널로 실시간 알림을 보냅니다. Slack Incoming Webhook 규격 페이로드 및 cURL을 즉시 생성·테스트할 수 있습니다.",
+      "lead": "Slack Webhook URL과 리드 정보를 입력하면 서식화된 실시간 알림 메시지를 즉시 전송하고 JSON 페이로드를 생성합니다.",
+      "added": "2026-12-12",
+      "card": "Slack Webhook으로 리드·문의 실시간 알림"
     }
   ]
 }

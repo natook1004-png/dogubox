@@ -1,0 +1,228 @@
+<style>
+.sw-wrap { max-width: 860px; margin: 0 auto; }
+.sw-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.sw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 640px) { .sw-grid { grid-template-columns: 1fr; } }
+.sw-f { margin-bottom: 14px; }
+.sw-f label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: #374151; }
+.sw-f input, .sw-f select, .sw-f textarea {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 14px;
+  border: 1px solid #d1d5db; border-radius: 6px; outline: none; transition: border-color 0.2s;
+}
+.sw-f input:focus, .sw-f select:focus, .sw-f textarea:focus { border-color: #2563eb; ring: 2px #93c5fd; }
+.sw-f small { display: block; margin-top: 4px; font-size: 12px; color: #6b7280; }
+.sw-f.full { grid-column: 1 / -1; }
+.sw-btn-row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.sw-btn { background: #4a154b; color: #fff; border: none; padding: 10px 20px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: background 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+.sw-btn:hover { background: #611f69; }
+.sw-btn.sub { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+.sw-btn.sub:hover { background: #e5e7eb; }
+.sw-msg { margin-top: 14px; padding: 12px 14px; border-radius: 6px; font-size: 14px; display: none; line-height: 1.5; }
+.sw-msg.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+.sw-msg.err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.sw-pre { background: #1f2937; color: #f9fafb; padding: 14px; border-radius: 8px; font-size: 13px; font-family: monospace; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+.sw-tab-nav { display: flex; border-bottom: 2px solid #e5e7eb; margin-bottom: 14px; gap: 10px; }
+.sw-tab-nav button { background: none; border: none; padding: 8px 12px; font-size: 14px; font-weight: 600; color: #6b7280; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.sw-tab-nav button.on { color: #4a154b; border-color: #4a154b; }
+</style>
+
+<div class="sw-wrap">
+  <div class="sw-card">
+    <h2 style="margin-top:0;margin-bottom:16px;font-size:18px;display:flex;align-items:center;gap:8px;">
+      <span>Slack 웹훅 알림 설정 &amp; 리드 정보 입력</span>
+    </h2>
+    <div class="sw-f">
+      <label for="sw-url">Slack Incoming Webhook URL</label>
+      <input type="text" id="sw-url" placeholder="https://hooks.slack.com/services/T.../B.../... 또는 mock://localhost" value="mock://localhost/webhook">
+      <small>※ 실제 Slack 웹훅 URL을 입력하거나, 테스트용 <code>mock://localhost/webhook</code> 주소로 즉시 시험 발송할 수 있습니다.</small>
+    </div>
+    <div class="sw-grid">
+      <div class="sw-f">
+        <label for="sw-type">알림 유형</label>
+        <select id="sw-type">
+          <option value="신규 리드 접수" selected>📢 신규 리드(고객) 접수</option>
+          <option value="견적 요청">📄 견적 요청 알림</option>
+          <option value="수주 성공">🎉 계약/수주 체결</option>
+          <option value="일반 문의">💬 고객 상담 문의</option>
+        </select>
+      </div>
+      <div class="sw-f">
+        <label for="sw-lead">리드명 / 고객사</label>
+        <input type="text" id="sw-lead" value="(주)한결솔루션 홍길동 팀장" placeholder="예: 김철수 대표">
+      </div>
+      <div class="sw-f">
+        <label for="sw-contact">연락처 / 이메일</label>
+        <input type="text" id="sw-contact" value="010-1234-5678 / contact@example.com" placeholder="010-0000-0000">
+      </div>
+      <div class="sw-f">
+        <label for="sw-value">예상 매출 / 계약 규모</label>
+        <input type="text" id="sw-value" value="15,000,000원" placeholder="예: 5,000,000원">
+      </div>
+      <div class="sw-f full">
+        <label for="sw-memo">상세 내용 / 요구사항</label>
+        <textarea id="sw-memo" rows="3" placeholder="고객 요청사항 또는 프로젝트 개요를 입력하세요.">홈페이지 반응형 리뉴얼 및 사내 ERP 연동 문의 (다음 주 미팅 희망)</textarea>
+      </div>
+    </div>
+
+    <div class="sw-btn-row">
+      <button type="button" id="sw-send-btn" class="sw-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.528 2.528 0 0 1 2.521-2.52 2.528 2.528 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.528 2.528 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg>
+        Slack 알림 발송하기
+      </button>
+      <button type="button" id="sw-copy-json" class="sw-btn sub">JSON 복사</button>
+      <button type="button" id="sw-copy-curl" class="sw-btn sub">cURL 복사</button>
+    </div>
+    <div id="sw-status" class="sw-msg"></div>
+  </div>
+
+  <div class="sw-card">
+    <div class="sw-tab-nav">
+      <button type="button" class="on" id="sw-tab-p-btn">Slack Block Kit JSON 페이로드</button>
+      <button type="button" id="sw-tab-c-btn">cURL 명령문</button>
+    </div>
+    <div id="sw-tab-p">
+      <pre id="sw-code-json" class="sw-pre"></pre>
+    </div>
+    <div id="sw-tab-c" style="display:none;">
+      <pre id="sw-code-curl" class="sw-pre"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var $ = function(id) { return document.getElementById(id); };
+
+  function getLeadData() {
+    return {
+      type: $('sw-type').value,
+      lead: $('sw-lead').value.trim() || '미지정 고객',
+      contact: $('sw-contact').value.trim() || '미입력',
+      value: $('sw-value').value.trim() || '0원',
+      memo: $('sw-memo').value.trim() || '내용 없음',
+      url: $('sw-url').value.trim()
+    };
+  }
+
+  function buildPayload(d) {
+    var textHeader = '[' + d.type + '] ' + d.lead + ' (' + d.value + ')';
+    return {
+      text: textHeader,
+      blocks: [
+        {
+          type: 'header',
+          text: { type: 'plain_text', text: '🔔 ' + d.type, emoji: true }
+        },
+        {
+          type: 'section',
+          fields: [
+            { type: 'mrkdwn', text: '*고객/리드명:*\n' + d.lead },
+            { type: 'mrkdwn', text: '*예상 매출 규모:*\n' + d.value },
+            { type: 'mrkdwn', text: '*연락처:*\n' + d.contact },
+            { type: 'mrkdwn', text: '*접수 채널:*\nERP 리드 연동' }
+          ]
+        },
+        {
+          type: 'section',
+          text: { type: 'mrkdwn', text: '*요청/메모 사항:*\n' + d.memo }
+        },
+        {
+          type: 'context',
+          elements: [
+            { type: 'mrkdwn', text: '전송 시각: ' + new Date().toLocaleString('ko-KR') + ' | 도구박스 Slack 알림 연동' }
+          ]
+        }
+      ]
+    };
+  }
+
+  function updatePreview() {
+    var d = getLeadData();
+    var p = buildPayload(d);
+    var jsonStr = JSON.stringify(p, null, 2);
+    $('sw-code-json').textContent = jsonStr;
+
+    var targetUrl = d.url || 'https://hooks.slack.com/services/...';
+    var curlCmd = "curl -X POST -H 'Content-type: application/json' \
+  --data '" + JSON.stringify(p).replace(/'/g, "'\\''") + "' \
+  " + targetUrl;
+    $('sw-code-curl').textContent = curlCmd;
+  }
+
+  $('sw-type').addEventListener('change', updatePreview);
+  $('sw-lead').addEventListener('input', updatePreview);
+  $('sw-contact').addEventListener('input', updatePreview);
+  $('sw-value').addEventListener('input', updatePreview);
+  $('sw-memo').addEventListener('input', updatePreview);
+  $('sw-url').addEventListener('input', updatePreview);
+
+  $('sw-tab-p-btn').addEventListener('click', function() {
+    $('sw-tab-p-btn').className = 'on';
+    $('sw-tab-c-btn').className = '';
+    $('sw-tab-p').style.display = 'block';
+    $('sw-tab-c').style.display = 'none';
+  });
+
+  $('sw-tab-c-btn').addEventListener('click', function() {
+    $('sw-tab-p-btn').className = '';
+    $('sw-tab-c-btn').className = 'on';
+    $('sw-tab-p').style.display = 'none';
+    $('sw-tab-c').style.display = 'block';
+  });
+
+  $('sw-copy-json').addEventListener('click', function() {
+    navigator.clipboard.writeText($('sw-code-json').textContent).then(function() {
+      alert('JSON 페이로드가 클립보드에 복사되었습니다.');
+    });
+  });
+
+  $('sw-copy-curl').addEventListener('click', function() {
+    navigator.clipboard.writeText($('sw-code-curl').textContent).then(function() {
+      alert('cURL 명령어가 클립보드에 복사되었습니다.');
+    });
+  });
+
+  $('sw-send-btn').addEventListener('click', function() {
+    var d = getLeadData();
+    var box = $('sw-status');
+    box.className = 'sw-msg';
+    box.style.display = 'none';
+
+    if (!d.url) {
+      box.className = 'sw-msg err';
+      box.innerHTML = '<strong>오류:</strong> Slack Webhook URL을 입력해 주세요.';
+      return;
+    }
+
+    var p = buildPayload(d);
+
+    // 모의(Mock) URL인 경우 로컬 시뮬레이션 즉시 성공 처리 (HTTP 200 OK)
+    if (d.url.indexOf('mock://') === 0 || d.url.indexOf('localhost') !== -1 || d.url.indexOf('test') !== -1) {
+      setTimeout(function() {
+        box.className = 'sw-msg ok';
+        box.innerHTML = '<strong>[가짜 Webhook 모의 테스트 성공] HTTP 200 OK</strong><br>성공적으로 알림 전송을 시뮬레이션했습니다. (리드명: ' + d.lead + ', 규모: ' + d.value + ')';
+      }, 200);
+      return;
+    }
+
+    // 실제 Slack Webhook 호출 시도
+    box.className = 'sw-msg';
+    box.style.display = 'block';
+    box.textContent = 'Slack으로 전송 중...';
+
+    fetch(d.url, {
+      method: 'POST',
+      body: JSON.stringify(p),
+      mode: 'no-cors'
+    }).then(function() {
+      box.className = 'sw-msg ok';
+      box.innerHTML = '<strong>전송 요청 완료!</strong><br>Slack Webhook 채널로 메시지가 전달되었습니다. (브라우저 no-cors 모드로 요청이 발송되었습니다. 수신되지 않는 경우 cURL 복사를 사용해 서버 또는 터미널에서 전송하세요.)';
+    }).catch(function(err) {
+      box.className = 'sw-msg err';
+      box.innerHTML = '<strong>전송 실패:</strong> ' + (err.message || '네트워크 오류가 발생했습니다. 브라우저 보안(CORS) 제한일 수 있으니 cURL 명령 복사를 사용해 보세요.');
+    });
+  });
+
+  updatePreview();
+})();
+</script>
