@@ -1,0 +1,157 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<style>
+#cx-qa .qa-cnt{font-size:13px;color:#64748b;margin:10px 0 0}
+#cx-qa .qa-list{display:flex;flex-direction:column;gap:10px}
+#cx-qa details{border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+#cx-qa details[open]{border-color:#cbd5e1}
+#cx-qa summary{cursor:pointer;padding:14px 14px 14px 16px;font-weight:700;line-height:1.45;list-style:none;display:flex;gap:8px;align-items:flex-start;min-height:44px;box-sizing:border-box}
+#cx-qa summary::-webkit-details-marker{display:none}
+#cx-qa summary::after{content:'+';margin-left:auto;color:#94a3b8;font-weight:400;flex:none}
+#cx-qa details[open] summary::after{content:'−'}
+#cx-qa .qa-tag{flex:none;font-size:11.5px;font-weight:700;color:#991b1b;background:#fee2e2;border-radius:4px;padding:2px 6px;margin-top:1px}
+#cx-qa .qa-body{padding:0 16px 14px;font-size:14.5px;line-height:1.7;color:#334155}
+#cx-qa .qa-body p{margin:0 0 8px}
+#cx-qa .qa-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:#64748b;margin-top:6px}
+#cx-qa .qa-meta a{color:#475569}
+#cx-qa .qa-link{margin-left:auto;min-height:36px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#475569;font-size:12.5px;cursor:pointer}
+#cx-qa .qa-empty{padding:28px 16px;text-align:center;color:#64748b;border:1px dashed #cbd5e1;border-radius:10px}
+#cx-qa input[type=search],#cx-qa textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #cfd4da;border-radius:10px;background:#fff;color:#1f2328;min-height:44px}
+#cx-qa textarea{min-height:88px;resize:vertical;line-height:1.5}
+#cx-qa input[type=search]:focus,#cx-qa textarea:focus{outline:none;border-color:#d0281c;box-shadow:0 0 0 3px rgba(208,40,28,.12)}
+#cx-qa .qa-btn{min-height:44px;padding:10px 18px;border:0;border-radius:10px;background:#d0281c;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#cx-qa .qa-btn:focus-visible,#cx-qa .qa-link:focus-visible,#cx-qa summary:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+#cx-qa .qa-out{white-space:pre-wrap;word-break:break-word;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;font-size:14px;line-height:1.65;margin:0 0 10px}
+#cx-qa .qa-warn{color:#b91c1c;font-weight:600}
+</style>
+<div class="cx" id="cx-qa">
+<div class="cx-card">
+<div class="cx-grid">
+<div class="cx-f full"><label for="qa-kw">질문 검색</label><input type="search" id="qa-kw" placeholder="예: 월세, 3.3%, 간이과세, 5월 신고" autocomplete="off"></div>
+<div class="cx-f full"><span class="lb">분야</span><div class="cx-seg" role="radiogroup" aria-label="분야">
+<label><input type="radio" name="qa-cat" id="qa-c0" value="" checked>전체</label>
+<label><input type="radio" name="qa-cat" id="qa-c1" value="종합소득세">종합소득세</label>
+<label><input type="radio" name="qa-cat" id="qa-c2" value="부가가치세">부가가치세</label>
+<label><input type="radio" name="qa-cat" id="qa-c3" value="연말정산">연말정산</label>
+<label><input type="radio" name="qa-cat" id="qa-c4" value="양도·부동산">양도·부동산</label>
+</div></div>
+</div>
+<p class="qa-cnt" id="qa-cnt" aria-live="polite"></p>
+</div>
+
+<div class="qa-list" id="qa-list"></div>
+
+<div class="cx-card" style="margin-top:16px">
+<h2>세무 상담 질문 정리하기</h2>
+<p style="margin:0 0 12px;font-size:14px;color:#475569">세무서(국세상담센터 126)나 세무사에게 물어보기 전에 상황과 질문을 정리해 복사합니다. 쓴 내용은 이 화면에만 있고 <b>어디에도 저장하지 않습니다</b>. 창을 닫거나 새로고침하면 지워집니다.</p>
+<div class="cx-grid">
+<div class="cx-f full"><label for="qa-dcat">분야</label><select id="qa-dcat">
+<option value="종합소득세">종합소득세</option><option value="부가가치세">부가가치세</option><option value="연말정산">연말정산</option><option value="양도·부동산">양도·부동산</option><option value="기타">기타</option>
+</select></div>
+<div class="cx-f full"><label for="qa-sit">내 상황</label><textarea id="qa-sit" placeholder="예: 2025년에 회사를 그만두고 프리랜서로 일했어요. 3.3%를 떼고 받았어요."></textarea></div>
+<div class="cx-f full"><label for="qa-ask">궁금한 점</label><textarea id="qa-ask" placeholder="예: 5월에 신고하면 환급받을 수 있나요? 경비는 어떻게 넣나요?"></textarea></div>
+</div>
+<p class="cx-note">주민등록번호·계좌번호·카드번호는 쓰지 마세요. 상담에 필요 없고, 복사한 글이 메신저 등에 남을 수 있습니다.</p>
+<div style="margin-top:10px"><button type="button" class="qa-btn" id="qa-make">질문 정리하기</button></div>
+<div id="qa-dout" aria-live="polite" style="margin-top:12px"></div>
+</div>
+
+<div class="cx-card"><h2>함께 쓰는 세금 계산기</h2><nav class="cx-rel" aria-label="세금 계산기">
+<a href="/tax-calculator/">세금(종합소득세·부가세·법인세)</a><a href="/tax-33/">3.3% 계산기</a><a href="/vat-calculator/">부가세</a><a href="/salary-calculator/">연봉 실수령액</a><a href="/retirement-tax/">퇴직소득세</a><a href="/severance-pay/">퇴직금</a><a href="/calculators/">계산기 전체 →</a>
+</nav><p class="cx-src">답변은 국세청·정책브리핑 공개 자료를 바탕으로 한 일반 안내이며, 각 답변 아래에 확인한 날짜와 출처가 있습니다. 개인 상황에 따라 달라질 수 있으니 신고 전에 국세청(126)이나 세무 전문가에게 확인하세요. 검색어·질문 정리 내용은 서버로 보내지 않고 저장하지도 않습니다.</p></div>
+</div>
+
+<script>
+(function(){
+var C=window.DGC, $=C.$, esc=C.esc;
+var CHECKED='2026-12-14';
+// 정답 목록: 사실만, 출처 필수(국세청·정책브리핑). 바뀌면 이 배열만 고친다.
+var QA=[
+{id:'income-deadline',cat:'종합소득세',q:'종합소득세는 언제까지 신고하나요?',
+ a:['다음 해 5월 1일부터 5월 31일까지 신고·납부합니다. 성실신고확인서를 내는 사업자는 6월 30일까지입니다.','마감일이 토요일이나 공휴일이면 그다음 날까지입니다. 예를 들어 2025년 소득은 5월 31일이 일요일이라 2026년 6월 1일까지였습니다.'],
+ src:'국세청 종합소득세 신고납부기한',url:'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2225&cntntsId=7665',k:'5월 기한 마감 성실신고 6월'},
+{id:'freelancer-33',cat:'종합소득세',q:'프리랜서로 3.3%를 떼고 받았는데 5월에 또 신고해야 하나요?',
+ a:['네, 신고하는 것이 원칙입니다. 3.3%는 소득세 3%와 지방소득세 0.3%를 미리 뗀 것(원천징수)일 뿐이고, 1년 소득·경비·공제를 모두 반영한 최종 세금은 다음 해 5월 종합소득세 신고로 정해집니다.','미리 뗀 세금이 최종 세금보다 많으면 돌려받고, 적으면 더 냅니다. 세금 계산기로 대략의 세액을 먼저 확인해 볼 수 있습니다.'],
+ src:'국세청 종합소득세 안내',url:'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7664&mi=2224',k:'3.3 원천징수 프리랜서 환급 사업소득'},
+{id:'local-tax',cat:'종합소득세',q:'지방소득세는 따로 신고해야 하나요?',
+ a:['개인지방소득세는 종합소득세의 10%입니다. 5월에 홈택스에서 종합소득세를 신고하면 위택스로 이어서 지방소득세도 신고할 수 있습니다.'],
+ src:'정책브리핑 5월 종합소득세·개인지방소득세 안내',url:'https://www.korea.kr/briefing/policyBriefingView.do?newsId=156449160',k:'지방소득세 10% 위택스 홈택스'},
+{id:'vat-deadline',cat:'부가가치세',q:'개인사업자 부가세는 언제 신고하나요?',
+ a:['일반과세자는 1년에 두 번입니다. 1~6월분은 7월 1~25일, 7~12월분은 다음 해 1월 1~25일에 신고·납부합니다.','간이과세자는 1년치를 다음 해 1월 1~25일에 한 번 신고합니다. 다만 1~6월에 세금계산서를 발급한 간이과세자 등은 7월 25일까지 신고합니다.'],
+ src:'국세청 부가가치세 신고납부기한(개인)',url:'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2273&cntntsId=7693',k:'부가세 7월 1월 25일 일반과세자 간이과세자 기한'},
+{id:'simple-taxpayer',cat:'부가가치세',q:'간이과세자 기준 금액은 얼마인가요?',
+ a:['2024년 7월 1일부터 직전 연도 매출(공급대가) 1억 400만 원 미만이면 간이과세자가 될 수 있습니다. 예전 기준은 8,000만 원이었습니다.','부동산임대업과 과세유흥장소는 4,800만 원 기준이 그대로입니다.'],
+ src:'정책브리핑(2024년 하반기 달라지는 것)',url:'https://www.korea.kr/news/policyNewsView.do?newsId=148931755',k:'간이과세 1억 400 8000 기준 매출'},
+{id:'rent-credit',cat:'연말정산',q:'월세 세액공제는 누가, 얼마나 받나요?',
+ a:['총급여 8,000만 원(종합소득금액 7,000만 원) 이하인 무주택 세대주가 대상입니다. 국민주택규모(85㎡, 수도권·도시지역 밖은 100㎡) 이하이거나 기준시가 4억 원 이하인 주택이어야 하고, 계약서 주소로 전입해 있어야 합니다.','공제율은 총급여 5,500만 원 이하면 월세액의 17%, 그보다 많으면 15%이고, 월세액은 연 1,000만 원까지 인정됩니다.'],
+ src:'국세청 월세액 세액공제',url:'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239025',k:'월세 세액공제 무주택 세대주 17% 15% 1000만'},
+{id:'missed-deduction',cat:'연말정산',q:'연말정산 때 빠뜨린 공제는 어떻게 받나요?',
+ a:['5월 종합소득세 신고 때 직접 반영할 수 있습니다. 서류가 늦어 빠뜨린 월세·기부금·의료비 같은 공제가 대표적입니다.','5월도 지났다면 경정청구로 돌려받을 수 있고, 지난 5년 치까지 신청할 수 있습니다.'],
+ src:'정책브리핑(연말정산 놓친 공제, 5월 신고)',url:'https://www.korea.kr/news/policyNewsView.do?newsId=148928889',k:'누락 빠뜨린 공제 경정청구 5년 환급'},
+{id:'one-house',cat:'양도·부동산',q:'1세대 1주택이면 집을 팔 때 양도세가 없나요?',
+ a:['2년 이상 보유하면 비과세가 됩니다. 살 때 조정대상지역이었던 집은 보유 기간 중 2년 이상 살아야 합니다.','다만 양도가액이 12억 원을 넘는 고가주택은 12억 원을 넘는 부분만큼 양도세가 나옵니다. 일시적 2주택 등 예외가 많으니 팔기 전에 꼭 확인하세요.'],
+ src:'국세청 양도소득세 안내',url:'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2308&cntntsId=7707',k:'1세대 1주택 비과세 2년 보유 거주 12억 고가주택 양도세'}
+];
+var DOCS={
+ '종합소득세':['지난해 원천징수영수증(3.3% 지급명세)','사업 관련 경비 영수증·카드 내역','홈택스 신고 안내문(유형)'],
+ '부가가치세':['매출·매입 세금계산서와 카드 매출 내역','사업자등록증의 과세 유형(일반·간이)'],
+ '연말정산':['연말정산 간소화 자료','빠진 공제의 증빙(월세 계약서·이체 내역, 기부금 영수증 등)'],
+ '양도·부동산':['매매계약서(살 때·팔 때)','취득·양도 날짜와 그때 주소(조정대상지역 여부)','세대원 주택 보유 현황'],
+ '기타':['관련 서류와 날짜']
+};
+var list=$('qa-list'), cnt=$('qa-cnt');
+
+function cat(){ var r=document.querySelector('input[name="qa-cat"]:checked'); return r?r.value:''; }
+function norm(s){ return String(s).toLowerCase().replace(/\s+/g,''); }
+function render(){
+  var kw=norm($('qa-kw').value), c=cat();
+  var hit=QA.filter(function(x){
+    if(c && x.cat!==c) return false;
+    if(!kw) return true;
+    return norm(x.q+x.a.join('')+x.k+x.cat).indexOf(kw)>=0;
+  });
+  cnt.textContent=hit.length+'개 질문';
+  if(!hit.length){ list.innerHTML='<p class="qa-empty">찾는 질문이 없습니다. 다른 낱말로 검색하거나 아래에서 질문을 정리해 국세청(126)에 물어보세요.</p>'; return; }
+  list.innerHTML=hit.map(function(x){
+    return '<details id="q-'+esc(x.id)+'"><summary><span class="qa-tag">'+esc(x.cat)+'</span><span>'+esc(x.q)+'</span></summary><div class="qa-body">'+
+      x.a.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+
+      '<div class="qa-meta"><span>확인 '+esc(CHECKED)+'</span><span>출처: <a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.src)+'</a></span>'+
+      '<button type="button" class="qa-link" data-id="'+esc(x.id)+'">이 질문 링크 복사</button></div></div></details>';
+  }).join('');
+}
+list.addEventListener('click',function(e){
+  var b=e.target.closest('.qa-link'); if(!b) return;
+  var url=location.origin+location.pathname+'#q='+encodeURIComponent(b.getAttribute('data-id'));
+  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){ b.textContent='복사했습니다'; },function(){ b.textContent='복사가 막혀 있습니다'; });
+  setTimeout(function(){ b.textContent='이 질문 링크 복사'; },1500);
+});
+$('qa-kw').addEventListener('input',render);
+document.querySelectorAll('input[name="qa-cat"]').forEach(function(r){ r.addEventListener('change',render); });
+
+// 공유 링크(#q=질문id): 질문 이름만 주소에 담는다. 사용자가 쓴 글은 주소에 넣지 않는다.
+function openFromHash(){
+  var m=/^#q=([a-z0-9-]+)$/.exec(location.hash||''); if(!m) return;
+  var el=document.getElementById('q-'+m[1]); if(!el) return;
+  el.open=true; try{ el.scrollIntoView({block:'start'}); }catch(e){}
+}
+
+// 민감한 번호는 정리 결과에서 가린다(주민번호, 길게 이어진 계좌·카드 번호).
+var RRN=/\d{6}\s*-\s*[1-8]\d{6}/g, LONGNUM=/\d(?:[\d\s-]{9,}\d)/g;
+function mask(s){ var hit=false; s=s.replace(RRN,function(){hit=true;return '******-*******';}).replace(LONGNUM,function(m){ if(m.replace(/\D/g,'').length<10) return m; hit=true; return '[번호 가림]'; }); return {t:s,hit:hit}; }
+$('qa-make').addEventListener('click',function(){
+  var box=$('qa-dout'), dc=$('qa-dcat').value, s=mask($('qa-sit').value.trim()), a=mask($('qa-ask').value.trim());
+  if(!s.t && !a.t){ box.innerHTML=C.note('내 상황이나 궁금한 점을 한 줄 이상 적어 주세요.','bad'); return; }
+  var txt='[세무 상담 질문 - '+dc+']\n\n■ 내 상황\n'+(s.t||'(적지 않음)')+'\n\n■ 궁금한 점\n'+(a.t||'(적지 않음)')+'\n\n■ 상담 때 준비할 것\n- '+(DOCS[dc]||DOCS['기타']).join('\n- ');
+  box.innerHTML=(s.hit||a.hit?'<p class="qa-warn">주민등록번호나 긴 번호로 보이는 부분을 가렸습니다.</p>':'')+
+    '<pre class="qa-out" id="qa-txt">'+esc(txt)+'</pre><button type="button" class="qa-btn" id="qa-copy">정리한 글 복사</button>';
+  $('qa-copy').addEventListener('click',function(){
+    var b=this;
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){ b.textContent='복사했습니다'; },function(){ b.textContent='복사가 막혀 있습니다. 글을 길게 눌러 복사하세요'; });
+  });
+});
+
+render();
+openFromHash();
+window.addEventListener('hashchange',function(){ render(); openFromHash(); });
+})();
+</script>
