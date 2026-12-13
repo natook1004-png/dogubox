@@ -1,0 +1,213 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<style>
+.m-inv-top{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center;justify-content:space-between}
+.m-inv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.m-inv-stat{background:var(--bg,#f8fafc);border:1px solid var(--border,#e2e8f0);border-radius:8px;padding:12px;text-align:center}
+.m-inv-stat small{display:block;color:var(--text-sub,#64748b);font-size:12px;margin-bottom:4px}
+.m-inv-stat strong{font-size:17px;color:var(--text,#1e293b)}
+.m-inv-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.m-inv-table th,.m-inv-table td{border:1px solid var(--border,#e2e8f0);padding:8px;text-align:left}
+.m-inv-table th{background:var(--bg-th,#f1f5f9);font-weight:600;text-align:center}
+.m-inv-actions{display:flex;gap:4px;justify-content:center}
+.m-inv-btn{padding:4px 8px;font-size:12px;border-radius:4px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
+.m-inv-btn.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.m-inv-btn.danger{background:#dc2626;color:#fff;border-color:#dc2626}
+.m-inv-form{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:8px;margin-bottom:14px}
+.badge-opt{display:inline-block;padding:2px 6px;font-size:11px;background:#e0e7ff;color:#3730a3;border-radius:10px;margin-left:4px}
+</style>
+<div class="cx" id="cx-minv">
+<div class="cx-card">
+  <div class="m-inv-top">
+    <div>
+      <h2 style="margin:0 0 4px;font-size:18px">모바일 간편 재고 관리 PWA</h2>
+      <p style="margin:0;font-size:12px;color:#64748b">오프라인 및 브라우저 로컬 저장으로 가입 없이 바로 관리합니다.</p>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button type="button" id="btn-toggle-add" class="m-inv-btn primary">+ 상품 추가</button>
+      <button type="button" id="btn-export-erp" class="m-inv-btn">장부 ERP 전표 연동</button>
+    </div>
+  </div>
+
+  <div id="form-add-product" class="m-inv-form" style="display:none">
+    <h3 style="margin:0 0 10px;font-size:14px">새 상품 등록</h3>
+    <div class="cx-grid">
+      <div class="cx-f"><label for="p-name">상품명 *</label><input type="text" id="p-name" placeholder="예: 유기농 원두"></div>
+      <div class="cx-f"><label for="p-sku">옵션 / 규격</label><input type="text" id="p-sku" placeholder="예: 1kg 백 / 500g 백"></div>
+      <div class="cx-f"><label for="p-unit">단위</label><input type="text" id="p-unit" value="개" placeholder="개, 박스, kg"></div>
+      <div class="cx-f"><label for="p-cost">입고 단가(원)</label><input type="number" id="p-cost" min="0" value="10000"></div>
+      <div class="cx-f"><label for="p-price">판매 단가(원)</label><input type="number" id="p-price" min="0" value="15000"></div>
+      <div class="cx-f"><label for="p-init-qty">초기 수량</label><input type="number" id="p-init-qty" min="0" value="10"></div>
+    </div>
+    <div style="margin-top:10px;text-align:right">
+      <button type="button" id="btn-cancel-add" class="m-inv-btn" style="margin-right:6px">취소</button>
+      <button type="button" id="btn-save-product" class="m-inv-btn primary">저장</button>
+    </div>
+  </div>
+
+  <div class="m-inv-stats">
+    <div class="m-inv-stat"><small>등록 품목</small><strong id="stat-items">0 개</strong></div>
+    <div class="m-inv-stat"><small>총 재고 수량</small><strong id="stat-qty">0</strong></div>
+    <div class="m-inv-stat"><small>재고 자산 가치(원가)</small><strong id="stat-cost-val">0 원</strong></div>
+    <div class="m-inv-stat"><small>예상 매출 가치(판매가)</small><strong id="stat-sale-val">0 원</strong></div>
+  </div>
+
+  <div style="overflow-x:auto">
+    <table class="m-inv-table">
+      <thead>
+        <tr>
+          <th>상품명(옵션)</th>
+          <th style="width:70px">단위</th>
+          <th style="width:80px">입고단가</th>
+          <th style="width:80px">판매가</th>
+          <th style="width:90px">현재고</th>
+          <th style="width:140px">간편 입출고</th>
+          <th style="width:50px">관리</th>
+        </tr>
+      </thead>
+      <tbody id="inv-tbody">
+        <tr><td colspan="7" style="text-align:center;color:#64748b;padding:20px">등록된 재고 상품이 없습니다. [+ 상품 추가] 버튼을 눌러 등록하세요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="cx-res" id="minv-o" aria-live="polite"></div>
+
+<div class="cx-card"><h2>함께 쓰는 계산기 및 관리 도구</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
+<a href="/tax-calculator/">세금</a><a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/tip-calculator/">팁</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/branch-ledger/">지점 장부</a><a href="/cost-calculator/">생산 원가</a><a href="/storage-tracker/">보관함 위치</a><a href="/mobile-inventory/">모바일 재고</a><a href="/hr-dashboard/">근태·급여</a><a href="/calculators/">계산기 전체 →</a></nav><p class="cx-src">입력한 재고 정보는 브라우저 내부(localStorage)에만 안전하게 보관되며 서버로 전송되지 않습니다. 브라우저 캐시 삭제 전에 ERP 장부 연동 또는 백업을 권장합니다.</p></div>
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'dgbox_mobile_inventory_v1';
+  function loadItems() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [
+        {id:'1', name:'원두(케냐 AA)', sku:'1kg Bag', unit:'봉', cost:18000, price:28000, qty:15},
+        {id:'2', name:'원두(콜롬비아 수프레모)', sku:'500g Bag', unit:'봉', cost:10000, price:16000, qty:24},
+        {id:'3', name:'테이크아웃 종이컵(13oz)', sku:'1박스(1000개)', unit:'박스', cost:32000, price:45000, qty:8}
+      ];
+    } catch(e) { return []; }
+  }
+
+  function saveItems(items) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch(e) {}
+    render();
+  }
+
+  var items = loadItems();
+  var formAdd = document.getElementById('form-add-product');
+  var btnToggle = document.getElementById('btn-toggle-add');
+  var btnCancel = document.getElementById('btn-cancel-add');
+  var btnSave = document.getElementById('btn-save-product');
+  var btnExport = document.getElementById('btn-export-erp');
+  var tbody = document.getElementById('inv-tbody');
+  var boxOut = document.getElementById('minv-o');
+
+  btnToggle.onclick = function() {
+    formAdd.style.display = formAdd.style.display === 'none' ? 'block' : 'none';
+  };
+  btnCancel.onclick = function() { formAdd.style.display = 'none'; };
+
+  btnSave.onclick = function() {
+    var name = document.getElementById('p-name').value.trim();
+    if (!name) { alert('상품명을 입력해 주세요.'); return; }
+    var sku = document.getElementById('p-sku').value.trim();
+    var unit = document.getElementById('p-unit').value.trim() || '개';
+    var cost = parseInt(document.getElementById('p-cost').value, 10) || 0;
+    var price = parseInt(document.getElementById('p-price').value, 10) || 0;
+    var qty = parseInt(document.getElementById('p-init-qty').value, 10) || 0;
+
+    var newItem = {
+      id: Date.now().toString(),
+      name: name,
+      sku: sku,
+      unit: unit,
+      cost: cost,
+      price: price,
+      qty: qty
+    };
+    items.push(newItem);
+    saveItems(items);
+    formAdd.style.display = 'none';
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-sku').value = '';
+  };
+
+  window.mInvAdjust = function(id, delta) {
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === id) {
+        var nextQty = items[i].qty + delta;
+        if (nextQty < 0) { alert('재고 수량은 0 미만이 될 수 없습니다.'); return; }
+        items[i].qty = nextQty;
+        break;
+      }
+    }
+    saveItems(items);
+  };
+
+  window.mInvDelete = function(id) {
+    if (!confirm('해당 상품을 삭제하시겠습니까?')) return;
+    items = items.filter(function(it) { return it.id !== id; });
+    saveItems(items);
+  };
+
+  btnExport.onclick = function() {
+    var journal = items.map(function(it) {
+      return {
+        date: new Date().toISOString().slice(0, 10),
+        account: '상품재고',
+        desc: it.name + (it.sku ? '(' + it.sku + ')' : ''),
+        qty: it.qty,
+        cost: it.cost,
+        assetValue: it.qty * it.cost
+      };
+    });
+    var text = JSON.stringify(journal, null, 2);
+    boxOut.innerHTML = '<div class="cx-card"><h3>도구박스 장부 ERP 전표 연동 JSON</h3>' +
+      '<p style="font-size:12px;color:#64748b">아래 JSON을 복사하여 장부 ERP 전표 가져오기나 엑셀 재고 자산에 등록할 수 있습니다.</p>' +
+      '<textarea style="width:100%;height:140px;font-family:monospace;font-size:12px;box-sizing:border-box" readonly>' + text + '</textarea>' +
+      '<div style="margin-top:8px"><button type="button" class="m-inv-btn primary" onclick="navigator.clipboard.writeText(this.parentNode.previousElementSibling.value).then(function(){alert(\'복사되었습니다.\');})">전표 JSON 복사</button></div></div>';
+    boxOut.scrollIntoView({behavior:'smooth'});
+  };
+
+  function render() {
+    var totalQty = 0, totalCostVal = 0, totalSaleVal = 0;
+    if (items.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:20px">등록된 재고 상품이 없습니다. [+ 상품 추가] 버튼을 눌러 등록하세요.</td></tr>';
+    } else {
+      var html = '';
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        totalQty += it.qty;
+        totalCostVal += (it.qty * it.cost);
+        totalSaleVal += (it.qty * it.price);
+
+        var optTag = it.sku ? '<span class="badge-opt">' + it.sku + '</span>' : '';
+        html += '<tr>' +
+          '<td><strong>' + it.name + '</strong>' + optTag + '</td>' +
+          '<td style="text-align:center">' + it.unit + '</td>' +
+          '<td style="text-align:right">' + it.cost.toLocaleString() + '원</td>' +
+          '<td style="text-align:right">' + it.price.toLocaleString() + '원</td>' +
+          '<td style="text-align:right;font-weight:bold;' + (it.qty <= 5 ? 'color:#dc2626' : '') + '">' + it.qty.toLocaleString() + ' ' + it.unit + '</td>' +
+          '<td><div class="m-inv-actions">' +
+            '<button type="button" class="m-inv-btn" onclick="mInvAdjust(\'' + it.id + '\', -1)" title="1개 출고/판매">-1</button>' +
+            '<button type="button" class="m-inv-btn" onclick="mInvAdjust(\'' + it.id + '\', 1)" title="1개 입고">+1</button>' +
+            '<button type="button" class="m-inv-btn" onclick="mInvAdjust(\'' + it.id + '\', 10)" title="10개 대량 입고">+10</button>' +
+          '</div></td>' +
+          '<td style="text-align:center"><button type="button" class="m-inv-btn danger" onclick="mInvDelete(\'' + it.id + '\')">×</button></td>' +
+        '</tr>';
+      }
+      tbody.innerHTML = html;
+    }
+    document.getElementById('stat-items').innerText = items.length.toLocaleString() + ' 개';
+    document.getElementById('stat-qty').innerText = totalQty.toLocaleString();
+    document.getElementById('stat-cost-val').innerText = totalCostVal.toLocaleString() + ' 원';
+    document.getElementById('stat-sale-val').innerText = totalSaleVal.toLocaleString() + ' 원';
+  }
+
+  render();
+})();
+</script>
