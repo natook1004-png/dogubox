@@ -1,0 +1,502 @@
+<style>
+.bl-wrap { max-width: 960px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1f2937; line-height: 1.5; }
+.bl-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.bl-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.bl-title { font-size: 1.15rem; font-weight: 700; color: #111827; margin: 0; }
+.bl-branches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bl-branch-btn { padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid #d1d5db; background: #f9fafb; color: #4b5563; cursor: pointer; transition: all .15s ease; }
+.bl-branch-btn:hover { background: #f3f4f6; color: #111827; }
+.bl-branch-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; box-shadow: 0 2px 4px rgba(37,99,235,0.25); }
+.bl-btn-add-b { padding: 5px 12px; border-radius: 20px; font-size: 12px; border: 1px dashed #9ca3af; background: #fff; color: #4b5563; cursor: pointer; }
+.bl-btn-add-b:hover { border-color: #2563eb; color: #2563eb; }
+
+.bl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.bl-stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }
+.bl-stat-label { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+.bl-stat-val { font-size: 1.25rem; font-weight: 700; color: #0f172a; }
+.bl-stat-val.inc { color: #16a34a; }
+.bl-stat-val.exp { color: #dc2626; }
+.bl-stat-val.net-plus { color: #2563eb; }
+.bl-stat-val.net-minus { color: #dc2626; }
+
+.bl-comp-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: right; margin-top: 10px; }
+.bl-comp-table th, .bl-comp-table td { padding: 9px 12px; border-bottom: 1px solid #e5e7eb; }
+.bl-comp-table th { background: #f9fafb; color: #4b5563; font-weight: 600; text-align: right; }
+.bl-comp-table th:first-child, .bl-comp-table td:first-child { text-align: left; }
+.bl-comp-table tr:hover { background: #f8fafc; }
+
+.bl-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: flex-end; }
+.bl-field { display: flex; flex-direction: column; gap: 4px; }
+.bl-field label { font-size: 12px; font-weight: 600; color: #374151; }
+.bl-input, .bl-select { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; box-sizing: border-box; }
+.bl-input:focus, .bl-select:focus { outline: none; border-color: #2563eb; ring: 2px solid rgba(37,99,235,0.2); }
+.bl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: all .15s; }
+.bl-btn-primary { background: #2563eb; color: #fff; }
+.bl-btn-primary:hover { background: #1d4ed8; }
+.bl-btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+.bl-btn-secondary:hover { background: #e5e7eb; }
+.bl-btn-danger { background: #fee2e2; color: #991b1b; padding: 4px 8px; font-size: 11px; border-radius: 4px; }
+.bl-btn-danger:hover { background: #fecaca; }
+
+.bl-table-wrap { overflow-x: auto; margin-top: 14px; }
+.bl-tx-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.bl-tx-table th, .bl-tx-table td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+.bl-tx-table th { background: #f9fafb; color: #4b5563; font-weight: 600; }
+.bl-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+.bl-b-inc { background: #dcfce7; color: #15803d; }
+.bl-b-exp { background: #fee2e2; color: #b91c1c; }
+.bl-b-branch { background: #e0e7ff; color: #4338ca; }
+
+.bl-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+.bl-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.bl-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); align-items: center; justify-content: center; z-index: 100; }
+.bl-modal.open { display: flex; }
+.bl-modal-content { background: #fff; border-radius: 12px; padding: 24px; max-width: 400px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+</style>
+
+<div class="bl-wrap" id="bl-app">
+  <div class="bl-card">
+    <div class="bl-header">
+      <div>
+        <h2 class="bl-title">지점·프로젝트 컨텍스트</h2>
+        <div style="font-size:12px;color:#6b7280;margin-top:2px;">지점을 선택하면 해당 지점의 전용 장부 및 손익을 필터링합니다.</div>
+      </div>
+      <div class="bl-branches" id="bl-branches-box"></div>
+    </div>
+
+    <div class="bl-stats">
+      <div class="bl-stat-box">
+        <div class="bl-stat-label">선택 지점 총 수입</div>
+        <div class="bl-stat-val inc" id="bl-sum-inc">0원</div>
+      </div>
+      <div class="bl-stat-box">
+        <div class="bl-stat-label">선택 지점 총 지출</div>
+        <div class="bl-stat-val exp" id="bl-sum-exp">0원</div>
+      </div>
+      <div class="bl-stat-box">
+        <div class="bl-stat-label">선택 지점 순이익</div>
+        <div class="bl-stat-val" id="bl-sum-net">0원</div>
+      </div>
+      <div class="bl-stat-box">
+        <div class="bl-stat-label">영업이익률</div>
+        <div class="bl-stat-val" id="bl-sum-margin">0.0%</div>
+      </div>
+    </div>
+
+    <details style="margin-top:10px;">
+      <summary style="cursor:pointer;font-size:13px;font-weight:600;color:#2563eb;user-select:none;">전체 지점 손익 비교표 보기 ▼</summary>
+      <table class="bl-comp-table" id="bl-comp-table">
+        <thead>
+          <tr>
+            <th>지점명</th>
+            <th>수입</th>
+            <th>지출</th>
+            <th>순이익</th>
+            <th>이익률</th>
+          </tr>
+        </thead>
+        <tbody id="bl-comp-tbody"></tbody>
+      </table>
+    </details>
+  </div>
+
+  <div class="bl-card">
+    <h3 class="bl-title" style="margin-bottom:14px;">거래 내역 등록</h3>
+    <form id="bl-form" class="bl-form" onsubmit="return false;">
+      <div class="bl-field" style="min-width:130px;">
+        <label for="bl-tx-date">일자</label>
+        <input type="date" id="bl-tx-date" class="bl-input" required>
+      </div>
+      <div class="bl-field" style="min-width:110px;">
+        <label for="bl-tx-branch">지점</label>
+        <select id="bl-tx-branch" class="bl-select" required></select>
+      </div>
+      <div class="bl-field" style="min-width:90px;">
+        <label for="bl-tx-type">구분</label>
+        <select id="bl-tx-type" class="bl-select">
+          <option value="수입">수입 (+)</option>
+          <option value="지출" selected>지출 (-)</option>
+        </select>
+      </div>
+      <div class="bl-field" style="min-width:120px;">
+        <label for="bl-tx-cat">계정과목</label>
+        <select id="bl-tx-cat" class="bl-select">
+          <option value="매출">매출</option>
+          <option value="서비스수익">서비스수익</option>
+          <option value="임차료">임차료</option>
+          <option value="인건비">인건비</option>
+          <option value="자재/소모품">자재/소모품</option>
+          <option value="식대/복리후생">식대/복리후생</option>
+          <option value="통신/공과금">통신/공과금</option>
+          <option value="광고/마케팅">광고/마케팅</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+      <div class="bl-field" style="min-width:150px;">
+        <label for="bl-tx-desc">거래처 / 내용</label>
+        <input type="text" id="bl-tx-desc" class="bl-input" placeholder="예: 11월 임차료, 고객사 계약" required>
+      </div>
+      <div class="bl-field" style="min-width:130px;">
+        <label for="bl-tx-amount">공급가액(원)</label>
+        <input type="number" id="bl-tx-amount" class="bl-input" placeholder="0" min="1" step="1" required>
+      </div>
+      <div class="bl-field" style="min-width:110px;">
+        <label for="bl-tx-vat">부가세</label>
+        <select id="bl-tx-vat" class="bl-select">
+          <option value="separate">10% 별도</option>
+          <option value="included">10% 포함</option>
+          <option value="zero">면세/영세</option>
+        </select>
+      </div>
+      <div class="bl-field" style="min-width:100px;">
+        <button type="submit" id="bl-btn-add-tx" class="bl-btn bl-btn-primary" style="width:100%;height:38px;">등록</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="bl-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <h3 class="bl-title">거래 기록 목록 (<span id="bl-tx-count">0</span>건)</h3>
+      <div style="display:flex;gap:8px;font-size:12px;">
+        <button class="bl-btn bl-btn-secondary" id="bl-btn-sample">예시 데이터 채우기</button>
+        <button class="bl-btn bl-btn-secondary" id="bl-btn-reset-all" style="color:#dc2626;">전체 초기화</button>
+      </div>
+    </div>
+
+    <div class="bl-table-wrap">
+      <table class="bl-tx-table">
+        <thead>
+          <tr>
+            <th>일자</th>
+            <th>지점</th>
+            <th>구분</th>
+            <th>과목</th>
+            <th>내용</th>
+            <th style="text-align:right;">공급가액</th>
+            <th style="text-align:right;">부가세</th>
+            <th style="text-align:right;">합계</th>
+            <th style="text-align:center;">관리</th>
+          </tr>
+        </thead>
+        <tbody id="bl-tx-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="bl-toolbar">
+      <div class="bl-links">
+        <a href="/ledger/" class="bl-btn bl-btn-secondary" target="_blank" rel="noopener" title="도구박스 본체 웹 장부로 이동">도구박스 웹 장부 열기 ↗</a>
+        <button class="bl-btn bl-btn-secondary" id="bl-btn-export-json">웹 장부용 JSON 복사</button>
+        <button class="bl-btn bl-btn-secondary" id="bl-btn-export-csv">엑셀/CSV 다운로드</button>
+      </div>
+      <div style="font-size:12px;color:#6b7280;">
+        * 입력 데이터는 브라우저 로컬스토리지에만 저장됩니다.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bl-modal" id="bl-branch-modal">
+  <div class="bl-modal-content">
+    <h3 style="margin-top:0;font-size:1.1rem;">새 지점·프로젝트 등록</h3>
+    <div class="bl-field" style="margin-bottom:12px;">
+      <label for="bl-new-bname">지점 / 프로젝트 명</label>
+      <input type="text" id="bl-new-bname" class="bl-input" placeholder="예: 홍대직영점, A빌딩 현장">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+      <button type="button" class="bl-btn bl-btn-secondary" id="bl-modal-close">취소</button>
+      <button type="button" class="bl-btn bl-btn-primary" id="bl-modal-save">추가하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'dg_branch_ledger_v1';
+  var defaultData = {
+    branches: ['본점', '강남지점', '물류센터'],
+    currentBranch: 'ALL',
+    transactions: [
+      { id: 'tx_1', date: '2026-12-01', branch: '본점', type: '수입', cat: '매출', desc: '본점 12월 1차 상품 납품', amount: 3500000, vat: 350000 },
+      { id: 'tx_2', date: '2026-12-02', branch: '강남지점', type: '수입', cat: '서비스수익', desc: '강남점 방문 고객 컨설팅', amount: 1800000, vat: 180000 },
+      { id: 'tx_3', date: '2026-12-05', branch: '본점', type: '지출', cat: '임차료', desc: '본점 사무실 정기 임대료', amount: 1500000, vat: 150000 },
+      { id: 'tx_4', date: '2026-12-07', branch: '물류센터', type: '지출', cat: '자재/소모품', desc: '포장 부자재 및 파레트 구매', amount: 820000, vat: 82000 },
+      { id: 'tx_5', date: '2026-12-10', branch: '강남지점', type: '지출', cat: '식대/복리후생', desc: '강남점 팀 정기 회식비', amount: 240000, vat: 24000 }
+    ]
+  };
+
+  var state = loadState();
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaultData));
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function esc(s) {
+    if (s == null) return '';
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function fmt(n) {
+    return (Math.round(n) || 0).toLocaleString('ko-KR') + '원';
+  }
+
+  function render() {
+    renderBranches();
+    renderStats();
+    renderTransactions();
+  }
+
+  function renderBranches() {
+    var box = document.getElementById('bl-branches-box');
+    var sel = document.getElementById('bl-tx-branch');
+    var html = '<button class="bl-branch-btn' + (state.currentBranch === 'ALL' ? ' active' : '') + '" data-b="ALL">전체 지점</button>';
+    var selHtml = '';
+
+    state.branches.forEach(function(b){
+      html += '<button class="bl-branch-btn' + (state.currentBranch === b ? ' active' : '') + '" data-b="' + esc(b) + '">' + esc(b) + '</button>';
+      selHtml += '<option value="' + esc(b) + '">' + esc(b) + '</option>';
+    });
+    html += '<button class="bl-btn-add-b" id="bl-btn-open-modal">+ 지점 추가</button>';
+    box.innerHTML = html;
+    sel.innerHTML = selHtml;
+  }
+
+  function computeBranchStats(branchName) {
+    var inc = 0, exp = 0;
+    state.transactions.forEach(function(t){
+      if (branchName === 'ALL' || t.branch === branchName) {
+        var total = (t.amount || 0) + (t.vat || 0);
+        if (t.type === '수입') inc += total;
+        else exp += total;
+      }
+    });
+    var net = inc - exp;
+    var margin = inc > 0 ? ((net / inc) * 100).toFixed(1) : '0.0';
+    return { inc: inc, exp: exp, net: net, margin: margin };
+  }
+
+  function renderStats() {
+    var cur = computeBranchStats(state.currentBranch);
+    document.getElementById('bl-sum-inc').innerText = fmt(cur.inc);
+    document.getElementById('bl-sum-exp').innerText = fmt(cur.exp);
+    
+    var netEl = document.getElementById('bl-sum-net');
+    netEl.innerText = fmt(cur.net);
+    netEl.className = 'bl-stat-val ' + (cur.net >= 0 ? 'net-plus' : 'net-minus');
+    
+    document.getElementById('bl-sum-margin').innerText = cur.margin + '%';
+
+    var tbody = document.getElementById('bl-comp-tbody');
+    var compHtml = '';
+    state.branches.forEach(function(b){
+      var st = computeBranchStats(b);
+      compHtml += '<tr>' +
+        '<td><b>' + esc(b) + '</b></td>' +
+        '<td style="color:#16a34a;">' + fmt(st.inc) + '</td>' +
+        '<td style="color:#dc2626;">' + fmt(st.exp) + '</td>' +
+        '<td style="font-weight:600;' + (st.net >= 0 ? 'color:#2563eb;' : 'color:#dc2626;') + '">' + fmt(st.net) + '</td>' +
+        '<td>' + st.margin + '%</td>' +
+      '</tr>';
+    });
+    var allSt = computeBranchStats('ALL');
+    compHtml += '<tr style="background:#f1f5f9;font-weight:700;">' +
+      '<td>통합 합계</td>' +
+      '<td style="color:#16a34a;">' + fmt(allSt.inc) + '</td>' +
+      '<td style="color:#dc2626;">' + fmt(allSt.exp) + '</td>' +
+      '<td style="' + (allSt.net >= 0 ? 'color:#2563eb;' : 'color:#dc2626;') + '">' + fmt(allSt.net) + '</td>' +
+      '<td>' + allSt.margin + '%</td>' +
+    '</tr>';
+    tbody.innerHTML = compHtml;
+  }
+
+  function renderTransactions() {
+    var tbody = document.getElementById('bl-tx-tbody');
+    var filtered = state.transactions.filter(function(t){
+      return state.currentBranch === 'ALL' || t.branch === state.currentBranch;
+    });
+    document.getElementById('bl-tx-count').innerText = filtered.length;
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#9ca3af;padding:24px;">등록된 거래 내역이 없습니다.</td></tr>';
+      return;
+    }
+
+    var html = '';
+    filtered.slice().reverse().forEach(function(t){
+      var total = (t.amount || 0) + (t.vat || 0);
+      html += '<tr>' +
+        '<td>' + esc(t.date) + '</td>' +
+        '<td><span class="bl-badge bl-b-branch">' + esc(t.branch) + '</span></td>' +
+        '<td><span class="bl-badge ' + (t.type === '수입' ? 'bl-b-inc' : 'bl-b-exp') + '">' + esc(t.type) + '</span></td>' +
+        '<td>' + esc(t.cat) + '</td>' +
+        '<td>' + esc(t.desc) + '</td>' +
+        '<td style="text-align:right;">' + (t.amount || 0).toLocaleString('ko-KR') + '원</td>' +
+        '<td style="text-align:right;color:#6b7280;">' + (t.vat || 0).toLocaleString('ko-KR') + '원</td>' +
+        '<td style="text-align:right;font-weight:600;">' + total.toLocaleString('ko-KR') + '원</td>' +
+        '<td style="text-align:center;"><button class="bl-btn-danger" data-del="' + esc(t.id) + '">삭제</button></td>' +
+      '</tr>';
+    });
+    tbody.innerHTML = html;
+  }
+
+  document.getElementById('bl-branches-box').addEventListener('click', function(e){
+    var bBtn = e.target.closest('.bl-branch-btn');
+    if (bBtn) {
+      state.currentBranch = bBtn.getAttribute('data-b');
+      saveState();
+      render();
+      return;
+    }
+    if (e.target.id === 'bl-btn-open-modal') {
+      document.getElementById('bl-branch-modal').classList.add('open');
+      document.getElementById('bl-new-bname').value = '';
+      document.getElementById('bl-new-bname').focus();
+    }
+  });
+
+  document.getElementById('bl-modal-close').addEventListener('click', function(){
+    document.getElementById('bl-branch-modal').classList.remove('open');
+  });
+
+  document.getElementById('bl-modal-save').addEventListener('click', function(){
+    var val = document.getElementById('bl-new-bname').value.trim();
+    if (!val) return alert('지점 또는 프로젝트명을 입력해 주세요.');
+    if (state.branches.indexOf(val) !== -1) return alert('이미 존재하는 지점명입니다.');
+    state.branches.push(val);
+    state.currentBranch = val;
+    saveState();
+    document.getElementById('bl-branch-modal').classList.remove('open');
+    render();
+  });
+
+  document.getElementById('bl-btn-add-tx').addEventListener('click', function(){
+    var d = document.getElementById('bl-tx-date').value;
+    var b = document.getElementById('bl-tx-branch').value;
+    var ty = document.getElementById('bl-tx-type').value;
+    var c = document.getElementById('bl-tx-cat').value;
+    var desc = document.getElementById('bl-tx-desc').value.trim();
+    var amt = parseInt(document.getElementById('bl-tx-amount').value, 10);
+    var vatType = document.getElementById('bl-tx-vat').value;
+
+    if (!d || !b || !desc || isNaN(amt) || amt <= 0) {
+      alert('일자, 내용 및 올바른 금액을 입력해 주세요.');
+      return;
+    }
+
+    var vat = 0;
+    if (vatType === 'separate') vat = Math.round(amt * 0.1);
+    else if (vatType === 'included') {
+      var supply = Math.round(amt / 1.1);
+      vat = amt - supply;
+      amt = supply;
+    }
+
+    state.transactions.push({
+      id: 'tx_' + Date.now() + '_' + Math.floor(Math.random()*1000),
+      date: d,
+      branch: b,
+      type: ty,
+      cat: c,
+      desc: desc,
+      amount: amt,
+      vat: vat
+    });
+
+    saveState();
+    render();
+    document.getElementById('bl-tx-desc').value = '';
+    document.getElementById('bl-tx-amount').value = '';
+  });
+
+  document.getElementById('bl-tx-tbody').addEventListener('click', function(e){
+    var delId = e.target.getAttribute('data-del');
+    if (delId) {
+      if (!confirm('이 거래 내역을 삭제하시겠습니까?')) return;
+      state.transactions = state.transactions.filter(function(t){ return t.id !== delId; });
+      saveState();
+      render();
+    }
+  });
+
+  document.getElementById('bl-btn-sample').addEventListener('click', function(){
+    if (!confirm('예시 데이터를 다시 불러오시겠습니까? (기존 입력 내용과 합쳐집니다)')) return;
+    defaultData.transactions.forEach(function(t){
+      state.transactions.push(Object.assign({}, t, { id: 'tx_' + Date.now() + '_' + Math.random() }));
+    });
+    saveState();
+    render();
+  });
+
+  document.getElementById('bl-btn-reset-all').addEventListener('click', function(){
+    if (!confirm('정말 모든 지점 장부 데이터를 초기화하시겠습니까?')) return;
+    state = JSON.parse(JSON.stringify(defaultData));
+    saveState();
+    render();
+  });
+
+  document.getElementById('bl-btn-export-json').addEventListener('click', function(){
+    var exportData = {
+      version: 'dogubox-branch-ledger-v1',
+      exportedAt: new Date().toISOString(),
+      branches: state.branches,
+      records: state.transactions.map(function(t){
+        return {
+          date: t.date,
+          branch: t.branch,
+          type: t.type === '수입' ? 'income' : 'expense',
+          category: t.cat,
+          item: '[' + t.branch + '] ' + t.desc,
+          supply: t.amount,
+          vat: t.vat,
+          total: t.amount + t.vat
+        };
+      })
+    };
+    var str = JSON.stringify(exportData, null, 2);
+    navigator.clipboard.writeText(str).then(function(){
+      alert('웹 장부 호환 JSON 데이터가 클립보드에 복사되었습니다! (총 ' + exportData.records.length + '건)');
+    }).catch(function(){
+      prompt('아래 JSON 데이터를 복사하세요:', str);
+    });
+  });
+
+  document.getElementById('bl-btn-export-csv').addEventListener('click', function(){
+    var rows = [['일자', '지점', '구분', '계정과목', '거래내용', '공급가액', '부가세', '합계금액']];
+    state.transactions.forEach(function(t){
+      rows.push([
+        t.date,
+        t.branch,
+        t.type,
+        t.cat,
+        '"' + (t.desc || '').replace(/"/g, '""') + '"',
+        t.amount,
+        t.vat,
+        (t.amount + t.vat)
+      ]);
+    });
+    var csvContent = '\uFEFF' + rows.map(function(e){ return e.join(','); }).join('\r\n');
+    var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'branch_ledger_' + new Date().toISOString().slice(0,10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  var today = new Date().toISOString().slice(0, 10);
+  document.getElementById('bl-tx-date').value = today;
+  render();
+})();
+</script>
