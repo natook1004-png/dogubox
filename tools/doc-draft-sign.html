@@ -1,0 +1,407 @@
+<div class="dds-wrap">
+<style>
+.dds-wrap { max-width: 900px; margin: 0 auto; padding: 12px; color: #1e293b; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+.dds-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.dds-title { font-size: 20px; font-weight: 700; margin: 0 0 16px; display: flex; align-items: center; justify-content: space-between; }
+.dds-badge { font-size: 12px; font-weight: normal; padding: 4px 8px; border-radius: 6px; background: #f1f5f9; color: #475569; }
+.dds-status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #059669; margin-left: 8px; }
+.dds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.dds-field { display: flex; flex-direction: column; gap: 6px; }
+.dds-field label { font-size: 13px; font-weight: 600; color: #334155; }
+.dds-input, .dds-select, .dds-textarea { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; outline: none; transition: border-color .15s; }
+.dds-input:focus, .dds-select:focus, .dds-textarea:focus { border-color: #d0281c; ring: 2px rgba(208,40,28,0.1); }
+.dds-textarea { width: 100%; min-height: 180px; resize: vertical; line-height: 1.6; box-sizing: border-box; }
+.dds-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; background: #f8fafc; border-radius: 8px; margin-bottom: 16px; border: 1px dashed #cbd5e1; }
+.dds-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.dds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; transition: all .15s; }
+.dds-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+.dds-btn.primary { background: #d0281c; color: #fff; border-color: #b91c1c; }
+.dds-btn.primary:hover { background: #b91c1c; }
+.dds-sign-tabs { display: flex; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+.dds-tab { padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 6px; border: none; background: transparent; color: #64748b; cursor: pointer; }
+.dds-tab.active { background: #fee2e2; color: #b91c1c; }
+.dds-canvas-box { border: 1px solid #cbd5e1; border-radius: 8px; background: #fafafa; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; }
+#dds-pad { background: #fff; border: 1px dashed #cbd5e1; border-radius: 6px; cursor: crosshair; touch-action: none; }
+.dds-stamp-preview { width: 90px; height: 90px; border: 3px solid #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #dc2626; font-weight: 800; font-size: 18px; letter-spacing: 2px; margin: 10px auto; background: #fff; user-select: none; }
+.dds-preview-sheet { background: #fff; border: 2px solid #334155; border-radius: 8px; padding: 36px 32px; margin-top: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+.dds-preview-title { text-align: center; font-size: 24px; font-weight: 800; letter-spacing: 3px; margin-bottom: 24px; border-bottom: 2px solid #0f172a; padding-bottom: 12px; }
+.dds-preview-meta { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 14px; color: #334155; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+.dds-preview-content { min-height: 180px; font-size: 15px; line-height: 1.8; white-space: pre-wrap; word-break: break-all; margin-bottom: 30px; }
+.dds-preview-signbox { display: flex; justify-content: flex-end; align-items: center; gap: 24px; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+.dds-sign-mark { min-width: 90px; min-height: 90px; display: flex; align-items: center; justify-content: center; }
+.dds-sign-mark img { max-width: 140px; max-height: 90px; object-fit: contain; }
+@media print {
+  body * { visibility: hidden; }
+  .dds-preview-sheet, .dds-preview-sheet * { visibility: visible; }
+  .dds-preview-sheet { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; padding: 0; margin: 0; }
+}
+</style>
+
+<div class="dds-card">
+  <div class="dds-title">
+    <span>문서 작성 및 도장·서명</span>
+    <span class="dds-badge">브라우저 보안 로컬 저장</span>
+  </div>
+
+  <div class="dds-bar">
+    <div class="dds-status" id="dds-save-status">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="dds-status-text">자동 임시저장 활성화됨</span>
+    </div>
+    <div class="dds-btn-group">
+      <button type="button" class="dds-btn" id="dds-btn-save">지금 임시저장</button>
+      <button type="button" class="dds-btn" id="dds-btn-load">불러오기</button>
+      <button type="button" class="dds-btn" id="dds-btn-reset">새로 작성</button>
+    </div>
+  </div>
+
+  <div class="dds-grid">
+    <div class="dds-field">
+      <label for="dds-form-template">서식 템플릿 선택</label>
+      <select class="dds-select" id="dds-form-template">
+        <option value="promise">간이 이행각서 / 확약서</option>
+        <option value="agreement">업무 합의서 / 계약서</option>
+        <option value="consent">개인정보 수집·이용 동의서</option>
+        <option value="blank">자유 서식</option>
+      </select>
+    </div>
+    <div class="dds-field">
+      <label for="dds-doc-title">문서 제목</label>
+      <input type="text" class="dds-input" id="dds-doc-title" value="이행 확약서">
+    </div>
+    <div class="dds-field">
+      <label for="dds-doc-date">작성 일자</label>
+      <input type="date" class="dds-input" id="dds-doc-date">
+    </div>
+  </div>
+
+  <div class="dds-field" style="margin-bottom: 16px;">
+    <label for="dds-doc-body">문서 내용 본문</label>
+    <textarea class="dds-textarea" id="dds-doc-body" placeholder="내용을 입력하세요..."></textarea>
+  </div>
+
+  <div class="dds-grid">
+    <div class="dds-field">
+      <label for="dds-signer-org">소속 / 회사명 (선택)</label>
+      <input type="text" class="dds-input" id="dds-signer-org" placeholder="예: (주)한국상사">
+    </div>
+    <div class="dds-field">
+      <label for="dds-signer-name">작성자 / 서명인 성명</label>
+      <input type="text" class="dds-input" id="dds-signer-name" placeholder="예: 홍길동" value="홍길동">
+    </div>
+  </div>
+</div>
+
+<div class="dds-card">
+  <div class="dds-title">
+    <span>서명 및 도장 날인 선택</span>
+  </div>
+
+  <div class="dds-sign-tabs">
+    <button type="button" class="dds-tab active" id="dds-tab-draw">직접 서명 그리기</button>
+    <button type="button" class="dds-tab" id="dds-tab-stamp">도장 자동 생성</button>
+  </div>
+
+  <div id="dds-draw-panel">
+    <div class="dds-canvas-box">
+      <canvas id="dds-pad" width="360" height="160"></canvas>
+      <div style="margin-top: 8px; display: flex; gap: 8px;">
+        <button type="button" class="dds-btn" id="dds-clear-pad">서명 지우기</button>
+        <button type="button" class="dds-btn primary" id="dds-apply-sign">서명 적용하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dds-stamp-panel" style="display: none;">
+    <div style="text-align: center;">
+      <div class="dds-stamp-preview" id="dds-stamp-circle">홍길동<br>인</div>
+      <div style="margin-top: 10px;">
+        <button type="button" class="dds-btn primary" id="dds-apply-stamp">도장 날인 적용하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="dds-card" style="text-align: right;">
+  <button type="button" class="dds-btn primary" id="dds-btn-print" style="font-size: 15px; padding: 10px 20px;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    인쇄 및 PDF로 저장
+  </button>
+</div>
+
+<!-- 인쇄 및 미리보기 출력 영역 -->
+<div class="dds-preview-sheet" id="dds-print-area">
+  <div class="dds-preview-title" id="dds-pv-title">이행 확약서</div>
+  <div class="dds-preview-meta">
+    <span>문서 구분: 표준 서약 서식</span>
+    <span id="dds-pv-date">작성일: 2026년 12월 14일</span>
+  </div>
+  <div class="dds-preview-content" id="dds-pv-body"></div>
+  <div class="dds-preview-signbox">
+    <div style="text-align: right; line-height: 1.6;">
+      <div id="dds-pv-org" style="color: #64748b; font-size: 14px;"></div>
+      <div style="font-size: 16px; font-weight: 700;">
+        서명인: <span id="dds-pv-name">홍길동</span> (인 / 서명)
+      </div>
+    </div>
+    <div class="dds-sign-mark" id="dds-pv-mark">
+      <div style="color: #94a3b8; font-size: 13px; border: 1px dashed #cbd5e1; padding: 12px;">서명/도장 미등록</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var DRAFT_KEY = 'dogubox_doc_sign_draft_v1';
+  var templates = {
+    promise: "1. 본인은 상호 합의된 제반 업무 사항 및 준수 규정을 성실히 이행할 것을 확약합니다.\n2. 이행 과정에서 발생하는 주요 변경 사안은 즉시 상호 서면 통보 후 협의합니다.\n3. 고의 또는 중대한 과실로 인하여 상대방에게 손해를 끼친 경우 관련 법령에 따라 책임을 부담합니다.",
+    agreement: "제1조 (목적)\n본 합의서는 당사자 간의 원활한 업무 협력 및 신뢰 증진을 도모함을 목적으로 합니다.\n\n제2조 (권리 및 의무)\n양 당사자는 본 합의에 명시된 제반 조항을 상호 존중하며 신의성실의 원칙에 입각하여 이행합니다.\n\n제3조 (효력 발생)\n본 합의서는 서명 또는 날인한 날로부터 즉시 효력이 발생합니다.",
+    consent: "1. 수집 항목: 성명, 연락처, 소속 정보\n2. 수집 및 이용 목적: 업무 확인, 본인 식별 및 서류 발급 증빙\n3. 보유 및 이용 기간: 동의일로부터 목적 달성 시 혹은 관련 법정 보유 기한까지\n\n본인은 위의 개인정보 수집 및 이용 안내를 충분히 숙지하였으며 이에 동의합니다.",
+    blank: ""
+  };
+
+  var elTemplate = document.getElementById('dds-form-template');
+  var elTitle = document.getElementById('dds-doc-title');
+  var elDate = document.getElementById('dds-doc-date');
+  var elBody = document.getElementById('dds-doc-body');
+  var elOrg = document.getElementById('dds-signer-org');
+  var elName = document.getElementById('dds-signer-name');
+  var elStatus = document.getElementById('dds-status-text');
+
+  var pvTitle = document.getElementById('dds-pv-title');
+  var pvDate = document.getElementById('dds-pv-date');
+  var pvBody = document.getElementById('dds-pv-body');
+  var pvOrg = document.getElementById('dds-pv-org');
+  var pvName = document.getElementById('dds-pv-name');
+  var pvMark = document.getElementById('dds-pv-mark');
+
+  // Canvas 서명 패드
+  var canvas = document.getElementById('dds-pad');
+  var ctx = canvas.getContext('2d');
+  var isDrawing = false;
+  var signImage = null;
+
+  // 오늘 날짜 설정
+  var today = new Date().toISOString().slice(0, 10);
+  elDate.value = today;
+  elBody.value = templates.promise;
+
+  function updatePreview() {
+    pvTitle.textContent = elTitle.value || '문서';
+    var d = elDate.value ? new Date(elDate.value) : new Date();
+    pvDate.textContent = '작성일: ' + d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    pvBody.textContent = elBody.value || '';
+    pvOrg.textContent = elOrg.value ? '소속: ' + elOrg.value : '';
+    pvName.textContent = elName.value || '홍길동';
+
+    // 도장 텍스트 동기화
+    var n = (elName.value || '홍길동').trim();
+    var stampText = n.length <= 2 ? n + '<br>인' : n.slice(0, 4);
+    document.getElementById('dds-stamp-circle').innerHTML = stampText;
+  }
+
+  function saveDraft(manual) {
+    var data = {
+      template: elTemplate.value,
+      title: elTitle.value,
+      date: elDate.value,
+      body: elBody.value,
+      org: elOrg.value,
+      name: elName.value,
+      signImage: signImage,
+      savedAt: new Date().toLocaleTimeString()
+    };
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+      elStatus.textContent = (manual ? '수동 저장 완료 (' : '자동 저장됨 (') + data.savedAt + ')';
+    } catch (e) {}
+  }
+
+  function loadDraft() {
+    try {
+      var raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) {
+        alert('저장된 임시 데이터가 없습니다.');
+        return;
+      }
+      var data = JSON.parse(raw);
+      elTemplate.value = data.template || 'promise';
+      elTitle.value = data.title || '';
+      elDate.value = data.date || today;
+      elBody.value = data.body || '';
+      elOrg.value = data.org || '';
+      elName.value = data.name || '';
+      if (data.signImage) {
+        signImage = data.signImage;
+        pvMark.innerHTML = '<img src="' + signImage + '" alt="서명">';
+      }
+      updatePreview();
+      elStatus.textContent = '임시저장본 불러옴 (' + (data.savedAt || '') + ')';
+    } catch (e) {
+      alert('임시저장본을 불러오는 중 오류가 발생했습니다.');
+    }
+  }
+
+  // 서명 패드 드로잉
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#0f172a';
+
+  function getPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  }
+
+  function startDraw(e) {
+    isDrawing = true;
+    var pos = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+    if (e.cancelable) e.preventDefault();
+  }
+
+  function draw(e) {
+    if (!isDrawing) return;
+    var pos = getPos(e);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+    if (e.cancelable) e.preventDefault();
+  }
+
+  function stopDraw() {
+    isDrawing = false;
+  }
+
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  window.addEventListener('mouseup', stopDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', draw, { passive: false });
+  window.addEventListener('touchend', stopDraw);
+
+  document.getElementById('dds-clear-pad').addEventListener('click', function() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  });
+
+  document.getElementById('dds-apply-sign').addEventListener('click', function() {
+    signImage = canvas.toDataURL('image/png');
+    pvMark.innerHTML = '<img src="' + signImage + '" alt="서명">';
+    saveDraft(false);
+    alert('서명이 문서에 반영되었습니다.');
+  });
+
+  // 도장 캔버스 이미지 생성
+  function generateStampImage(nameText) {
+    var c = document.createElement('canvas');
+    c.width = 120;
+    c.height = 120;
+    var cx = c.getContext('2d');
+    cx.strokeStyle = '#dc2626';
+    cx.lineWidth = 4;
+    cx.beginPath();
+    cx.arc(60, 60, 52, 0, Math.PI * 2);
+    cx.stroke();
+
+    cx.fillStyle = '#dc2626';
+    cx.font = 'bold 22px sans-serif';
+    cx.textAlign = 'center';
+    cx.textBaseline = 'middle';
+    var text = nameText.trim();
+    if (text.length <= 2) {
+      cx.fillText(text, 60, 46);
+      cx.fillText('인', 60, 76);
+    } else {
+      cx.fillText(text.slice(0, 2), 60, 46);
+      cx.fillText(text.slice(2, 4) + (text.length === 3 ? '인' : ''), 60, 76);
+    }
+    return c.toDataURL('image/png');
+  }
+
+  document.getElementById('dds-apply-stamp').addEventListener('click', function() {
+    var nameVal = elName.value || '홍길동';
+    signImage = generateStampImage(nameVal);
+    pvMark.innerHTML = '<img src="' + signImage + '" alt="도장">';
+    saveDraft(false);
+    alert('도장이 문서에 날인되었습니다.');
+  });
+
+  // 탭 전환
+  var tabDraw = document.getElementById('dds-tab-draw');
+  var tabStamp = document.getElementById('dds-tab-stamp');
+  var panelDraw = document.getElementById('dds-draw-panel');
+  var panelStamp = document.getElementById('dds-stamp-panel');
+
+  tabDraw.addEventListener('click', function(){
+    tabDraw.classList.add('active');
+    tabStamp.classList.remove('active');
+    panelDraw.style.display = 'block';
+    panelStamp.style.display = 'none';
+  });
+  tabStamp.addEventListener('click', function(){
+    tabStamp.classList.add('active');
+    tabDraw.classList.remove('active');
+    panelStamp.style.display = 'block';
+    panelDraw.style.display = 'none';
+  });
+
+  // 템플릿 변경
+  elTemplate.addEventListener('change', function(){
+    var val = elTemplate.value;
+    if (val === 'promise') elTitle.value = '이행 확약서';
+    else if (val === 'agreement') elTitle.value = '업무 합의서';
+    else if (val === 'consent') elTitle.value = '개인정보 수집·이용 동의서';
+    else if (val === 'blank') elTitle.value = '확인서';
+    elBody.value = templates[val] || '';
+    updatePreview();
+    saveDraft(false);
+  });
+
+  // 입력 이벤트 리스너
+  [elTitle, elDate, elBody, elOrg, elName].forEach(function(el){
+    el.addEventListener('input', function(){
+      updatePreview();
+      saveDraft(false);
+    });
+  });
+
+  document.getElementById('dds-btn-save').addEventListener('click', function(){
+    saveDraft(true);
+    alert('현재 내용이 브라우저에 임시저장되었습니다.');
+  });
+
+  document.getElementById('dds-btn-load').addEventListener('click', loadDraft);
+
+  document.getElementById('dds-btn-reset').addEventListener('click', function(){
+    if (!confirm('작성 중인 내용을 초기화하시겠습니까?')) return;
+    localStorage.removeItem(DRAFT_KEY);
+    elTitle.value = '이행 확약서';
+    elDate.value = today;
+    elBody.value = templates.promise;
+    elOrg.value = '';
+    elName.value = '홍길동';
+    signImage = null;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pvMark.innerHTML = '<div style="color: #94a3b8; font-size: 13px; border: 1px dashed #cbd5e1; padding: 12px;">서명/도장 미등록</div>';
+    updatePreview();
+    elStatus.textContent = '새 문서 작성 중';
+  });
+
+  document.getElementById('dds-btn-print').addEventListener('click', function(){
+    window.print();
+  });
+
+  // 초기 로드 시 기존 저장본 확인
+  if (localStorage.getItem(DRAFT_KEY)) {
+    loadDraft();
+  } else {
+    updatePreview();
+  }
+})();
+</script>
+</div>
