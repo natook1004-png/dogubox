@@ -1,0 +1,260 @@
+<style>
+.ke-box { max-width: 960px; margin: 0 auto; }
+.ke-panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.ke-panel h3 { margin: 0 0 12px; font-size: 1.1rem; color: #111827; display: flex; align-items: center; justify-content: space-between; }
+.ke-ta { width: 100%; min-height: 180px; padding: 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; line-height: 1.6; resize: vertical; box-sizing: border-box; font-family: inherit; }
+.ke-ta:focus { outline: none; border-color: #2563eb; ring: 2px #93c5fd; }
+.ke-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.ke-btn { padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all 0.15s; }
+.ke-btn-primary { background: #2563eb; color: #fff; }
+.ke-btn-primary:hover { background: #1d4ed8; }
+.ke-btn-sub { background: #f3f4f6; color: #374151; border-color: #d1d5db; }
+.ke-btn-sub:hover { background: #e5e7eb; }
+.ke-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding: 12px; background: #f8fafc; border-radius: 8px; font-size: 13px; color: #475569; }
+.ke-stats b { color: #0f172a; }
+.ke-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ke-tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; border-radius: 20px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.15s; }
+.ke-tag:hover { background: #dbeafe; }
+.ke-tag .cnt { background: #3b82f6; color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 10px; font-weight: 700; }
+.ke-recs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+.ke-rec-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; text-decoration: none; color: inherit; transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s; }
+.ke-rec-card:hover { border-color: #3b82f6; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(59,130,246,0.1); }
+.ke-rec-card .ke-icon { width: 36px; height: 36px; border-radius: 8px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #1e293b; flex-shrink: 0; font-size: 16px; }
+.ke-rec-card h4 { margin: 0 0 4px; font-size: 14px; color: #0f172a; font-weight: 600; }
+.ke-rec-card p { margin: 0; font-size: 12px; color: #64748b; line-height: 1.4; }
+.ke-rec-badge { display: inline-block; font-size: 11px; color: #2563eb; background: #eff6ff; padding: 2px 6px; border-radius: 4px; margin-top: 6px; }
+.ke-empty { color: #94a3b8; font-size: 14px; text-align: center; padding: 28px 0; }
+.ke-notice { font-size: 13px; color: #6b7280; line-height: 1.5; margin-top: 8px; }
+</style>
+
+<div class="ke-box">
+  <div class="ke-panel">
+    <h3>
+      <span>분석할 텍스트 입력</span>
+      <small style="font-size:12px; font-weight:normal; color:#6b7280;">서버 전송 없음 (브라우저 로컬 분석)</small>
+    </h3>
+    <textarea id="ke-input" class="ke-ta" placeholder="분석하고 싶은 회의록, 계약 조항, 업무 메모, 발주 요청서, 블로그 글 등을 붙여넣으세요."></textarea>
+    <div class="ke-actions">
+      <button type="button" class="ke-btn ke-btn-primary" id="ke-run-btn">키워드 추출 및 도구 추천</button>
+      <button type="button" class="ke-btn ke-btn-sub" id="ke-sample-btn">샘플 문장 채우기</button>
+      <button type="button" class="ke-btn ke-btn-sub" id="ke-clear-btn">지우기</button>
+      <button type="button" class="ke-btn ke-btn-sub" id="ke-copy-btn">추출 키워드 복사</button>
+    </div>
+    <div class="ke-stats" id="ke-stats">
+      <span>글자수: <b id="st-chars">0</b>자 (공백제외 <b id="st-chars-nospace">0</b>자)</span>
+      <span>단어수: <b id="st-words">0</b>개</span>
+      <span>고유단어: <b id="st-unique">0</b>종</span>
+      <span>추출 키워드: <b id="st-keywords">0</b>개</span>
+    </div>
+  </div>
+
+  <div class="ke-panel">
+    <h3>핵심 키워드 순위 (상위 TOP 20)</h3>
+    <div id="ke-tags-container" class="ke-tags">
+      <div class="ke-empty">텍스트를 입력하면 중요 키워드와 빈도수가 여기에 표시됩니다.</div>
+    </div>
+  </div>
+
+  <div class="ke-panel">
+    <h3>내용 맞춤 추천 도구</h3>
+    <p class="ke-notice">입력된 텍스트의 맥락을 감지하여 바로 처리할 수 있는 도구박스의 업무 양식과 유틸리티를 추천합니다.</p>
+    <div id="ke-recs-container" class="ke-recs">
+      <div class="ke-empty" style="grid-column: 1 / -1;">추출된 키워드에 맞춰 관련된 업무 서식 및 계산기 도구가 자동으로 제안됩니다.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+
+  var STOPWORDS = new Set([
+    '이','그','저','것','수','등','들','및','를','을','에','의','가','는','은','과','와','로','으로','에서','에게','하고','하며','하여','대한','위한','통해','따라','경우','관련','해당','포함','모든','일부','대해','때문','있는','없는','하는','되는','있다','없다','한다','된다','그리고','하지만','그러나','또는','또한','매우','더욱','다시','함께','통한','각각','바로','이번','다음','현재','이후','이전','이상','이하'
+  ]);
+
+  var TOOL_CATALOG = [
+    { slug: 'quotation', title: '견적서 양식 자동 작성', desc: '품목·단가·부가세 계산 및 직인 합성 견적서 생성', icon: '見', keys: ['견적', '품목', '단가', '수량', '공급가액', '견적서', '합계금액', '납품단가', '거래처'] },
+    { slug: 'transaction-statement', title: '거래명세서 작성', desc: '납품 내역 정리와 인수자 서명 칸을 지원하는 거래명세표', icon: '去', keys: ['거래명세서', '거래명세표', '납품', '출고', '입고', '인수자', '공급받는자', '검수'] },
+    { slug: 'purchase-order', title: '발주서 양식 작성', desc: '납품기한·장소 및 결제 조건을 기재하는 주문서', icon: '發', keys: ['발주', '발주서', '주문서', '납품기한', '납기', '발주처', '수주', '원자재'] },
+    { slug: 'labor-contract', title: '근로계약서 작성·전자서명', desc: '표준근로계약서 작성 및 모바일 링크 전자서명', icon: '근', keys: ['근로계약서', '근로계약', '시급', '주휴수당', '근로시간', '수습', '임금', '고용', '근로자'] },
+    { slug: 'resignation-letter', title: '사직서 양식 무료 작성', desc: '입사일·퇴사희망일·사유 입력 후 A4 문서 생성', icon: '辭', keys: ['사직서', '사직', '퇴사', '퇴직', '사유', '퇴직원', '퇴사희망일', '인수인계'] },
+    { slug: 'leave-request', title: '휴가신청서 작성', desc: '연차·반차·병가 일수 자동 계산 및 결재선 서식', icon: '休', keys: ['휴가', '연차', '반차', '병가', '휴가신청서', '경조사', '연차휴가', '대체휴무'] },
+    { slug: 'incident-report', title: '경위서 양식 작성', desc: '발생일시·경위·원인 및 대책을 정리하는 표준 양식', icon: '由', keys: ['경위서', '사고', '사건', '경위', '지연', '발생일시', '재발방지', '원인분석'] },
+    { slug: 'employment-certificate', title: '재직증명서 발급', desc: '재직 기간 자동 계산 및 직인 포함 증명서 양식', icon: '在', keys: ['재직증명서', '재직', '재직기간', '소속', '직위', '제출처', '용도'] },
+    { slug: 'loan-agreement', title: '차용증 무료 작성', desc: '차용금액 한글 표기, 변제기일, 이자 약정 자동 정리', icon: '借', keys: ['차용증', '차용', '대여금', '변제', '원금', '이자율', '채무', '채권자', '차용금'] },
+    { slug: 'power-of-attorney', title: '위임장 양식 무료 작성', desc: '위임인·대리인 정보 및 관공서·은행 위임 서식', icon: '委', keys: ['위임장', '위임', '대리인', '위임인', '수임인', '권한위임', '대리'] },
+    { slug: 'written-apology', title: '시말서 무료 작성', desc: '과실 경위와 반성 및 재발 방지 대책 정리 서식', icon: '省', keys: ['시말서', '과실', '반성', '사과', '재발방지', '규정위반', '부주의'] },
+    { slug: 'certified-letter', title: '내용증명 양식 작성', desc: '우체국 발송용 최고장·해지통보 등 3부 출력 서식', icon: '證', keys: ['내용증명', '통지', '계약해지', '최고장', '손해배상', '우체국', '반환요청'] },
+    { slug: 'business-nameplate', title: '사업자 명판 만들기', desc: '상호·등록번호·주소·직인 합성 투명 PNG 명판', icon: '牌', keys: ['사업자', '사업자등록번호', '상호', '명판', '대표자', '업태', '종목', '도장'] },
+    { slug: 'char-count', title: '글자수 세기', desc: '공백 포함·제외 글자수, 바이트수, 원고지 매수 계산', icon: '가', keys: ['글자수', '자수', '바이트', '공백', '원고지', '분량', '문단', '자기소개서'] },
+    { slug: 'pdf-merge', title: 'PDF 합치기', desc: '여러 PDF 문서를 순서대로 결합하는 로컬 병합', icon: '合', keys: ['pdf', '합치기', '병합', '문서결합', '페이지', 'pdf파일'] },
+    { slug: 'pdf-compress', title: 'PDF 용량 줄이기', desc: '화질 유지하면서 첨부파일 용량을 압축하는 도구', icon: '↓', keys: ['용량', '압축', '줄이기', '대용량', '파일크기', '메일발송'] },
+    { slug: 'tax-calculator', title: '세금 계산기', desc: '소득세·부가세·법인세 및 실효세율 빠른 산출', icon: '稅', keys: ['세금', '소득세', '부가세', '법인세', '과세표준', '세율', '원천징수'] },
+    { slug: 'loan-interest', title: '대출이자 계산기', desc: '원리금균등·원금균등·만기일시 상환 스케줄 계산', icon: '利', keys: ['대출', '대출이자', '금리', '상환', '원리금', '거치기간', '만기일시'] }
+  ];
+
+  var SAMPLES = [
+    '거래처에 납품할 품목의 단가와 수량을 확인하여 내일까지 공급가액 견적서를 발행해야 합니다. 부가세 10% 포함된 합계금액과 사업자 명판 및 직인이 필요합니다.',
+    '신규 채용 직원의 표준 근로계약서를 작성하고 시급 및 주휴수당, 일일 근로시간을 명시하여 모바일 링크로 전자서명을 완료하고자 합니다.',
+    '사내 취업규칙에 따라 다음 주 하계 연차 휴가신청서를 제출합니다. 반차 및 병가 사용 잔여일수를 확인하고 팀장님 결재를 요청드립니다.',
+    '개인 간 금전 대여 계약을 위해 차용증을 작성합니다. 빌려주는 원금 일천만 원과 연 이자율 4.5%, 변제기일 1년 뒤 만기일시 상환 조항을 기재합니다.'
+  ];
+
+  function extractWords(text) {
+    if (!text || !text.trim()) return [];
+    var clean = text.replace(/[^0-9a-zA-Z가-힣\s]/g, ' ');
+    var tokens = clean.split(/\s+/);
+    var list = [];
+    for (var i = 0; i < tokens.length; i++) {
+      var t = tokens[i].trim();
+      if (t.length < 2) continue;
+      var lower = t.toLowerCase();
+      if (STOPWORDS.has(lower)) continue;
+      list.push(lower);
+    }
+    return list;
+  }
+
+  function analyzeText(text) {
+    var chars = text.length;
+    var charsNoSpace = text.replace(/\s/g, '').length;
+    var tokens = extractWords(text);
+    var freq = {};
+    tokens.forEach(function(w){
+      freq[w] = (freq[w] || 0) + 1;
+    });
+
+    var sorted = Object.keys(freq).map(function(w){
+      return { word: w, count: freq[w] };
+    }).sort(function(a, b){
+      return b.count - a.count;
+    });
+
+    return {
+      chars: chars,
+      charsNoSpace: charsNoSpace,
+      totalWords: tokens.length,
+      uniqueWords: Object.keys(freq).length,
+      topKeywords: sorted.slice(0, 20)
+    };
+  }
+
+  function recommendTools(keywords) {
+    var scores = {};
+    var kwMap = {};
+    keywords.forEach(function(k){ kwMap[k.word] = k.count; });
+
+    TOOL_CATALOG.forEach(function(t){
+      var score = 0;
+      var matched = [];
+      t.keys.forEach(function(k){
+        var kLower = k.toLowerCase();
+        if (kwMap[kLower]) {
+          score += kwMap[kLower] * 2;
+          matched.push(k);
+        } else {
+          for (var w in kwMap) {
+            if (w.indexOf(kLower) >= 0 || kLower.indexOf(w) >= 0) {
+              score += kwMap[w] * 1;
+              if (matched.indexOf(k) < 0) matched.push(k);
+              break;
+            }
+          }
+        }
+      });
+      if (score > 0) {
+        scores[t.slug] = { tool: t, score: score, matched: matched };
+      }
+    });
+
+    var result = Object.keys(scores).map(function(k){ return scores[k]; });
+    result.sort(function(a, b){ return b.score - a.score; });
+    return result.slice(0, 6);
+  }
+
+  function render() {
+    var txt = $('ke-input').value;
+    if (!txt.trim()) {
+      $('st-chars').textContent = '0';
+      $('st-chars-nospace').textContent = '0';
+      $('st-words').textContent = '0';
+      $('st-unique').textContent = '0';
+      $('st-keywords').textContent = '0';
+      $('ke-tags-container').innerHTML = '<div class="ke-empty">텍스트를 입력하면 중요 키워드와 빈도수가 여기에 표시됩니다.</div>';
+      $('ke-recs-container').innerHTML = '<div class="ke-empty" style="grid-column: 1 / -1;">추출된 키워드에 맞춰 관련된 업무 서식 및 계산기 도구가 자동으로 제안됩니다.</div>';
+      return;
+    }
+
+    var data = analyzeText(txt);
+    $('st-chars').textContent = data.chars.toLocaleString();
+    $('st-chars-nospace').textContent = data.charsNoSpace.toLocaleString();
+    $('st-words').textContent = data.totalWords.toLocaleString();
+    $('st-unique').textContent = data.uniqueWords.toLocaleString();
+    $('st-keywords').textContent = data.topKeywords.length;
+
+    if (data.topKeywords.length === 0) {
+      $('ke-tags-container').innerHTML = '<div class="ke-empty">유의미한 단어를 추출할 수 없습니다. 더 긴 문장을 입력해 보세요.</div>';
+    } else {
+      var tagHtml = data.topKeywords.map(function(item){
+        return '<span class="ke-tag" data-word="' + item.word + '">#' + item.word + ' <span class="cnt">' + item.count + '</span></span>';
+      }).join('');
+      $('ke-tags-container').innerHTML = tagHtml;
+    }
+
+    var recs = recommendTools(data.topKeywords);
+    if (recs.length === 0) {
+      $('ke-recs-container').innerHTML = '<div class="ke-empty" style="grid-column: 1 / -1;">추출된 단어와 직접 매칭되는 도구가 없습니다. 일반 업무 서식이나 글자수 세기 도구를 이용해 보세요.</div>';
+    } else {
+      var recHtml = recs.map(function(r){
+        var t = r.tool;
+        return '<a class="ke-rec-card" href="/' + t.slug + '/" target="_blank">' +
+          '<div class="ke-icon">' + t.icon + '</div>' +
+          '<div>' +
+            '<h4>' + t.title + '</h4>' +
+            '<p>' + t.desc + '</p>' +
+            '<span class="ke-rec-badge">매칭: ' + r.matched.slice(0, 3).join(', ') + '</span>' +
+          '</div>' +
+        '</a>';
+      }).join('');
+      $('ke-recs-container').innerHTML = recHtml;
+    }
+  }
+
+  var debounceTimer;
+  $('ke-input').addEventListener('input', function(){
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(render, 250);
+  });
+
+  $('ke-run-btn').addEventListener('click', render);
+
+  $('ke-sample-btn').addEventListener('click', function(){
+    var r = SAMPLES[Math.floor(Math.random() * SAMPLES.length)];
+    $('ke-input').value = r;
+    render();
+  });
+
+  $('ke-clear-btn').addEventListener('click', function(){
+    $('ke-input').value = '';
+    render();
+  });
+
+  $('ke-copy-btn').addEventListener('click', function(){
+    var tags = document.querySelectorAll('.ke-tag');
+    if (!tags.length) {
+      alert('추출된 키워드가 없습니다.');
+      return;
+    }
+    var list = [];
+    tags.forEach(function(t){
+      list.push(t.getAttribute('data-word'));
+    });
+    var str = list.join(', ');
+    navigator.clipboard.writeText(str).then(function(){
+      alert('키워드 목록이 복사되었습니다: ' + str);
+    }).catch(function(){
+      prompt('키워드를 복사하세요:', str);
+    });
+  });
+})();
+</script>
