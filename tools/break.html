@@ -1,0 +1,51 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-break">
+  <div class="cx-card"><h2>휴식 기록</h2>
+    <button id="break-start" class="cx-btn">휴식 시작</button>
+    <button id="break-end" class="cx-btn" disabled>휴식 종료</button>
+    <p id="break-status">휴식 중이 아닙니다.</p>
+    <p>누적 휴식 시간: <span id="break-total">0분</span></p>
+  </div>
+  <div class="cx-res" id="break-log" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var $=document.getElementById.bind(document);
+  var startBtn=$('break-start'), endBtn=$('break-end'), status=$('break-status'), total=$('break-total'), log=$('break-log');
+  var sessions=JSON.parse(localStorage.getItem('break_sessions')||'[]');
+  var current=null;
+  function updateUI(){
+    if(current){
+      status.textContent='휴식 시작: '+new Date(current.start).toLocaleTimeString();
+      startBtn.disabled=true; endBtn.disabled=false;
+    }else{
+      status.textContent='휴식 중이 아닙니다.';
+      startBtn.disabled=false; endBtn.disabled=true;
+    }
+    var sum=0; sessions.forEach(s=>sum+=s.duration);
+    total.textContent=Math.round(sum/60000)+'분';
+    var html='';
+    sessions.slice().reverse().forEach(s=>{
+      var d=new Date(s.start); var e=new Date(s.end);
+      html+='<p>'+d.toLocaleTimeString()+'~'+e.toLocaleTimeString()+': '+Math.round(s.duration/60000)+'분</p>';
+    });
+    log.innerHTML=html;
+  }
+  startBtn.addEventListener('click',function(){
+    current={start:Date.now()};
+    updateUI();
+  });
+  endBtn.addEventListener('click',function(){
+    if(!current) return;
+    current.end=Date.now();
+    current.duration=current.end-current.start;
+    sessions.push(current);
+    localStorage.setItem('break_sessions',JSON.stringify(sessions));
+    current=null;
+    updateUI();
+  });
+  // init
+  updateUI();
+})();
+</script>
