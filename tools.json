@@ -1000,6 +1000,17 @@
       "lead": "Slack Webhook URL과 리드 정보를 입력하면 서식화된 실시간 알림 메시지를 즉시 전송하고 JSON 페이로드를 생성합니다.",
       "added": "2026-12-12",
       "card": "Slack Webhook으로 리드·문의 실시간 알림"
+    },
+    {
+      "slug": "crm-erp-sync",
+      "title": "CRM ↔ ERP 연동 (HubSpot·Zoho 리드 자동 변환)",
+      "short": "CRM·ERP 연동",
+      "icon": "連",
+      "category": "변환",
+      "desc": "HubSpot, Zoho 등 외부 CRM의 리드·딜(Deal) JSON 데이터를 장부 ERP 거래처 및 매출 전표로 자동 변환하고 연동합니다. 서버로 전송되지 않고 브라우저에서 안전하게 처리됩니다.",
+      "lead": "외부 CRM 리드 정보를 붙여넣거나 전송하면 ERP 거래처·매출 데이터로 자동 매핑·변환해 장부에 바로 반영할 수 있습니다.",
+      "added": "2026-12-14",
+      "card": "CRM 리드·딜 JSON → ERP 거래처·매출 자동 연동"
     }
   ]
 }
