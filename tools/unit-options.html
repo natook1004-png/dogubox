@@ -1,0 +1,289 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<style>
+.uo-box { border:1px solid #e5e7eb; border-radius:8px; padding:16px; background:#fff; margin-bottom:16px; }
+.uo-title { font-size:16px; font-weight:700; color:#111827; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
+.uo-tbl { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
+.uo-tbl th, .uo-tbl td { border:1px solid #e5e7eb; padding:8px; text-align:left; }
+.uo-tbl th { background:#f9fafb; font-weight:600; }
+.uo-input { width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #d1d5db; border-radius:4px; font-size:13px; }
+.uo-btn { cursor:pointer; padding:6px 12px; border-radius:4px; border:1px solid #d1d5db; background:#fff; font-size:13px; font-weight:500; }
+.uo-btn:hover { background:#f3f4f6; }
+.uo-btn-pri { background:#2563eb; color:#fff; border-color:#2563eb; }
+.uo-btn-pri:hover { background:#1d4ed8; }
+.uo-btn-del { color:#dc2626; border-color:#fca5a5; background:#fef2f2; padding:4px 8px; font-size:12px; }
+.uo-badge { display:inline-block; padding:2px 8px; font-size:12px; border-radius:12px; background:#eff6ff; color:#1d4ed8; font-weight:600; }
+</style>
+
+<div class="cx" id="cx-uo">
+  <div class="uo-box">
+    <div class="uo-title">
+      <span>1. 상품 기본 규격 설정</span>
+      <span class="uo-badge">서버 전송 없음 (로컬 연산)</span>
+    </div>
+    <div class="cx-grid">
+      <div class="cx-f"><label for="uo-name">상품명</label><input type="text" id="uo-name" class="uo-input" value="유기농 쌀 20kg"></div>
+      <div class="cx-f"><label for="uo-base-unit">기준 단위명</label><input type="text" id="uo-base-unit" class="uo-input" value="bag"></div>
+      <div class="cx-f"><label for="uo-base-price">기준 판매단가(원)</label><div class="cx-u"><input type="text" id="uo-base-price" data-money value="60,000"><em>원</em></div></div>
+      <div class="cx-f"><label for="uo-base-stock">현재 기준재고 수량</label><div class="cx-u"><input type="number" id="uo-base-stock" min="0" step="0.01" value="100"><em>bag</em></div></div>
+    </div>
+  </div>
+
+  <div class="uo-box">
+    <div class="uo-title">
+      <span>2. 맞춤형 단위·옵션 정의 (비율 설정)</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="uo-btn" id="uo-tpl-bag">Bag 템플릿</button>
+        <button type="button" class="uo-btn" id="uo-tpl-box">Box 템플릿</button>
+        <button type="button" class="uo-btn" id="uo-tpl-kg">중량(kg) 템플릿</button>
+        <button type="button" class="uo-btn uo-btn-pri" id="uo-add-opt">+ 옵션 추가</button>
+      </div>
+    </div>
+    <table class="uo-tbl" id="uo-opt-table">
+      <thead>
+        <tr>
+          <th style="width:35%">단위/옵션명</th>
+          <th style="width:25%">수량 비율 (기준 1대비)</th>
+          <th style="width:25%">환산 판매단가</th>
+          <th style="width:15%">관리</th>
+        </tr>
+      </thead>
+      <tbody id="uo-opt-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="uo-box">
+    <div class="uo-title"><span>3. 거래 시뮬레이션 (매출 / 구매)</span></div>
+    <div class="cx-grid">
+      <div class="cx-f">
+        <label for="uo-tx-type">거래 유형</label>
+        <select id="uo-tx-type" class="uo-input">
+          <option value="sale">판매 (매출, 재고 차감)</option>
+          <option value="purchase">구매 (입고, 재고 가산)</option>
+        </select>
+      </div>
+      <div class="cx-f">
+        <label for="uo-tx-opt">적용 단위·옵션</label>
+        <select id="uo-tx-opt" class="uo-input"></select>
+      </div>
+      <div class="cx-f">
+        <label for="uo-tx-qty">거래 수량</label>
+        <div class="cx-u"><input type="number" id="uo-tx-qty" min="1" step="1" value="1"><em>단위</em></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cx-res" id="uo-result" aria-live="polite"></div>
+
+  <div class="cx-card">
+    <h2>함께 쓰는 계산기</h2>
+    <nav class="cx-rel" aria-label="생활·금융 계산기">
+      <a href="/tax-calculator/">세금</a><a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/cost-calculator/">생산 원가</a><a href="/inventory-reorder/">발주서 자동 생성</a><a href="/loan-interest/">대출이자</a><a href="/calculators/">계산기 전체 →</a>
+    </nav>
+    <p class="cx-src">입력한 단위 비율과 금액은 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var C = window.DGC, $ = C.$;
+  C.moneyInputs($('cx-uo'));
+
+  var options = [
+    { name: '1 bag (전체)', ratio: 1.0 },
+    { name: 'half bag (절반)', ratio: 0.5 },
+    { name: 'quarter bag (쿼터)', ratio: 0.25 }
+  ];
+
+  function getBasePrice() { return C.n($('uo-base-price').value) || 0; }
+  function getBaseStock() { return parseFloat($('uo-base-stock').value) || 0; }
+
+  function renderOptionsTable() {
+    var tbody = $('uo-opt-tbody');
+    var basePrice = getBasePrice();
+    var h = '';
+    options.forEach(function(opt, idx){
+      var unitPrice = Math.round(basePrice * opt.ratio);
+      h += '<tr>' +
+        '<td><input type="text" class="uo-input opt-name" data-idx="' + idx + '" value="' + C.esc(opt.name) + '"></td>' +
+        '<td><input type="number" step="0.001" min="0.001" class="uo-input opt-ratio" data-idx="' + idx + '" value="' + opt.ratio + '"></td>' +
+        '<td style="font-weight:600;color:#1e40af;">' + unitPrice.toLocaleString() + '원</td>' +
+        '<td><button type="button" class="uo-btn uo-btn-del" data-del="' + idx + '">삭제</button></td>' +
+      '</tr>';
+    });
+    tbody.innerHTML = h;
+
+    var sel = $('uo-tx-opt');
+    var selVal = sel.value;
+    sel.innerHTML = options.map(function(opt, idx){
+      return '<option value="' + idx + '">' + C.esc(opt.name) + ' (비율 ' + opt.ratio + ')</option>';
+    }).join('');
+    if (sel.options.length > 0) {
+      sel.value = (selVal && sel.options[selVal]) ? selVal : '0';
+    }
+
+    tbody.querySelectorAll('.opt-name').forEach(function(inp){
+      inp.oninput = function() {
+        var i = parseInt(inp.getAttribute('data-idx'), 10);
+        options[i].name = inp.value;
+        updateSelectOnly();
+        calc();
+      };
+    });
+
+    tbody.querySelectorAll('.opt-ratio').forEach(function(inp){
+      inp.oninput = function() {
+        var i = parseInt(inp.getAttribute('data-idx'), 10);
+        options[i].ratio = parseFloat(inp.value) || 0;
+        calc();
+      };
+    });
+
+    tbody.querySelectorAll('[data-del]').forEach(function(btn){
+      btn.onclick = function() {
+        if (options.length <= 1) {
+          alert('최소 1개 이상의 옵션이 필요합니다.');
+          return;
+        }
+        var i = parseInt(btn.getAttribute('data-del'), 10);
+        options.splice(i, 1);
+        renderOptionsTable();
+        calc();
+      };
+    });
+  }
+
+  function updateSelectOnly() {
+    var sel = $('uo-tx-opt');
+    var cur = sel.value;
+    sel.innerHTML = options.map(function(opt, idx){
+      return '<option value="' + idx + '">' + C.esc(opt.name) + ' (비율 ' + opt.ratio + ')</option>';
+    }).join('');
+    sel.value = cur || '0';
+  }
+
+  function calc() {
+    var basePrice = getBasePrice();
+    var baseStock = getBaseStock();
+    var baseUnit = $('uo-base-unit').value || '단위';
+    var pName = $('uo-name').value || '상품';
+
+    var optIdx = parseInt($('uo-tx-opt').value, 10) || 0;
+    var curOpt = options[optIdx] || { name: '기본', ratio: 1.0 };
+    var txType = $('uo-tx-type').value;
+    var txQty = parseFloat($('uo-tx-qty').value) || 1;
+
+    var unitPrice = Math.round(basePrice * curOpt.ratio);
+    var totalAmount = Math.round(unitPrice * txQty);
+    var totalBaseEquiv = (curOpt.ratio * txQty);
+    var finalStock = txType === 'sale' ? (baseStock - totalBaseEquiv) : (baseStock + totalBaseEquiv);
+
+    var box = $('uo-result');
+    var h = '<div class="cx-bigs">' +
+      C.big(txType === 'sale' ? '총 판매(매출) 금액' : '총 구매(매입) 금액', C.won(totalAmount), '선택 옵션: ' + curOpt.name + ' (' + txQty + '개)') +
+      C.big('기준 단위 환산량', totalBaseEquiv.toLocaleString(undefined, {maximumFractionDigits: 3}) + ' ' + baseUnit, '비율 ' + curOpt.ratio + ' × ' + txQty) +
+      C.big('거래 후 예상 재고', finalStock.toLocaleString(undefined, {maximumFractionDigits: 3}) + ' ' + baseUnit, (txType === 'sale' ? '차감: -' : '가산: +') + totalBaseEquiv + ' ' + baseUnit) +
+    '</div>';
+
+    h += C.table([
+      ['상품명', pName],
+      ['기준 규격 및 기본 단가', '1 ' + baseUnit + ' = ' + C.won(basePrice)],
+      ['선택된 맞춤 옵션', curOpt.name + ' (비율: ' + curOpt.ratio + ')'],
+      ['옵션 환산 개당 단가', C.won(unitPrice)],
+      ['거래 수량', txQty + ' ' + curOpt.name],
+      [txType === 'sale' ? '최종 매출액' : '최종 매입액', C.won(totalAmount), true],
+      ['기준 재고 변동', (baseStock) + ' ' + baseUnit + ' → ' + finalStock + ' ' + baseUnit]
+    ]);
+
+    h += '<div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">' +
+      '<button type="button" id="uo-btn-json" class="uo-btn">📋 장부 전표 JSON 복사</button>' +
+      '<button type="button" id="uo-btn-csv" class="uo-btn uo-btn-pri">📊 거래 내역 CSV 다운로드</button>' +
+    '</div>';
+
+    box.innerHTML = h;
+    C.copyBtn('uo-result');
+
+    var btnJson = $('uo-btn-json');
+    if (btnJson) {
+      btnJson.onclick = function() {
+        var slip = {
+          date: new Date().toISOString().slice(0, 10),
+          type: txType === 'sale' ? 'revenue' : 'expense',
+          category: txType === 'sale' ? '상품매출' : '상품매입',
+          item: pName + ' (' + curOpt.name + ')',
+          qty: txQty,
+          unitPrice: unitPrice,
+          amount: totalAmount,
+          ratio: curOpt.ratio,
+          baseUnitQty: totalBaseEquiv,
+          baseUnit: baseUnit,
+          note: '맞춤 단위 옵션: ' + curOpt.name + ' (비율 ' + curOpt.ratio + ')'
+        };
+        navigator.clipboard.writeText(JSON.stringify(slip, null, 2)).then(function(){
+          alert('장부 전표 JSON이 클립보드에 복사되었습니다.');
+        });
+      };
+    }
+
+    var btnCsv = $('uo-btn-csv');
+    if (btnCsv) {
+      btnCsv.onclick = function() {
+        var csv = '일자,상품명,거래유형,단위옵션,비율,단가,수량,총금액,환산기준수량,거래후잔여재고\r\n' +
+          [new Date().toISOString().slice(0,10), pName, txType, curOpt.name, curOpt.ratio, unitPrice, txQty, totalAmount, totalBaseEquiv, finalStock].join(',');
+        var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        var u = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = u; a.download = 'unit_option_transaction.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(u);
+      };
+    }
+  }
+
+  $('uo-tpl-bag').onclick = function() {
+    options = [
+      { name: '1 bag (전체)', ratio: 1.0 },
+      { name: 'half bag (1/2)', ratio: 0.5 },
+      { name: 'quarter bag (1/4)', ratio: 0.25 }
+    ];
+    $('uo-base-unit').value = 'bag';
+    renderOptionsTable(); calc();
+  };
+
+  $('uo-tpl-box').onclick = function() {
+    options = [
+      { name: '1 box (기본)', ratio: 1.0 },
+      { name: 'half box (소분)', ratio: 0.5 },
+      { name: '1 pc (낱개 1/10)', ratio: 0.1 }
+    ];
+    $('uo-base-unit').value = 'box';
+    renderOptionsTable(); calc();
+  };
+
+  $('uo-tpl-kg').onclick = function() {
+    options = [
+      { name: '1 kg (기준)', ratio: 1.0 },
+      { name: '500g (절반)', ratio: 0.5 },
+      { name: '200g (소용량)', ratio: 0.2 }
+    ];
+    $('uo-base-unit').value = 'kg';
+    renderOptionsTable(); calc();
+  };
+
+  $('uo-add-opt').onclick = function() {
+    options.push({ name: '새 단위 옵션', ratio: 1.0 });
+    renderOptionsTable();
+    calc();
+  };
+
+  $('uo-base-price').oninput = function() { renderOptionsTable(); calc(); };
+  $('uo-base-stock').oninput = calc;
+  $('uo-base-unit').oninput = calc;
+  $('uo-name').oninput = calc;
+  $('uo-tx-type').onchange = calc;
+  $('uo-tx-opt').onchange = calc;
+  $('uo-tx-qty').oninput = calc;
+
+  renderOptionsTable();
+  calc();
+})();
+</script>
