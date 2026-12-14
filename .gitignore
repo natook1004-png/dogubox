@@ -6,3 +6,9 @@ node_modules/
 .wrangler/
 /*.png
 report-work-*.md
+# 비밀값 파일(공개 저장소, 2026-12-14)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
