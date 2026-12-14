@@ -1,0 +1,21 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-acs">
+  <div class="cx-card"><div class="cx-grid">
+    <div class="cx-f"><label for="acs-q">질문</label><div class="cx-u"><input type="text" id="acs-q" placeholder="고객 질문을 입력하세요" data-esc></div></div>
+    <div class="cx-f full"><button type="button" id="acs-submit" class="cx-btn" style="background:#2563eb;color:#fff;padding:6px 12px;border:none;border-radius:4px;cursor:pointer;">전송</button></div>
+  </div></div>
+  <div class="cx-res" id="acs-a" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var C=window.DGC,$=C.$;C.escapeInputs($('cx-acs'));
+  $('acs-submit').onclick=function(){
+    var q=$('acs-q').value.trim();
+    if(!q){$('acs-a').innerHTML=C.note('질문을 입력해 주세요.','bad');return;}
+    // 간단한 자동 응답 (실제 AI 연동은 없음)
+    var answer='자동 응답: '+q+'에 대한 답변을 준비 중입니다.';
+    $('acs-a').innerHTML='<p>'+C.esc(answer)+'</p>';
+  };
+})();
+</script>
