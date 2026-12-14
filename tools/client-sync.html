@@ -1,0 +1,382 @@
+<style>
+.cs-wrap{max-width:920px;margin:0 auto;color:#1f2937;font-size:14px;line-height:1.6}
+.cs-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.cs-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.cs-title{font-size:18px;font-weight:700;color:#111827;display:flex;align-items:center;gap:8px}
+.cs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cs-field{display:flex;flex-direction:column;gap:4px}
+.cs-field label{font-size:12px;font-weight:600;color:#4b5563}
+.cs-field input,.cs-field textarea,.cs-field select{padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;outline:none}
+.cs-field input:focus,.cs-field textarea:focus{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,0.15)}
+.cs-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cs-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:6px;border:1px solid transparent;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;transition:all .15s}
+.cs-btn-pri{background:#2563eb;color:#fff}.cs-btn-pri:hover{background:#1d4ed8}
+.cs-btn-sec{background:#f3f4f6;color:#374151;border-color:#d1d5db}.cs-btn-sec:hover{background:#e5e7eb}
+.cs-btn-suc{background:#059669;color:#fff}.cs-btn-suc:hover{background:#047857}
+.cs-btn-dan{background:#fff;color:#dc2626;border-color:#fca5a5}.cs-btn-dan:hover{background:#fee2e2}
+.cs-table-wrap{overflow-x:auto;margin-top:12px}
+.cs-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+.cs-table th,.cs-table td{padding:10px 12px;border-bottom:1px solid #e5e7eb}
+.cs-table th{background:#f9fafb;color:#4b5563;font-weight:600}
+.cs-table tr:hover td{background:#f8fafc}
+.cs-badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.cs-badge-ok{background:#dcfce7;color:#166534}
+.cs-badge-warn{background:#fef3c7;color:#92400e}
+.cs-note{padding:12px;border-radius:6px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-size:13px;margin-bottom:16px}
+.cs-search-bar{display:flex;gap:8px;margin-bottom:12px}
+.cs-search-bar input{flex:1;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:13px}
+</style>
+
+<div class="cs-wrap">
+  <div class="cs-note">
+    💡 <b>안전한 로컬 자동 동기화</b>: 입력하신 모든 거래처 정보는 외부 서버로 전송되지 않고 브라우저에만 안전하게 저장됩니다. 등록된 거래처는 거래명세서 및 견적서 서식으로 즉시 연결·동기화됩니다.
+  </div>
+
+  <div class="cs-card">
+    <div class="cs-head">
+      <div class="cs-title">🏢 거래처 정보 등록 / 수정</div>
+      <div class="cs-btns" style="margin-top:0">
+        <button type="button" id="cs-btn-sample" class="cs-btn cs-btn-sec">예시 거래처 채우기</button>
+        <button type="button" id="cs-btn-reset" class="cs-btn cs-btn-sec">입력칸 비우기</button>
+      </div>
+    </div>
+
+    <form id="cs-form" onsubmit="return false;">
+      <input type="hidden" id="cs-id">
+      <div class="cs-grid">
+        <div class="cs-field">
+          <label for="cs-name">상호명 (법인/상호)*</label>
+          <input type="text" id="cs-name" placeholder="(주)도구상사" required>
+        </div>
+        <div class="cs-field">
+          <label for="cs-bizno">사업자등록번호* <span id="cs-bizno-status"></span></label>
+          <input type="text" id="cs-bizno" placeholder="000-00-00000" maxlength="12" required>
+        </div>
+        <div class="cs-field">
+          <label for="cs-boss">대표자 성명*</label>
+          <input type="text" id="cs-boss" placeholder="홍길동" required>
+        </div>
+        <div class="cs-field">
+          <label for="cs-biz-type">업태</label>
+          <input type="text" id="cs-biz-type" placeholder="서비스 / 도소매">
+        </div>
+        <div class="cs-field">
+          <label for="cs-biz-item">종목</label>
+          <input type="text" id="cs-biz-item" placeholder="소프트웨어 개발 / 유통">
+        </div>
+        <div class="cs-field">
+          <label for="cs-manager">담당자 성함/연락처</label>
+          <input type="text" id="cs-manager" placeholder="김담당 대리 / 010-1234-5678">
+        </div>
+        <div class="cs-field">
+          <label for="cs-email">세금계산서 수신 이메일</label>
+          <input type="email" id="cs-email" placeholder="tax@example.com">
+        </div>
+        <div class="cs-field" style="grid-column:1/-1">
+          <label for="cs-addr">사업장 주소</label>
+          <input type="text" id="cs-addr" placeholder="서울특별시 강남구 테헤란로 123 도구빌딩 5층">
+        </div>
+      </div>
+
+      <div class="cs-btns">
+        <button type="button" id="cs-btn-save" class="cs-btn cs-btn-pri">💾 거래처 저장 / 동기화</button>
+        <span id="cs-save-msg" style="align-self:center;font-size:12px;color:#059669;font-weight:600"></span>
+      </div>
+    </form>
+  </div>
+
+  <div class="cs-card">
+    <div class="cs-head">
+      <div class="cs-title">
+        📋 등록된 거래처 목록 (<span id="cs-count">0</span>곳)
+      </div>
+      <div class="cs-btns" style="margin-top:0">
+        <button type="button" id="cs-btn-export-json" class="cs-btn cs-btn-sec">JSON 백업</button>
+        <button type="button" id="cs-btn-import-json" class="cs-btn cs-btn-sec">JSON 불러오기</button>
+        <input type="file" id="cs-file-input" accept=".json" style="display:none">
+        <button type="button" id="cs-btn-export-csv" class="cs-btn cs-btn-sec">CSV 내보내기</button>
+      </div>
+    </div>
+
+    <div class="cs-search-bar">
+      <input type="text" id="cs-search" placeholder="상호명, 사업자번호, 대표자명으로 빠른 검색...">
+    </div>
+
+    <div class="cs-table-wrap">
+      <table class="cs-table">
+        <thead>
+          <tr>
+            <th>상호명</th>
+            <th>사업자등록번호</th>
+            <th>대표자</th>
+            <th>연락처/이메일</th>
+            <th>서식 자동 연동</th>
+            <th style="text-align:right">관리</th>
+          </tr>
+        </thead>
+        <tbody id="cs-list-body">
+          <tr><td colspan="6" style="text-align:center;color:#6b7280;padding:24px">등록된 거래처가 없습니다. 상단에서 거래처를 등록하세요.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'dogubox_clients';
+  var clients = [];
+
+  function loadClients(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      clients = raw ? JSON.parse(raw) : [];
+      if(!Array.isArray(clients)) clients = [];
+    }catch(e){
+      clients = [];
+    }
+  }
+
+  function saveClients(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+    render();
+  }
+
+  function formatBizNo(val){
+    var n = (val || '').replace(/[^0-9]/g, '').slice(0, 10);
+    if(n.length <= 3) return n;
+    if(n.length <= 5) return n.slice(0,3) + '-' + n.slice(3);
+    return n.slice(0,3) + '-' + n.slice(3,5) + '-' + n.slice(5);
+  }
+
+  function checkBizNo(n){
+    var s = (n || '').replace(/[^0-9]/g, '');
+    if(s.length !== 10) return false;
+    var m = [1, 3, 7, 1, 3, 7, 1, 3, 5];
+    var sum = 0;
+    for(var i=0; i<9; i++) sum += parseInt(s[i], 10) * m[i];
+    sum += Math.floor((parseInt(s[8], 10) * 5) / 10);
+    var chk = (10 - (sum % 10)) % 10;
+    return chk === parseInt(s[9], 10);
+  }
+
+  function esc(s){
+    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  var $biz = document.getElementById('cs-bizno');
+  var $bizStatus = document.getElementById('cs-bizno-status');
+  $biz.addEventListener('input', function(){
+    this.value = formatBizNo(this.value);
+    var clean = this.value.replace(/[^0-9]/g, '');
+    if(clean.length === 10){
+      if(checkBizNo(clean)){
+        $bizStatus.innerHTML = '<span class="cs-badge cs-badge-ok">유효</span>';
+      } else {
+        $bizStatus.innerHTML = '<span class="cs-badge cs-badge-warn">번호확인</span>';
+      }
+    } else {
+      $bizStatus.innerHTML = '';
+    }
+  });
+
+  document.getElementById('cs-btn-save').addEventListener('click', function(){
+    var name = document.getElementById('cs-name').value.trim();
+    var bizno = document.getElementById('cs-bizno').value.trim();
+    var boss = document.getElementById('cs-boss').value.trim();
+    if(!name || !bizno || !boss){
+      alert('상호명, 사업자등록번호, 대표자 성명은 필수 입력 항목입니다.');
+      return;
+    }
+    var id = document.getElementById('cs-id').value || ('C_' + Date.now());
+    var item = {
+      id: id,
+      name: name,
+      bizno: bizno,
+      boss: boss,
+      type: document.getElementById('cs-biz-type').value.trim(),
+      item: document.getElementById('cs-biz-item').value.trim(),
+      manager: document.getElementById('cs-manager').value.trim(),
+      email: document.getElementById('cs-email').value.trim(),
+      addr: document.getElementById('cs-addr').value.trim(),
+      updated: new Date().toISOString()
+    };
+
+    var idx = -1;
+    for(var i=0; i<clients.length; i++){
+      if(clients[i].id === id){ idx = i; break; }
+    }
+    if(idx >= 0) clients[idx] = item;
+    else clients.unshift(item);
+
+    saveClients();
+    clearForm();
+    var msg = document.getElementById('cs-save-msg');
+    msg.textContent = '✓ 거래처 정보가 안전하게 저장·동기화되었습니다.';
+    setTimeout(function(){ msg.textContent = ''; }, 3000);
+  });
+
+  function clearForm(){
+    document.getElementById('cs-id').value = '';
+    document.getElementById('cs-name').value = '';
+    document.getElementById('cs-bizno').value = '';
+    document.getElementById('cs-bizno-status').innerHTML = '';
+    document.getElementById('cs-boss').value = '';
+    document.getElementById('cs-biz-type').value = '';
+    document.getElementById('cs-biz-item').value = '';
+    document.getElementById('cs-manager').value = '';
+    document.getElementById('cs-email').value = '';
+    document.getElementById('cs-addr').value = '';
+  }
+  document.getElementById('cs-btn-reset').addEventListener('click', clearForm);
+
+  document.getElementById('cs-btn-sample').addEventListener('click', function(){
+    document.getElementById('cs-id').value = '';
+    document.getElementById('cs-name').value = '(주)테스트파트너스';
+    document.getElementById('cs-bizno').value = '120-81-47521';
+    document.getElementById('cs-boss').value = '김철수';
+    document.getElementById('cs-biz-type').value = '서비스 / IT';
+    document.getElementById('cs-biz-item').value = '클라우드 유통 및 소프트웨어';
+    document.getElementById('cs-manager').value = '이영희 차장 (010-9876-5432)';
+    document.getElementById('cs-email').value = 'billing@partner-test.co.kr';
+    document.getElementById('cs-addr').value = '서울특별시 서초구 반포대로 45 테스트빌딩 3층';
+    $bizStatus.innerHTML = '<span class="cs-badge cs-badge-ok">유효</span>';
+  });
+
+  function render(){
+    var query = (document.getElementById('cs-search').value || '').toLowerCase().trim();
+    var tbody = document.getElementById('cs-list-body');
+    var filtered = clients.filter(function(c){
+      if(!query) return true;
+      return (c.name && c.name.toLowerCase().indexOf(query) >= 0) ||
+             (c.bizno && c.bizno.indexOf(query) >= 0) ||
+             (c.boss && c.boss.toLowerCase().indexOf(query) >= 0);
+    });
+
+    document.getElementById('cs-count').textContent = clients.length;
+
+    if(filtered.length === 0){
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#6b7280;padding:24px">일치하는 거래처가 없습니다.</td></tr>';
+      return;
+    }
+
+    var html = '';
+    for(var i=0; i<filtered.length; i++){
+      var c = filtered[i];
+      var qParam = encodeURIComponent(c.name);
+      var trLink = '/transaction-statement/?clientName=' + qParam + '&clientNum=' + encodeURIComponent(c.bizno) + '&clientBoss=' + encodeURIComponent(c.boss);
+      var qtLink = '/quotation/?clientName=' + qParam + '&clientNum=' + encodeURIComponent(c.bizno) + '&clientBoss=' + encodeURIComponent(c.boss);
+
+      html += '<tr>' +
+        '<td><b>' + esc(c.name) + '</b><br><small style="color:#6b7280">' + esc(c.addr || '') + '</small></td>' +
+        '<td><code>' + esc(c.bizno) + '</code></td>' +
+        '<td>' + esc(c.boss) + '</td>' +
+        '<td>' + esc(c.manager || '-') + '<br><small style="color:#2563eb">' + esc(c.email || '') + '</small></td>' +
+        '<td>' +
+          '<a href="' + trLink + '" class="cs-btn cs-btn-pri" style="padding:4px 8px;font-size:11px;margin-right:4px">거래명세서 ↗</a>' +
+          '<a href="' + qtLink + '" class="cs-btn cs-btn-sec" style="padding:4px 8px;font-size:11px">견적서 ↗</a>' +
+        '</td>' +
+        '<td style="text-align:right">' +
+          '<button type="button" class="cs-btn cs-btn-sec cs-edit-btn" data-id="' + esc(c.id) + '" style="padding:4px 8px;font-size:11px;margin-right:4px">수정</button>' +
+          '<button type="button" class="cs-btn cs-btn-dan cs-del-btn" data-id="' + esc(c.id) + '" style="padding:4px 8px;font-size:11px">삭제</button>' +
+        '</td>' +
+      '</tr>';
+    }
+    tbody.innerHTML = html;
+
+    var editBtns = tbody.querySelectorAll('.cs-edit-btn');
+    for(var e=0; e<editBtns.length; e++){
+      editBtns[e].addEventListener('click', function(){
+        var cid = this.getAttribute('data-id');
+        editClient(cid);
+      });
+    }
+    var delBtns = tbody.querySelectorAll('.cs-del-btn');
+    for(var d=0; d<delBtns.length; d++){
+      delBtns[d].addEventListener('click', function(){
+        var cid = this.getAttribute('data-id');
+        deleteClient(cid);
+      });
+    }
+  }
+
+  function editClient(id){
+    for(var i=0; i<clients.length; i++){
+      if(clients[i].id === id){
+        var c = clients[i];
+        document.getElementById('cs-id').value = c.id;
+        document.getElementById('cs-name').value = c.name;
+        document.getElementById('cs-bizno').value = c.bizno;
+        document.getElementById('cs-boss').value = c.boss;
+        document.getElementById('cs-biz-type').value = c.type || '';
+        document.getElementById('cs-biz-item').value = c.item || '';
+        document.getElementById('cs-manager').value = c.manager || '';
+        document.getElementById('cs-email').value = c.email || '';
+        document.getElementById('cs-addr').value = c.addr || '';
+        window.scrollTo({top:0, behavior:'smooth'});
+        break;
+      }
+    }
+  }
+
+  function deleteClient(id){
+    if(!confirm('이 거래처 정보를 삭제하시겠습니까?')) return;
+    clients = clients.filter(function(c){ return c.id !== id; });
+    saveClients();
+  }
+
+  document.getElementById('cs-search').addEventListener('input', render);
+
+  // JSON 백업
+  document.getElementById('cs-btn-export-json').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify(clients, null, 2)], {type:'application/json;charset=utf-8'});
+    var u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = 'dogubox_clients_' + (new Date().toISOString().slice(0,10)) + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(u);
+  });
+
+  // JSON 복원
+  var fileInp = document.getElementById('cs-file-input');
+  document.getElementById('cs-btn-import-json').addEventListener('click', function(){ fileInp.click(); });
+  fileInp.addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt){
+      try{
+        var data = JSON.parse(evt.target.result);
+        if(Array.isArray(data)){
+          clients = data;
+          saveClients();
+          alert(clients.length + '개의 거래처 정보를 성공적으로 불러왔습니다.');
+        } else {
+          alert('올바른 거래처 데이터 파일 형식이 아닙니다.');
+        }
+      }catch(err){
+        alert('JSON 파싱 오류가 발생했습니다.');
+      }
+    };
+    reader.readAsText(file);
+    this.value = '';
+  });
+
+  // CSV 내보내기
+  document.getElementById('cs-btn-export-csv').addEventListener('click', function(){
+    if(clients.length === 0){ alert('내보낼 거래처 정보가 없습니다.'); return; }
+    var header = '상호명,사업자등록번호,대표자,업태,종목,담당자,이메일,주소\r\n';
+    var rows = clients.map(function(c){
+      function clean(v){ return '"' + (v || '').replace(/"/g, '""') + '"'; }
+      return [clean(c.name), clean(c.bizno), clean(c.boss), clean(c.type), clean(c.item), clean(c.manager), clean(c.email), clean(c.addr)].join(',');
+    }).join('\r\n');
+    var blob = new Blob(['\uFEFF' + header + rows], {type:'text/csv;charset=utf-8'});
+    var u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = 'dogubox_clients_' + (new Date().toISOString().slice(0,10)) + '.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(u);
+  });
+
+  loadClients();
+  render();
+})();
+</script>
