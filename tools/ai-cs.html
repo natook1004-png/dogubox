@@ -1,0 +1,26 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-ai-cs">
+  <div class="cx-card"><div class="cx-grid">
+    <div class="cx-f"><label for="ai-q">질문</label><div class="cx-u"><input type="text" id="ai-q" placeholder="고객 질문을 입력하세요" data-clear></div></div>
+    <div class="cx-f full"><button type="button" id="ai-submit" class="cx-btn">답변 받기</button></div>
+  </div></div>
+  <div class="cx-res" id="ai-r" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var C=window.DGC,$=C.$;C.moneyInputs($('cx-ai-cs'));
+  function reply(){
+    var q=$('ai-q').value.trim();
+    var box=$('ai-r');
+    if(!q){box.innerHTML=C.note('질문을 입력해 주세요.','bad');return;}
+    // 간단한 키워드 매칭 기반 자동 응답 (예시)
+    var ans='죄송합니다. 현재 자동 응답이 준비되지 않았습니다.';
+    if(/가격|비용/.test(q)) ans='가격은 제품 페이지에 표시되어 있습니다.';
+    else if(/시간|몇시/.test(q)) ans='운영 시간은 평일 09:00~18:00 입니다.';
+    else if(/연락|전화/.test(q)) ans='고객센터 전화번호는 1234-5678 입니다.';
+    box.innerHTML=C.note(ans,'good');
+  }
+  $('ai-submit').onclick=reply;
+})();
+</script>
