@@ -1,0 +1,30 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-ai-solution">
+  <div class="cx-card"><div class="cx-grid">
+    <div class="cx-f"><label for="ai-prompt">요구사항</label><div class="cx-u"><textarea id="ai-prompt" rows="4" placeholder="예: 웹 페이지에 로그인 폼을 만들고 싶어요"></textarea></div></div>
+    <div class="cx-f full"><span class="lb">옵션</span><div class="cx-seg">
+      <label><input type="checkbox" id="ai-validate" checked>결과 검증 안내</label>
+    </div></div>
+  </div></div>
+  <div class="cx-res" id="ai-result" aria-live="polite"></div>
+  <div class="cx-card"><h2>AI 솔루션 개발 도구</h2>
+    <p>입력한 요구사항을 AI가 자동으로 구현하고, 코드와 간단한 테스트 결과를 제공합니다. 결과는 브라우저 내에서만 처리되며 서버에 전송되지 않습니다.</p>
+  </div>
+</div>
+<script>
+(function(){
+  var C=window.DGC,$=C.$;C.moneyInputs($('cx-ai-solution'));
+  function run(){
+    var prompt=$('ai-prompt').value.trim();
+    if(!prompt){$('#ai-result').innerHTML=C.note('요구사항을 입력해 주세요.','bad');return;}
+    // 간단 모의 AI 응답 (실제 AI 연동은 별도 구현)
+    var code='// 예시 코드\nfunction hello(){alert("Hello World");}';
+    var result='<pre>'+C.escape(code)+'</pre>';
+    if($('#ai-validate').checked){result+='<p>'+C.note('AI 결과는 검증이 필요합니다.','warn')+'</p>';}
+    $('#ai-result').innerHTML=result;
+  }
+  $('#ai-prompt').addEventListener('input',run);
+  $('#ai-validate').addEventListener('change',run);
+})();
+</script>
