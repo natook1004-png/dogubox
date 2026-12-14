@@ -1,0 +1,32 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-gps">
+  <div class="cx-card"><h2>GPS 기반 출퇴근 기록</h2>
+    <button type="button" id="btn-checkin" class="cx-btn" style="background:#2563eb;color:#fff;padding:6px 12px;border:none;border-radius:4px;cursor:pointer;margin-right:8px;">출근</button>
+    <button type="button" id="btn-checkout" class="cx-btn" style="background:#4b5563;color:#fff;padding:6px 12px;border:none;border-radius:4px;cursor:pointer;">퇴근</button>
+    <div id="gps-status" style="margin-top:12px;color:#555;"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var C=window.DGC,$=C.$;
+  function log(action, pos){
+    var rec={action:action,time:new Date().toISOString(),lat:pos.coords.latitude,lng:pos.coords.longitude};
+    var logs=JSON.parse(localStorage.getItem('gpsAttendance')||'[]');
+    logs.push(rec);
+    localStorage.setItem('gpsAttendance',JSON.stringify(logs));
+    $('#gps-status').innerHTML='Recorded '+action+' at '+pos.coords.latitude.toFixed(5)+', '+pos.coords.longitude.toFixed(5);
+  }
+  function handleError(e){
+    $('#gps-status').innerHTML='Location error: '+e.message;
+  }
+  $('#btn-checkin').onclick=function(){
+    if(!navigator.geolocation){$('#gps-status').innerHTML='Geolocation not supported.';return;}
+    navigator.geolocation.getCurrentPosition(function(p){log('출근',p);},handleError);
+  };
+  $('#btn-checkout').onclick=function(){
+    if(!navigator.geolocation){$('#gps-status').innerHTML='Geolocation not supported.';return;}
+    navigator.geolocation.getCurrentPosition(function(p){log('퇴근',p);},handleError);
+  };
+})();
+</script>
