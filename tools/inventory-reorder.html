@@ -1,0 +1,385 @@
+<div class="cx-reorder">
+<style>
+.cx-reorder{max-width:1040px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1e293b}
+.cx-r-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.cx-r-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.cx-stat-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;text-align:center}
+.cx-stat-box.danger{background:#fef2f2;border-color:#fecaca}
+.cx-stat-label{font-size:13px;color:#64748b;margin-bottom:6px}
+.cx-stat-val{font-size:24px;font-weight:700;color:#0f172a}
+.cx-stat-box.danger .cx-stat-val{color:#dc2626}
+.cx-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.cx-r-btn{display:inline-flex;align-items:center;gap:6px;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:background 0.2s}
+.cx-r-btn:hover{background:#1d4ed8}
+.cx-r-btn.sec{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
+.cx-r-btn.sec:hover{background:#e2e8f0}
+.cx-r-btn.danger{background:#dc2626}
+.cx-r-btn.danger:hover{background:#b91c1c}
+.cx-r-btn.success{background:#16a34a}
+.cx-r-btn.success:hover{background:#15803d}
+.cx-table-wrap{overflow-x:auto}
+.cx-r-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+.cx-r-table th,.cx-r-table td{padding:10px 12px;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+.cx-r-table th{background:#f8fafc;font-weight:600;color:#475569}
+.cx-r-table tr:hover td{background:#f8fafc}
+.cx-badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:600}
+.cx-badge.warn{background:#fee2e2;color:#991b1b}
+.cx-badge.ok{background:#dcfce7;color:#166534}
+.cx-po-view{display:none;background:#fff;border:2px solid #2563eb;border-radius:12px;padding:24px;margin-top:24px}
+.cx-po-header{display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:16px}
+.cx-po-box{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:6px;font-size:13px;line-height:1.6}
+.cx-po-actions{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.cx-input-inline{width:80px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:13px;text-align:right}
+@media print{.cx-toolbar,.cx-r-card:not(.cx-po-view),.cx-po-actions,header,footer,.yh-top{display:none!important}.cx-po-view{display:block!important;border:none!important;padding:0!important}}
+</style>
+
+<div class="cx-r-card">
+  <h1 style="font-size:22px;font-weight:700;margin:0 0 8px;">발주서 자동 생성 및 재고 발주 관리</h1>
+  <p style="color:#64748b;font-size:14px;margin:0 0 20px;">
+    품목별 일평균 소비량과 납품 리드타임을 바탕으로 <strong>재주문점(ROP)</strong>을 자동 산출하고, 재고 부족 품목의 발주서를 공급업체별로 즉시 자동 생성합니다.
+  </p>
+
+  <div class="cx-r-summary">
+    <div class="cx-stat-box">
+      <div class="cx-stat-label">전체 관리 품목</div>
+      <div class="cx-stat-val" id="cnt-total">0</div>
+    </div>
+    <div class="cx-stat-box danger">
+      <div class="cx-stat-label">재고 부족 (발주 필요)</div>
+      <div class="cx-stat-val" id="cnt-reorder">0</div>
+    </div>
+    <div class="cx-stat-box">
+      <div class="cx-stat-label">자동 계산 발주 예정액</div>
+      <div class="cx-stat-val" id="amt-reorder">0원</div>
+    </div>
+  </div>
+
+  <div class="cx-toolbar">
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="button" class="cx-r-btn" id="btn-add-item">+ 품목 추가</button>
+      <button type="button" class="cx-r-btn sec" id="btn-reset-demo">예시 데이터 채우기</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="button" class="cx-r-btn success" id="btn-gen-po">⚡ 발주서 자동 생성</button>
+      <button type="button" class="cx-r-btn sec" id="btn-csv-export">CSV 내보내기</button>
+    </div>
+  </div>
+
+  <div class="cx-table-wrap">
+    <table class="cx-r-table" id="tbl-items">
+      <thead>
+        <tr>
+          <th>상태</th>
+          <th>공급업체</th>
+          <th>품목명</th>
+          <th>규격</th>
+          <th>현재고</th>
+          <th>안전재고</th>
+          <th>일소비량</th>
+          <th>리드타임</th>
+          <th>재주문점(ROP)</th>
+          <th>단가(원)</th>
+          <th>발주필요량</th>
+          <th>관리</th>
+        </tr>
+      </thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="cx-r-card cx-po-view" id="po-view">
+  <div class="cx-po-header">
+    <div>
+      <h2 style="font-size:20px;font-weight:700;margin:0 0 4px;">공식 발주서 (Purchase Order)</h2>
+      <div style="font-size:12px;color:#64748b;" id="po-number">발주번호: PO-20261214-001</div>
+    </div>
+    <div style="text-align:right;">
+      <span class="cx-badge ok" style="font-size:13px;padding:4px 10px;">자동 생성 완료</span>
+      <div style="font-size:12px;color:#64748b;margin-top:4px;" id="po-date"></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+    <div class="cx-po-box">
+      <strong>[발주처 (수신/구매자)]</strong><br>
+      상호: 도구박스 스토어<br>
+      담당자: 구매자재팀<br>
+      납품장소: 본사 물류센터
+    </div>
+    <div class="cx-po-box" id="po-supplier-info">
+      <strong>[공급업체]</strong><br>
+      <span id="po-supplier-name">-</span>
+    </div>
+  </div>
+
+  <div class="cx-table-wrap">
+    <table class="cx-r-table" style="margin-bottom:16px;">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>품목명</th>
+          <th>규격</th>
+          <th>수량</th>
+          <th>단가</th>
+          <th>공급가액</th>
+          <th>부가세(10%)</th>
+          <th>합계금액</th>
+        </tr>
+      </thead>
+      <tbody id="po-items-body"></tbody>
+      <tfoot>
+        <tr style="background:#f8fafc;font-weight:700;">
+          <td colspan="7" style="text-align:right;">총 발주 합계 (VAT 포함):</td>
+          <td id="po-total-sum" style="color:#2563eb;">0원</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="cx-po-actions">
+    <button type="button" class="cx-r-btn" onclick="window.print()">🖨️ 발주서 인쇄 / PDF 저장</button>
+    <button type="button" class="cx-r-btn sec" id="btn-copy-email">📋 이메일 발송용 텍스트 복사</button>
+    <button type="button" class="cx-r-btn sec" id="btn-close-po">닫기</button>
+  </div>
+</div>
+
+<div class="cx-r-card">
+  <h2 style="font-size:16px;font-weight:600;margin:0 0 8px;">함께 쓰는 도구·계산기</h2>
+  <nav class="cx-rel" aria-label="함께 쓰는 도구" style="display:flex;gap:10px;flex-wrap:wrap;font-size:13px;">
+    <a href="/purchase-order/">발주서 양식 작성</a>
+    <a href="/quotation/">견적서 양식</a>
+    <a href="/transaction-statement/">거래명세서</a>
+    <a href="/cost-calculator/">생산 원가 계산기</a>
+    <a href="/storage-tracker/">보관함 위치</a>
+    <a href="/ledger/">도구박스 장부</a>
+  </nav>
+  <p style="color:#94a3b8;font-size:12px;margin:12px 0 0;">
+    * 입력된 재고 및 발주 정보는 서버로 전송되지 않으며, 사용자 브라우저 내부에서만 안전하게 연산됩니다.
+  </p>
+</div>
+</div>
+
+<script>
+(function(){
+  function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+  var defaultItems = [
+    {supplier: "(주)태성상사", email: "order@taesung.co.kr", name: "포장용 에어캡 50cm", spec: "50cm x 50m", stock: 8, safe: 15, daily: 3, lead: 4, price: 12000},
+    {supplier: "(주)태성상사", email: "order@taesung.co.kr", name: "박스테이프 투명", spec: "48mm x 40m", stock: 45, safe: 30, daily: 5, lead: 3, price: 1800},
+    {supplier: "대한제지(주)", email: "sales@daehanpaper.kr", name: "골판지 박스 B형", spec: "350x250x200mm", stock: 50, safe: 100, daily: 20, lead: 5, price: 850}
+  ];
+
+  var items = [];
+  try {
+    var saved = localStorage.getItem('dogubox_inv_items');
+    items = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultItems));
+  } catch(e) {
+    items = JSON.parse(JSON.stringify(defaultItems));
+  }
+
+  function calcROP(it) {
+    return Math.ceil((Number(it.daily) || 0) * (Number(it.lead) || 0) + (Number(it.safe) || 0));
+  }
+
+  function calcReorderQty(it) {
+    var rop = calcROP(it);
+    var cur = Number(it.stock) || 0;
+    if (cur <= rop) {
+      // 부족 수량 + 안전재고 여유분 계산 (기본 1.5배 목표)
+      var target = rop + (Number(it.safe) || 0);
+      return Math.max(1, target - cur);
+    }
+    return 0;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem('dogubox_inv_items', JSON.stringify(items));
+    } catch(e){}
+  }
+
+  function render() {
+    var tbody = document.getElementById('tbl-body');
+    tbody.innerHTML = '';
+    var totalCnt = items.length;
+    var reorderCnt = 0;
+    var reorderAmt = 0;
+
+    items.forEach(function(it, idx){
+      var rop = calcROP(it);
+      var cur = Number(it.stock) || 0;
+      var isNeed = cur <= rop;
+      var reqQty = calcReorderQty(it);
+      var subtotal = reqQty * (Number(it.price) || 0);
+
+      if (isNeed) {
+        reorderCnt++;
+        reorderAmt += Math.round(subtotal * 1.1);
+      }
+
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + (isNeed ? '<span class="cx-badge warn">발주필요</span>' : '<span class="cx-badge ok">적정</span>') + '</td>' +
+        '<td><input type="text" class="cx-input-inline" style="width:100px;text-align:left;" value="' + esc(it.supplier) + '" data-f="supplier" data-i="' + idx + '"></td>' +
+        '<td><input type="text" class="cx-input-inline" style="width:120px;text-align:left;font-weight:600;" value="' + esc(it.name) + '" data-f="name" data-i="' + idx + '"></td>' +
+        '<td><input type="text" class="cx-input-inline" style="width:90px;text-align:left;" value="' + esc(it.spec) + '" data-f="spec" data-i="' + idx + '"></td>' +
+        '<td><input type="number" class="cx-input-inline" value="' + cur + '" data-f="stock" data-i="' + idx + '"></td>' +
+        '<td><input type="number" class="cx-input-inline" value="' + (Number(it.safe)||0) + '" data-f="safe" data-i="' + idx + '"></td>' +
+        '<td><input type="number" class="cx-input-inline" value="' + (Number(it.daily)||0) + '" data-f="daily" data-i="' + idx + '"></td>' +
+        '<td><input type="number" class="cx-input-inline" value="' + (Number(it.lead)||0) + '" data-f="lead" data-i="' + idx + '"></td>' +
+        '<td style="font-weight:600;color:#2563eb;">' + rop + '</td>' +
+        '<td><input type="number" class="cx-input-inline" style="width:85px;" value="' + (Number(it.price)||0) + '" data-f="price" data-i="' + idx + '"></td>' +
+        '<td style="font-weight:700;' + (isNeed ? 'color:#dc2626;' : 'color:#64748b;') + '">' + (isNeed ? reqQty + '개' : '-') + '</td>' +
+        '<td><button type="button" class="cx-r-btn danger" style="padding:3px 8px;font-size:12px;" data-del="' + idx + '">삭제</button></td>';
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('cnt-total').textContent = totalCnt + '개';
+    document.getElementById('cnt-reorder').textContent = reorderCnt + '개';
+    document.getElementById('amt-reorder').textContent = reorderAmt.toLocaleString() + '원';
+  }
+
+  document.getElementById('tbl-body').addEventListener('change', function(e){
+    var t = e.target;
+    if (t && t.dataset.f) {
+      var i = parseInt(t.dataset.i, 10);
+      var f = t.dataset.f;
+      items[i][f] = (f === 'supplier' || f === 'name' || f === 'spec') ? t.value : Number(t.value);
+      save();
+      render();
+    }
+  });
+
+  document.getElementById('tbl-body').addEventListener('click', function(e){
+    var t = e.target;
+    if (t && t.dataset.del !== undefined) {
+      var i = parseInt(t.dataset.del, 10);
+      items.splice(i, 1);
+      save();
+      render();
+    }
+  });
+
+  document.getElementById('btn-add-item').addEventListener('click', function(){
+    items.push({supplier: "공급업체명", email: "", name: "새 품목", spec: "규격", stock: 5, safe: 10, daily: 2, lead: 3, price: 10000});
+    save();
+    render();
+  });
+
+  document.getElementById('btn-reset-demo').addEventListener('click', function(){
+    if(confirm('기본 예시 데이터로 재설정하시겠습니까?')) {
+      items = JSON.parse(JSON.stringify(defaultItems));
+      save();
+      render();
+    }
+  });
+
+  var generatedOrderText = '';
+
+  document.getElementById('btn-gen-po').addEventListener('click', function(){
+    var needItems = items.filter(function(it){ return calcReorderQty(it) > 0; });
+    if (needItems.length === 0) {
+      alert('현재 재고가 충분하여 발주가 필요한 품목이 없습니다.');
+      return;
+    }
+
+    var poView = document.getElementById('po-view');
+    poView.style.display = 'block';
+    poView.scrollIntoView({behavior: 'smooth'});
+
+    var now = new Date();
+    var dtStr = now.getFullYear() + '년 ' + (now.getMonth()+1) + '월 ' + now.getDate() + '일';
+    document.getElementById('po-date').textContent = '발주일자: ' + dtStr;
+
+    var suppliers = Array.from(new Set(needItems.map(function(it){ return it.supplier || '미지정'; })));
+    document.getElementById('po-supplier-name').textContent = suppliers.join(', ');
+
+    var poBody = document.getElementById('po-items-body');
+    poBody.innerHTML = '';
+    var grandTotal = 0;
+    var textLines = ['[발주 요청서]', '일자: ' + dtStr, '수신: ' + suppliers.join(', '), '----------------------------------'];
+
+    needItems.forEach(function(it, idx){
+      var qty = calcReorderQty(it);
+      var price = Number(it.price) || 0;
+      var supply = qty * price;
+      var vat = Math.round(supply * 0.1);
+      var total = supply + vat;
+      grandTotal += total;
+
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + (idx+1) + '</td>' +
+        '<td><strong>' + esc(it.name) + '</strong></td>' +
+        '<td>' + esc(it.spec) + '</td>' +
+        '<td>' + qty.toLocaleString() + '</td>' +
+        '<td>' + price.toLocaleString() + '원</td>' +
+        '<td>' + supply.toLocaleString() + '원</td>' +
+        '<td>' + vat.toLocaleString() + '원</td>' +
+        '<td style="font-weight:700;">' + total.toLocaleString() + '원</td>';
+      poBody.appendChild(tr);
+
+      textLines.push((idx+1) + '. ' + it.name + ' (' + it.spec + ') / 수량: ' + qty + '개 / 단가: ' + price.toLocaleString() + '원 / 합계: ' + total.toLocaleString() + '원');
+    });
+
+    document.getElementById('po-total-sum').textContent = grandTotal.toLocaleString() + '원';
+    textLines.push('----------------------------------');
+    textLines.push('총 발주 금액: ' + grandTotal.toLocaleString() + '원 (VAT 포함)');
+    textLines.push('납품 기한 및 배송 확인 후 회신 부탁드립니다.');
+    generatedOrderText = textLines.join('\n');
+  });
+
+  document.getElementById('btn-close-po').addEventListener('click', function(){
+    document.getElementById('po-view').style.display = 'none';
+  });
+
+  document.getElementById('btn-copy-email').addEventListener('click', function(){
+    if (!generatedOrderText) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(generatedOrderText).then(function(){
+        alert('이메일 발송용 텍스트가 클립보드에 복사되었습니다.');
+      });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = generatedOrderText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      alert('이메일 발송용 텍스트가 클립보드에 복사되었습니다.');
+    }
+  });
+
+  document.getElementById('btn-csv-export').addEventListener('click', function(){
+    var header = ['공급업체','품목명','규격','현재고','안전재고','일소비량','리드타임','재주문점','단가','발주필요량','상태'];
+    var rows = items.map(function(it){
+      var rop = calcROP(it);
+      var qty = calcReorderQty(it);
+      return [
+        '"' + (it.supplier||'').replace(/"/g,'""') + '"',
+        '"' + (it.name||'').replace(/"/g,'""') + '"',
+        '"' + (it.spec||'').replace(/"/g,'""') + '"',
+        it.stock,
+        it.safe,
+        it.daily,
+        it.lead,
+        rop,
+        it.price,
+        qty,
+        qty > 0 ? '발주필요' : '적정'
+      ].join(',');
+    });
+    var csvContent = '\uFEFF' + header.join(',') + '\r\n' + rows.join('\r\n');
+    var blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '재고_발주_관리_' + new Date().toISOString().slice(0,10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  render();
+})();
+</script>
