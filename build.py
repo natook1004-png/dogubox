@@ -48,7 +48,7 @@ CSS = CSS_TMPL % C
 DRAFT_SKIP = {'ledger', 'attend'}
 PDF_TOOL_SLUGS = {'pdf-merge', 'pdf-split', 'pdf-organize', 'pdf-compress', 'pdf-sign', 'pdf-watermark', 'pdf-link-extractor'}
 PASTE_SKIP = {'ledger', 'attend'}  # 2026-11-19 복사한 사진·파일 Ctrl+V 붙여넣기(assets/paste.js). 장부는 자체 붙여넣기  # 2026-11-18 무료 도구 임시저장(assets/draft.js). 장부는 자체 임시저장, 출퇴근은 현장 공용 휴대폰이라 뺀다
-FORM_CORE = ['ledger', 'quotation', 'transaction-statement', 'purchase-order', 'photo-sheet', 'business-nameplate', 'labor-contract', 'resignation-letter', 'leave-request', 'incident-report', 'employment-certificate', 'career-certificate', 'loan-agreement', 'power-of-attorney', 'written-apology', 'certified-letter']
+FORM_CORE = ['ledger', 'quotation', 'transaction-statement', 'purchase-order', 'partner-sync', 'photo-sheet', 'business-nameplate', 'labor-contract', 'resignation-letter', 'leave-request', 'incident-report', 'employment-certificate', 'career-certificate', 'loan-agreement', 'power-of-attorney', 'written-apology', 'certified-letter']
 NAV4 = [('e', '/ledger/', '장부 ERP'), ('f', '/forms/', '업무 서식'), ('t', '/tools/', '문서 도구'), ('k', '/realtime/', '키워드 분석'), ('g', '/blog/', '가이드')]
 def main_nav(path):
     seg = (path or '/').strip('/').split('/')[0]

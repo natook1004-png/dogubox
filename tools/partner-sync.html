@@ -1,0 +1,394 @@
+<style>
+.ps-wrap { max-width: 960px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; }
+.ps-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.ps-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.ps-header h2 { margin: 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; }
+.ps-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.ps-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: #334155; text-decoration: none; transition: all .15s ease; }
+.ps-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+.ps-btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+.ps-btn.primary:hover { background: #1d4ed8; }
+.ps-btn.success { background: #10b981; color: #fff; border-color: #10b981; }
+.ps-btn.success:hover { background: #059669; }
+.ps-btn.danger { background: #ef4444; color: #fff; border-color: #ef4444; }
+.ps-btn.danger:hover { background: #dc2626; }
+.ps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.ps-field { display: flex; flex-direction: column; gap: 4px; }
+.ps-field.full { grid-column: 1 / -1; }
+.ps-field label { font-size: 12px; font-weight: 600; color: #64748b; }
+.ps-field input, .ps-field textarea { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; color: #0f172a; }
+.ps-field input:focus, .ps-field textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+.ps-search-bar { display: flex; gap: 8px; margin-bottom: 16px; }
+.ps-search-bar input { flex: 1; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+.ps-table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 12px; }
+.ps-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.ps-table th { background: #f8fafc; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; color: #475569; font-weight: 600; white-space: nowrap; }
+.ps-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.ps-table tr:hover { background: #f8fafc; }
+.ps-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; background: #e0e7ff; color: #3730a3; font-weight: 600; }
+.ps-empty { text-align: center; padding: 36px 12px; color: #94a3b8; font-size: 14px; }
+.ps-notice { font-size: 12px; color: #64748b; line-height: 1.6; background: #f8fafc; padding: 12px; border-radius: 6px; border-left: 3px solid #2563eb; margin-top: 12px; }
+.ps-sync-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #10b981; font-weight: 600; }
+.ps-sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 2s infinite; }
+@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+</style>
+
+<div class="ps-wrap" id="partner-sync-app">
+  <div class="ps-card">
+    <div class="ps-header">
+      <div>
+        <h2>🏢 거래처 정보 자동 동기화 관리</h2>
+        <div class="ps-sync-status"><span class="ps-sync-dot"></span> 브라우저 탭 실시간 동기화 활성</div>
+      </div>
+      <div class="ps-btn-group">
+        <button type="button" class="ps-btn" id="btn-load-sample">⚡ 예시 불러오기</button>
+        <button type="button" class="ps-btn" id="btn-export-json">📥 백업(JSON)</button>
+        <label class="ps-btn" style="margin:0;">📤 복원(JSON)<input type="file" id="file-import-json" accept=".json" style="display:none;"></label>
+        <button type="button" class="ps-btn primary" id="btn-open-form">+ 신규 거래처 등록</button>
+      </div>
+    </div>
+
+    <!-- 등록/수정 폼 영역 (토글) -->
+    <div id="form-container" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:16px; margin-bottom:16px;">
+      <h3 id="form-title" style="margin:0 0 12px 0; font-size:14px; color:#1e293b;">새 거래처 등록</h3>
+      <input type="hidden" id="p-id">
+      <div class="ps-grid">
+        <div class="ps-field">
+          <label for="p-name">상호(법인명) *</label>
+          <input type="text" id="p-name" placeholder="(주)도구상사">
+        </div>
+        <div class="ps-field">
+          <label for="p-bizno">사업자등록번호 *</label>
+          <input type="text" id="p-bizno" placeholder="000-00-00000">
+        </div>
+        <div class="ps-field">
+          <label for="p-ceo">대표자명 *</label>
+          <input type="text" id="p-ceo" placeholder="홍길동">
+        </div>
+        <div class="ps-field">
+          <label for="p-type">업태</label>
+          <input type="text" id="p-type" placeholder="서비스, 도소매">
+        </div>
+        <div class="ps-field">
+          <label for="p-item">종목</label>
+          <input type="text" id="p-item" placeholder="소프트웨어 개발, 자재">
+        </div>
+        <div class="ps-field">
+          <label for="p-contact">담당자 연락처/이메일</label>
+          <input type="text" id="p-contact" placeholder="sales@example.com / 010-1234-5678">
+        </div>
+        <div class="ps-field full">
+          <label for="p-addr">사업장 주소</label>
+          <input type="text" id="p-addr" placeholder="서울특별시 강남구 테헤란로 123">
+        </div>
+        <div class="ps-field full">
+          <label for="p-memo">메모 (거래조건, 결제일 등)</label>
+          <input type="text" id="p-memo" placeholder="익월 말일 결제, 전자세금계산서 전용 메일 확인">
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="ps-btn" id="btn-cancel-form">취소</button>
+        <button type="button" class="ps-btn primary" id="btn-save-partner">저장 및 동기화</button>
+      </div>
+    </div>
+
+    <!-- 검색 및 필터 -->
+    <div class="ps-search-bar">
+      <input type="text" id="ps-search-input" placeholder="상호, 사업자번호, 대표자명으로 빠른 검색...">
+      <button type="button" class="ps-btn" id="btn-clear-search">초기화</button>
+    </div>
+
+    <!-- 거래처 목록 테이블 -->
+    <div class="ps-table-wrap">
+      <table class="ps-table">
+        <thead>
+          <tr>
+            <th>상호명</th>
+            <th>사업자번호</th>
+            <th>대표자</th>
+            <th>업태 / 종목</th>
+            <th>주소</th>
+            <th>동기화 바로가기</th>
+            <th>관리</th>
+          </tr>
+        </thead>
+        <tbody id="partner-list-body">
+          <!-- JS 동적 렌더링 -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ps-notice">
+      <strong>🔒 안심 안내:</strong> 입력된 모든 거래처 정보는 브라우저 내부 로컬스토리지(LocalStorage)에만 안전하게 보관되며 외부 서버로 전송되지 않습니다.<br>
+      * <strong>동기화 바로가기:</strong> 원클릭으로 <strong>거래명세서</strong> 및 <strong>견적서</strong> 작성 화면으로 거래처 정보를 복사해 즉각 채워 넣을 수 있습니다.
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'dogubox_partners_v1';
+  var SYNC_CHANNEL = 'dogubox_partner_sync';
+  var channel = null;
+  try { if (window.BroadcastChannel) channel = new BroadcastChannel(SYNC_CHANNEL); } catch(e){}
+
+  function getPartners() {
+    try {
+      var data = localStorage.getItem(STORAGE_KEY);
+      return data ? JSON.parse(data) : [];
+    } catch(e) {
+      return [];
+    }
+  }
+
+  function setPartners(list) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      if (channel) channel.postMessage({ type: 'SYNC_UPDATE', timestamp: Date.now() });
+    } catch(e) {
+      alert('로컬 저장소 저장에 실패했습니다: ' + e.message);
+    }
+  }
+
+  var sampleData = [
+    {
+      id: 'p_1',
+      name: '(주)한국테크솔루션',
+      bizno: '123-45-67890',
+      ceo: '김한국',
+      type: '제조/도소매',
+      item: '전자부품 및 장비',
+      contact: 'contact@korea-tech.test / 02-555-0101',
+      addr: '서울특별시 금천구 가산디지털1로 100',
+      memo: '매월 25일 마감 익월 10일 결제'
+    },
+    {
+      id: 'p_2',
+      name: '동양상사 (유)',
+      bizno: '234-56-78901',
+      ceo: '이동양',
+      type: '유통업',
+      item: '산업용 원자재',
+      contact: 'dy_trade@dongyang.test / 031-777-8899',
+      addr: '경기도 성남시 분당구 판교역로 230',
+      memo: '거래명세서 인쇄본 동봉 필수'
+    }
+  ];
+
+  var listBody = document.getElementById('partner-list-body');
+  var formContainer = document.getElementById('form-container');
+  var formTitle = document.getElementById('form-title');
+  var searchInput = document.getElementById('ps-search-input');
+
+  function esc(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderList() {
+    var list = getPartners();
+    var query = (searchInput.value || '').trim().toLowerCase();
+    if (query) {
+      list = list.filter(function(p) {
+        return (p.name && p.name.toLowerCase().indexOf(query) >= 0) ||
+               (p.bizno && p.bizno.indexOf(query) >= 0) ||
+               (p.ceo && p.ceo.toLowerCase().indexOf(query) >= 0) ||
+               (p.addr && p.addr.toLowerCase().indexOf(query) >= 0);
+      });
+    }
+
+    if (list.length === 0) {
+      listBody.innerHTML = '<tr><td colspan="7" class="ps-empty">등록된 거래처가 없습니다. 상단 [새 거래처 등록]이나 [예시 불러오기]를 눌러보세요.</td></tr>';
+      return;
+    }
+
+    var html = '';
+    list.forEach(function(p) {
+      var payload = encodeURIComponent(JSON.stringify(p));
+      html += '<tr>' +
+        '<td><strong>' + esc(p.name) + '</strong></td>' +
+        '<td><span class="ps-badge">' + esc(p.bizno) + '</span></td>' +
+        '<td>' + esc(p.ceo) + '</td>' +
+        '<td>' + esc(p.type || '-') + ' / ' + esc(p.item || '-') + '</td>' +
+        '<td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="' + esc(p.addr) + '">' + esc(p.addr || '-') + '</td>' +
+        '<td>' +
+          '<div style="display:flex; gap:4px;">' +
+            '<a href="/transaction-statement/#sync=' + payload + '" class="ps-btn" style="padding:4px 8px; font-size:11px;" title="거래명세서로 자동 채우기">📄 거래명세서</a>' +
+            '<a href="/quotation/#sync=' + payload + '" class="ps-btn" style="padding:4px 8px; font-size:11px;" title="견적서로 자동 채우기">📑 견적서</a>' +
+          '</div>' +
+        '</td>' +
+        '<td>' +
+          '<div style="display:flex; gap:4px;">' +
+            '<button type="button" class="ps-btn btn-edit" data-id="' + esc(p.id) + '" style="padding:4px 8px; font-size:12px;">수정</button>' +
+            '<button type="button" class="ps-btn danger btn-del" data-id="' + esc(p.id) + '" style="padding:4px 8px; font-size:12px;">삭제</button>' +
+          '</div>' +
+        '</td>' +
+      '</tr>';
+    });
+    listBody.innerHTML = html;
+
+    // 이벤트 바인딩
+    var editBtns = listBody.querySelectorAll('.btn-edit');
+    for (var i = 0; i < editBtns.length; i++) {
+      editBtns[i].onclick = function() {
+        var id = this.getAttribute('data-id');
+        openEditForm(id);
+      };
+    }
+    var delBtns = listBody.querySelectorAll('.btn-del');
+    for (var j = 0; j < delBtns.length; j++) {
+      delBtns[j].onclick = function() {
+        var id = this.getAttribute('data-id');
+        if (confirm('해당 거래처 정보를 목록에서 삭제하시겠습니까?')) {
+          deletePartner(id);
+        }
+      };
+    }
+  }
+
+  function resetForm() {
+    document.getElementById('p-id').value = '';
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-bizno').value = '';
+    document.getElementById('p-ceo').value = '';
+    document.getElementById('p-type').value = '';
+    document.getElementById('p-item').value = '';
+    document.getElementById('p-contact').value = '';
+    document.getElementById('p-addr').value = '';
+    document.getElementById('p-memo').value = '';
+  }
+
+  function openEditForm(id) {
+    var list = getPartners();
+    var found = list.find(function(item){ return item.id === id; });
+    if (!found) return;
+    document.getElementById('p-id').value = found.id;
+    document.getElementById('p-name').value = found.name || '';
+    document.getElementById('p-bizno').value = found.bizno || '';
+    document.getElementById('p-ceo').value = found.ceo || '';
+    document.getElementById('p-type').value = found.type || '';
+    document.getElementById('p-item').value = found.item || '';
+    document.getElementById('p-contact').value = found.contact || '';
+    document.getElementById('p-addr').value = found.addr || '';
+    document.getElementById('p-memo').value = found.memo || '';
+    formTitle.textContent = '거래처 정보 수정 (' + found.name + ')';
+    formContainer.style.display = 'block';
+    document.getElementById('p-name').focus();
+  }
+
+  function deletePartner(id) {
+    var list = getPartners();
+    var next = list.filter(function(item){ return item.id !== id; });
+    setPartners(next);
+    renderList();
+  }
+
+  document.getElementById('btn-open-form').onclick = function() {
+    resetForm();
+    formTitle.textContent = '새 거래처 등록';
+    formContainer.style.display = 'block';
+    document.getElementById('p-name').focus();
+  };
+
+  document.getElementById('btn-cancel-form').onclick = function() {
+    formContainer.style.display = 'none';
+    resetForm();
+  };
+
+  document.getElementById('btn-save-partner').onclick = function() {
+    var name = (document.getElementById('p-name').value || '').trim();
+    var bizno = (document.getElementById('p-bizno').value || '').trim();
+    var ceo = (document.getElementById('p-ceo').value || '').trim();
+    if (!name || !bizno || !ceo) {
+      alert('상호명, 사업자등록번호, 대표자명은 필수 입력 항목입니다.');
+      return;
+    }
+    var id = document.getElementById('p-id').value || ('p_' + Date.now());
+    var partner = {
+      id: id,
+      name: name,
+      bizno: bizno,
+      ceo: ceo,
+      type: (document.getElementById('p-type').value || '').trim(),
+      item: (document.getElementById('p-item').value || '').trim(),
+      contact: (document.getElementById('p-contact').value || '').trim(),
+      addr: (document.getElementById('p-addr').value || '').trim(),
+      memo: (document.getElementById('p-memo').value || '').trim()
+    };
+    var list = getPartners();
+    var idx = list.findIndex(function(item){ return item.id === id; });
+    if (idx >= 0) {
+      list[idx] = partner;
+    } else {
+      list.unshift(partner);
+    }
+    setPartners(list);
+    formContainer.style.display = 'none';
+    resetForm();
+    renderList();
+  };
+
+  document.getElementById('btn-load-sample').onclick = function() {
+    var list = getPartners();
+    if (list.length > 0 && !confirm('기존 목록에 예시 거래처 2건을 추가하시겠습니까?')) {
+      return;
+    }
+    sampleData.forEach(function(s) {
+      if (!list.some(function(item){ return item.bizno === s.bizno; })) {
+        list.push(s);
+      }
+    });
+    setPartners(list);
+    renderList();
+  };
+
+  document.getElementById('btn-export-json').onclick = function() {
+    var list = getPartners();
+    var blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'dogubox_partners_' + (new Date().toISOString().slice(0,10)) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  document.getElementById('file-import-json').onchange = function(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        var imported = JSON.parse(evt.target.result);
+        if (!Array.isArray(imported)) throw new Error('유효한 JSON 배열 형식이 아닙니다.');
+        setPartners(imported);
+        renderList();
+        alert('총 ' + imported.length + '건의 거래처 정보를 성공적으로 복원했습니다.');
+      } catch(err) {
+        alert('JSON 복원 실패: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  searchInput.oninput = renderList;
+  document.getElementById('btn-clear-search').onclick = function() {
+    searchInput.value = '';
+    renderList();
+  };
+
+  // 외부 저장소 변경 감지
+  window.addEventListener('storage', function(e) {
+    if (e.key === STORAGE_KEY) renderList();
+  });
+  if (channel) {
+    channel.onmessage = function(e) {
+      if (e.data && e.data.type === 'SYNC_UPDATE') renderList();
+    };
+  }
+
+  renderList();
+})();
+</script>
