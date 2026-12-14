@@ -1,0 +1,12 @@
+{
+  "slug": "pdf-link-extractor",
+  "title": "PDF 링크 추출기 (PDF 내 URL·하이퍼링크 추출)",
+  "short": "PDF 링크 추출",
+  "icon": "🔗",
+  "category": "PDF",
+  "desc": "PDF 문서에 포함된 모든 웹 링크(URL)와 하이퍼링크를 브라우저에서 추출하여 목록으로 보여주고 복사·다운로드할 수 있습니다. 파일은 서버로 전송되지 않습니다.",
+  "lead": "PDF 파일만 올리면 문서 속 웹주소(URL)와 하이퍼링크를 추출해 한눈에 정리해 드립니다.",
+  "added": "2026-12-14",
+  "card": "PDF 속 웹주소·하이퍼링크 일괄 추출",
+  "pdfTool": "link-extractor"
+}
