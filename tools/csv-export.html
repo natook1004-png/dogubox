@@ -1,0 +1,82 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-csv">
+  <div class="cx-card">
+    <div class="cx-f full">
+      <label for="csv-in">변환할 데이터 (CSV / Tab 구분 표 / JSON)</label>
+      <textarea id="csv-in" rows="8" style="width:100%;font-family:monospace;padding:8px;border:1px solid #ccc;border-radius:4px;" placeholder="날짜&#9;항목&#9;금액&#10;2026-12-01&#9;식비&#9;12000&#10;2026-12-02&#9;교통비&#9;1400"></textarea>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;">
+      <button type="button" id="csv-btn-dl" class="cx-btn" style="background:#d0281c;color:#fff;padding:8px 16px;border:none;border-radius:4px;cursor:pointer;">UTF-8 CSV 다운로드</button>
+      <button type="button" id="csv-btn-demo" class="cx-btn" style="background:#555;color:#fff;padding:8px 16px;border:none;border-radius:4px;cursor:pointer;">샘플 데이터 넣기</button>
+    </div>
+  </div>
+  <div class="cx-res" id="csv-o" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  $('csv-btn-demo').onclick = function(){
+    $('csv-in').value = "날짜\t항목\t금액\n2026-12-01\t식비\t12000\n2026-12-02\t교통비\t1400\n2026-12-03\t비품구매\t45000";
+    preview();
+  };
+  function parseData(text){
+    text = text.trim();
+    if(!text) return [];
+    if(text.startsWith('[') || text.startsWith('{')){
+      try {
+        var parsed = JSON.parse(text);
+        if(!Array.isArray(parsed)) parsed = [parsed];
+        if(parsed.length === 0) return [];
+        var keys = Object.keys(parsed[0]);
+        var rows = [keys];
+        parsed.forEach(function(item){
+          rows.push(keys.map(function(k){ return item[k] !== undefined ? String(item[k]) : ''; }));
+        });
+        return rows;
+      } catch(e){}
+    }
+    var lines = text.split(/\r?\n/);
+    return lines.map(function(line){
+      if(line.includes('\t')) return line.split('\t');
+      return line.split(',');
+    });
+  }
+  function preview(){
+    var rows = parseData($('csv-in').value);
+    var box = $('csv-o');
+    if(rows.length === 0){ box.innerHTML = ''; return; }
+    var html = '<h3>변환 미리보기 (' + rows.length + '행)</h3><table class="cx-t" style="font-size:13px"><thead><tr>';
+    rows[0].forEach(function(h){ html += '<th>' + (window.DGC?window.DGC.esc(h):h) + '</th>'; });
+    html += '</tr></thead><tbody>';
+    for(var i=1; i<Math.min(rows.length, 10); i++){
+      html += '<tr>';
+      rows[i].forEach(function(c){ html += '<td>' + (window.DGC?window.DGC.esc(c):c) + '</td>'; });
+      html += '</tr>';
+    }
+    if(rows.length > 10) html += '<tr><td colspan="' + rows[0].length + '" style="text-align:center;color:#666;">... 외 ' + (rows.length - 10) + '행 생략</td></tr>';
+    html += '</tbody></table>';
+    box.innerHTML = html;
+  }
+  $('csv-in').oninput = preview;
+  $('csv-btn-dl').onclick = function(){
+    var rows = parseData($('csv-in').value);
+    if(rows.length === 0){ alert('내보낼 데이터가 없습니다.'); return; }
+    var csvContent = rows.map(function(row){
+      return row.map(function(val){
+        var str = String(val).replace(/"/g, '""');
+        return /[",\n]/.test(str) ? '"' + str + '"' : str;
+      }).join(',');
+    }).join('\r\n');
+    var blob = new Blob(['\uFEFF' + csvContent], {type: 'text/csv;charset=utf-8;'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'export_' + new Date().toISOString().slice(0,10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+})();
+</script>

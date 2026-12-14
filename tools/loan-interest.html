@@ -23,8 +23,10 @@ var L=others[mt],fg=L.firstAfterGrace,h='<div class="cx-bigs">'+C.big(mt==='equa
 h+=C.table([['원리금균등 총이자',C.won(others.equal.totalInterest),mt==='equal'],['원금균등 총이자',C.won(others.equalPrincipal.totalInterest),mt==='equalPrincipal'],['만기일시 총이자',C.won(others.bullet.totalInterest),mt==='bullet']]);
 var rows=L.rows,show=rows.length<=24?rows:rows.slice(0,12).concat([null]).concat(rows.slice(-6));
 h+='<table class="cx-t" style="font-size:13px"><thead><tr><th style="width:auto">회차</th><td>원금</td><td>이자</td><td>낸 돈</td><td>남은 원금</td></tr></thead><tbody>'+show.map(function(x){return x?'<tr><th style="width:auto">'+x.k+'</th><td>'+x.principal.toLocaleString()+'</td><td>'+x.interest.toLocaleString()+'</td><td>'+x.pay.toLocaleString()+'</td><td>'+x.balance.toLocaleString()+'</td></tr>':'<tr><th style="width:auto">…</th><td colspan="4" style="text-align:center">중간 '+(rows.length-18)+'회 생략</td></tr>';}).join('')+'</tbody></table>';
+h+='<div style="margin-top:12px;text-align:right;"><button type="button" id="ln-csv-dl" class="cx-btn" style="background:#2563eb;color:#fff;padding:6px 12px;border:none;border-radius:4px;cursor:pointer;font-size:13px;">📊 전체 상환 일정 CSV 내보내기</button></div>';
 h+=C.note('같은 금리라면 총이자는 원금균등 < 원리금균등 < 만기일시 순입니다. 원금균등은 처음 부담이 크고 갈수록 줄며, 원리금균등은 매달 같은 금액이라 계획하기 쉽습니다. 실제 이자는 은행의 일할 계산·중도상환수수료에 따라 조금 다릅니다.');
-box.innerHTML=h;C.copyBtn('ln-o');}
+box.innerHTML=h;C.copyBtn('ln-o');
+var dlBtn=$('ln-csv-dl');if(dlBtn){dlBtn.onclick=function(){var csv='회차,원금(원),이자(원),납부액(원),잔액(원)\r\n'+L.rows.map(function(r){return [r.k,r.principal,r.interest,r.pay,r.balance].join(',');}).join('\r\n');var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='loan_repayment_plan.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);};}}
 C.bindHash(['ln-p','ln-r','ln-m','ln-g','ln-k1','ln-k2','ln-k3'],run);
 })();
 </script>
