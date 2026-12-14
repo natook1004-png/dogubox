@@ -1,0 +1,45 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-inv">
+  <div class="cx-card"><div class="cx-grid">
+    <div class="cx-f"><label for="inv-name">물품명</label><div class="cx-u"><input type="text" id="inv-name" placeholder="예: 사무용 펜"></div></div>
+    <div class="cx-f"><label for="inv-qty">수량</label><div class="cx-u"><input type="number" id="inv-qty" min="0" value="0" data-number></div></div>
+    <div class="cx-f"><label for="inv-loc">위치</label><div class="cx-u"><input type="text" id="inv-loc" placeholder="예: 2층 창고"></div></div>
+    <div class="cx-f full"><button type="button" id="inv-add" class="cx-btn">추가 / 업데이트</button></div>
+  </div></div>
+  <div class="cx-res" id="inv-list" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var C=window.DGC,$=C.$;
+  var storageKey='inventory-data';
+  function load(){
+    var txt=localStorage.getItem(storageKey)||'[]';
+    try{return JSON.parse(txt);}catch(e){return [];}
+  }
+  function save(arr){localStorage.setItem(storageKey,JSON.stringify(arr));}
+  function render(){
+    var list=load();
+    var html='<table class="cx-t"><thead><tr><th>물품명</th><th>수량</th><th>위치</th></tr></thead><tbody>'+
+      list.map(function(i){return '<tr><td>'+C.e(i.name)+'</td><td>'+i.qty+'</td><td>'+C.e(i.loc)+'</td></tr>';}).join('')+
+      '</tbody></table>';
+    if(list.some(function(i){return i.qty<=5;})){
+      html+='<p class="cx-note bad">⚠️ 일부 물품 수량이 5 이하입니다. 재고를 확인하세요.</p>';
+    }
+    $('#inv-list').innerHTML=html;
+  }
+  $('#inv-add').onclick=function(){
+    var name=$('inv-name').value.trim();
+    var qty=parseInt($('inv-qty').value,10)||0;
+    var loc=$('inv-loc').value.trim();
+    if(!name){alert('물품명을 입력하세요.');return;}
+    var data=load();
+    var idx=data.findIndex(function(i){return i.name===name;});
+    if(idx>=0){data[idx].qty=qty;data[idx].loc=loc;}else{data.push({name:name,qty:qty,loc:loc});}
+    save(data);
+    render();
+    C.copyBtn('inv-list');
+  };
+  render();
+})();
+</script>
