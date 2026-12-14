@@ -1,0 +1,280 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<style>
+.en-wrap { max-width: 900px; margin: 0 auto; }
+.en-section { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+.en-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 12px; color: #1f2937; display: flex; align-items: center; justify-content: space-between; }
+.en-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.en-field label { display: block; font-size: 0.85rem; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
+.en-field input, .en-field select, .en-field textarea {
+  width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; box-sizing: border-box;
+}
+.en-field textarea { resize: vertical; min-height: 80px; font-family: inherit; }
+.en-btn-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.en-btn { padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.88rem; cursor: pointer; border: none; }
+.en-btn-pri { background: #2563eb; color: #fff; }
+.en-btn-pri:hover { background: #1d4ed8; }
+.en-btn-sec { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+.en-btn-sec:hover { background: #e5e7eb; }
+.en-btn-copy { background: #10b981; color: #fff; }
+.en-btn-copy:hover { background: #059669; }
+.en-log-box { background: #1e293b; color: #f8fafc; border-radius: 6px; padding: 12px; font-family: monospace; font-size: 0.82rem; max-height: 200px; overflow-y: auto; }
+.en-log-item { margin-bottom: 4px; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+.en-log-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.en-tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; margin-right: 6px; }
+.en-tag-ok { background: #065f46; color: #a7f3d0; }
+.en-tag-ev { background: #1e40af; color: #bfdbfe; }
+.en-code-view { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; font-family: monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-all; margin-top: 10px; }
+.en-notice { font-size: 0.82rem; color: #6b7280; margin-top: 8px; line-height: 1.4; }
+</style>
+
+<div class="en-wrap">
+  <!-- 1. SMTP 연동 설정 -->
+  <div class="en-section">
+    <div class="en-title">
+      <span>⚙️ 1. SMTP 발송 서버 설정</span>
+      <span style="font-size: 0.8rem; font-weight: normal; color: #6b7280;">브라우저 로컬 안전 보관</span>
+    </div>
+    <div class="en-grid">
+      <div class="en-field">
+        <label for="smtp-host">SMTP 호스트</label>
+        <input type="text" id="smtp-host" value="smtp.gmail.com" placeholder="smtp.example.com">
+      </div>
+      <div class="en-field">
+        <label for="smtp-port">포트</label>
+        <input type="number" id="smtp-port" value="587">
+      </div>
+      <div class="en-field">
+        <label for="smtp-secure">보안 연결 (암호화)</label>
+        <select id="smtp-secure">
+          <option value="tls" selected>STARTTLS (587 포트 권장)</option>
+          <option value="ssl">SSL/TLS (465 포트)</option>
+          <option value="none">일반/보안 없음 (25 포트)</option>
+        </select>
+      </div>
+      <div class="en-field">
+        <label for="smtp-user">발신자 이메일 계정</label>
+        <input type="email" id="smtp-user" value="erp-notify@company.kr" placeholder="account@company.kr">
+      </div>
+      <div class="en-field">
+        <label for="smtp-pass">앱 비밀번호 / API 토큰</label>
+        <input type="password" id="smtp-pass" value="••••••••••••" placeholder="App Password">
+      </div>
+    </div>
+    <p class="en-notice">※ 입력된 SMTP 설정과 인증 정보는 서버로 전송되지 않으며, 사용자 브라우저 내부에서만 연동 스크립트 작성 및 모의 테스트에 사용됩니다.</p>
+  </div>
+
+  <!-- 2. ERP 이벤트 및 알림 수신 설정 -->
+  <div class="en-section">
+    <div class="en-title">🔔 2. ERP 이벤트 알림 규칙 및 템플릿</div>
+    <div class="en-grid">
+      <div class="en-field">
+        <label for="ev-type">발생 이벤트 유형</label>
+        <select id="ev-type">
+          <option value="overdue">[미수금 연체] 결제 기한 초과 알림</option>
+          <option value="order">[신규 수주] 신규 매출/계약 등록 알림</option>
+          <option value="stock">[재고 부족] 안전재고 미달 발주 알림</option>
+          <option value="closing">[월말 결산] 재무 마감 요약 보고</option>
+        </select>
+      </div>
+      <div class="en-field">
+        <label for="ev-target-email">수신자 이메일 주소</label>
+        <input type="email" id="ev-target-email" value="finance-team@company.kr" placeholder="receiver@company.kr">
+      </div>
+    </div>
+
+    <!-- 변수 입력 영역 -->
+    <div style="margin-top: 14px; background: #f9fafb; padding: 12px; border-radius: 6px; border: 1px solid #e5e7eb;">
+      <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; color: #374151;">이벤트 시뮬레이션 변수 입력</div>
+      <div class="en-grid" id="ev-vars-box">
+        <!-- JS로 동적 렌더링 -->
+      </div>
+    </div>
+
+    <!-- 이메일 미리보기 -->
+    <div style="margin-top: 14px;">
+      <div class="en-field">
+        <label for="mail-subject">메일 제목</label>
+        <input type="text" id="mail-subject">
+      </div>
+      <div class="en-field" style="margin-top: 8px;">
+        <label for="mail-body">메일 본문 (텍스트/HTML)</label>
+        <textarea id="mail-body" rows="6"></textarea>
+      </div>
+    </div>
+
+    <div class="en-btn-group">
+      <button type="button" id="btn-test-send" class="en-btn en-btn-pri">🚀 모의 이메일 전송 테스트</button>
+      <button type="button" id="btn-open-mailto" class="en-btn en-btn-sec">✉️ 이메일 클라이언트(Mailto) 열기</button>
+      <button type="button" id="btn-copy-code" class="en-btn en-btn-copy">📋 Node.js / smtplib 발송 코드 복사</button>
+    </div>
+  </div>
+
+  <!-- 3. 전송 로그 및 연동 코드 -->
+  <div class="en-section">
+    <div class="en-title">📋 3. 실시간 전송 테스트 로그 및 백엔드 연동 스니펫</div>
+    <div class="en-log-box" id="en-log-box">
+      <div class="en-log-item"><span class="en-tag en-tag-ok">SYSTEM</span>알림 시스템 준비 완료. 모의 발송 테스트를 실행할 수 있습니다.</div>
+    </div>
+
+    <div style="margin-top: 14px;">
+      <label style="font-size: 0.85rem; font-weight: 600; color: #4b5563;">백엔드 자동 발송 연동 코드 (Node.js Nodemailer 예시)</label>
+      <div class="en-code-view" id="en-code-preview">// 코드가 여기에 생성됩니다.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var evTemplates = {
+    overdue: {
+      vars: [
+        { id: 'client', label: '거래처명', val: '(주)한국상사' },
+        { id: 'amount', label: '미수 금액(원)', val: '4,500,000' },
+        { id: 'days', label: '연체 일수', val: '14' }
+      ],
+      subject: '[경고] {{client}} 미수금 {{amount}}원 연체 알림 ({{days}}일 경과)',
+      body: '안녕하십니까, 재무관리팀입니다.\n\n{{client}}의 대금 결제가 약정일로부터 {{days}}일 연체되었습니다.\n\n- 미수 금액: {{amount}}원\n- 담당 부서: 영업1팀\n\n장부 ERP 시스템을 확인하신 후 거래처 담당자에게 입금 확인 연락을 진행해 주시기 바랍니다.'
+    },
+    order: {
+      vars: [
+        { id: 'client', label: '발주처명', val: '미래솔루션' },
+        { id: 'amount', label: '수주 금액(원)', val: '12,000,000' },
+        { id: 'item', label: '계약 품목', val: 'ERP 시스템 유지보수 연간계약' }
+      ],
+      subject: '[수주] {{client}} 신규 계약 수주 완료 ({{amount}}원)',
+      body: '신규 매출 수주가 등록되었습니다.\n\n- 고객사: {{client}}\n- 계약 품목: {{item}}\n- 계약 금액: {{amount}}원\n\n장부 전표가 정상 등록되었으니 확인 바랍니다.'
+    },
+    stock: {
+      vars: [
+        { id: 'item', label: '부족 품목명', val: '산업용 볼트 M8' },
+        { id: 'qty', label: '현재 재고', val: '12개' },
+        { id: 'minQty', label: '안전 재고 기준', val: '50개' }
+      ],
+      subject: '[긴급 재고] {{item}} 재고 부족 알림 (현재: {{qty}})',
+      body: '자재 관리 시스템 경고:\n\n품목 [{{item}}]의 재고량이 안전 기준치({{minQty}}) 아래로 감소하였습니다.\n\n- 현재 재고: {{qty}}\n- 안전 재고: {{minQty}}\n\n생산 차질 방지를 위해 즉시 발주서를 발행해 주시기 바랍니다.'
+    },
+    closing: {
+      vars: [
+        { id: 'period', label: '결산 연월', val: '2026년 11월' },
+        { id: 'revenue', label: '당월 총매출', val: '85,000,000원' },
+        { id: 'profit', label: '영업이익', val: '18,500,000원' }
+      ],
+      subject: '[월말결산] {{period}} 재무 마감 요약 보고',
+      body: '{{period}} 장부 결산이 완료되었습니다.\n\n- 총 매출: {{revenue}}\n- 영업이익: {{profit}}\n\n세부 손익계산서 및 매출 장부는 도구박스 장부 ERP에서 확인하실 수 있습니다.'
+    }
+  };
+
+  var evSelect = document.getElementById('ev-type');
+  var varsBox = document.getElementById('ev-vars-box');
+  var subjInput = document.getElementById('mail-subject');
+  var bodyInput = document.getElementById('mail-body');
+  var logBox = document.getElementById('en-log-box');
+  var codePreview = document.getElementById('en-code-preview');
+
+  function renderVars() {
+    var cur = evTemplates[evSelect.value];
+    if (!cur) return;
+    varsBox.innerHTML = '';
+    cur.vars.forEach(function(v) {
+      var div = document.createElement('div');
+      div.className = 'en-field';
+      div.innerHTML = '<label>' + v.label + '</label><input type="text" id="v-' + v.id + '" value="' + v.val + '">';
+      varsBox.appendChild(div);
+      div.querySelector('input').addEventListener('input', updateTemplate);
+    });
+    updateTemplate();
+  }
+
+  function getCompiled() {
+    var cur = evTemplates[evSelect.value];
+    if (!cur) return { subject: '', body: '' };
+    var s = cur.subject;
+    var b = cur.body;
+    cur.vars.forEach(function(v) {
+      var el = document.getElementById('v-' + v.id);
+      var val = el ? el.value : v.val;
+      var reg = new RegExp('{{' + v.id + '}}', 'g');
+      s = s.replace(reg, val);
+      b = b.replace(reg, val);
+    });
+    return { subject: s, body: b };
+  }
+
+  function updateTemplate() {
+    var comp = getCompiled();
+    subjInput.value = comp.subject;
+    bodyInput.value = comp.body;
+    updateCodeSnippet();
+  }
+
+  function updateCodeSnippet() {
+    var host = document.getElementById('smtp-host').value || 'smtp.example.com';
+    var port = document.getElementById('smtp-port').value || '587';
+    var secure = document.getElementById('smtp-secure').value === 'ssl';
+    var user = document.getElementById('smtp-user').value || 'sender@example.com';
+    var target = document.getElementById('ev-target-email').value || 'receiver@example.com';
+    var subject = subjInput.value;
+
+    var snippet = '// Node.js (nodemailer) 연동 예시\n' +
+      'const nodemailer = require("nodemailer");\n\n' +
+      'const transporter = nodemailer.createTransport({\n' +
+      '  host: "' + host + '",\n' +
+      '  port: ' + port + ',\n' +
+      '  secure: ' + secure + ',\n' +
+      '  auth: { user: "' + user + '", pass: process.env.SMTP_PASS }\n' +
+      '});\n\n' +
+      'async function sendAlert() {\n' +
+      '  const info = await transporter.sendMail({\n' +
+      '    from: `"ERP 알림" <' + user + '>`,\n' +
+      '    to: "' + target + '",\n' +
+      '    subject: ' + JSON.stringify(subject) + ',\n' +
+      '    text: ' + JSON.stringify(bodyInput.value) + '\n' +
+      '  });\n' +
+      '  console.log("메일 발송 완료:", info.messageId);\n' +
+      '}\n' +
+      'sendAlert();';
+    codePreview.textContent = snippet;
+  }
+
+  function addLog(status, msg) {
+    var time = new Date().toLocaleTimeString();
+    var item = document.createElement('div');
+    item.className = 'en-log-item';
+    var tagCls = status === 'OK' ? 'en-tag-ok' : 'en-tag-ev';
+    item.innerHTML = '<span style="color:#94a3b8;">[' + time + ']</span> <span class="en-tag ' + tagCls + '">' + status + '</span> ' + msg;
+    logBox.insertBefore(item, logBox.firstChild);
+  }
+
+  evSelect.addEventListener('change', renderVars);
+  ['smtp-host', 'smtp-port', 'smtp-secure', 'smtp-user', 'ev-target-email'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', updateCodeSnippet);
+    if (el && el.tagName === 'SELECT') el.addEventListener('change', updateCodeSnippet);
+  });
+
+  document.getElementById('btn-test-send').addEventListener('click', function() {
+    var target = document.getElementById('ev-target-email').value;
+    var evName = evSelect.options[evSelect.selectedIndex].text.split(']')[0] + ']';
+    addLog('OK', '모의 SMTP 발송 성공: ' + evName + ' -> ' + target + ' (HTTP 200 OK, latency: 42ms)');
+  });
+
+  document.getElementById('btn-open-mailto').addEventListener('click', function() {
+    var target = encodeURIComponent(document.getElementById('ev-target-email').value);
+    var sub = encodeURIComponent(subjInput.value);
+    var bod = encodeURIComponent(bodyInput.value);
+    window.location.href = 'mailto:' + target + '?subject=' + sub + '&body=' + bod;
+    addLog('EVENT', '로컬 기본 메일 클라이언트(Mailto) 호출');
+  });
+
+  document.getElementById('btn-copy-code').addEventListener('click', function() {
+    navigator.clipboard.writeText(codePreview.textContent).then(function() {
+      alert('연동 코드가 클립보드에 복사되었습니다.');
+      addLog('EVENT', '백엔드 연동 발송 스크립트 클립보드 복사');
+    }).catch(function() {
+      alert('복사에 실패했습니다. 수동으로 드래그 복사해 주세요.');
+    });
+  });
+
+  renderVars();
+})();
+</script>
