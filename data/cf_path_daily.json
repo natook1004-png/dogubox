@@ -1389,5 +1389,83 @@
 1,
 1
 ]
+},
+"2026-12-13": {
+"/": [
+45,
+37
+],
+"/blog/": [
+1,
+1
+],
+"/blog/create-digital-stamp-image-png/": [
+1,
+1
+],
+"/blog/pdf-service-contract-signature-stamp/": [
+1,
+1
+],
+"/branch-ledger/": [
+2,
+2
+],
+"/business-nameplate/": [
+1,
+0
+],
+"/contact/": [
+1,
+0
+],
+"/forms/": [
+1,
+1
+],
+"/image-dpi/": [
+1,
+1
+],
+"/ledger/": [
+1,
+1
+],
+"/pdf-sign/": [
+3,
+0
+],
+"/qna/": [
+1,
+1
+],
+"/realtime/": [
+1,
+1
+],
+"/severance-pay/": [
+1,
+0
+],
+"/sign/": [
+1,
+0
+],
+"/stamp-transparent/": [
+1,
+0
+],
+"/tax-calculator/": [
+1,
+1
+],
+"/tax-life-qna/": [
+1,
+1
+],
+"/tools/": [
+1,
+1
+]
 }
 }

@@ -2535,6 +2535,39 @@
 "새 도구"
 ]
 },
+"322": {
+"files": 5,
+"merged": "2026-12-13",
+"n": 322,
+"new": [
+"/slack-webhook/"
+],
+"owner": "gemini",
+"pages": [
+"/slack-webhook/"
+],
+"title": "feat: Slack 웹훅 알림 자동 전송 및 리드 메시지 생성 도구 추가",
+"types": [
+"새 도구"
+]
+},
+"327": {
+"files": 5,
+"merged": "2026-12-13",
+"n": 327,
+"new": [
+"/crm-erp-sync/"
+],
+"owner": "gemini",
+"pages": [
+"/crm-erp-sync/"
+],
+"title": "CRM ↔ ERP 리드·매출 자동 연동 도구 추가",
+"types": [
+"장부",
+"새 도구"
+]
+},
 "33": {
 "files": 8,
 "merged": "2026-11-05",
@@ -2552,6 +2585,38 @@
 "장부"
 ]
 },
+"332": {
+"files": 5,
+"merged": "2026-12-13",
+"n": 332,
+"new": [
+"/schema-validator/"
+],
+"owner": "gemini",
+"pages": [
+"/schema-validator/"
+],
+"title": "feat: DB 스키마 변경 사전 검증 마법사 도구 추가",
+"types": [
+"새 도구"
+]
+},
+"337": {
+"files": 6,
+"merged": "2026-12-13",
+"n": 337,
+"new": [
+"/keyword-extractor/"
+],
+"owner": "gemini",
+"pages": [
+"/keyword-extractor/"
+],
+"title": "feat: 텍스트 분석 및 주요 키워드 추출·도구 추천 기능 추가",
+"types": [
+"기타"
+]
+},
 "34": {
 "files": 3,
 "merged": "2026-11-05",
@@ -2565,6 +2630,54 @@
 "types": [
 "장부",
 "화면"
+]
+},
+"342": {
+"files": 1,
+"merged": "2026-12-13",
+"n": 342,
+"new": [],
+"owner": "gemini",
+"pages": [
+"*"
+],
+"title": "[도구박스] build.py 개별 도구 메타(tools/<slug>.json) 병합 로드 지원",
+"types": [
+"화면"
+]
+},
+"343": {
+"files": 6,
+"merged": "2026-12-13",
+"n": 343,
+"new": [
+"/branch-ledger/"
+],
+"owner": "gemini",
+"pages": [
+"/branch-ledger/",
+"/loan-interest/"
+],
+"title": "지점·프로젝트별 웹 장부 재무 관리 확장 기능 추가",
+"types": [
+"장부"
+]
+},
+"349": {
+"files": 4,
+"merged": "2026-12-14",
+"n": 349,
+"new": [
+"/cost-calculator/"
+],
+"owner": "gemini",
+"pages": [
+"/cost-calculator/",
+"/loan-interest/"
+],
+"title": "Add Production Cost Calculator tool",
+"types": [
+"계산기"
 ]
 },
 "35": {
@@ -2582,6 +2695,71 @@
 "장부"
 ]
 },
+"350": {
+"files": 6,
+"merged": "2026-12-14",
+"n": 350,
+"new": [
+"/tax-life-qna/"
+],
+"owner": "claude",
+"pages": [
+"/tax-calculator/",
+"/tax-life-qna/"
+],
+"title": "생활 세금 Q&A 도구 추가 — 사용자 글 저장 없음 (#340)",
+"types": [
+"새 도구"
+]
+},
+"351": {
+"files": 3,
+"merged": "2026-12-14",
+"n": 351,
+"new": [],
+"owner": "claude",
+"pages": [
+"/branch-ledger/"
+],
+"title": "지점 장부에 ?branch= 지점 전환 추가 (#328 대체)",
+"types": [
+"장부"
+]
+},
+"354": {
+"files": 5,
+"merged": "2026-12-14",
+"n": 354,
+"new": [
+"/storage-tracker/"
+],
+"owner": "gemini",
+"pages": [
+"/loan-interest/",
+"/storage-tracker/"
+],
+"title": "feat: 이동식 보관함 위치 추적 및 컨테이너별 재고 현황 도구 추가",
+"types": [
+"새 도구"
+]
+},
+"357": {
+"files": 4,
+"merged": "2026-12-14",
+"n": 357,
+"new": [
+"/hr-dashboard/"
+],
+"owner": "gemini",
+"pages": [
+"/hr-dashboard/",
+"/loan-interest/"
+],
+"title": "HR 통합 근태·급여 대시보드 구현",
+"types": [
+"기타"
+]
+},
 "36": {
 "files": 5,
 "merged": "2026-11-05",
@@ -2595,6 +2773,50 @@
 "title": "홈 카드 서식선택·줄맞춤 + 도구 아이콘 픽토그램 + 장부 일정·메모(구글 캘린더 링크)",
 "types": [
 "장부"
+]
+},
+"362": {
+"files": 5,
+"merged": "2026-12-14",
+"n": 362,
+"new": [
+"/csv-export/"
+],
+"owner": "gemini",
+"pages": [
+"/csv-export/",
+"/loan-interest/"
+],
+"title": "feat: 대출 이자 및 표 데이터 CSV 내보내기 기능 추가",
+"types": [
+"기타"
+]
+},
+"367": {
+"files": 2,
+"merged": "2026-12-14",
+"n": 367,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "docs: 공개 저장소 주의·.env/.dev.vars git 제외",
+"types": [
+"기타"
+]
+},
+"369": {
+"files": 8,
+"merged": "2026-12-14",
+"n": 369,
+"new": [],
+"owner": "claude",
+"pages": [
+"/blog/",
+"/qna/"
+],
+"title": "chore: GitHub Models 서비스 종료 — 죽은 대체 경로 제거(Gemini·블로그·Q&A)",
+"types": [
+"블로그"
 ]
 },
 "37": {
@@ -2623,6 +2845,23 @@
 "title": "장부: 비용·영수증 + 영업이익 + 부가세 초안",
 "types": [
 "장부"
+]
+},
+"380": {
+"files": 4,
+"merged": "2026-12-14",
+"n": 380,
+"new": [
+"/pdf-link-extractor/"
+],
+"owner": "gemini",
+"pages": [
+"*",
+"/pdf-link-extractor/"
+],
+"title": "PDF 내 링크 추출 기능 추가",
+"types": [
+"기타"
 ]
 },
 "39": {

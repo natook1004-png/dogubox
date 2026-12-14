@@ -1916,7 +1916,13 @@
 },
 {
 "basis": "CF",
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -1932,7 +1938,13 @@
 "site": 0.0
 },
 "early": "변화 없음",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": 1.462,
+"sample": 0.0,
+"site": -0.594
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -1995,7 +2007,13 @@
 },
 {
 "basis": "CF",
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -2011,7 +2029,13 @@
 "site": 0.0
 },
 "early": "나빠짐",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": 1.462,
+"sample": 0.0,
+"site": -0.594
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -2068,7 +2092,13 @@
 },
 {
 "basis": "CF",
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -2084,7 +2114,13 @@
 "site": 0.0
 },
 "early": "나빠짐",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": 1.462,
+"sample": 0.0,
+"site": -0.594
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -2137,7 +2173,13 @@
 },
 {
 "basis": "CF",
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -2153,7 +2195,13 @@
 "site": 0.0
 },
 "early": "나빠짐",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": 1.462,
+"sample": 0.0,
+"site": -0.594
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -2205,7 +2253,13 @@
 },
 {
 "basis": "CF",
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -2221,7 +2275,13 @@
 "site": 0.0
 },
 "early": "나빠짐",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": 1.462,
+"sample": 0.0,
+"site": -0.594
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -2274,7 +2334,13 @@
 },
 {
 "basis": "CF",
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -2290,7 +2356,13 @@
 "site": 0.0
 },
 "early": "미측정(표본 적음)",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": 1.462,
+"sample": 0.0,
+"site": -0.594
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -6175,7 +6247,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -6185,7 +6263,13 @@
 "sample": 0.0,
 "site": -0.875
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 7.0,
+"sample": 0.0,
+"site": -0.875
+},
 "merged": "2026-12-04",
 "new": true,
 "page": "/qr-generator/",
@@ -6315,7 +6399,7 @@
 "clk28": null,
 "clk3": null,
 "clk7": null,
-"early": "측정 대기",
+"early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": null,
 "imp7": null,
@@ -6333,7 +6417,13 @@
 ],
 "verdict": "측정 대기",
 "views28": null,
-"views3": null,
+"views3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.573,
+"sample": 0.0,
+"site": 1.342
+},
 "views7": null
 },
 {
@@ -6341,7 +6431,7 @@
 "clk28": null,
 "clk3": null,
 "clk7": null,
-"early": "측정 대기",
+"early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": null,
 "imp7": null,
@@ -6358,7 +6448,13 @@
 ],
 "verdict": "측정 대기",
 "views28": null,
-"views3": null,
+"views3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.573,
+"sample": 0.0,
+"site": 1.342
+},
 "views7": null
 },
 {
@@ -6366,7 +6462,7 @@
 "clk28": null,
 "clk3": null,
 "clk7": null,
-"early": "측정 대기",
+"early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": null,
 "imp7": null,
@@ -6386,7 +6482,13 @@
 ],
 "verdict": "측정 대기",
 "views28": null,
-"views3": null,
+"views3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.573,
+"sample": 0.0,
+"site": 1.342
+},
 "views7": null
 },
 {
@@ -6394,7 +6496,7 @@
 "clk28": null,
 "clk3": null,
 "clk7": null,
-"early": "측정 대기",
+"early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": null,
 "imp7": null,
@@ -6411,7 +6513,13 @@
 ],
 "verdict": "측정 대기",
 "views28": null,
-"views3": null,
+"views3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.573,
+"sample": 0.0,
+"site": 1.342
+},
 "views7": null
 },
 {
@@ -6419,7 +6527,7 @@
 "clk28": null,
 "clk3": null,
 "clk7": null,
-"early": "측정 대기",
+"early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": null,
 "imp7": null,
@@ -6436,7 +6544,13 @@
 ],
 "verdict": "측정 대기",
 "views28": null,
-"views3": null,
+"views3": {
+"after": 0.0,
+"before": 0,
+"lift": -0.573,
+"sample": 0.0,
+"site": 1.342
+},
 "views7": null
 },
 {
@@ -6658,6 +6772,437 @@
 "title": "feat: 세금 계산기(종합소득세·부가세·법인세) 추가 및 인쇄·PDF ",
 "types": [
 "계산기"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-13",
+"new": true,
+"page": "/branch-ledger/",
+"pr": 343,
+"prs": [
+343
+],
+"title": "지점·프로젝트별 웹 장부 재무 관리 확장 기능 추가",
+"types": [
+"장부"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-13",
+"new": true,
+"page": "/crm-erp-sync/",
+"pr": 327,
+"prs": [
+327
+],
+"title": "CRM ↔ ERP 리드·매출 자동 연동 도구 추가",
+"types": [
+"새 도구",
+"장부"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-13",
+"new": true,
+"page": "/keyword-extractor/",
+"pr": 337,
+"prs": [
+337
+],
+"title": "feat: 텍스트 분석 및 주요 키워드 추출·도구 추천 기능 추가",
+"types": [
+"기타"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-13",
+"new": false,
+"page": "/loan-interest/",
+"pr": 343,
+"prs": [
+343
+],
+"title": "지점·프로젝트별 웹 장부 재무 관리 확장 기능 추가",
+"types": [
+"장부"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-13",
+"new": true,
+"page": "/schema-validator/",
+"pr": 332,
+"prs": [
+332
+],
+"title": "feat: DB 스키마 변경 사전 검증 마법사 도구 추가",
+"types": [
+"새 도구"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-13",
+"new": true,
+"page": "/slack-webhook/",
+"pr": 322,
+"prs": [
+322
+],
+"title": "feat: Slack 웹훅 알림 자동 전송 및 리드 메시지 생성 도구 추",
+"types": [
+"새 도구"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-14",
+"new": false,
+"page": "/blog/",
+"pr": 369,
+"prs": [
+369
+],
+"title": "chore: GitHub Models 서비스 종료 — 죽은 대체 경로 제",
+"types": [
+"블로그"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-14",
+"new": false,
+"page": "/branch-ledger/",
+"pr": 351,
+"prs": [
+351
+],
+"title": "지점 장부에 ?branch= 지점 전환 추가 (#328 대체)",
+"types": [
+"장부"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-14",
+"new": true,
+"page": "/cost-calculator/",
+"pr": 349,
+"prs": [
+349
+],
+"title": "Add Production Cost Calculator tool",
+"types": [
+"계산기"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-14",
+"new": true,
+"page": "/csv-export/",
+"pr": 362,
+"prs": [
+362
+],
+"title": "feat: 대출 이자 및 표 데이터 CSV 내보내기 기능 추가",
+"types": [
+"기타"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-14",
+"new": true,
+"page": "/hr-dashboard/",
+"pr": 357,
+"prs": [
+357
+],
+"title": "HR 통합 근태·급여 대시보드 구현",
+"types": [
+"기타"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-14",
+"new": false,
+"page": "/loan-interest/",
+"pr": 362,
+"prs": [
+349,
+354,
+357,
+362
+],
+"title": "Add Production Cost Calculator tool / feat: 이동식 보관함 위치 추적 및 컨테이너별 재고 현황 도구 추가 / HR 통합 근태·급여 대시보드 구현 외 1건",
+"types": [
+"계산기",
+"기타",
+"새 도구"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-14",
+"new": true,
+"page": "/pdf-link-extractor/",
+"pr": 380,
+"prs": [
+380
+],
+"title": "PDF 내 링크 추출 기능 추가",
+"types": [
+"기타"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-14",
+"new": false,
+"page": "/qna/",
+"pr": 369,
+"prs": [
+369
+],
+"title": "chore: GitHub Models 서비스 종료 — 죽은 대체 경로 제",
+"types": [
+"블로그"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-14",
+"new": true,
+"page": "/storage-tracker/",
+"pr": 354,
+"prs": [
+354
+],
+"title": "feat: 이동식 보관함 위치 추적 및 컨테이너별 재고 현황 도구 추가",
+"types": [
+"새 도구"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-14",
+"new": false,
+"page": "/tax-calculator/",
+"pr": 350,
+"prs": [
+350
+],
+"title": "생활 세금 Q&A 도구 추가 — 사용자 글 저장 없음 (#340)",
+"types": [
+"새 도구"
+],
+"verdict": "측정 대기",
+"views28": null,
+"views3": null,
+"views7": null
+},
+{
+"basis": "CF",
+"clk28": null,
+"clk3": null,
+"clk7": null,
+"early": "측정 대기",
+"imp28": null,
+"imp3": null,
+"imp7": null,
+"merged": "2026-12-14",
+"new": true,
+"page": "/tax-life-qna/",
+"pr": 350,
+"prs": [
+350
+],
+"title": "생활 세금 Q&A 도구 추가 — 사용자 글 저장 없음 (#340)",
+"types": [
+"새 도구"
 ],
 "verdict": "측정 대기",
 "views28": null,

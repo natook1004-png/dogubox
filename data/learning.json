@@ -1,13 +1,13 @@
 {
-"cover": "구글 2026-09-01~2026-12-10(101일), Cloudflare 2026-09-01~2026-12-12(103일), PR 235건",
+"cover": "구글 2026-09-01~2026-12-11(102일), Cloudflare 2026-09-01~2026-12-13(104일), PR 250건",
 "ctr_candidates": [],
 "notes": [
-"운영실 숫자 저장: 이번 달 노출 1, 방문 209"
+"운영실 숫자 저장: 이번 달 노출 1, 방문 259"
 ],
 "rules": [
 {
 "bad": 0,
-"changes": 12,
+"changes": 19,
 "good": 0,
 "measured": 0,
 "measured_google": 0,
@@ -27,7 +27,7 @@
 },
 {
 "bad": 2,
-"changes": 10,
+"changes": 12,
 "good": 0,
 "measured": 2,
 "measured_google": 0,
@@ -37,7 +37,7 @@
 },
 {
 "bad": 2,
-"changes": 40,
+"changes": 42,
 "good": 0,
 "measured": 2,
 "measured_google": 0,
@@ -57,7 +57,7 @@
 },
 {
 "bad": 4,
-"changes": 21,
+"changes": 26,
 "good": 0,
 "measured": 4,
 "measured_google": 0,
@@ -77,7 +77,7 @@
 },
 {
 "bad": 10,
-"changes": 33,
+"changes": 37,
 "good": 1,
 "measured": 11,
 "measured_google": 0,
@@ -86,63 +86,63 @@
 "type": "장부"
 }
 ],
-"updated": "2026-12-13",
+"updated": "2026-12-14",
 "weekly": [
 {
 "clk": 0,
-"end": "2026-12-10",
-"imp": 1,
-"src": "구글",
-"start": "2026-12-04"
-},
-{
-"clk": 0,
-"end": "2026-12-03",
-"imp": 7,
-"src": "구글",
-"start": "2026-11-27"
-},
-{
-"clk": 0,
-"end": "2026-11-26",
-"imp": 1,
-"src": "구글",
-"start": "2026-11-20"
-},
-{
-"clk": 0,
-"end": "2026-11-19",
+"end": "2026-12-11",
 "imp": 0,
 "src": "구글",
-"start": "2026-11-13"
+"start": "2026-12-05"
 },
 {
-"end": "2026-12-12",
-"src": "CF",
-"start": "2026-12-06",
-"views": 176,
-"visits": 168
+"clk": 0,
+"end": "2026-12-04",
+"imp": 8,
+"src": "구글",
+"start": "2026-11-28"
 },
 {
-"end": "2026-12-05",
-"src": "CF",
-"start": "2026-11-29",
-"views": 91,
-"visits": 67
+"clk": 0,
+"end": "2026-11-27",
+"imp": 1,
+"src": "구글",
+"start": "2026-11-21"
 },
 {
-"end": "2026-11-28",
-"src": "CF",
-"start": "2026-11-22",
-"views": 160,
-"visits": 89
+"clk": 0,
+"end": "2026-11-20",
+"imp": 0,
+"src": "구글",
+"start": "2026-11-14"
 },
 {
-"end": "2026-11-21",
+"end": "2026-12-13",
 "src": "CF",
-"start": "2026-11-15",
-"views": 105,
-"visits": 88
+"start": "2026-12-07",
+"views": 232,
+"visits": 208
+},
+{
+"end": "2026-12-06",
+"src": "CF",
+"start": "2026-11-30",
+"views": 95,
+"visits": 72
+},
+{
+"end": "2026-11-29",
+"src": "CF",
+"start": "2026-11-23",
+"views": 104,
+"visits": 68
+},
+{
+"end": "2026-11-22",
+"src": "CF",
+"start": "2026-11-16",
+"views": 167,
+"visits": 114
 }
 ]
 }
