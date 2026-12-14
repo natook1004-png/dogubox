@@ -25,7 +25,7 @@ OPENROUTER_KEY = os.environ.get("OPENROUTER_API_KEY", "")
 OPENROUTER_MODEL = (os.environ.get("OPENROUTER_MODEL") or "meta-llama/llama-3.3-70b-instruct:free").strip() or "meta-llama/llama-3.3-70b-instruct:free"
 CF_ACCOUNT = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
 CF_TOKEN = os.environ.get("CLOUDFLARE_AI_TOKEN", "")
-GH_MODELS_KEY = os.environ.get("GITHUB_MODELS_TOKEN", "") or os.environ.get("GITHUB_TOKEN", "")
+GH_MODELS_KEY = os.environ.get("GITHUB_MODELS_TOKEN", "") or os.environ.get("GITHUB_TOKEN", "")  # 호출은 안 함(서비스 종료) — 로그에서 값 가리기용으로만 남김
 GH_MODELS_MODEL = (os.environ.get("GH_MODELS_MODEL") or "openai/gpt-4o-mini").strip() or "openai/gpt-4o-mini"
 GROQ_MAX = 24_000   # 무료 등급 분당 토큰 한도 안
 CF_MAX = 20_000     # 문맥 길이 안
@@ -33,7 +33,7 @@ CUT_NOTE = "\n\n[무료 대체 모델 입력 한도 때문에 여기서 잘림. 
 
 
 def has_fallback():
-    return bool(GROQ_KEY or OPENROUTER_KEY or (CF_ACCOUNT and CF_TOKEN) or GH_MODELS_KEY or os.environ.get("CEREBRAS_API_KEY", ""))
+    return bool(GROQ_KEY or OPENROUTER_KEY or (CF_ACCOUNT and CF_TOKEN) or os.environ.get("CEREBRAS_API_KEY", ""))
 
 
 def scrub(text, extra=""):
@@ -194,15 +194,6 @@ def cerebras(prompt):
     raise last or RuntimeError("Cerebras 빈 응답")
 
 
-def github_models(prompt):
-    j = _post("https://models.github.ai/inference/chat/completions", {"Authorization": "Bearer " + GH_MODELS_KEY},
-              {"model": GH_MODELS_MODEL, "temperature": 0.2, "max_tokens": 2048, "messages": [{"role": "user", "content": _cut(prompt, GROQ_MAX)}]})
-    text = (((j.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
-    if not text:
-        raise RuntimeError("빈 응답")
-    return text
-
-
 def _step(name, fn, prompt, redact):
     try:
         text = (fn(prompt) or "").strip()
@@ -231,7 +222,7 @@ def review_chain(prompt, gemini_fn, gemini_key, primary, redact=lambda s: s):
         (bool(OPENROUTER_KEY), f"OpenRouter {OPENROUTER_MODEL}", openrouter, "OpenRouter: 비밀값 없음(OPENROUTER_API_KEY)"),
         (bool(CEREBRAS_KEY), f"Cerebras {CEREBRAS_MODEL or 'auto'}", cerebras, "Cerebras: 비밀값 없음(CEREBRAS_API_KEY)"),  # 2026-12-10 검토도 /gemini-pr 와 같은 공급자
         (bool(CF_ACCOUNT and CF_TOKEN), f"Cloudflare Workers AI {CF_MODEL}", cf_ai, f"Cloudflare Workers AI: 비밀값 없음({', '.join(miss_cf)}) — 저장소 Settings > Secrets and variables > Actions > Repository secrets 에 이 이름으로"),
-        (bool(GH_MODELS_KEY), f"GitHub Models {GH_MODELS_MODEL}", github_models, "GitHub Models: GITHUB_TOKEN 없음"),
+        # GitHub Models 는 2026-07-30 서비스 종료(models.github.ai 는 200 'OK' 만 응답) → 2026-12-14 제거
     ]
     k = int(os.environ.get("GITHUB_RUN_NUMBER", "0") or 0) % len(steps)
     for ok, label, fn, missing in steps[k:] + steps[:k]:

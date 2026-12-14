@@ -20,7 +20,7 @@ vm.createContext(ctx);
 vm.runInContext(src.slice(start, end) + '\nthis.freeOaiChat = freeOaiChat;', ctx);
 
 const log = [];
-const r = await ctx.freeOaiChat({GROQ_API_KEY: 'q', OPENROUTER_API_KEY: 'o', GITHUB_MODELS_TOKEN: 'g'}, 'sys', 'p', 100, log);
+const r = await ctx.freeOaiChat({GROQ_API_KEY: 'q', OPENROUTER_API_KEY: 'o'}, 'sys', 'p', 100, log);
 assert.equal(r.text, '{"a":1}');
 assert.match(r.model, /^openrouter:/);
 assert.deepEqual(calls.map(c => c.url.split('/')[2]), ['api.groq.com', 'openrouter.ai']);

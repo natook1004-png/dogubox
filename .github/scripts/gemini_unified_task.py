@@ -311,25 +311,8 @@ def free_fallbacks() -> list:
         out.append(("cerebras:" + (free_ai.CEREBRAS_MODEL or "auto"), free_ai.cerebras))  # 2026-12-10 큰 입력용
     if free_ai is not None and getattr(free_ai, "CF_ACCOUNT", "") and getattr(free_ai, "CF_TOKEN", ""):
         out.append(("workers-ai:" + free_ai.CF_MODEL, free_ai.cf_ai))
-    gh = (os.environ.get("GITHUB_MODELS_TOKEN", "") or os.environ.get("GITHUB_TOKEN", "")).strip()
-    if gh:
-        model = os.environ.get("GITHUB_MODELS_MODEL", "openai/gpt-4o-mini").strip() or "openai/gpt-4o-mini"
-        out.append(("github-models:" + model, lambda prompt, _t=gh, _m=model: github_models_chat(_t, _m, prompt)))
+    # GitHub Models 는 2026-07-30 서비스 종료(models.github.ai 는 200 'OK' 만 응답) → 2026-12-14 제거
     return out
-
-
-def github_models_chat(token: str, model: str, prompt: str) -> str:
-    """GitHub Models(무료 한도, 워크플로 권한 models: read). 2026-11-30 결정: 무료 GPT 허용·유료 금지."""
-    payload = {"model": model, "temperature": 0.2, "max_tokens": 4096, "messages": [{"role": "user", "content": prompt[:24000]}]}
-    req = urllib.request.Request(
-        "https://models.github.ai/inference/chat/completions", data=json.dumps(payload).encode("utf-8"), method="POST",
-        headers={"Content-Type": "application/json", "Accept": "application/json", "Authorization": f"Bearer {token}", "User-Agent": "younghak-ai-task/1.0 (+github-actions)"})
-    try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"GitHub Models HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:200]}")
-    return (((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
 
 
 def _call_gemini_retry_only(api_key: str, model: str, prompt: str, json_mode: bool = False) -> tuple:
