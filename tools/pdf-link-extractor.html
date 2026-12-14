@@ -1,0 +1,128 @@
+<style>
+.cx-pdf-link{max-width:800px;margin:0 auto;font-family:sans-serif}
+.cx-drop{border:2px dashed #cbd5e1;border-radius:12px;padding:32px;text-align:center;background:#f8fafc;cursor:pointer;transition:background .2s}
+.cx-drop:hover,.cx-drop.dragover{background:#eff6ff;border-color:#3b82f6}
+.cx-drop input{display:none}
+.cx-btn{background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+.cx-btn:disabled{background:#94a3b8;cursor:not-allowed}
+.cx-list{margin-top:20px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;max-height:400px;overflow-y:auto}
+.cx-item{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #f1f5f9}
+.cx-item:last-child{border-bottom:none}
+.cx-url{word-break:break-all;color:#2563eb;text-decoration:none;font-size:14px}
+.cx-url:hover{text-decoration:underline}
+.cx-act-bar{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.cx-empty{padding:24px;text-align:center;color:#64748b;font-size:14px}
+</style>
+<div class="cx-pdf-link" id="cx-ple">
+  <div class="cx-drop" id="ple-drop" onclick="document.getElementById('ple-file').click()">
+    <p style="margin:0 0 8px 0;font-size:16px;font-weight:bold;color:#1e293b">PDF 파일을 여기에 끌어다 놓거나 클릭하여 선택하세요</p>
+    <p style="margin:0;font-size:13px;color:#64748b">파일은 서버로 전송되지 않고 브라우저에서 안전하게 분석됩니다.</p>
+    <input type="file" id="ple-file" accept="application/pdf">
+  </div>
+  <div id="ple-out" style="display:none;margin-top:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;font-size:16px;color:#0f172a">추출된 링크 (<span id="ple-count">0</span>개)</h3>
+      <div class="cx-act-bar">
+        <button type="button" class="cx-btn" id="ple-copy">전체 복사</button>
+        <button type="button" class="cx-btn" id="ple-download" style="background:#059669">TXT 다운로드</button>
+      </div>
+    </div>
+    <div class="cx-list" id="ple-list"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var drop = document.getElementById('ple-drop');
+  var fileInput = document.getElementById('ple-file');
+  var outBox = document.getElementById('ple-out');
+  var listEl = document.getElementById('ple-list');
+  var countEl = document.getElementById('ple-count');
+  var copyBtn = document.getElementById('ple-copy');
+  var dlBtn = document.getElementById('ple-download');
+  var extractedUrls = [];
+
+  drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.classList.add('dragover'); });
+  drop.addEventListener('dragleave', function(){ drop.classList.remove('dragover'); });
+  drop.addEventListener('drop', function(e){
+    e.preventDefault(); drop.classList.remove('dragover');
+    if(e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', function(){
+    if(fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+
+  function handleFile(file){
+    if(file.type !== 'application/pdf' && !file.name.endsWith('.pdf')){
+      alert('PDF 파일만 선택해 주세요.');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(e){
+      parsePdf(e.target.result);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function parsePdf(buffer){
+    var bytes = new Uint8Array(buffer);
+    var text = '';
+    for(var i = 0; i < bytes.length; i++){
+      text += String.fromCharCode(bytes[i]);
+    }
+    var set = new Set();
+    var uriRegex = /\/URI\s*\(([^)]+)\)/g;
+    var match;
+    while((match = uriRegex.exec(text)) !== null){
+      if(match[1]) set.add(match[1].trim());
+    }
+    var hexUriRegex = /\/URI\s*<([0-9A-Fa-f]+)>/g;
+    while((match = hexUriRegex.exec(text)) !== null){
+      try {
+        var hex = match[1];
+        var str = '';
+        for(var k = 0; k < hex.length; k += 2){ str += String.fromCharCode(parseInt(hex.substr(k, 2), 16)); }
+        if(str) set.add(str.trim());
+      } catch(err){}
+    }
+    var generalUrlRegex = /https?:\/\/[^\s()<>\]\}]+/g;
+    while((match = generalUrlRegex.exec(text)) !== null){
+      var clean = match[0].replace(/[^a-zA-Z0-9\/\-_.~%?&=#+]/g, '');
+      if(clean) set.add(clean);
+    }
+    extractedUrls = Array.from(set);
+    renderList();
+  }
+
+  function renderList(){
+    outBox.style.display = 'block';
+    countEl.textContent = extractedUrls.length;
+    if(extractedUrls.length === 0){
+      listEl.innerHTML = '<div class="cx-empty">문서에서 추출된 URL 링크가 없습니다.</div>';
+      copyBtn.disabled = true; dlBtn.disabled = true;
+      return;
+    }
+    copyBtn.disabled = false; dlBtn.disabled = false;
+    listEl.innerHTML = extractedUrls.map(function(url){
+      var safe = url.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return '<div class="cx-item"><a href="' + safe + '" target="_blank" rel="noopener noreferrer" class="cx-url">' + safe + '</a></div>';
+    }).join('');
+  }
+
+  copyBtn.onclick = function(){
+    if(!extractedUrls.length) return;
+    navigator.clipboard.writeText(extractedUrls.join('\n')).then(function(){
+      alert('총 ' + extractedUrls.length + '개의 링크가 클립보드에 복사되었습니다.');
+    });
+  };
+
+  dlBtn.onclick = function(){
+    if(!extractedUrls.length) return;
+    var blob = new Blob([extractedUrls.join('\r\n')], {type: 'text/plain;charset=utf-8'});
+    var u = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = u; a.download = 'pdf_extracted_links.txt';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(u);
+  };
+})();
+</script>
