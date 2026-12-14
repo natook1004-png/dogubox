@@ -1,0 +1,46 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-inv">
+  <div class="cx-card"><div class="cx-grid">
+    <div class="cx-f"><label for="inv-name">품목명</label><div class="cx-u"><input type="text" id="inv-name" placeholder="예: 사무용 의자"></div></div>
+    <div class="cx-f"><label for="inv-qty">수량</label><div class="cx-u"><input type="number" id="inv-qty" min="0" value="0" data-number></div></div>
+    <div class="cx-f"><label for="inv-location">위치</label><div class="cx-u"><input type="text" id="inv-location" placeholder="예: 2층 창고"></div></div>
+    <div class="cx-f"><label for="inv-status">상태</label><div class="cx-u"><select id="inv-status"><option value="good">양호</option><option value="needs-repair">수리 필요</option><option value="out-of-stock">품절</option></select></div></div>
+  </div></div>
+  <div class="cx-res" id="inv-output" aria-live="polite"></div>
+  <div class="cx-card"><h2>재고 알림 설정</h2>
+    <div class="cx-f"><label for="inv-threshold">재고 부족 임계값</label><div class="cx-u"><input type="number" id="inv-threshold" min="0" value="5" data-number></div></div>
+    <button type="button" id="inv-add" class="cx-btn" style="background:#2563eb;color:#fff;padding:6px 12px;border:none;border-radius:4px;cursor:pointer;">추가</button>
+    <button type="button" id="inv-check" class="cx-btn" style="background:#d0281c;color:#fff;padding:6px 12px;border:none;border-radius:4px;cursor:pointer;margin-left:8px;">재고 확인</button>
+  </div>
+</div>
+<script>
+(function(){
+  var C=window.DGC,$=C.$;C.moneyInputs && C.moneyInputs($('cx-inv'));
+  var items=[];
+  function render(){
+    var out='';
+    items.forEach(function(it,i){
+      out+='<div>'+C.escape(it.name)+' – '+it.qty+'개 – '+C.escape(it.location)+' – '+it.status+'</div>';
+    });
+    $('inv-output').innerHTML=out||'<p>등록된 품목이 없습니다.</p>';
+  }
+  $('inv-add').onclick=function(){
+    var name=$('inv-name').value.trim();
+    var qty=parseInt($('inv-qty').value,10)||0;
+    var loc=$('inv-location').value.trim();
+    var status=$('inv-status').value;
+    if(!name){alert('품목명을 입력하세요.');return;}
+    items.push({name:name,qty:qty,location:loc,status:status});
+    render();
+  };
+  $('inv-check').onclick=function(){
+    var th=parseInt($('inv-threshold').value,10)||0;
+    var low=items.filter(it=>it.qty<=th);
+    if(low.length){
+      alert('재고 부족 품목:\n'+low.map(it=>it.name+': '+it.qty).join('\n'));
+    }else{alert('모든 품목이 충분합니다.');}
+  };
+  render();
+})();
+</script>
