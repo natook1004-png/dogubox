@@ -152,7 +152,7 @@ for run in range(0, 7):
     _t, used, _e = f3.review_chain("p", lambda p, m: "gem", "k", "gemini-flash-latest")
     seen.append(used.split(" ")[0])
 _os.environ.pop("GITHUB_RUN_NUMBER", None)
-assert seen == ["Google", "Groq", "OpenRouter", "Cerebras", "Cloudflare", "GitHub", "Google"], seen
+assert seen == ["Google", "Groq", "OpenRouter", "Cerebras", "Cloudflare", "Google", "Groq"], seen  # 2026-12-14 GitHub Models 제거
 print("round robin ok")
 
 # 2026-12-10: OpenRouter 고정 무료 모델 404 → 0원 무료 모델로 바꿔 재시도, 큰 계획은 24,000자로 자르지 않음

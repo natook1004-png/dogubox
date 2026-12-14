@@ -20,7 +20,6 @@ permissions:
   contents: read
   issues: write
   pull-requests: write
-  models: read
 
 concurrency:
   group: gemini-unified-${{ github.event.issue.number || inputs.issue_number }}
@@ -60,7 +59,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-flash-latest' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Gemini 가 막히면 무료 대체(키 없는 단계는 건너뜀): Groq → Workers AI → GitHub Models(GITHUB_TOKEN, models: read)
+          # Gemini 가 막히면 무료 대체(키 없는 단계는 건너뜀): Groq → Workers AI (GitHub Models 는 2026-07-30 서비스 종료로 제거)
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
@@ -91,7 +90,6 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-      models: read
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -115,7 +113,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-flash-latest' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Gemini 가 막히면 무료 대체(키 없는 단계는 건너뜀): Groq → Workers AI → GitHub Models(GITHUB_TOKEN, models: read)
+          # Gemini 가 막히면 무료 대체(키 없는 단계는 건너뜀): Groq → Workers AI (GitHub Models 는 2026-07-30 서비스 종료로 제거)
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}

@@ -156,7 +156,7 @@ async function qView(env, id) {
 
 async function qAi(env, id) {
   try {
-    if (!(env.GEMINI_API_KEY || env.GROQ_API_KEY || env.OPENROUTER_API_KEY || env.GITHUB_MODELS_TOKEN) || !(await qAiOn(env))) return 'OFF';
+    if (!(env.GEMINI_API_KEY || env.GROQ_API_KEY || env.OPENROUTER_API_KEY) || !(await qAiOn(env))) return 'OFF';
     const db = await qDb(env);
     const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), since = Date.parse(day + 'T00:00:00+09:00');
     const n = (await db.prepare('SELECT COUNT(*) AS n FROM c WHERE ai = 1 AND created >= ?').bind(since).first()).n;

@@ -22,7 +22,7 @@ def test_order_and_skip_missing_keys():
     assert g.free_fallbacks() == []
     reload_with({"GROQ_API_KEY": "x" * 10, "CLOUDFLARE_ACCOUNT_ID": "acc", "CLOUDFLARE_AI_TOKEN": "y" * 10, "GITHUB_TOKEN": "z" * 10})
     names = [n.split(":")[0] for n, _ in g.free_fallbacks()]
-    assert names == ["groq", "workers-ai", "github-models"], names
+    assert names == ["groq", "workers-ai"], names  # 2026-12-14 GitHub Models 서비스 종료로 제거
 
 
 def test_gemini_fail_then_groq():

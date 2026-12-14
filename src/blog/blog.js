@@ -116,12 +116,11 @@ function gmUrl(env, path, direct) {
   return (!direct && a && g) ? 'https://gateway.ai.cloudflare.com/v1/' + a + '/' + g + '/google-ai-studio/v1beta/' + path
     : 'https://generativelanguage.googleapis.com/v1beta/' + path;
 }
-// 무료 OpenAI 호환 AI 차례로(2026-12-09): Groq → OpenRouter(:free) → GitHub Models. 키가 있는 것만, 키는 헤더로만.
+// 무료 OpenAI 호환 AI 차례로(2026-12-09): Groq → OpenRouter(:free). (GitHub Models 는 2026-07-30 서비스 종료로 2026-12-14 제거) 키가 있는 것만, 키는 헤더로만.
 // Gemini가 막혔을 때 Workers AI 전에 쓴다. 모두 실패하면 null.
 const FREE_OAI = [
   ['groq', 'GROQ_API_KEY', 'https://api.groq.com/openai/v1/chat/completions', 'llama-3.3-70b-versatile'],
   ['openrouter', 'OPENROUTER_API_KEY', 'https://openrouter.ai/api/v1/chat/completions', 'meta-llama/llama-3.3-70b-instruct:free'],
-  ['github-models', 'GITHUB_MODELS_TOKEN', 'https://models.github.ai/inference/chat/completions', 'openai/gpt-4o-mini'],
 ];
 // 2026-12-09 사장님: 무료 AI 는 쓸 때마다 시작 AI 가 1→2→3… 순환. 카운터는 BLOG KV 'free_ai_rr'(없으면 0 = Gemini 부터).
 async function freeAiRR(env) {
