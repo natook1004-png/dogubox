@@ -1,0 +1,27 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-ai-solution">
+<div class="cx-card"><div class="cx-grid">
+<div class="cx-f"><label for="ai-prompt">프롬프트</label><div class="cx-u"><input type="text" id="ai-prompt" placeholder="예: 파이썬 파일 생성" data-text></div></div>
+<div class="cx-f"><label for="ai-model">모델</label><div class="cx-u"><select id="ai-model"><option value="gpt-4o">GPT‑4o</option><option value="gemini-1.5-pro">Gemini 1.5 Pro</option></select></div></div>
+<div class="cx-f full"><button type="button" id="ai-run" class="cx-btn">AI 실행</button></div>
+</div></div>
+<div class="cx-res" id="ai-output" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+var C=window.DGC,$=C.$;C.textInputs($('#ai-prompt'));
+$('#ai-run').onclick=function(){
+var prompt=$('ai-prompt').value.trim();
+var model=$('ai-model').value;
+var out=$('ai-output');
+if(!prompt){out.innerHTML=C.note('프롬프트를 입력하세요.','bad');return;}
+out.innerHTML=C.note('AI가 생각 중...','info');
+// 모의 AI 응답 (실제 API 호출은 없음)
+setTimeout(function(){
+var result='[모의 결과] '+prompt+' → '+model+' 로 생성된 코드 조각';
+out.innerHTML='<pre>'+C.esc(result)+'</pre>';
+},1200);
+};
+})();
+</script>
