@@ -1,0 +1,26 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<div class="cx" id="cx-gps">
+  <div class="cx-card"><h2>GPS 출퇴근 기록</h2></div>
+  <div class="cx-grid">
+    <div class="cx-f"><button type="button" id="gps-start" class="cx-btn">출근</button></div>
+    <div class="cx-f"><button type="button" id="gps-end" class="cx-btn">퇴근</button></div>
+  </div>
+  <div class="cx-res" id="gps-status" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var $=document.getElementById.bind(document);
+  function log(type, pos){
+    var date=new Date().toISOString().split('T')[0];
+    var key='gps-'+date;
+    var rec=JSON.parse(localStorage.getItem(key)||'[]');
+    rec.push({type:type,lat:pos.coords.latitude,lng:pos.coords.longitude,time:new Date().toISOString()});
+    localStorage.setItem(key,JSON.stringify(rec));
+    $('#gps-status').innerHTML=''+type+' 기록 완료: '+pos.coords.latitude.toFixed(5)+', '+pos.coords.longitude.toFixed(5);
+  }
+  function err(e){$('#gps-status').innerHTML='위치 정보를 얻지 못했습니다: '+e.message;}
+  $('#gps-start').onclick=function(){navigator.geolocation.getCurrentPosition(p=>log('출근',p),err);};
+  $('#gps-end').onclick=function(){navigator.geolocation.getCurrentPosition(p=>log('퇴근',p),err);};
+})();
+</script>
