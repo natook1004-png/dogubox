@@ -1,0 +1,221 @@
+<link rel="stylesheet" href="{{asset:calc.css}}">
+<script src="{{asset:calc.js}}"></script>
+<style>
+.rcv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.rcv-stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;text-align:center}
+.rcv-stat .val{font-size:20px;font-weight:700;color:#0f172a;margin-top:4px}
+.rcv-stat.warn .val{color:#d97706}
+.rcv-stat.danger .val{color:#dc2626}
+.rcv-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600}
+.rcv-tag.normal{background:#dcfce7;color:#15803d}
+.rcv-tag.due{background:#fef3c7;color:#b45309}
+.rcv-tag.overdue{background:#fee2e2;color:#b91c1c}
+</style>
+<div class="cx" id="cx-rcv">
+<div class="cx-card">
+  <h2>미수금 현황 요약</h2>
+  <div class="rcv-grid">
+    <div class="rcv-stat"><div>총 미수금</div><div class="val" id="rcv-sum-total">0원</div></div>
+    <div class="rcv-stat warn"><div>만기 임박 (7일내)</div><div class="val" id="rcv-sum-due">0건 (0원)</div></div>
+    <div class="rcv-stat danger"><div>연체 미수금</div><div class="val" id="rcv-sum-overdue">0건 (0원)</div></div>
+  </div>
+</div>
+
+<div class="cx-card">
+  <h2>새 미수금 항목 등록</h2>
+  <div class="cx-grid">
+    <div class="cx-f"><label for="rcv-client">거래처명</label><input type="text" id="rcv-client" placeholder="예: (주)한국상사"></div>
+    <div class="cx-f"><label for="rcv-amount">미수 금액</label><div class="cx-u"><input type="text" id="rcv-amount" data-money placeholder="1,000,000"><em>원</em></div></div>
+    <div class="cx-f"><label for="rcv-date">발생일</label><input type="date" id="rcv-date"></div>
+    <div class="cx-f"><label for="rcv-due">입금 예정일 (만기일)</label><input type="date" id="rcv-due"></div>
+    <div class="cx-f full"><label for="rcv-memo">적요 / 비고</label><input type="text" id="rcv-memo" placeholder="예: 11월 원자재 납품 대금"></div>
+  </div>
+  <div style="margin-top:12px;text-align:right;">
+    <button type="button" id="rcv-add-btn" class="cx-btn" style="background:#2563eb;color:#fff;padding:8px 16px;border:none;border-radius:4px;cursor:pointer;">+ 미수금 추가</button>
+  </div>
+</div>
+
+<div class="cx-card">
+  <h2>미수금 목록 및 관리</h2>
+  <div id="rcv-list-box"></div>
+  <div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;">
+    <button type="button" id="rcv-demo-btn" class="cx-btn" style="background:#64748b;color:#fff;padding:6px 12px;border:none;border-radius:4px;cursor:pointer;">샘플 데이터 불러오기</button>
+    <button type="button" id="rcv-csv-btn" class="cx-btn" style="background:#059669;color:#fff;padding:6px 12px;border:none;border-radius:4px;cursor:pointer;">📊 CSV 내보내기</button>
+  </div>
+</div>
+
+<div class="cx-card">
+  <h2>입금 독촉 알림 문구 생성기</h2>
+  <div class="cx-grid">
+    <div class="cx-f"><label for="rcv-select-client">대상 거래처 선택</label><select id="rcv-select-client"><option value="">-- 미수금 항목을 선택하세요 --</option></select></div>
+    <div class="cx-f"><label for="rcv-tone">문구 톤앤매너</label><select id="rcv-tone"><option value="gentle">부드러운 정중한 정기 안내</option><option value="formal">공식입금 요청 안내</option><option value="urgent">연체에 따른 입금 독촉 (시정 요청)</option></select></div>
+  </div>
+  <div style="margin-top:12px;">
+    <textarea id="rcv-msg-txt" style="width:100%;height:100px;padding:8px;border:1px solid #cbd5e1;border-radius:4px;font-size:14px;" readonly placeholder="선택한 거래처의 미수금 안내 문구가 자동으로 작성됩니다."></textarea>
+    <div style="margin-top:8px;text-align:right;">
+      <button type="button" id="rcv-copy-msg" class="cx-btn" style="background:#1e293b;color:#fff;padding:6px 12px;border:none;border-radius:4px;cursor:pointer;">📋 문구 복사하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="cx-card">
+  <h2>함께 쓰는 계산기</h2>
+  <nav class="cx-rel" aria-label="생활·금융 계산기">
+    <a href="/tax-calculator/">세금</a><a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/loan-interest/">대출이자</a><a href="/branch-ledger/">지점 장부</a><a href="/quotation/">견적서</a><a href="/transaction-statement/">거래명세서</a><a href="/calculators/">계산기 전체 →</a>
+  </nav>
+  <p class="cx-src">입력한 미수금 데이터는 이 브라우저의 로컬 저장소에만 보관되며 서버로 전송되지 않습니다. 기준일 2026년 12월.</p>
+</div>
+</div>
+
+<script>
+(function(){
+  var C=window.DGC, $=C.$;
+  C.moneyInputs($('cx-rcv'));
+  var todayStr = new Date().toISOString().split('T')[0];
+  if($('rcv-date')) $('rcv-date').value = todayStr;
+  if($('rcv-due')) $('rcv-due').value = todayStr;
+
+  var items = [];
+  try {
+    var saved = localStorage.getItem('dg_receivables_v1');
+    if(saved) items = JSON.parse(saved);
+  } catch(e){}
+
+  function save(){
+    try { localStorage.setItem('dg_receivables_v1', JSON.stringify(items)); } catch(e){}
+  }
+
+  function fmtNum(n){ return (n||0).toLocaleString(); }
+
+  function render(){
+    var today = new Date(new Date().toDateString());
+    var totalAmt = 0, dueCount = 0, dueAmt = 0, overdueCount = 0, overdueAmt = 0;
+    var html = '<table class="cx-t" style="font-size:13px"><thead><tr><th>상태</th><th>거래처</th><th>미수금액</th><th>만기일</th><th>적요</th><th>관리</th></tr></thead><tbody>';
+    
+    var selOpts = '<option value="">-- 미수금 항목을 선택하세요 --</option>';
+
+    if(items.length === 0){
+      html += '<tr><td colspan="6" style="text-align:center;padding:20px;color:#64748b;">등록된 미수금 항목이 없습니다. 위의 양식을 통해 추가해 보세요.</td></tr>';
+    } else {
+      items.forEach(function(it, idx){
+        var amt = C.n(it.amount);
+        totalAmt += amt;
+        var dueDate = new Date(it.due);
+        var diffDays = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+        var statusClass = 'normal', statusTxt = '정상';
+        if(diffDays < 0){
+          statusClass = 'overdue';
+          statusTxt = '연체 (' + Math.abs(diffDays) + '일)';
+          overdueCount++; overdueAmt += amt;
+        } else if(diffDays <= 7){
+          statusClass = 'due';
+          statusTxt = '만기임박 (D-' + diffDays + ')';
+          dueCount++; dueAmt += amt;
+        }
+
+        html += '<tr>' +
+          '<td><span class="rcv-tag ' + statusClass + '">' + statusTxt + '</span></td>' +
+          '<td><strong>' + C.esc(it.client) + '</strong></td>' +
+          '<td style="text-align:right;">' + fmtNum(amt) + '원</td>' +
+          '<td>' + C.esc(it.due) + '</td>' +
+          '<td>' + C.esc(it.memo || '-') + '</td>' +
+          '<td><button type="button" class="rcv-del-btn" data-idx="' + idx + '" style="color:#ef4444;background:none;border:none;cursor:pointer;">삭제</button></td>' +
+          '</tr>';
+
+        selOpts += '<option value="' + idx + '">' + C.esc(it.client) + ' (' + fmtNum(amt) + '원, 만기: ' + C.esc(it.due) + ')</option>';
+      });
+    }
+    html += '</tbody></table>';
+    $('rcv-list-box').innerHTML = html;
+    $('rcv-select-client').innerHTML = selOpts;
+
+    $('rcv-sum-total').innerText = fmtNum(totalAmt) + '원';
+    $('rcv-sum-due').innerText = dueCount + '건 (' + fmtNum(dueAmt) + '원)';
+    $('rcv-sum-overdue').innerText = overdueCount + '건 (' + fmtNum(overdueAmt) + '원)';
+
+    document.querySelectorAll('.rcv-del-btn').forEach(function(btn){
+      btn.onclick = function(){
+        var i = parseInt(btn.getAttribute('data-idx'), 10);
+        items.splice(i, 1);
+        save();
+        render();
+      };
+    });
+  }
+
+  $('rcv-add-btn').onclick = function(){
+    var client = $('rcv-client').value.trim();
+    var amount = $('rcv-amount').value.trim();
+    var date = $('rcv-date').value;
+    var due = $('rcv-due').value;
+    var memo = $('rcv-memo').value.trim();
+
+    if(!client){
+      alert('거래처명을 입력해 주세요.');
+      return;
+    }
+    if(!C.n(amount)){
+      alert('올바른 미수 금액을 입력해 주세요.');
+      return;
+    }
+    items.push({ client: client, amount: amount, date: date, due: due, memo: memo });
+    save();
+    render();
+    $('rcv-client').value = '';
+    $('rcv-amount').value = '';
+    $('rcv-memo').value = '';
+  };
+
+  $('rcv-demo-btn').onclick = function(){
+    items = [
+      { client: '(주)하늘유통', amount: '3,500,000', date: todayStr, due: todayStr, memo: '11월 물품 대금' },
+      { client: '미래상사', amount: '1,200,000', date: '2026-11-15', due: '2026-12-01', memo: '소프트웨어 용역 대금' },
+      { client: '태양산업', amount: '5,000,000', date: '2026-12-01', due: new Date(Date.now() + 5*86400000).toISOString().split('T')[0], memo: '원자재 공급 대금' }
+    ];
+    save();
+    render();
+  };
+
+  $('rcv-csv-btn').onclick = function(){
+    if(items.length === 0){ alert('내보낼 미수금 데이터가 없습니다.'); return; }
+    var csv = '거래처,미수금액(원),발생일,입금예정일,적요\r\n' + items.map(function(r){
+      return [r.client, C.n(r.amount), r.date, r.due, '"' + (r.memo||'').replace(/"/g, '""') + '"'].join(',');
+    }).join('\r\n');
+    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    var u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = 'receivables_list.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u);
+  };
+
+  function updateMsg(){
+    var idx = $('rcv-select-client').value;
+    if(idx === ''){
+      $('rcv-msg-txt').value = '';
+      return;
+    }
+    var item = items[parseInt(idx, 10)];
+    var tone = $('rcv-tone').value;
+    var amtStr = fmtNum(C.n(item.amount)) + '원';
+    var msg = '';
+    if(tone === 'gentle'){
+      msg = '안녕하세요 ' + item.client + '님, 도구박스입니다.\n' + item.due + ' 자로 예정된 미수금(' + amtStr + ') 입금 일정 안내드립니다.\n바쁘시겠지만 확인 부탁드립니다. 감사합니다.';
+    } else if(tone === 'formal'){
+      msg = '[대금 입금 요청 안내]\n수신: ' + item.client + '\n귀사의 일일 번창을 기원합니다.\n약정된 대금(' + amtStr + ', 예정일: ' + item.due + ')의 입금을 요청드리오니 지정된 계좌로 입금해 주시기 바랍니다.';
+    } else {
+      msg = '[미납 대금 결제 독촉 안내]\n수신: ' + item.client + '\n당사 청구 대금(' + amtStr + ', 만기일: ' + item.due + ')이 연체 중입니다.\n원활한 거래 유지를 위해 조속한 입금 처리 부탁드립니다.';
+    }
+    $('rcv-msg-txt').value = msg;
+  }
+
+  $('rcv-select-client').onchange = updateMsg;
+  $('rcv-tone').onchange = updateMsg;
+  $('rcv-copy-msg').onclick = function(){
+    var txt = $('rcv-msg-txt').value;
+    if(!txt){ alert('선택된 안내 문구가 없습니다.'); return; }
+    navigator.clipboard.writeText(txt).then(function(){
+      alert('문구가 클립보드에 복사되었습니다.');
+    });
+  };
+
+  render();
+})();
+</script>
