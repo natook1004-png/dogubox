@@ -2864,6 +2864,58 @@
 "기타"
 ]
 },
+"386": {
+"files": 6,
+"merged": "2026-12-15",
+"n": 386,
+"new": [
+"/inventory-reorder/"
+],
+"owner": "gemini",
+"pages": [
+"/inventory-reorder/",
+"/loan-interest/"
+],
+"title": "발주서 자동 생성 및 재고 발주 관리 도구 추가",
+"types": [
+"장부",
+"새 도구"
+]
+},
+"387": {
+"files": 5,
+"merged": "2026-12-15",
+"n": 387,
+"new": [
+"/unit-options/"
+],
+"owner": "gemini",
+"pages": [
+"/loan-interest/",
+"/unit-options/"
+],
+"title": "feat(calculator): 상품 맞춤형 단위·옵션 정의 및 판매·재고 계산기 추가",
+"types": [
+"계산기"
+]
+},
+"388": {
+"files": 6,
+"merged": "2026-12-15",
+"n": 388,
+"new": [
+"/email-notifier/"
+],
+"owner": "gemini",
+"pages": [
+"/email-notifier/",
+"/loan-interest/"
+],
+"title": "ERP 이벤트 기반 이메일 알림 설정 및 SMTP 연동 도구 구현",
+"types": [
+"장부"
+]
+},
 "39": {
 "files": 4,
 "merged": "2026-11-06",
