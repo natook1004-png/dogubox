@@ -91,6 +91,9 @@ service = "younghak-ai"
 
 [vars]
 BLOGGER_WRITER = "1"
+# 2026-12-16 사장님 "블로그 중지": 예약(크론) 블로그 글 생성·예약 공개·Blogger 초안을 모두 멈춘다. 다시 켜려면 "0".
+# 사이트·도구·검색 제출(IndexNow)·관리 화면의 수동 실행은 그대로.
+BLOG_CRON_PAUSED = "1"
 # Cloudflare AI Gateway "dogubox": Gemini 호출 기록(요청·오류·토큰). 끄려면 AI_GATEWAY_ID를 ""로. 계정 ID는 비밀값이 아님.
 CF_ACCOUNT_ID = "eea7d1053f4b9e486bf0502dbe8e7c03"
 AI_GATEWAY_ID = "dogubox"
