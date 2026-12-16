@@ -1480,8 +1480,8 @@
 },
 "2026-12-15": {
 "/": [
-15,
-13
+19,
+17
 ],
 "/dojang/": [
 2,
@@ -1497,6 +1497,10 @@
 ],
 "/parttime-severance/": [
 9,
+1
+],
+"/resignation-letter/": [
+1,
 1
 ],
 "/stamp-transparent/": [

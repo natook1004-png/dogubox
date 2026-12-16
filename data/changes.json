@@ -2930,6 +2930,18 @@
 "장부"
 ]
 },
+"391": {
+"files": 2,
+"merged": "2026-12-16",
+"n": 391,
+"new": [],
+"owner": "claude",
+"pages": [],
+"title": "블로그 예약 실행 멈춤 (BLOG_CRON_PAUSED)",
+"types": [
+"블로그"
+]
+},
 "4": {
 "files": 3,
 "merged": "2026-10-26",
