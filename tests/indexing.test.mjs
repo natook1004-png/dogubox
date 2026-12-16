@@ -4,7 +4,7 @@ import {
   INDEXNOW_ENDPOINT, INDEXNOW_NAVER, AI_BOTS, indexnowKey, indexnowKeyInfo, indexnowKeyBody, indexnowDedupe, indexnowDiff,
   indexnowBatches, indexnowPost, indexnowRecord, indexnowShouldSend, indexnowExpandLocales,
   indexnowPlan, indexnowNormalizeState, indexnowRemember,
-  sitemapIncludeStatic, sitemapUrlset, sitemapDocument, parseSitemapXml, robotsTxt, xmlEsc, pickLastmod,
+  sitemapIncludeStatic, sitemapUrlset, sitemapDocument, parseSitemapXml, robotsTxt, xmlEsc, pickLastmod, SITEMAP_THIN_PATHS, BLOG_CANONICAL,
 } from '../src/seo/indexnow.mjs';
 
 const KEY = '0123456789abcdef0123456789abcdef';
@@ -187,7 +187,9 @@ test('사이트맵은 관리·데모·noindex 를 빼고 hreflang 을 이스케�
   const parsed = parseSitemapXml(xml);
   assert.equal(parsed[0].url, 'https://dogubox.kr/a&b/');
   assert.equal(parsed[0].lastmod, '2026-01-02');
-  assert.equal(pickLastmod('2026-01-01', '2026-03-03', '2020-01-01'), '2026-03-03');
+  assert.equal(pickLastmod('2026-01-01', '2026-03-03', '2020-01-01'), '2026-01-01');
+  assert.equal(pickLastmod('', '2026-03-03', '2020-01-01'), '2026-03-03');
+  assert.equal(pickLastmod('', '', ''), '');
   assert.equal(pickLastmod('2026-08-01', '2026-03-03', ''), '2026-08-01');
 });
 
@@ -201,4 +203,15 @@ test('robots.txt 는 AI 봇을 허용하고 관리·API 를 막으며 사이트�
   assert.match(txt, /Sitemap: https:\/\/dogubox\.kr\/sitemap\.xml/);
   for (const bot of AI_BOTS) assert.match(txt, new RegExp('User-agent: ' + bot));
   assert.match(txt, /DaumWebMasterTool:/);
+});
+
+test('얇은 ERP 위성 페이지는 사이트맵에서 빠지고 중복 블로그는 대표 글을 가리킨다', () => {
+  for (const path of SITEMAP_THIN_PATHS) assert.equal(sitemapIncludeStatic(path, '<html>'), false);
+  assert.equal(sitemapIncludeStatic('/severance-pay/', '<html>'), true);
+  assert.equal(Object.keys(BLOG_CANONICAL).length, 3);
+  for (const [from, to] of Object.entries(BLOG_CANONICAL)) {
+    assert.match(from, /^\/blog\/[a-z0-9-]+\/$/);
+    assert.match(to, /^\/blog\/[a-z0-9-]+\/$/);
+    assert.notEqual(from, to);
+  }
 });

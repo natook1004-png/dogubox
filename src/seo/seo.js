@@ -56,10 +56,23 @@ async function seoDaily(env, opts = {}) {
   const today = seoKST(), row = {date: today, at: new Date().toISOString()};
   // 1) 바뀐 페이지
   const map = await bJSON(env, 'seo_pages', {}), first = !Object.keys(map).length, changed = [];
+  // 오염된 기준선 복구: 절반 넘는 페이지 날짜가 같은 날이면 전역 변경으로 찍힌 것으로 보고 날짜만 비운다(lastmod 생략이 거짓 오늘보다 낫다).
+  const dateCounts = {};
+  for (const v of Object.values(map)) if (v && v[1]) dateCounts[v[1]] = (dateCounts[v[1]] || 0) + 1;
+  const poisoned = Object.entries(dateCounts).find(([, n]) => n > Math.max(10, Object.keys(map).length / 2));
+  if (poisoned) { for (const k of Object.keys(map)) if (map[k][1] === poisoned[0]) map[k] = [map[k][0], '']; row.resetLastmod = poisoned[1]; }
+  const rawChanged = [];
   for (const [k, h] of Object.entries(PAGE_HASH)) {
-    if (!map[k]) { map[k] = [h, today]; if (!first) changed.push(k); }
-    else if (map[k][0] !== h) { map[k] = [h, today]; changed.push(k); }
+    if (!map[k]) { map[k] = [h, first ? '' : today]; if (!first) rawChanged.push(k); }
+    else if (map[k][0] !== h) rawChanged.push(k);
   }
+  // 전역 템플릿·자산 변경이면 거의 모든 페이지 해시가 바뀐다. 이때 전 페이지 lastmod를 오늘로 올리지 않고 해시만 갱신한다.
+  const globalChange = !first && rawChanged.length > Math.max(10, Object.keys(PAGE_HASH).length * 0.3);
+  for (const k of rawChanged) {
+    if (globalChange) map[k] = [PAGE_HASH[k], (map[k] && map[k][1]) || ''];
+    else { map[k] = [PAGE_HASH[k], today]; changed.push(k); }
+  }
+  if (globalChange) row.globalChange = rawChanged.length;
   for (const k of Object.keys(map)) if (!PAGE_HASH[k]) delete map[k];
   await bPut(env, 'seo_pages', map);
   row.pages = Object.keys(PAGE_HASH).length; row.changed = changed.length; row.changedList = changed.slice(0, 12); row.first = first;

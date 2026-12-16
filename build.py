@@ -671,6 +671,9 @@ LLMS_TXT, LLMS_FULL = _llms_mod.build_llms(site, tools, LANGS, ORIGIN)
 (dist / 'llms-full.txt').write_text(LLMS_FULL, encoding='utf-8')
 
 def _git_dates():
+    # 얕은 복제(배포 빌드)에서는 모든 파일이 최신 커밋 날짜로 보여 전 페이지 lastmod가 오늘로 오염된다. 그 경우 날짜를 비운다(사이트맵에서 lastmod 생략).
+    if (ROOT / '.git' / 'shallow').exists():
+        return {}
     try:
         out = subprocess.check_output(['git', 'log', '--pretty=format:%cs', '--name-only'], cwd=ROOT, text=True, stderr=subprocess.DEVNULL)
     except Exception:
@@ -714,8 +717,8 @@ for _path in pages:
         _rels = ['src/realtime/youtube.body.html']
     else:
         _rels = ['tools.json', 'seo.json']
-    PAGE_LASTMOD[_path] = gdate(*_rels) or site.get('lastmod') or ''
-PAGE_LASTMOD['/qna/'] = gdate('src/qna/qna.js') or site.get('lastmod') or ''
+    PAGE_LASTMOD[_path] = gdate(*_rels) or ''
+PAGE_LASTMOD['/qna/'] = gdate('src/qna/qna.js') or ''
 SITEMAP_ALT = {}
 for _ko in L10N_PATHS:
     _alts = [['ko', ORIGIN + _ko]]

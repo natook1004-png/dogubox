@@ -500,6 +500,7 @@ function blogIndexEntries(o, bp) {
   for (const c of cats) out.push({loc: o + '/blog/c/' + BLOG_CAT_SLUG[c] + '/', lastmod: day(bp.find(x => x.cat === c))});
   for (const x of bp) {
     if (!x.slug || !/^[a-z0-9-]{3,90}$/.test(x.slug)) continue;
+    if (typeof BLOG_CANONICAL !== 'undefined' && BLOG_CANONICAL['/blog/' + x.slug + '/']) continue;
     out.push({loc: o + '/blog/' + x.slug + '/', lastmod: day(x)});
   }
   return out;
@@ -514,7 +515,7 @@ async function collectIndexEntries(env) {
     if (!sitemapIncludeStatic(k, PAGES[k], codes)) continue;
     const loc = o + (k === '/' ? '/' : k);
     const ko = sitemapKoPath(k, codes);
-    entries.push({loc, lastmod: pickLastmod(PAGE_LASTMOD && PAGE_LASTMOD[k], kv && kv[k] && kv[k][1], typeof LASTMOD !== 'undefined' ? LASTMOD : ''), alternates: (typeof SITEMAP_ALT !== 'undefined' && SITEMAP_ALT && SITEMAP_ALT[ko]) || []});
+    entries.push({loc, lastmod: pickLastmod(PAGE_LASTMOD && PAGE_LASTMOD[k], kv && kv[k] && kv[k][1], ''), alternates: (typeof SITEMAP_ALT !== 'undefined' && SITEMAP_ALT && SITEMAP_ALT[ko]) || []});
   }
   let bp = [];
   try { bp = await blogPublicIndex(env || {}); } catch (e) { bp = []; }
@@ -522,7 +523,7 @@ async function collectIndexEntries(env) {
   try {
     for (const e of await qnaIndexEntries(env || {}, o)) {
       let lm = e.lastmod || '';
-      if (!lm && e.loc === o + '/qna/') lm = pickLastmod(PAGE_LASTMOD && PAGE_LASTMOD['/qna/'], '', typeof LASTMOD !== 'undefined' ? LASTMOD : '');
+      if (!lm && e.loc === o + '/qna/') lm = pickLastmod(PAGE_LASTMOD && PAGE_LASTMOD['/qna/'], '', '');
       entries.push({loc: e.loc, lastmod: lm, alternates: []});
     }
   } catch (e) {}
@@ -671,9 +672,11 @@ function bFig(ph, cap, hero) {
 
 /* ---------- 공개 화면 ---------- */
 function bShell(o, path, title, desc, body, noindex, ogImg) {
+  const canonPath = (typeof BLOG_CANONICAL !== 'undefined' && BLOG_CANONICAL[path]) || path;
+  if (canonPath !== path) body = '<p style="max-width:760px;margin:12px auto;padding:10px 14px;background:#f6f8fc;border-radius:10px">이 주제의 최신 글은 <a href="' + bEsc(canonPath) + '">대표 글</a>에서 이어집니다.</p>' + body;
   let h = BLOG_SHELL.replace(/@@T@@/g, bEsc(title)).replace(/@@D@@/g, bEsc(desc)).replace('@@B@@', () => body);
   h = h.replace(/<link rel="canonical" href="[^"]*">/g, '').replace(/<meta property="og:url" content="[^"]*">/g, '');
-  h = h.replace('</title>', '</title>\n<link rel="canonical" href="' + bEsc(o + path) + '"><meta property="og:url" content="' + bEsc(o + path) + '">' +
+  h = h.replace('</title>', '</title>\n<link rel="canonical" href="' + bEsc(o + canonPath) + '"><meta property="og:url" content="' + bEsc(o + canonPath) + '">' +
     '<link rel="alternate" type="application/rss+xml" title="도구박스 블로그" href="' + bEsc(o) + '/blog/feed.xml">' + (noindex ? '<meta name="robots" content="noindex,nofollow">' : ''));
   if (ogImg) h = h.replace(/(<meta property="og:image" content=")[^"]*(")/, (m, a, b) => a + bEsc(ogImg) + b).replace(/<meta property="og:image:height" content="\d+">/, '<meta property="og:image:height" content="627">');
   return h;
