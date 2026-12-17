@@ -2942,6 +2942,23 @@
 "블로그"
 ]
 },
+"392": {
+"files": 6,
+"merged": "2026-12-17",
+"n": 392,
+"new": [],
+"owner": "claude",
+"pages": [
+"*",
+"/blog/"
+],
+"title": "fix(seo): 사이트맵 lastmod 오염 방지·얇은 페이지 제외·중복 블로그 canonical",
+"types": [
+"블로그",
+"SEO",
+"수정"
+]
+},
 "4": {
 "files": 3,
 "merged": "2026-10-26",
