@@ -172,12 +172,22 @@ export async function indexnowPost(fetchImpl, opts) {
   }
 }
 
+// 사용법·FAQ 없이 입력 폼만 있는 ERP 위성·mock 페이지: 채워지기 전까지 사이트맵에서 제외(페이지는 그대로 둠)
+export const SITEMAP_THIN_PATHS = ['/slack-webhook/', '/crm-erp-sync/', '/schema-validator/'];
+// 중복 블로그 주제: 옛 글 -> 대표 글(더 길고 최근 글). 옛 글은 삭제하지 않고 canonical·내부 링크로 대표 글을 가리키며 사이트맵에서만 뺀다.
+export const BLOG_CANONICAL = {
+  '/blog/labor-contract-2027-guide/': '/blog/labor-contract-2027-guide-457/',
+  '/blog/write-incident-report-guide/': '/blog/write-incident-report-guide-0af/',
+  '/blog/merge-resident-registration-pdf/': '/blog/merge-resident-registration-pdf-975/',
+};
+
 export function sitemapIncludeStatic(path, html, langCodes) {
   if (!path || typeof path !== 'string') return false;
   if (path.includes('?') || path.includes('#')) return false;
   if (/demo/i.test(path)) return false;
   if (path.startsWith('/admin') || path.startsWith('/api') || path.startsWith('/auth')) return false;
   if (path.startsWith('/blog/draft') || path.startsWith('/blog/_review')) return false;
+  if (SITEMAP_THIN_PATHS.indexOf(path) >= 0) return false;
   const codes = langCodes || SITEMAP_LANG_PREFIXES;
   const first = path.split('/').filter(Boolean)[0] || '';
   if (codes.indexOf(first) >= 0) return false;
@@ -268,7 +278,7 @@ export function pickLastmod(gitDate, kvDate, fallback) {
   const a = String(gitDate || '').slice(0, 10);
   const b = String(kvDate || '').slice(0, 10);
   const f = String(fallback || '').slice(0, 10);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(a) && /^\d{4}-\d{2}-\d{2}$/.test(b)) return a > b ? a : b;
+  // git 실제 변경일이 있으면 그것을 쓴다. KV 날짜는 전역 템플릿 변경 때 전 페이지가 오늘로 오염될 수 있어 git이 없을 때만 쓴다.
   if (/^\d{4}-\d{2}-\d{2}$/.test(a)) return a;
   if (/^\d{4}-\d{2}-\d{2}$/.test(b)) return b;
   return /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : '';
