@@ -5474,7 +5474,13 @@
 },
 {
 "basis": "CF",
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -5490,7 +5496,13 @@
 "site": 0.0
 },
 "early": "나빠짐",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": -0.765,
+"sample": 0.0,
+"site": 3.25
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -5541,7 +5553,13 @@
 },
 {
 "basis": "CF",
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -5557,7 +5575,13 @@
 "site": 0.0
 },
 "early": "미측정(표본 적음)",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": -0.765,
+"sample": 0.0,
+"site": 3.25
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -8108,7 +8132,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -8118,7 +8148,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "merged": "2026-12-13",
 "new": true,
 "page": "/branch-ledger/",
@@ -8157,7 +8193,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -8167,7 +8209,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "merged": "2026-12-13",
 "new": true,
 "page": "/crm-erp-sync/",
@@ -8207,7 +8255,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -8217,7 +8271,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "merged": "2026-12-13",
 "new": true,
 "page": "/keyword-extractor/",
@@ -8256,7 +8316,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -8266,7 +8332,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "merged": "2026-12-13",
 "new": false,
 "page": "/loan-interest/",
@@ -8305,7 +8377,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -8315,7 +8393,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "merged": "2026-12-13",
 "new": true,
 "page": "/schema-validator/",
@@ -8354,7 +8438,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"clk7": null,
+"clk7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "early": "미측정(표본 적음)",
 "imp28": null,
 "imp3": {
@@ -8364,7 +8454,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"imp7": null,
+"imp7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "merged": "2026-12-13",
 "new": true,
 "page": "/slack-webhook/",
@@ -8969,7 +9065,7 @@
 "types": [
 "장부"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -8978,7 +9074,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.232,
+"sample": 0.0,
+"site": -0.188
+}
 },
 {
 "basis": "CF",
@@ -9013,7 +9115,7 @@
 "새 도구",
 "장부"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -9022,7 +9124,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.232,
+"sample": 0.0,
+"site": -0.188
+}
 },
 {
 "basis": "CF",
@@ -9060,7 +9168,7 @@
 "새 도구",
 "장부"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -9069,7 +9177,13 @@
 "sample": 0.0,
 "site": 0.0
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.232,
+"sample": 0.0,
+"site": -0.188
+}
 },
 {
 "basis": "CF",
@@ -9103,7 +9217,7 @@
 "types": [
 "계산기"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -9112,16 +9226,34 @@
 "sample": 0.0,
 "site": 0.0
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": 0.232,
+"sample": 0.0,
+"site": -0.188
+}
 },
 {
 "basis": "CF",
 "clk28": null,
-"clk3": null,
+"clk3": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk7": null,
 "early": "미측정(표본 적음)",
 "imp28": null,
-"imp3": null,
+"imp3": {
+"after": 0.0,
+"before": 0,
+"lift": 4.0,
+"sample": 0.0,
+"site": -0.8
+},
 "imp7": null,
 "merged": "2026-12-17",
 "new": false,
