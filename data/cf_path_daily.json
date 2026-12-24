@@ -1721,5 +1721,47 @@
 1,
 0
 ]
+},
+"2026-12-23": {
+"/": [
+11,
+11
+],
+"/blog/pdf-page-number-exclude-cover/": [
+1,
+1
+],
+"/business-nameplate/": [
+1,
+1
+],
+"/dojang/": [
+1,
+0
+],
+"/image-crop/": [
+2,
+2
+],
+"/pdf-watermark/": [
+1,
+0
+],
+"/realtime/youtube/": [
+1,
+1
+],
+"/remove-background-color/": [
+2,
+2
+],
+"/stamp-transparent/": [
+3,
+3
+],
+"/tools/": [
+1,
+0
+]
 }
 }
