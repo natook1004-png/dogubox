@@ -25,6 +25,9 @@ const ROUTER = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (ALIAS.includes(url.hostname)) return Response.redirect('https://' + PRIMARY + url.pathname + url.search, 301);
+    // http 주소가 따로 200으로 열려 검색엔진이 같은 쪽을 두 벌로 읽었다(2026-12-25). 운영 주소의 http만 같은 경로·쿼리의 https로 넘긴다.
+    // 이미 https로 온 방문(x-forwarded-proto)은 넘기지 않아 되돌이가 없고, 인증서 확인 경로와 미리보기 주소는 건드리지 않는다. GET·HEAD가 아니면 본문을 지키는 308.
+    if (url.protocol === 'http:' && url.hostname === PRIMARY && request.headers.get('x-forwarded-proto') !== 'https' && !url.pathname.startsWith('/.well-known/')) return Response.redirect('https://' + PRIMARY + url.pathname + url.search, request.method === 'GET' || request.method === 'HEAD' ? 301 : 308);
     const o = url.origin, p = url.pathname;
     if (p === '/admin/ai' || p.startsWith('/admin/ai/')) return handleInternalAi(request, env || {}, url);
     if (p === '/api/admin/ai' || p.startsWith('/api/admin/ai/')) return handleInternalAi(request, env || {}, url);
