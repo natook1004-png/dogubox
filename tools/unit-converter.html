@@ -11,7 +11,8 @@
 <label><input type="radio" name="uc-c" value="temp">온도</label>
 </div></div>
 <div class="cx-f"><label for="uc-v">입력 값</label><div class="cx-u"><input type="number" id="uc-v" value="1" step="any" inputmode="decimal"></div></div>
-<div class="cx-f"><label for="uc-u1">기준 단위</label><div class="cx-u"><select id="uc-u1"></select></div></div>
+<div class="cx-f"><label for="uc-u1">기준 단위</label><select id="uc-u1"></select></div>
+<div class="cx-f"><label for="uc-u2">바꿀 단위</label><select id="uc-u2"></select></div>
 </div></div>
 <div class="cx-res" id="uc-o" aria-live="polite"></div>
 <div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
@@ -21,56 +22,44 @@
 <script>
 (function(){
 var C=window.DGC,$=C.$;
+// r = 기준 단위(m, ㎡, kg, L) 하나에 대한 값. 인치·파운드·갤런은 국제 정의값, 평·돈·근은 국가기술표준원 환산값
 var UNITS={
-  length:{name:'길이',units:{cm:{n:'센티미터 (cm)',r:0.01},m:{n:'미터 (m)',r:1},km:{n:'킬로미터 (km)',r:1000},in:{n:'인치 (in)',r:0.0254},ft:{n:'피트 (ft)',r:0.3048},yd:{n:'야드 (yd)',r:0.9144}}},
-  area:{name:'넓이',units:{m2:{n:'제곱미터 (㎡)',r:1},pyeong:{n:'평',r:3.305785},ha:{n:'헥타르 (ha)',r:10000},ft2:{n:'제곱피트 (ft²)',r:0.092903}}},
-  mass:{name:'무게',units:{g:{n:'그램 (g)',r:0.001},kg:{n:'킬로그램 (kg)',r:1},lb:{n:'파운드 (lb)',r:0.453592},oz:{n:'온스 (oz)',r:0.0283495}}},
-  volume:{name:'부피',units:{ml:{n:'밀리리터 (mL)',r:0.001},l:{n:'리터 (L)',r:1},m3:{n:'세제곱미터 (㎥)',r:1000},gal:{n:'갤런 (gal)',r:3.78541}}},
-  temp:{name:'온도',units:{c:{n:'섭씨 (℃)'},f:{n:'화씨 (℉)'},k:{n:'켈빈 (K)'}}}
+  length:{pair:['in','cm'],units:{mm:{n:'밀리미터 (mm)',r:0.001},cm:{n:'센티미터 (cm)',r:0.01},m:{n:'미터 (m)',r:1},km:{n:'킬로미터 (km)',r:1000},in:{n:'인치 (in)',r:0.0254},ft:{n:'피트 (ft)',r:0.3048},yd:{n:'야드 (yd)',r:0.9144},mi:{n:'마일 (mi)',r:1609.344}}},
+  area:{pair:['m2','py'],units:{m2:{n:'제곱미터 (㎡)',r:1,s:'㎡'},py:{n:'평',r:400/121,s:'평'},ha:{n:'헥타르 (ha)',r:10000},km2:{n:'제곱킬로미터 (㎢)',r:1e6,s:'㎢'},ft2:{n:'제곱피트 (ft²)',r:0.09290304,s:'ft²'},ac:{n:'에이커 (ac)',r:4046.8564224}}},
+  mass:{pair:['lb','kg'],units:{mg:{n:'밀리그램 (mg)',r:0.000001},g:{n:'그램 (g)',r:0.001},kg:{n:'킬로그램 (kg)',r:1},t:{n:'톤 (t)',r:1000},lb:{n:'파운드 (lb)',r:0.45359237},oz:{n:'온스 (oz)',r:0.028349523125},don:{n:'돈 (금)',r:0.00375,s:'돈'},geun:{n:'근 (고기 600g)',r:0.6,s:'근'}}},
+  volume:{pair:['gal','l'],units:{ml:{n:'밀리리터 (mL = cc)',r:0.001,s:'mL'},l:{n:'리터 (L)',r:1,s:'L'},m3:{n:'세제곱미터 (㎥)',r:1000,s:'㎥'},gal:{n:'미국 갤런 (gal)',r:3.785411784},floz:{n:'미국 액량 온스 (fl oz)',r:0.0295735295625,s:'fl oz'},cup:{n:'미국 컵 (cup)',r:0.2365882365}}},
+  temp:{pair:['f','c'],units:{c:{n:'섭씨 (℃)',s:'℃'},f:{n:'화씨 (℉)',s:'℉'},k:{n:'켈빈 (K)',s:'K'}}}
 };
-defunction convertTemp(v, f, t){
-  var baseC = f === 'c' ? v : f === 'f' ? (v - 32) * 5 / 9 : v - 273.15;
-  if(t === 'c') return baseC;
-  if(t === 'f') return baseC * 9 / 5 + 32;
-  if(t === 'k') return baseC + 273.15;
+function convertTemp(v, f, t){
+  var c = f === 'c' ? v : f === 'f' ? (v - 32) * 5 / 9 : v - 273.15;
+  return t === 'c' ? c : t === 'f' ? c * 9 / 5 + 32 : c + 273.15;
 }
-defunction updateUnits(){
-  var cat = document.querySelector('input[name="uc-c"]:checked').value;
-  var u1 = $('uc-u1');
-  if(!u1) return;
-  u1.innerHTML = '';
-  var keys = Object.keys(UNITS[cat].units);
-  keys.forEach(function(k){
-    var opt = document.createElement('option');
-    opt.value = k;
-    opt.textContent = UNITS[cat].units[k].n;
-    u1.appendChild(opt);
-  });
-  run();
+function convert(cat, v, f, t){ var g = UNITS[cat].units; return cat === 'temp' ? convertTemp(v, f, t) : v * g[f].r / g[t].r; }
+// 1 이상은 소수 넷째 자리까지, 1 미만은 유효숫자 여섯 자리까지
+function fmt(x){ if(x === 0) return '0'; var a = Math.abs(x); return a >= 1 ? (Math.round(x * 1e4) / 1e4).toLocaleString('ko-KR', {maximumFractionDigits: 4}) : a >= 1e-6 ? String(parseFloat(x.toFixed(Math.min(12, 5 - Math.floor(Math.log10(a)))))) : x.toExponential(4); }
+function sym(cat, k){ return UNITS[cat].units[k].s || k; }
+function cat(){ return document.querySelector('input[name="uc-c"]:checked').value; }
+function fill(){
+  var g = UNITS[cat()], opts = Object.keys(g.units).map(function(k){ return '<option value="' + k + '">' + g.units[k].n + '</option>'; }).join('');
+  ['uc-u1','uc-u2'].forEach(function(id, i){ $(id).innerHTML = opts; $(id).value = g.pair[i]; });
 }
-defunction run(){
-  var val = parseFloat($('uc-v').value);
-  var box = $('uc-o');
-  if(isNaN(val)){ box.innerHTML = C.note('숫자를 입력해 주세요.', 'bad'); return; }
-  var cat = document.querySelector('input[name="uc-c"]:checked').value;
-  var fromKey = $('uc-u1').value;
-  var uGroup = UNITS[cat].units;
-  if(!uGroup[fromKey]) return;
-  var rows = [];
-  Object.keys(uGroup).forEach(function(k){
-    var res;
-    if(cat === 'temp'){ res = convertTemp(val, fromKey, k); }
-    else { res = (val * uGroup[fromKey].r) / uGroup[k].r; }
-    var formatted = Number.isInteger(res) ? res.toString() : parseFloat(res.toFixed(6)).toString();
-    rows.push([uGroup[k].n, formatted + ' ' + k, k === fromKey]);
-  });
-  var mainRow = rows.find(function(r){ return r[2]; }) || rows[0];
-  var h = '<div class="cx-bigs">' + C.big('변환 결과', mainRow[1], uGroup[fromKey].n + ' ' + val) + '</div>';
-  h += C.table(rows.map(function(r){ return [r[0], r[1], r[2]]; }));
-  box.innerHTML = h;
+function run(){
+  var c = cat(), v = parseFloat($('uc-v').value), f = $('uc-u1').value, t = $('uc-u2').value, g = UNITS[c].units, box = $('uc-o');
+  if(isNaN(v)){ box.innerHTML = C.note('숫자를 입력해 주세요.', 'bad'); return; }
+  if(c === 'temp' && convertTemp(v, f, 'k') < -1e-9){ box.innerHTML = C.note('절대영도(−273.15℃)보다 낮은 온도는 없습니다.', 'bad'); return; }
+  box.innerHTML = C.big(fmt(v) + ' ' + sym(c, f) + ' =', fmt(convert(c, v, f, t)) + ' ' + sym(c, t)) +
+    C.table(Object.keys(g).filter(function(k){ return k !== f; }).map(function(k){ return [g[k].n, fmt(convert(c, v, f, k)) + ' ' + sym(c, k), k === t]; }));
+  C.copyBtn('uc-o');
 }
-$('uc-cat').addEventListener('change', updateUnits);
-C.bindHash(['uc-v', 'uc-u1'], run);
-updateUnits();
+function save(){ try { history.replaceState(null, '', '#' + new URLSearchParams({c: cat(), v: $('uc-v').value, f: $('uc-u1').value, t: $('uc-u2').value}).toString()); } catch(e) { /* 무시 */ } }
+try { // 주소(#)에 담긴 값으로 다시 열기
+  var q = new URLSearchParams(location.hash.slice(1)), r0 = document.querySelector('input[name="uc-c"][value="' + String(q.get('c') || '').replace(/[^a-z]/g, '') + '"]');
+  if(r0) r0.checked = true;
+  fill();
+  if(r0){ if(q.get('v')) $('uc-v').value = q.get('v'); if(UNITS[cat()].units[q.get('f')]) $('uc-u1').value = q.get('f'); if(UNITS[cat()].units[q.get('t')]) $('uc-u2').value = q.get('t'); }
+} catch(e) { fill(); }
+$('uc-cat').addEventListener('change', function(){ fill(); run(); save(); });
+['uc-v','uc-u1','uc-u2'].forEach(function(id){ $(id).addEventListener('input', function(){ run(); save(); }); $(id).addEventListener('change', function(){ run(); save(); }); });
+run();
 })();
 </script>

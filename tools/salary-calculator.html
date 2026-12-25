@@ -7,6 +7,10 @@
       <label><input type="radio" name="sal-mode" id="sal-m-year" checked>연봉 기준</label>
       <label><input type="radio" name="sal-mode" id="sal-m-month">월급 기준</label>
     </div>
+    <div class="cx-seg" style="margin-top:8px" role="group" aria-label="적용 요율">
+      <label><input type="radio" name="sal-yr" id="sal-y26">2026년 요율</label>
+      <label><input type="radio" name="sal-yr" id="sal-y27" checked>2027년 요율</label>
+    </div>
     <div class="cx-grid" style="margin-top:10px">
       <div class="cx-f">
         <label for="sal-amt" id="sal-amt-l">세전 연봉</label>
@@ -23,7 +27,19 @@
           <option value="2">2명</option>
           <option value="3">3명</option>
           <option value="4">4명</option>
-          <option value="5">5명 이상</option>
+          <option value="5">5명</option>
+          <option value="6">6명</option>
+          <option value="7">7명</option>
+        </select>
+      </div>
+      <div class="cx-f">
+        <label for="sal-kid">그중 8~20세 자녀 수</label>
+        <select id="sal-kid">
+          <option value="0" selected>없음</option>
+          <option value="1">1명</option>
+          <option value="2">2명</option>
+          <option value="3">3명</option>
+          <option value="4">4명</option>
         </select>
       </div>
       <div class="cx-f">
@@ -36,101 +52,41 @@
     </div>
   </div>
 
-  <div class="cx-card cx-res" id="sal-out">
-    <div class="cx-big">
-      <span>월 예상 실수령액</span>
-      <strong id="sal-net-m">-</strong>
-    </div>
-    <div class="cx-kv"><span>연 예상 실수령액</span><b id="sal-net-y">-</b></div>
-    <div class="cx-kv"><span>월 세전 급여 (과세 기준)</span><b id="sal-gross-m">-</b></div>
-    <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0">
-    <div class="cx-kv"><span>국민연금 (4.5%)</span><b id="sal-np">-</b></div>
-    <div class="cx-kv"><span>건강보험 (3.545%)</span><b id="sal-hi">-</b></div>
-    <div class="cx-kv"><span>장기요양보험 (건강보험의 12.95%)</span><b id="sal-ltc">-</b></div>
-    <div class="cx-kv"><span>고용보험 (0.9%)</span><b id="sal-ei">-</b></div>
-    <div class="cx-kv"><span>근로소득세 (간이세액 기준)</span><b id="sal-it">-</b></div>
-    <div class="cx-kv"><span>지방소득세 (소득세의 10%)</span><b id="sal-lt">-</b></div>
-    <div class="cx-kv" style="font-weight:700;color:#0f172a"><span>월 총 공제액 합계</span><b id="sal-ded">-</b></div>
-  </div>
+  <div class="cx-res" id="sal-out" aria-live="polite"></div>
 
   <div class="cx-card">
     <h2>안내 및 활용 팁</h2>
     <ul class="cx-list">
-      <li>4대보험 및 근로소득 간이세액표를 바탕으로 계산한 <strong>예상 실수령액</strong>이며, 실제 급여명세서는 회사의 비과세 항목·두루누리 지원·연말정산 조정에 따라 소폭 차이가 날 수 있습니다.</li>
+      <li>4대보험 요율과 근로소득 간이세액표로 계산한 <strong>예상 실수령액</strong>입니다. 실제 급여명세서는 비과세 항목·두루누리 지원·보험료 정산에 따라 차이가 날 수 있습니다.</li>
       <li>프리랜서 3.3% 정산은 <a href="/tax-33/">3.3% 계산기</a>, 퇴직 시 예상 금액은 <a href="/severance-pay/">퇴직금 계산기</a>에서 이어서 확인하세요.</li>
     </ul>
+    <p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 요율 확인일 2026년 12월 25일.</p>
   </div>
 </div>
 
 <script>
 (function () {
-  function num(id) {
-    var el = document.getElementById(id);
-    if (!el) return 0;
-    return Number(String(el.value || '').replace(/[^0-9]/g, '')) || 0;
+  var C = window.DGC, $ = C.$;
+  C.moneyInputs($('cx-sal'));
+  $(C.today() < '2027-01-01' ? 'sal-y26' : 'sal-y27').checked = true;
+  function pct(x) { return String(Math.round(x * 1e6) / 1e4) + '%'; }
+  function run() {
+    var isYear = $('sal-m-year').checked, y27 = $('sal-y27').checked, box = $('sal-out');
+    $('sal-amt-l').textContent = isYear ? '세전 연봉' : '세전 월급';
+    $('sal-sev').disabled = !isYear;
+    var raw = C.n($('sal-amt').value), div = isYear ? (Number($('sal-sev').value) || 12) : 1;
+    var o = { gross: raw / div, taxFree: C.n($('sal-taxfree').value), family: $('sal-fam').value, kids: $('sal-kid').value };
+    if (!o.gross) { box.innerHTML = C.note('세전 금액을 넣어 주세요.', 'bad'); return; }
+    var a = C.netPay(Object.assign({ month: '2026-12' }, o)), b = C.netPay(Object.assign({ month: '2027-01' }, o)), r = y27 ? b : a, gap = b.net - a.net;
+    var h = '<div class="cx-bigs">' + C.big('월 예상 실수령액', C.won(r.net), (y27 ? '2027년 1월' : '2026년 12월') + ' 요율') + C.big('연 예상 실수령액', C.won(r.net * 12), '월 실수령액 × 12') + '</div>';
+    h += C.table([['세전 월급', C.won(r.gross)], ['그중 비과세', C.won(r.taxFree)],
+      ['국민연금 (' + pct(r.rates.nps / 2) + ')', C.won(r.nps)], ['건강보험 (' + pct(r.rates.hi / 2) + ')', C.won(r.hi)],
+      ['장기요양보험 (건강보험료의 ' + (Math.round(r.rates.ltcOfHi * 1e4) / 100).toFixed(2) + '%)', C.won(r.ltc)], ['고용보험 (0.9%)', C.won(r.ei)],
+      ['근로소득세 (간이세액표)', C.won(r.tax)], ['지방소득세 (소득세의 10%)', C.won(r.local)], ['월 공제액 합계', C.won(r.deduction), 1]]);
+    h += C.note('같은 조건이면 2027년 1월 실수령액은 2026년 12월보다 월 ' + C.won(Math.abs(gap)) + (gap < 0 ? ' 적습니다.' : gap > 0 ? ' 많습니다.' : ' 차이로 같습니다.') + ' 국민연금 본인 부담이 4.75%에서 5.0%로, 장기요양보험료율이 소득의 0.9448%에서 0.9994%로 오르기 때문입니다.');
+    if (r.taxable > r.npsLimit[2]) h += C.note('국민연금은 월 659만원까지만 매깁니다(2026년 7월~2027년 6월 기준소득월액 상한).');
+    box.innerHTML = h; C.copyBtn('sal-out');
   }
-  function fmt(n) {
-    return Math.round(n).toLocaleString('ko-KR') + '원';
-  }
-  function approxMonthlyIncomeTax(annualTaxable, fam) {
-    if (annualTaxable <= 0) return 0;
-    var ded = 0;
-    if (annualTaxable <= 5000000) ded = annualTaxable * 0.7;
-    else if (annualTaxable <= 15000000) ded = 3500000 + (annualTaxable - 5000000) * 0.4;
-    else if (annualTaxable <= 45000000) ded = 7500000 + (annualTaxable - 15000000) * 0.15;
-    else if (annualTaxable <= 100000000) ded = 12000000 + (annualTaxable - 45000000) * 0.05;
-    else ded = 14750000 + (annualTaxable - 100000000) * 0.02;
-
-    var base = Math.max(0, annualTaxable - ded - fam * 1500000 - annualTaxable * 0.09);
-    var tax = 0;
-    if (base <= 14000000) tax = base * 0.06;
-    else if (base <= 50000000) tax = 840000 + (base - 14000000) * 0.15;
-    else if (base <= 88000000) tax = 6240000 + (base - 50000000) * 0.24;
-    else if (base <= 150000000) tax = 15360000 + (base - 88000000) * 0.35;
-    else tax = 37060000 + (base - 150000000) * 0.38;
-
-    var tc = tax <= 1300000 ? tax * 0.55 : 715000 + (tax - 1300000) * 0.30;
-    var cap = annualTaxable <= 33000000 ? 740000 : (annualTaxable <= 70000000 ? 660000 : 500000);
-    var annualTax = Math.max(0, tax - Math.min(tc, cap) - 130000);
-    return Math.floor((annualTax / 12) / 10) * 10;
-  }
-  function calc() {
-    var isYear = document.getElementById('sal-m-year').checked;
-    document.getElementById('sal-amt-l').textContent = isYear ? '세전 연봉' : '세전 월급';
-    var raw = num('sal-amt');
-    var div = Number(document.getElementById('sal-sev').value) || 12;
-    var grossM = isYear ? (raw / div) : raw;
-    var taxFree = Math.min(num('sal-taxfree'), grossM);
-    var taxableM = Math.max(0, grossM - taxFree);
-    var fam = Number(document.getElementById('sal-fam').value) || 1;
-
-    var npBase = Math.min(Math.max(taxableM, 390000), 6170000);
-    var np = taxableM > 0 ? Math.floor((npBase * 0.045) / 10) * 10 : 0;
-    var hi = Math.floor((taxableM * 0.03545) / 10) * 10;
-    var ltc = Math.floor((hi * 0.1295) / 10) * 10;
-    var ei = Math.floor((taxableM * 0.009) / 10) * 10;
-    var it = approxMonthlyIncomeTax(taxableM * 12, fam);
-    var lt = Math.floor((it * 0.1) / 10) * 10;
-
-    var ded = np + hi + ltc + ei + it + lt;
-    var netM = Math.max(0, grossM - ded);
-
-    document.getElementById('sal-net-m').textContent = fmt(netM);
-    document.getElementById('sal-net-y').textContent = fmt(netM * 12);
-    document.getElementById('sal-gross-m').textContent = fmt(grossM) + ' (과세 ' + fmt(taxableM) + ')';
-    document.getElementById('sal-np').textContent = fmt(np);
-    document.getElementById('sal-hi').textContent = fmt(hi);
-    document.getElementById('sal-ltc').textContent = fmt(ltc);
-    document.getElementById('sal-ei').textContent = fmt(ei);
-    document.getElementById('sal-it').textContent = fmt(it);
-    document.getElementById('sal-lt').textContent = fmt(lt);
-    document.getElementById('sal-ded').textContent = fmt(ded);
-  }
-  ['sal-amt', 'sal-taxfree', 'sal-fam', 'sal-sev', 'sal-m-year', 'sal-m-month'].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) el.addEventListener('input', calc);
-    if (el) el.addEventListener('change', calc);
-  });
-  calc();
+  C.bindHash(['sal-m-year', 'sal-m-month', 'sal-y26', 'sal-y27', 'sal-amt', 'sal-taxfree', 'sal-fam', 'sal-kid', 'sal-sev'], run);
 })();
 </script>
