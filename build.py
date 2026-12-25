@@ -29,6 +29,7 @@ ERP_ONLY = {'attend'}
 TOOLS_ALL = tools
 tools = [t for t in tools if t['slug'] not in ERP_ONLY]
 C = site['color']
+from build_google import hide_from_google  # 2026-12-25 구글에만 숨기는 쪽
 from build_runtime import WORKER_TPL, HOME_KX_JS  # 2026-12-11 큰 파일 규칙: 런타임 JS 템플릿은 build_runtime.py
 from build_templates import (  # 2026-12-09 100KB 이하 유지: 변하지 않는 HTML·CSS·SVG 상수는 build_templates.py
     FAV, LOGO_SVG, CSS_TMPL, TOOL_FOOT, NAV_CSS, SEARCH_CSS,
@@ -640,6 +641,9 @@ pages['/search/'] = page(f'전체 메뉴·사이트 검색 — 장부·업무 �
 for _p in list(pages):
     if '__SIDX__' in pages[_p]: pages[_p] = pages[_p].replace('__SIDX__', ASSET_VER['sindex.json'])
 
+# 구글에만 숨기는 쪽 표시(번역 안쪽·얇은 도구) — 목록과 이유는 build_google.py
+hide_from_google(pages, {c for c, *_rest in LANGS})
+
 # dist 미리보기
 dist = ROOT / 'dist'
 for p, h in pages.items():
@@ -720,7 +724,7 @@ for _path in pages:
     PAGE_LASTMOD[_path] = gdate(*_rels) or ''
 PAGE_LASTMOD['/qna/'] = gdate('src/qna/qna.js') or ''
 SITEMAP_ALT = {}
-for _ko in L10N_PATHS:
+for _ko in HREFLANG_PATHS:
     _alts = [['ko', ORIGIN + _ko]]
     for _code, _name, _hl, *_rest in LANGS:
         _alts.append([_hl, ORIGIN + lpath(_code, _ko)])
