@@ -2,23 +2,26 @@
 <script src="{{asset:calc.js}}"></script>
 <div class="cx" id="cx-dt">
 <div class="cx-card"><h2>① 두 날짜 사이 며칠?</h2><div class="cx-grid">
-<div class="cx-f"><label for="dt-a">시작일</label><input type="date" id="dt-a" value="2026-01-01"></div>
-<div class="cx-f"><label for="dt-b">종료일</label><input type="date" id="dt-b" value="2026-12-31"></div>
+<div class="cx-f"><label for="dt-a">시작일</label><input type="date" id="dt-a" value="2027-01-01"></div>
+<div class="cx-f"><label for="dt-b">종료일</label><input type="date" id="dt-b" value="2027-12-31"></div>
 <div class="cx-f full"><label class="cx-chk"><input type="checkbox" id="dt-i"> 시작일도 1일로 센다(근무일·여행 일수처럼 양 끝 포함)</label></div>
 </div><div class="cx-res" id="dt-r1" aria-live="polite"></div></div>
-<div class="cx-card"><h2>② 날짜에서 며칠 뒤·전</h2><div class="cx-grid">
+<div class="cx-card"><h2>② 날짜에서 며칠·몇 개월 뒤·전</h2><div class="cx-grid">
 <div class="cx-f"><label for="dt-c">기준일</label><input type="date" id="dt-c"></div>
-<div class="cx-f"><label for="dt-n">더할 날수(빼려면 앞에 −)</label><div class="cx-u"><input type="number" id="dt-n" value="100" inputmode="numeric"><em>일</em></div></div>
+<div class="cx-f"><label for="dt-n">더할 수(빼려면 앞에 −)</label><input type="number" id="dt-n" value="100" step="1"></div>
+<div class="cx-f"><label for="dt-u">단위</label><select id="dt-u"><option value="d">일</option><option value="w">주</option><option value="m">개월</option><option value="y">년</option></select></div>
 </div><div class="cx-res" id="dt-r2" aria-live="polite"></div></div>
 <div class="cx-card"><h2>함께 쓰는 계산기</h2><nav class="cx-rel" aria-label="생활·금융 계산기">
 <a href="/hourly-wage/">시급</a><a href="/vat-calculator/">부가세</a><a href="/percent-calculator/">퍼센트</a><a href="/discount-calculator/">할인율</a><a href="/date-calculator/">날짜</a><a href="/dday-calculator/">디데이</a><a href="/age-calculator/">만 나이</a><a href="/loan-interest/">대출이자</a><a href="/savings-interest/">예적금 이자</a><a href="/pyeong-calculator/">평수</a><a href="/calculators/">계산기 전체 →</a>
-</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 금융회사·기관 산정이 기준입니다. 기준일 2026년 11월.</p></div>
+</nav><p class="cx-src">입력한 값은 이 브라우저에서만 계산하고 서버로 보내지 않습니다. 결과는 참고용이며 실제 금액은 금융회사·기관 산정이 기준입니다. 기준일 2026년 12월 25일.</p></div>
 
 </div>
 <script>
 (function(){var C=window.DGC,$=C.$;if(!$('dt-c').value)$('dt-c').value=C.today();
 function run(){var d=C.dateDiff($('dt-a').value,$('dt-b').value,$('dt-i').checked),b1=$('dt-r1');
 if(!d)b1.innerHTML=C.note('날짜를 확인해 주세요.','bad');else b1.innerHTML='<div class="cx-bigs">'+C.big('차이',d.days.toLocaleString()+'일',(d.sign<0?'종료일이 시작일보다 앞입니다 · ':'')+d.weeks+'주 '+d.weekRest+'일')+C.big('년·개월로',d.years+'년 '+d.months+'개월 '+d.restDays+'일','총 '+d.totalMonths+'개월')+'</div>'+C.table([['시작일',$('dt-a').value+' ('+C.weekday($('dt-a').value)+')'],['종료일',$('dt-b').value+' ('+C.weekday($('dt-b').value)+')'],['일수'+($('dt-i').checked?'(양 끝 포함)':''),d.days.toLocaleString()+'일',1]]);
-var r=C.addDays($('dt-c').value,$('dt-n').value),b2=$('dt-r2');b2.innerHTML=r?C.big(C.n($('dt-n').value)>=0?C.n($('dt-n').value)+'일 뒤':(-C.n($('dt-n').value))+'일 전',r+' ('+C.weekday(r)+')','기준일 '+$('dt-c').value+'은 1일째가 아닌 0일째로 계산'):C.note('기준일을 확인해 주세요.','bad');}
-C.bindHash(['dt-a','dt-b','dt-i','dt-c','dt-n'],run);})();
+var c=$('dt-c').value,n=Math.trunc(C.n($('dt-n').value)),u=$('dt-u').value,mon=u==='m'||u==='y',t=C.D(c),b2=$('dt-r2'),r=null;
+if(t!=null&&Math.abs(n)<1e5)r=mon?C.S(C.addMonths(t,n*(u==='y'?12:1))):C.addDays(c,n*(u==='w'?7:1));
+b2.innerHTML=r&&/^\d{4}-/.test(r)?C.big(Math.abs(n).toLocaleString()+{d:'일',w:'주',m:'개월',y:'년'}[u]+(n<0?' 전':' 뒤'),r+' ('+C.weekday(r)+')',mon?'그 달에 같은 날짜가 없으면 말일로 봅니다':'기준일 '+c+'은 1일째가 아닌 0일째로 계산'):C.note('기준일과 더할 수를 확인해 주세요.','bad');}
+C.bindHash(['dt-a','dt-b','dt-i','dt-c','dt-n','dt-u'],run);})();
 </script>

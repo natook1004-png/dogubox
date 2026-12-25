@@ -55,7 +55,7 @@
     poa:{nm:'위임장',t:'위   임   장',seal:'person',
       sec:[{h:'1. 맡기는 사람 (위임인)',f:[{k:'p_name',l:'성명',e:'위임인 성명',h:1,req:1},{k:'p_birth',l:'생년월일',type:'date',h:1},{k:'p_addr',l:'주소'},{k:'p_tel',l:'연락처',h:1}]},
            {h:'2. 맡는 사람 (수임인·대리인)',f:[{k:'a_name',l:'성명',e:'대리인 성명',h:1,req:1},{k:'a_birth',l:'생년월일',type:'date',h:1},{k:'a_addr',l:'주소'},{k:'a_tel',l:'연락처',h:1},{k:'a_rel',l:'위임인과의 관계',h:1,ph:'예: 배우자, 직원'}]},
-           {h:'3. 맡기는 일',f:[{k:'task',l:'위임 내용',type:'textarea',req:1,ph:'예: ○○구청 주민등록표 등본 발급 신청 및 수령'},{k:'org',l:'제출처',h:1,ph:'예: ○○구청'},{k:'date',l:'작성일',type:'date',h:1,def:today}]}],
+           {h:'3. 맡기는 일',f:[{k:'task',l:'위임 내용',type:'textarea',req:1,ph:'예: 2027년 1월 8일 ○○아파트 101동 1203호 입주 점검과 열쇠 수령'},{k:'org',l:'제출처',h:1,ph:'예: ○○아파트 관리사무소'},{k:'date',l:'작성일',type:'date',h:1,def:today}]}],
       blocks:function(v){ return L([{t:'title'},
         {t:'sub',s:'위임인 (맡기는 사람)'},{t:'kv',rows:[['성명',v.p_name,'생년월일',dKo(v.p_birth)],['주소',v.p_addr],['연락처',v.p_tel]]},{t:'gap',h:20},
         {t:'sub',s:'수임인 (대리인)'},{t:'kv',rows:[['성명',v.a_name,'생년월일',dKo(v.a_birth)],['주소',v.a_addr],['연락처',v.a_tel,'관계',v.a_rel]]},{t:'gap',h:20},
