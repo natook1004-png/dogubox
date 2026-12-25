@@ -14,6 +14,8 @@ L10N_SLUGS = ['pdf-merge', 'pdf-split', 'pdf-organize', 'pdf-compress', 'pdf-sig
               'pdf-to-word', 'word-to-pdf', 'pdf-to-ppt', 'pdf-to-excel', 'excel-to-pdf',
               'heic-to-jpg', 'image-compress', 'image-resize', 'image-convert', 'image-crop', 'stamp-transparent', 'remove-background-color', 'image-watermark', 'exif-remove', 'image-dpi', 'svg-to-png', 'gif-maker', 'image-viewer']
 L10N_PATHS = ['/'] + [f'/{s}/' for s in L10N_SLUGS]
+# 언어 짝(hreflang) 표시는 첫 화면끼리만. 번역 안쪽 쪽은 구글에서 숨겨서(build_google.py) 가리키지 않는다(2026-12-25)
+HREFLANG_PATHS = ['/']
 GT_HOST = 'https://' + site['primaryHost'].replace('-', '--').replace('.', '-') + '.translate.goog'
 GLOBE = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
          '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>')
@@ -54,7 +56,7 @@ def lang_menu(ko_path, cur=None):
 
 
 def hreflang_links(ko_path):
-    if ko_path not in L10N_PATHS: return ''
+    if ko_path not in HREFLANG_PATHS: return ''
     o = [f'<link rel="alternate" hreflang="ko" href="{ORIGIN}{ko_path}">']
     o += [f'<link rel="alternate" hreflang="{hl}" href="{ORIGIN}{lpath(code, ko_path)}">' for code, _, hl, _, _ in LANGS]
     o.append(f'<link rel="alternate" hreflang="x-default" href="{ORIGIN}{ko_path}">')

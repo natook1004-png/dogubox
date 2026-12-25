@@ -10,7 +10,9 @@ const SEO_SITEMAP_URL = 'https://dogubox.kr/sitemap.xml';
 const SEO_LANG = /^\/(en|ja|zh-cn|zh-tw|es|pt|id|hi)\//;
 const SEO_INSPECT_PER_DAY = 8;
 const seoKST = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-const seoCore = () => Object.keys(PAGE_HASH).filter(k => !SEO_LANG.test(k)).sort();
+// 구글에 일부러 숨긴 쪽(build_google.py)은 색인 확인·'색인 생성 요청' 목록에서 뺀다
+const seoHidden = k => typeof PAGES !== 'undefined' && String(PAGES[k] || '').includes('<meta name="googlebot" content="noindex">');
+const seoCore = () => Object.keys(PAGE_HASH).filter(k => !SEO_LANG.test(k) && !seoHidden(k)).sort();
 const seoB64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_'); };
 
 async function seoGscToken(env, scope = 'https://www.googleapis.com/auth/webmasters.readonly') {
