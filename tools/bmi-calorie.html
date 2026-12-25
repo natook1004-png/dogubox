@@ -3,8 +3,8 @@
 <div class="cx" id="cx-bmi">
 <div class="cx-card"><div class="cx-grid">
 <div class="cx-f full"><span class="lb">성별</span><div class="cx-seg"><label><input type="radio" name="bmi-g" id="bmi-g-m" checked>남성</label><label><input type="radio" name="bmi-g" id="bmi-g-f">여성</label></div></div>
-<div class="cx-f"><label for="bmi-h">키</label><div class="cx-u"><input type="number" id="bmi-h" min="50" max="250" value="175" inputmode="decimal"><em>cm</em></div></div>
-<div class="cx-f"><label for="bmi-w">몸무게</label><div class="cx-u"><input type="number" id="bmi-w" min="10" max="300" value="70" inputmode="decimal"><em>kg</em></div></div>
+<div class="cx-f"><label for="bmi-h">키</label><div class="cx-u"><input type="number" id="bmi-h" min="50" max="250" step="0.1" value="175" inputmode="decimal"><em>cm</em></div></div>
+<div class="cx-f"><label for="bmi-w">몸무게</label><div class="cx-u"><input type="number" id="bmi-w" min="10" max="300" step="0.1" value="70" inputmode="decimal"><em>kg</em></div></div>
 <div class="cx-f"><label for="bmi-a">나이</label><div class="cx-u"><input type="number" id="bmi-a" min="1" max="120" value="30" inputmode="numeric"><em>세</em></div></div>
 <div class="cx-f full"><label for="bmi-act">평소 활동량</label><select id="bmi-act" style="width:100%;padding:10px;border:1px solid #dde3ec;border-radius:8px;font-size:15px;background:#fff">
 <option value="1.2">주로 앉아서 생활 (운동 거의 안 함)</option>
@@ -36,15 +36,15 @@ function run(){
     return;
   }
   var hm=h/100;
-  var bmi=w/(hm*hm);
+  var bmi=Math.round(w/(hm*hm)*10)/10; // 화면에 보이는 소수 첫째 자리 값으로 구간을 나눈다
   var bmiStr=bmi.toFixed(1);
-  var bmiStatus='',bmiColor='#10b981';
-  if(bmi<18.5){bmiStatus='저체중';bmiColor='#3b82f6';}
-  else if(bmi<23){bmiStatus='정상';bmiColor='#10b981';}
-  else if(bmi<25){bmiStatus='비만전단계(과체중)';bmiColor='#f59e0b';}
-  else if(bmi<30){bmiStatus='1단계 비만';bmiColor='#ef4444';}
-  else if(bmi<35){bmiStatus='2단계 비만';bmiColor='#dc2626';}
-  else{bmiStatus='3단계 고도비만';bmiColor='#991b1b';}
+  var bmiStatus='';
+  if(bmi<18.5){bmiStatus='저체중';}
+  else if(bmi<23){bmiStatus='정상';}
+  else if(bmi<25){bmiStatus='비만 전단계(과체중)';}
+  else if(bmi<30){bmiStatus='1단계 비만';}
+  else if(bmi<35){bmiStatus='2단계 비만';}
+  else{bmiStatus='3단계 고도비만';}
 
   var bmr=10*w + 6.25*h - 5*a + (isMale?5:-161);
   var tdee=bmr*act;
@@ -54,17 +54,21 @@ function run(){
   var hHtml='';
   if(C.big){
     hHtml='<div class="cx-bigs">'+
-      C.big('BMI (체질량지수)', bmiStr+' <small style="font-size:16px;color:'+bmiColor+'">('+bmiStatus+')</small>', '표준 체중 범위: '+minW+'kg ~ '+maxW+'kg')+
-      C.big('하루 권장 칼로리 (TDEE)', Math.round(tdee).toLocaleString()+' kcal', '기초대사량(BMR): '+Math.round(bmr).toLocaleString()+' kcal')+
+      C.big('BMI (체질량지수)', bmiStr+(a<19?'':' · '+bmiStatus), a<19?'만 19세 미만은 아래 안내를 보세요':'이 키의 정상 범위: '+minW+'kg ~ '+maxW+'kg')+
+      (a<19?'':C.big('하루 소비 칼로리 (TDEE)', Math.round(tdee).toLocaleString()+' kcal', '기초대사량(BMR): '+Math.round(bmr).toLocaleString()+' kcal'))+
     '</div>';
   } else {
     hHtml='<div style="padding:16px;background:#fff;border-radius:12px;margin-bottom:12px">'+
-      '<h3>BMI: '+bmiStr+' ('+bmiStatus+')</h3>'+
-      '<p>기초대사량: '+Math.round(bmr).toLocaleString()+' kcal | 하루 권장 칼로리: '+Math.round(tdee).toLocaleString()+' kcal</p>'+
+      '<h3>BMI: '+bmiStr+(a<19?'':' ('+bmiStatus+')')+'</h3>'+
+      (a<19?'':'<p>기초대사량: '+Math.round(bmr).toLocaleString()+' kcal | 하루 소비 칼로리: '+Math.round(tdee).toLocaleString()+' kcal</p>')+
     '</div>';
   }
+  if(C.note&&a<19){
+    hHtml+=C.note('소아·청소년은 성인 구간(18.5·23·25)을 쓰지 않습니다. 같은 성별·나이에서 몇 번째인지(백분위수)로 보며, 95백분위수 이상이면 비만으로 봅니다. 질병관리청 「2017 소아청소년 성장도표」 계산기나 소아청소년과에서 확인하세요.','warn');
+    box.innerHTML=hHtml;return;
+  }
   if(C.note){
-    hHtml+=C.note('대한비만학회 기준: BMI 18.5 미만 저체중, 18.5~22.9 정상, 23~24.9 과체중, 25 이상 비만입니다. 하루 권장 칼로리는 미플린-세인트 지어(Mifflin-St Jeor) 공식 기반입니다.');
+    hHtml+=C.note('대한비만학회 기준: BMI 18.5 미만 저체중, 18.5~22.9 정상, 23~24.9 비만 전단계(과체중), 25 이상 비만입니다. 하루 소비 칼로리는 미플린-세인트 지어(Mifflin-St Jeor) 식의 기초대사량에 활동 계수를 곱한 추정값으로, 지금 체중을 유지하는 데 쓰는 양에 가깝습니다.');
   }
   box.innerHTML=hHtml;
 }

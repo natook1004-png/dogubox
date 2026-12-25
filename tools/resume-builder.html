@@ -24,10 +24,16 @@
 .rb-paper .rb-item{margin-bottom:10px}
 .rb-paper .rb-item-hdr{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
 .rb-paper .rb-item-desc{font-size:13px;white-space:pre-wrap;margin-top:4px}
+@page{size:A4;margin:15mm}
 @media print{
-  body *{visibility:hidden}
-  .rb-paper,.rb-paper *{visibility:visible}
-  .rb-paper{position:absolute;left:0;top:0;width:100%;border:none;padding:0}
+  .yh-top,.yh-head,.yh-after,.yh-more,footer,.dgb-draft,.rb-form,.rb-preview-bar{display:none!important}
+  html,body{background:#fff!important}
+  main{max-width:none!important;margin:0!important;padding:0!important}
+  .rb-wrap{display:block;max-width:none}
+  .rb-preview-card{position:static;border:none;border-radius:0;padding:0}
+  .rb-paper{border:none;padding:0;min-height:0}
+  .rb-paper h2,.rb-paper .rb-item-hdr{break-after:avoid}
+  .rb-paper .rb-item{break-inside:avoid}
 }
 </style>
 
@@ -76,7 +82,7 @@
   </div>
 
   <div class="rb-preview-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div class="rb-preview-bar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <strong style="font-size:15px">실시간 미리보기</strong>
       <button type="button" class="rb-btn-sm" onclick="window.print()">인쇄/PDF</button>
     </div>
@@ -89,10 +95,10 @@
       </div>
       <div id="pv-address-box" style="font-size:13px;color:#4b5563;margin-bottom:16px;"></div>
 
-      <h2>경력 사항</h2>
+      <h2 id="pv-exp-h">경력 사항</h2>
       <div id="pv-exp"></div>
 
-      <h2>학력 사항</h2>
+      <h2 id="pv-edu-h">학력 사항</h2>
       <div id="pv-edu"></div>
 
       <h2>기술 및 스킬</h2>
@@ -154,13 +160,15 @@
         '<div class="rb-item-hdr"><span>'+escapeHtml(item.company)+' ('+escapeHtml(item.role)+')</span><span>'+escapeHtml(item.period)+'</span></div>' +
         '<div class="rb-item-desc">'+escapeHtml(item.desc)+'</div>' +
       '</div>';
-    }).join('') || '<div style="font-size:13px;color:#9ca3af">경력 사항이 없습니다.</div>';
+    }).join('');
+    document.getElementById('pv-exp-h').hidden = !expData.length;
 
     document.getElementById('pv-edu').innerHTML = eduData.map(function(item){
       return '<div class="rb-item">' +
         '<div class="rb-item-hdr"><span>'+escapeHtml(item.school)+' ('+escapeHtml(item.major)+')</span><span>'+escapeHtml(item.period)+'</span></div>' +
       '</div>';
-    }).join('') || '<div style="font-size:13px;color:#9ca3af">학력 사항이 없습니다.</div>';
+    }).join('');
+    document.getElementById('pv-edu-h').hidden = !eduData.length;
 
     document.getElementById('pv-skills').textContent = document.getElementById('rb-skills').value || '';
     document.getElementById('pv-cover').textContent = document.getElementById('rb-cover').value || '';

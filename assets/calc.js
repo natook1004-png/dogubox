@@ -6,16 +6,16 @@
 
   // ---- 기준값 (출처·기준일은 각 도구 페이지 아래 "계산 기준"에 적는다) ----
   var RATES = {
-    asOf: '2026-11-16',
+    asOf: '2026-12-25',
     minWage: { 2024: 9860, 2025: 10030, 2026: 10320, 2027: 10700 },
     // 구직급여 1일 상한액(이직일 기준). 2027년은 고시 전이라 하한과 비교해 큰 값을 쓴다.
     ubCap: [['2019-01-01', 66000], ['2026-01-01', 68100]],
     // 국민연금 기준소득월액 상·하한(적용 시작일)
     npsLimit: [['2025-07-01', 400000, 6370000], ['2026-07-01', 410000, 6590000]],
     npsRate: [['2025-01-01', 0.09], ['2026-01-01', 0.095], ['2027-01-01', 0.10]],
-    hiRate: [['2025-01-01', 0.0709], ['2026-01-01', 0.0719]],
-    ltcRate: [['2025-01-01', 0.009182], ['2026-01-01', 0.009448]], // 소득 대비
-    eiWorker: 0.009,
+    hiRate: [['2025-01-01', 0.0709], ['2026-01-01', 0.0719]], // 2027년 7.19% 동결(2026-09-08 건강보험정책심의위원회)
+    ltcRate: [['2025-01-01', 0.009182], ['2026-01-01', 0.009448], ['2027-01-01', 0.009994]], // 소득 대비. 2027년 0.9994%(2026-12-22 국무회의 의결)
+    eiWorker: 0.009, // 2027년 1.0% 인상안은 2026-09-22 입법예고, 2026-12-23 기준 공포 전 → 공포되면 고친다
     // 건설근로자 퇴직공제: 공제부금 일액 중 퇴직공제금 적립분(부가금 제외)
     cwDaily: { old: { total: 6500, retire: 6200 }, now: { total: 8700, retire: 8200 }, since: '2026-04-01' }
   };
@@ -203,6 +203,58 @@
       employer: { nps: nps, hi: hiTotal - hi, ltc: ltcTotal - ltc, ei: erEi, acc: acc, total: employer } };
   }
 
+  // ---- 근로소득 간이세액 (소득세법 시행령 별표 2, 2026-02-27 개정) ----
+  // 표(월급여 구간 × 공제대상가족 수)를 만든 식으로 계산한다. 공식 표 164칸과 대조: tests/calc-wage-tax.test.mjs
+  // 연금보험료공제는 표가 쓰는 값(4.5%, 월 449만원 상한)이라 실제 국민연금 요율과 다르다.
+  function wageDeduction(x) { // 근로소득공제
+    if (x <= 5000000) return x * 0.7;
+    if (x <= 15000000) return 3500000 + (x - 5000000) * 0.4;
+    if (x <= 45000000) return 7500000 + (x - 15000000) * 0.15;
+    if (x <= 100000000) return 12000000 + (x - 45000000) * 0.05;
+    return Math.min(20000000, 14750000 + (x - 100000000) * 0.02);
+  }
+  var WAGE_SPECIAL = [[3100000, 0.04, 0.015, 0.005], [3600000, 0.04, 0.02, 0.01], [5000000, 0.07, 0.05, 0.03]]; // 가족 1명·2명·3명 이상
+  function wageTableTax(mid, k) { // mid: 월급여 구간의 가운데 값
+    var x = mid * 12, r = WAGE_SPECIAL[Math.min(k, 3) - 1], sp;
+    if (x <= 30000000) sp = r[0] + x * r[1];
+    else if (x <= 45000000) sp = r[0] + x * r[1] - (x - 30000000) * 0.05;
+    else if (x <= 70000000) sp = r[0] + x * r[2];
+    else sp = r[0] + x * r[3];
+    if (k >= 3 && x > 40000000) sp += (x - 40000000) * 0.04;
+    var t = incomeTax(x - wageDeduction(x) - 1500000 * k - Math.min(mid, 4490000) * 0.045 * 12 - sp);
+    var credit = t <= 500000 ? t * 0.55 : 275000 + (t - 500000) * 0.3;
+    var cap = x <= 55000000 ? 660000 : x <= 70000000 ? 630000 : 500000;
+    var v = trunc10((t - Math.min(credit, cap)) / 12);
+    return v < 1000 ? 0 : v;
+  }
+  // monthly: 비과세를 뺀 월급여, family: 공제대상가족 수(본인 포함), kids: 그중 8세 이상 20세 이하 자녀 수
+  function wageTax(monthly, family, kids) {
+    var m = Math.max(0, Math.floor(n(monthly))), k = Math.min(11, Math.max(1, Math.floor(n(family)) || 1)), c = Math.min(k - 1, Math.max(0, Math.floor(n(kids)))), v;
+    if (m < 10000000) {
+      var step = m < 1500000 ? 5000 : m < 3000000 ? 10000 : 20000;
+      v = wageTableTax(Math.floor(m / step) * step + step / 2, k);
+    } else {
+      v = wageTableTax(10000000, k);
+      if (m > 87000000) v += 31034600 + (m - 87000000) * 0.45;
+      else if (m > 45000000) v += 13394600 + (m - 45000000) * 0.42;
+      else if (m > 30000000) v += 7394600 + (m - 30000000) * 0.40;
+      else if (m > 28000000) v += 6610600 + (m - 28000000) * 0.98 * 0.40;
+      else if (m > 14000000) v += 1397000 + (m - 14000000) * 0.98 * 0.38;
+      else if (m > 10000000) v += 25000 + (m - 10000000) * 0.98 * 0.35;
+      v = trunc10(v);
+    }
+    var kidOff = c === 0 ? 0 : c === 1 ? 20830 : 45830 + (c - 2) * 33330;
+    var tax = Math.max(0, v - kidOff);
+    return { tax: tax, local: trunc10(tax * 0.1), table: v, kidOff: kidOff, family: k, kids: c };
+  }
+  // 월급 실수령액. o: { month:'YYYY-MM', gross(세전 월급), taxFree(비과세), family, kids }
+  function netPay(o) {
+    var gross = Math.max(0, Math.floor(n(o.gross))), free = Math.min(gross, Math.max(0, Math.floor(n(o.taxFree)))), taxable = gross - free;
+    var ins = insurance({ month: o.month, pay: taxable }), w = taxable > 0 ? ins.worker : { nps: 0, hi: 0, ltc: 0, ei: 0, total: 0 };
+    var t = wageTax(taxable, o.family, o.kids), ded = w.total + t.tax + t.local;
+    return { gross: gross, taxFree: free, taxable: taxable, nps: w.nps, hi: w.hi, ltc: w.ltc, ei: w.ei, tax: t.tax, local: t.local, deduction: ded, net: gross - ded, rates: ins.rates, npsLimit: ins.npsLimit, npsBase: ins.npsBase };
+  }
+
   // ---- 연차 ----
   // o: { start, last(기준일 또는 마지막 근무일), small(5인 미만) }
   function annualLeave(o) {
@@ -327,7 +379,7 @@
     tenureDeduction: tenureDeduction, convDeduction: convDeduction, retirementTax: retirementTax, severance: severance,
     weeklyHoliday: weeklyHoliday, minWageFor: minWageFor, partTimeSeverance: partTimeSeverance, withholding: withholding,
     grossFromNet: grossFromNet, freelancerSeverance: freelancerSeverance, WORKER_SIGNS: WORKER_SIGNS, workerScore: workerScore,
-    ubDays: ubDays, unemployment: unemployment, insurance: insurance, annualLeave: annualLeave,
+    ubDays: ubDays, unemployment: unemployment, insurance: insurance, wageTax: wageTax, netPay: netPay, annualLeave: annualLeave,
     constructionMutual: constructionMutual, constructionSeverance: constructionSeverance, n: n, won: won,
     monthHours: monthHours, hourlyConvert: hourlyConvert, hourlyFromMonthly: hourlyFromMonthly, vat: vat, dateDiff: dateDiff, addDays: addDays, weekday: weekday,
     age: age, loan: loan, savings: savings, pyeong: pyeong, discount: discount, M2_PER_PYEONG: M2_PER_PYEONG };
