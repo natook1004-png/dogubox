@@ -2971,6 +2971,43 @@
 "SEO"
 ]
 },
+"397": {
+"files": 18,
+"merged": "2026-12-25",
+"n": 397,
+"new": [],
+"owner": "claude",
+"pages": [
+"/bg-cutout/",
+"/bmi-calorie/",
+"/calculators/",
+"/resume-builder/",
+"/salary-calculator/",
+"/unit-converter/"
+],
+"title": "fix(tools): 멈춘 단위 변환기와 틀린 연봉 계산 등 5쪽 고치고 내용 채우기",
+"types": [
+"수정"
+]
+},
+"398": {
+"files": 18,
+"merged": "2026-12-25",
+"n": 398,
+"new": [],
+"owner": "claude",
+"pages": [
+"/age-calculator/",
+"/date-calculator/",
+"/dday-calculator/",
+"/pyeong-calculator/",
+"/vat-calculator/"
+],
+"title": "feat(tools): 날짜·나이·평수·부가세 계산기와 위임장 등 8쪽 내용 채우기",
+"types": [
+"계산기"
+]
+},
 "4": {
 "files": 3,
 "merged": "2026-10-26",
