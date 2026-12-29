@@ -1800,192 +1800,62 @@
 },
 "2026-12-25": {
 "/": [
-26,
-26
-],
-"/about/": [
-1,
-1
-],
-"/age-calculator/": [
-1,
-1
+10,
+10
 ],
 "/bg-cutout/": [
-2,
-2
-],
-"/blog/": [
-1,
-1
-],
-"/blog/merge-donation-receipt-pdf/": [
-1,
-1
-],
-"/bmi-calorie/": [
-2,
-2
-],
-"/cost-calculator/": [
-1,
-1
-],
-"/date-calculator/": [
-2,
-2
-],
-"/dday-calculator/": [
-1,
-1
-],
-"/dojang/": [
-3,
-3
+10,
+10
 ],
 "/four-insurance/": [
-1,
-1
-],
-"/image-dpi/": [
-2,
-2
-],
-"/incident-report/": [
-1,
-1
+10,
+10
 ],
 "/keyword/blog-rank/": [
-2,
-1
+10,
+10
 ],
 "/pdf-merge/": [
-4,
-4
-],
-"/power-of-attorney/": [
-2,
-2
-],
-"/pyeong-calculator/": [
-1,
-1
+10,
+10
 ],
 "/realtime/youtube/": [
-24,
-2
-],
-"/resume-builder/": [
-2,
-2
+20,
+0
 ],
 "/salary-calculator/": [
-3,
-2
-],
-"/stamp-transparent/": [
-1,
-1
-],
-"/tools/": [
-1,
-1
-],
-"/unit-converter/": [
-2,
-2
-],
-"/vat-calculator/": [
-1,
-1
-],
-"/written-apology/": [
-1,
-1
-],
-"/zh-cn/pdf-unlock/": [
-1,
-1
+10,
+0
 ]
 },
 "2026-12-26": {
 "/": [
-9,
-9
+10,
+10
 ],
 "/business-nameplate/": [
-2,
-2
-],
-"/certified-letter/": [
-2,
-2
-],
-"/dojang/": [
-1,
-0
-],
-"/ledger/": [
-1,
-0
-],
-"/sign/": [
-1,
-0
-],
-"/stamp-transparent/": [
-2,
-1
-],
-"/tools/": [
-1,
-0
+10,
+10
 ]
 },
 "2026-12-27": {
 "/": [
-16,
-14
-],
-"/blog/write-incident-report-guide/": [
-1,
-1
-],
-"/business-nameplate/": [
-1,
-1
-],
-"/certified-letter/": [
-1,
-1
-],
-"/hwp-to-pdf/": [
-4,
-4
-],
-"/image-dpi/": [
-2,
-2
-],
-"/incident-report/": [
-1,
-1
-],
-"/keyword/blog-rank/": [
-9,
-8
+10,
+10
 ],
 "/realtime/youtube/": [
-7,
-2
+10,
+10
+]
+},
+"2026-12-28": {
+"/": [
+10,
+10
 ],
-"/search/": [
-2,
+"/pdf-sign/": [
+10,
 0
-],
-"/stamp-transparent/": [
-1,
-1
 ]
 }
 }
