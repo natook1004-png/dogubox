@@ -1830,32 +1830,182 @@
 },
 "2026-12-26": {
 "/": [
-10,
-10
+9,
+9
 ],
 "/business-nameplate/": [
-10,
-10
+2,
+2
+],
+"/certified-letter/": [
+2,
+2
+],
+"/dojang/": [
+1,
+0
+],
+"/ledger/": [
+1,
+0
+],
+"/sign/": [
+1,
+0
+],
+"/stamp-transparent/": [
+2,
+1
+],
+"/tools/": [
+1,
+0
 ]
 },
 "2026-12-27": {
 "/": [
-10,
-10
+16,
+14
+],
+"/blog/write-incident-report-guide/": [
+1,
+1
+],
+"/business-nameplate/": [
+1,
+1
+],
+"/certified-letter/": [
+1,
+1
+],
+"/hwp-to-pdf/": [
+4,
+4
+],
+"/image-dpi/": [
+2,
+2
+],
+"/incident-report/": [
+1,
+1
+],
+"/keyword/blog-rank/": [
+9,
+8
 ],
 "/realtime/youtube/": [
-10,
-10
+7,
+2
+],
+"/search/": [
+2,
+0
+],
+"/stamp-transparent/": [
+1,
+1
 ]
 },
 "2026-12-28": {
 "/": [
-10,
-10
+20,
+20
+],
+"/blog/earned-income-tax-withholding-receipt-pdf/": [
+1,
+1
+],
+"/blog/issue-employment-certificate-with-seal-pdf/": [
+1,
+1
+],
+"/business-nameplate/": [
+2,
+2
+],
+"/career-certificate/": [
+2,
+2
+],
+"/certified-letter/": [
+2,
+2
+],
+"/employment-certificate/": [
+1,
+0
+],
+"/keyword/blog-rank/": [
+2,
+0
 ],
 "/pdf-sign/": [
-10,
+1,
 0
+],
+"/resignation-letter/": [
+1,
+1
+],
+"/stamp-transparent/": [
+4,
+4
+]
+},
+"2026-12-29": {
+"/": [
+18,
+18
+],
+"/about/": [
+1,
+1
+],
+"/blog/pdf-page-number-exclude-cover/": [
+1,
+1
+],
+"/bmi-calorie/": [
+1,
+1
+],
+"/business-nameplate/": [
+2,
+2
+],
+"/certified-letter/": [
+1,
+1
+],
+"/construction-severance/": [
+6,
+1
+],
+"/es/": [
+1,
+1
+],
+"/forms/": [
+1,
+0
+],
+"/keyword/blog-rank/": [
+3,
+2
+],
+"/ledger/": [
+1,
+1
+],
+"/photo-sheet/": [
+1,
+0
+],
+"/stamp-transparent/": [
+2,
+2
 ]
 }
 }
