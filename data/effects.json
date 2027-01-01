@@ -7283,7 +7283,13 @@
 "새 도구"
 ],
 "verdict": "미측정(표본 적음)",
-"views28": null,
+"views28": {
+"after": 3.0,
+"before": 0,
+"lift": 1.874,
+"sample": 3.0,
+"site": 0.392
+},
 "views3": {
 "after": 0.0,
 "before": 0,
