@@ -7172,7 +7172,13 @@
 },
 {
 "basis": "CF",
-"clk28": null,
+"clk28": {
+"after": 0.0,
+"before": 0,
+"lift": 0.0,
+"sample": 0.0,
+"site": 0.0
+},
 "clk3": {
 "after": 0.0,
 "before": 0,
@@ -7188,7 +7194,13 @@
 "site": 0.0
 },
 "early": "미측정(표본 적음)",
-"imp28": null,
+"imp28": {
+"after": 0.0,
+"before": 0,
+"lift": 3.0,
+"sample": 0.0,
+"site": -0.75
+},
 "imp3": {
 "after": 0.0,
 "before": 0,
@@ -7351,7 +7363,13 @@
 "수정"
 ],
 "verdict": "미측정(표본 적음)",
-"views28": null,
+"views28": {
+"after": 0.0,
+"before": 0,
+"lift": -0.437,
+"sample": 0.0,
+"site": 0.777
+},
 "views3": {
 "after": 0.0,
 "before": 0,
@@ -9797,7 +9815,7 @@
 "types": [
 "계산기"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -9806,7 +9824,13 @@
 "sample": 0.0,
 "site": 0.392
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.128,
+"sample": 0.0,
+"site": 0.147
+}
 },
 {
 "basis": "CF",
@@ -9840,7 +9864,7 @@
 "types": [
 "수정"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -9849,7 +9873,13 @@
 "sample": 0.0,
 "site": 0.392
 },
-"views7": null
+"views7": {
+"after": 2.0,
+"before": 0,
+"lift": 1.642,
+"sample": 2.0,
+"site": 0.135
+}
 },
 {
 "basis": "CF",
@@ -9883,7 +9913,7 @@
 "types": [
 "수정"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -9892,7 +9922,13 @@
 "sample": 0.0,
 "site": 0.392
 },
-"views7": null
+"views7": {
+"after": 1.0,
+"before": 0,
+"lift": 0.753,
+"sample": 1.0,
+"site": 0.141
+}
 },
 {
 "basis": "CF",
@@ -9926,7 +9962,7 @@
 "types": [
 "수정"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -9935,7 +9971,13 @@
 "sample": 0.0,
 "site": 0.392
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.128,
+"sample": 0.0,
+"site": 0.147
+}
 },
 {
 "basis": "CF",
@@ -9969,7 +10011,7 @@
 "types": [
 "계산기"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -9978,7 +10020,13 @@
 "sample": 0.0,
 "site": 0.392
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.128,
+"sample": 0.0,
+"site": 0.147
+}
 },
 {
 "basis": "CF",
@@ -10012,7 +10060,7 @@
 "types": [
 "계산기"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -10021,7 +10069,13 @@
 "sample": 0.0,
 "site": 0.392
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.128,
+"sample": 0.0,
+"site": 0.147
+}
 },
 {
 "basis": "CF",
@@ -10055,7 +10109,7 @@
 "types": [
 "계산기"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -10064,7 +10118,13 @@
 "sample": 0.0,
 "site": 0.392
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.128,
+"sample": 0.0,
+"site": 0.147
+}
 },
 {
 "basis": "CF",
@@ -10098,7 +10158,7 @@
 "types": [
 "수정"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -10107,7 +10167,13 @@
 "sample": 0.0,
 "site": 0.392
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.128,
+"sample": 0.0,
+"site": 0.147
+}
 },
 {
 "basis": "CF",
@@ -10141,7 +10207,7 @@
 "types": [
 "수정"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -10150,7 +10216,13 @@
 "sample": 0.0,
 "site": 0.392
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.128,
+"sample": 0.0,
+"site": 0.147
+}
 },
 {
 "basis": "CF",
@@ -10184,7 +10256,7 @@
 "types": [
 "수정"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -10193,7 +10265,13 @@
 "sample": 0.0,
 "site": 0.392
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.128,
+"sample": 0.0,
+"site": 0.147
+}
 },
 {
 "basis": "CF",
@@ -10227,7 +10305,7 @@
 "types": [
 "계산기"
 ],
-"verdict": "측정 대기",
+"verdict": "미측정(표본 적음)",
 "views28": null,
 "views3": {
 "after": 0.0,
@@ -10236,6 +10314,12 @@
 "sample": 0.0,
 "site": 0.392
 },
-"views7": null
+"views7": {
+"after": 0.0,
+"before": 0,
+"lift": -0.128,
+"sample": 0.0,
+"site": 0.147
+}
 }
 ]
